@@ -19,7 +19,7 @@ Run `pcbtestkit <command> --help` for the same text. Without a pip install use `
 | `costs` | what a board's kit or a whole test environment costs (ranges, rough prices) |
 | `jig` | solder-jig choices: part needs (flexible liners, heat, cushions, ...) |
 | `materials` | jig materials (filaments, sheets, cast silicone): list, show, validate |
-| `printers` | printer profiles: list, show, validate |
+| `printers` | printer profiles: list, show, validate, calibrate (values from the coupons) |
 | `doctor` | check this computer: renders (kicad-cli, 3D models, ffmpeg, KiCad's Python) |
 | `data` | check every built-in data file (materials, printers, part needs, prices, ...) |
 | `match` | rank every registered test environment and station for a board (no building) |
@@ -363,15 +363,19 @@ pcbtestkit costs [-h] [--volume VOLUME] [--json] target
 solder-jig choices: part needs (flexible liners, heat, cushions, ...)
 
 ```text
-pcbtestkit jig [-h] [--suggested] [--set ARG [ARG ...]] [--clear ARG [ARG ...]]
-                      [--accept-all] [--hot HOT] [--not-hot NOT_HOT] [--no-save] [--json]
-                      {needs} project
+pcbtestkit jig [-h] [--out OUT] [--kinds KINDS] [--printer PRINTER] [--suggested]
+                      [--set ARG [ARG ...]] [--clear ARG [ARG ...]] [--accept-all] [--hot HOT]
+                      [--not-hot NOT_HOT] [--no-save] [--json]
+                      {needs,coupons} [project]
 ```
 
 | Argument | Meaning |
 |---|---|
-| `action` | (one of: needs) |
-| `project` |  |
+| `action` | (one of: needs, coupons) |
+| `project` | needs: the board |
+| `--out` | coupons: the folder (default jig-coupons) |
+| `--kinds` | coupons: fit,hinge,squeeze,interlock,snap,shore,slide (default all) |
+| `--printer` | coupons: the printer profile they are for |
 | `--suggested` | only what is suggested and not yet decided |
 | `--set` | REF need=preset need.parameter=value ... (need=off switches it off), e.g. --set J1 flex=medium heat=hot |
 | `--clear` | REF [need ...]: back to the suggestions |
@@ -397,15 +401,17 @@ pcbtestkit materials [-h] [--json] {list,show,validate} [target ...]
 
 ## `pcbtestkit printers`
 
-printer profiles: list, show, validate
+printer profiles: list, show, validate, calibrate (values from the coupons)
 
 ```text
-pcbtestkit printers [-h] [--json] {list,show,validate} [target ...]
+pcbtestkit printers [-h] [--set CAL_SET [CAL_SET ...]] [--json]
+                           {list,show,validate,calibrate} [target ...]
 ```
 
 | Argument | Meaning |
 |---|---|
-| `action` | (one of: list, show, validate) |
+| `action` | (one of: list, show, validate, calibrate) |
+| `--set` | calibrate: measured values, e.g. mate_clearance_mm=0.2 hinge_clearance_mm=0.3 squeeze_mm=0.15 (default: []) |
 | `target` | printer id (show) or JSON files (validate) |
 | `--json` |  |
 

@@ -257,6 +257,8 @@ DEFAULTS: Dict[str, Any] = {
         "frame_style": "ribbed",         # ribbed | solid
         "paste_nest_matched": False,     # the paste-print nest gets the pair's outline too
         # the hinged pair (E4): none | pin | print_in_place | lift_off | slotted | living (multi-material)
+        "engrave": True,                 # A3: name, revision, role, batch slots, pin-1 / polarity marks
+        "engrave_mm": 0.4,               # how deep the engraving is cut
         "hinge": "none",
         "hinge_edge": "auto",            # auto | north | south | east | west
         "hinge_clearance_mm": 0.35,      # between knuckles, and around the pin

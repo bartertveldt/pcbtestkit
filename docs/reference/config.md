@@ -426,6 +426,8 @@ Solder-jig parts (auto = all THT), pocket clearances and depths, part heights by
     "min_frame_mm": 4.0,
     "frame_style": "ribbed",
     "paste_nest_matched": false,
+    "engrave": true,
+    "engrave_mm": 0.4,
     "hinge": "none",
     "hinge_edge": "auto",
     "hinge_clearance_mm": 0.35,

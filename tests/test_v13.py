@@ -964,6 +964,63 @@ class TestHingedPair(Sample):
         self.assertAlmostEqual(a["volume_mm3"] - b["volume_mm3"], 2 * 1.65 * 4.0 * 10, delta=6.0)
 
 
+class TestEngravingAndCoupons(Sample):
+    """A3: engraving on the jigs; A1: calibration coupons whose results replace the defaults."""
+
+    def test_engraving(self):
+        from pcbtestkit.jig import build_jigs
+        j = build_jigs(self.design(), grids={})
+        lab = j["engraved"]["label"]
+        self.assertEqual(lab["text"], "SAMPLE_SENSOR H")
+        self.assertEqual(j["placement"]["engraved"]["label"]["text"], "SAMPLE_SENSOR P")
+        self.assertEqual({m["ref"] for m in j["engraved"]["marks"]}, {"C1", "C2", "U1", "J2", "J3"})
+        self.assertTrue(j["fit"]["ok"], j["fit"]["summary"])
+        off = build_jigs(self.design(jig={"engrave": False}), grids={})
+        self.assertEqual(off.get("engraved"), {})
+        self.assertEqual([p["depth_mm"] for p in j["pockets"]], [p["depth_mm"] for p in off["pockets"]])
+        g = {}
+        build_jigs(self.design(batch={"count": 2}), grids=g)
+        lv = int(round(lab["level_mm"] * 100))
+        cut = sum(1 for r in g["holding"]["H"] for v in r if v == lv - 40)
+        self.assertGreater(cut, 2 * lab["cells"])          # two labels and two slot numbers
+
+    def test_coupons_and_calibration(self):
+        from pcbtestkit import coupons as CP
+        from pcbtestkit.jig import mesh_check
+        from pcbtestkit.visuals import read_stl
+        out = os.path.join(self.tmp, "coupons")
+        rep = CP.make(out, {"id": "generic-idex"}, ("fit", "hinge", "squeeze", "snap", "shore"))
+        for f in rep["files"].values():
+            tris = [tuple(tuple(v) for v in t) for t in read_stl(os.path.join(out, f))]
+            self.assertTrue(mesh_check(tris)["watertight"], f)
+        self.assertIn("mate_clearance_mm=<value>", rep["record_with"])
+        CP.calibrate("generic-idex", ["mate_clearance_mm=0.2", "hinge_clearance_mm=0.3"])
+        d = self.design(printer="generic-idex")
+        self.assertEqual(d.cfg["jig"]["mate_clearance_mm"], 0.2)
+        self.assertEqual(d.cfg["jig"]["hinge_clearance_mm"], 0.3)
+        own = self.design(printer="generic-idex", jig={"mate_clearance_mm": 0.3})
+        self.assertEqual(own.cfg["jig"]["mate_clearance_mm"], 0.3)            # the project's own value wins
+        self.assertEqual(self.design().cfg["jig"]["mate_clearance_mm"], 0.25)  # another printer: the default
+        with self.assertRaises(ValueError):
+            CP.calibrate("generic-idex", ["bogus=1"])
+
+    def test_station_page_lists_its_connections(self):
+        import make_station
+        from pcbtestkit import facility as F
+        from pcbtestkit import interfaces as IF
+        pcb = make_station.main(os.path.join(self.tmp, "station"))
+        fac = F.facility_from_pcb(pcb)[0]
+        st = {"station": {"id": "st", "name": "Station"}, "_facility": fac,
+              "boards": [{"name": "a", "status": "ok", "batch": 4, "needs": {"channels": 5, "supply": True,
+                                                                             "buses": ["i2c"]}}]}
+        sh = IF.sheet_from_station(st)
+        rows = {r["group"]: r for r in sh["rows"]}
+        self.assertEqual(rows["analog_in"]["count"], 32)
+        self.assertEqual(rows["analog_in"]["used"], 20)
+        self.assertEqual(rows["supplies"]["used"], 4)
+        self.assertIn("32 analog in", sh["summary"])
+
+
 class TestDataFiles(unittest.TestCase):
     """Materials, printers, need rules and package tolerances are data with validators and test vectors."""
 

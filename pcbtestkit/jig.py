@@ -648,6 +648,39 @@ def _shape_src(pm: "P3.PartMesh") -> str:
         ("; " + pm.note if pm.note else "")
 
 
+def _engrave(design: Design, H: List[List[int]], nx: int, ny: int, res: float, x0: float, yref: float, frame: str,
+             role: str, levels: List[int], S: Optional[int], owner, owners, held) -> Dict[str, Any]:
+    """A3: the label on the frame (outside the board), and pin-1 / polarity marks by the held parts' pockets."""
+    jc = design.cfg["jig"]
+    if not jc.get("engrave", True):
+        return {}
+    from . import engrave as EG
+    bb = design.board.outline_bbox()
+    if frame == "y_down":
+        av = (int((bb.x0 - x0) / res) - 2, int((bb.y0 - yref) / res) - 2, int((bb.x1 - x0) / res) + 2,
+              int((bb.y1 - yref) / res) + 2)
+    else:
+        av = (int((bb.x0 - x0) / res) - 2, int((yref - bb.y1) / res) - 2, int((bb.x1 - x0) / res) + 2,
+              int((yref - bb.y0) / res) + 2)
+    depth = _qup(float(jc.get("engrave_mm", 0.4)))
+    side = real_side(design, "top")
+    text = EG.label_text(design, role, side)
+    out: Dict[str, Any] = {}
+    lab = None
+    for size in (4.0, 3.0, 2.2):
+        lab = EG.stamp(H, nx, ny, res, text, size, depth, [lv for lv in levels if lv > depth], av)
+        if lab:
+            break
+    if lab is None:
+        short = EG.label_text(design, role, side).split(" ")[-1]          # just the role when the name fits nowhere
+        lab = EG.stamp(H, nx, ny, res, short, 3.0, depth, [lv for lv in levels if lv > depth], av)
+    if lab:
+        out["label"] = lab
+    if S is not None and held and frame == "y_down":
+        out["marks"] = EG.marks(design, held, H, nx, ny, res, x0, yref, S, depth, owner, owners)
+    return out
+
+
 def _room_text(xy: Optional[List[float]], z: float) -> str:
     """"1.0 mm around, 1.0 mm deeper" for a room entry."""
     bits = []
@@ -1296,6 +1329,8 @@ def build_jig(design: Design, stl_path: Optional[str] = None, scad_path: Optiona
     if registration:
         apply_registration(registration, "hold", H, nx, ny, res, ox, oy, "y_down", natural,
                            {"R": R, "S": S, "floor": _qdown(floor), "t": t, "rim_h": rim_q / float(Q)})
+    engraved = _engrave(design, H, nx, ny, res, ox, oy, "y_down", "H", [R, _qdown(floor)], S, owner, owners,
+                        selected)
     for key in vents:
         j, i = divmod(key, nx)
         H[j][i] = -1
@@ -1324,6 +1359,7 @@ def build_jig(design: Design, stl_path: Optional[str] = None, scad_path: Optiona
         "posts": [{"hole": ref, "center": [round(px, 2), round(py, 2)], "diameter_mm": round(2 * r, 2)} for px, py, r, ref in posts],
         "pocket_floor": "flat" if flat else "shaped",
         "room": room,
+        "engraved": engraved,
         "ignored": {r: w for r, w in sorted(ign.items()) if w != "no pads (nothing to solder)" or
                     any(m for m in design.board.by_ref[r].models if not m.hide)} if ign else {},
         "notes": notes + ["Place parts in the 'hold' pockets, lower the PCB %s side down onto the nest, solder from above." % up,
@@ -1551,6 +1587,8 @@ def build_placement_jig(design: Design, stops: List[Dict[str, float]], stl_path:
     if registration:
         apply_registration(registration, "place", H, nx, ny, res, ax0, ay1, "y_up", natural,
                            {"REST": REST, "floor": FLOOR, "t": t, "rest": rest})
+    engraved = _engrave(design, H, nx, ny, res, ax0, ay1, "y_up", "N" if nest else "P",
+                        [STOP if nest else REST, FLOOR], None, None, None, [])
     if grid_out is not None:                     # heightmap for checks (jig X = board x - ax0, Y = ay1 - board y)
         grid_out.update({"H": H, "nx": nx, "ny": ny, "res": res, "ax0": ax0, "ay1": ay1, "rest": rest})
     up = real_side(design, "top")
@@ -1563,7 +1601,7 @@ def build_placement_jig(design: Design, stops: List[Dict[str, float]], stl_path:
                         if up == "top" else
                         "PCB bottom side up; jig X = board X, jig Y = board Y (the board turned over about its X axis)"),
         "stops": [{"side": a["side"], "at": [round(a["x"], 2), round(a["y"], 2)]} for a in ([] if nest else stops)],
-        "lead_wells": wells, "bottom_pockets": sorted(bottom, key=C.natural_key),
+        "lead_wells": wells, "bottom_pockets": sorted(bottom, key=C.natural_key), "engraved": engraved,
         "notes": notes + (["Rest the PCB %s side up in the nest; the frame is flush with the board, so the stencil lies "
                            "flat. Print it in PLA or PETG: it does not go into the reflow oven." % up] if nest else
                           ["Trim the leads to at most %.0f mm below the board, or raise jig.placement_clearance_mm."
@@ -2009,7 +2047,18 @@ def _tile_batch(design: Design, primary: Dict[str, Any], blay: Dict[str, Any], l
         px, py = pitch.get(nest, (0, 0))
         if nb > 1:
             # between the boards: a floor web joins them (holding / placement jig); the paste nest stays flush
+            nx0, ny0 = g["nx"], g["ny"]
             tile_grid(g, frame, cols, rows, nb, px, py, g["H"][0][0] if nest else floor)
+            lab = (rd.get("engraved") or {}).get("label")
+            if lab and jc.get("engrave", True):            # A3: every board's slot number beside its own label
+                from . import engrave as EG
+                lv = int(round(lab["level_mm"] * Q))
+                for k in range(nb):
+                    c_, r_ = k % cols, k // cols
+                    i0 = c_ * px
+                    j0 = r_ * py if frame == "y_down" else (rows - 1 - r_) * py
+                    EG.stamp(g["H"], g["nx"], g["ny"], g["res"], str(k + 1), 4.0,
+                             _qup(float(jc.get("engrave_mm", 0.4))), [lv], None, (i0, j0, i0 + nx0, j0 + ny0))
             rd["jig_size_mm"][0], rd["jig_size_mm"][1] = round(g["nx"] * g["res"], 2), round(g["ny"] * g["res"], 2)
             if frame == "y_up":
                 dy = (rows - 1) * py * g["res"]
