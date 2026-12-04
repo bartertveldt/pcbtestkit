@@ -807,9 +807,12 @@ class TestJigFit(Base):
         t = d.board.thickness
         lo, hi = zrange("sample_sensor-top-holding-jig.stl")
         self.assertAlmostEqual(hi, top + j["support_height_mm"], delta=0.01)       # its base, on top of the stack
-        self.assertAlmostEqual(lo, top - t - 1.0, delta=0.011)                      # the posts' tips
+        pair = j.get("pair") or {}
+        lip = pair["lip_mm"][1] if pair.get("mode") == "matched" else 0.0           # the matched pair's skirt (E2)
+        self.assertAlmostEqual(lo, top - t - max(1.0, lip), delta=0.011)            # the posts' tips or the skirt
         lo, hi = zrange("sample_sensor-top-placement-jig.stl")
-        self.assertAlmostEqual(hi, bot + t - 0.2, delta=0.011)                      # the stops
+        pins = 3.0 if pair.get("pins") else 0.0
+        self.assertAlmostEqual(hi, bot + max(t - 0.2, pins), delta=0.011)           # the stops or the pins
         self.assertAlmostEqual(lo, bot - j["placement"]["pcb_rest_height_mm"], delta=0.011)
         self.assertEqual(j["fit_files"][0], "sample_sensor-top-board.stl")
 
