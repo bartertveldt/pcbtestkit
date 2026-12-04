@@ -549,7 +549,8 @@ def build_guide(design, spec: Dict[str, Any], plan: Dict[str, Any], fixture: Opt
                     K.hero("Production guide", title, lead, pills, stats, actions),
                     K.nav([("video", "Video") if have_video or paths.get("video_error") else ("", ""),
                            ("order", "Before you order"), ("fixture", "1 · " + fix_title), ("test", "2 · Run a test"),
-                           ("jig", "3 · Solder with the jigs") if jig else ("", ""), ("files", "Files")]),
+                           ("jig", "3 · Solder with the jigs") if jig else ("", ""),
+                           ("costs", "Costs") if getattr(design, "kit_costs", None) else ("", ""), ("files", "Files")]),
                     "<main id='content'>"]
     if have_video:
         here = os.path.dirname(paths["guide"]) if paths.get("guide") else os.path.dirname(paths["video"])
@@ -854,6 +855,11 @@ def build_guide(design, spec: Dict[str, Any], plan: Dict[str, Any], fixture: Opt
                 h.append(_hand_steps(design, ej, p["side"], paths.get("jig_%s_stl" % key, "jig-%s.stl" % p["side"]),
                                      paths.get("jig_%s_place_stl" % key, "jig-%s-placement.stl" % p["side"])))
         h.append("</section>")
+    kit = getattr(design, "kit_costs", None)
+    if kit:
+        from .costs import card_html
+        h.append("<section id='costs'>%s</section>" % card_html(kit, _e).replace("<h3>What it costs</h3>",
+                                                                                 "<h2>What it costs</h2>", 1))
     h.append("<section id='files'><h2>Files</h2><ul>%s</ul></section>" % "".join(
         "<li>%s: <code>%s</code></li>" % (_e(k), _e(os.path.basename(v))) for k, v in paths.items()))
     h.append(K.footer(spec["generator"]))

@@ -122,6 +122,7 @@ def run_pipeline(design: Design, out_dir: Optional[str] = None, outputs: Optiona
                 paths[key + "_preview"] = os.path.join(out_dir, f["preview_png"])
             nest_meta = dict(nest_summary(fixture["nest"]), files=nparts["files"], mesh=nparts["mesh"],
                              refs=fixture.get("nest_refs") or [])
+            fixture["nest_meta"] = nest_meta
         # one board per fixture plate: "<name>-fixture" (one side) or "<name>-fixture-top" / "-bottom" (both sides)
         plates = fixture.get("plates") or {"": fixture}
         metas: Dict[str, Any] = {}
@@ -139,7 +140,7 @@ def run_pipeline(design: Design, out_dir: Optional[str] = None, outputs: Optiona
             paths[key + "_probes"] = os.path.join(out_dir, base + "-probes.csv")
             with open(paths[key + "_probes"], "w", encoding="utf-8") as fh:
                 fh.write(probes_csv(plan, fx))
-            meta = {k: v for k, v in fx.items() if k not in ("kicad_pcb", "plates", "nest", "nest_refs")}
+            meta = {k: v for k, v in fx.items() if k not in ("kicad_pcb", "plates", "nest", "nest_refs", "nest_meta")}
             meta["nest"] = nest_meta or {"enabled": False, "reason": (fx.get("nest") or {}).get("reason", "")}
             try:
                 from .kicad_cli import drc_file, find_kicad_cli
@@ -221,6 +222,17 @@ def run_pipeline(design: Design, out_dir: Optional[str] = None, outputs: Optiona
     plan["timing"] = production_timing(design, plan, jig)
     if "testplan" in paths:
         _write_json(paths["testplan"], plan)
+    # what it costs (E6): the kit, per tested board, the purchase list
+    kit = None
+    if want.get("costs", True):
+        try:
+            from . import costs as K
+            kit = K.board_kit(design, plan, fixture, jig, on_environment=bool(getattr(design, "environment", None)))
+            paths.update(K.write_files(kit, out_dir, name))
+        except Exception as e:  # noqa: BLE001 - a price never stops a run
+            design.warnings.append("costs not worked out: %s" % e)
+            kit = None
+    design.kit_costs = kit
 
     if want.get("runner", True) and mode != "none":
         step("Bundling test runner", 0.85)
@@ -317,6 +329,9 @@ def run_pipeline(design: Design, out_dir: Optional[str] = None, outputs: Optiona
             "jig": {k: jig[k] for k in ("jig_size_mm", "parts_to_place", "mesh", "workflow", "passes", "batch") if k in jig} if jig else None,
             "batch": plan.get("batch"),
             "video": video,
+            "costs": {"currency": kit["currency"], "one_off": kit["one_off"],
+                      "per_tested_board": kit["per_tested_board"]["per_board"] or kit["per_tested_board"]["examples"]["100"]}
+            if kit else None,
             "program": [{"header": h["ref"], "protocol": h["protocol"], "connector": h.get("connector"), "missing": h["missing"]}
                         for h in (plan.get("program") or {}).get("headers") or []],
             "warnings": design.warnings + plan["warnings"]}

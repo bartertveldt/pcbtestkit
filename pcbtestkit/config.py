@@ -156,6 +156,9 @@ DEFAULTS: Dict[str, Any] = {
     # station "auto" = the station that takes the most boards of this type; batch "auto" = as many as it allows.
     "environment": {"path": "", "station": "auto", "batch": "auto"},
     "printer": "",                  # printer profile id (pcbtestkit printers list) or {"id": ..., "inventory": [...]}
+    # what it costs: your own prices on top of pcbtestkit/pricing (every price a number or [low, typical, high])
+    "costs": {"currency": "", "fab_table": "pool", "labour": False, "items": {}, "rates": {}},
+    "production": {"volume": 0, "years": 1},   # boards to test (0 = not set: per-board cost shown at 100)
     "batch": {
         "count": 1,                 # boards per batch: one fixture site per board, jigs that hold them all
         "cols": 0,                  # 0 = automatic (as square as possible); rows follow from count
@@ -248,6 +251,7 @@ DEFAULTS: Dict[str, Any] = {
                                     # own: soft shadows, reflections; about 6x slower than standard)
     },
     "outputs": {"spec": True, "testplan": True, "fixture": True, "jig": True, "report": True, "runner": True,
+                "costs": True,
                 "guide": True, "visuals": True, "video": False, "keep_scenes": False,
                 "jig_fit_check": True},     # jig-fit-check/: the jigs in place on the board, in KiCad's 3D coordinates
     # the guide's 3D stills: basic | standard (shadows) | best (+ anti-aliasing: the default) | high (KiCad's own soft
