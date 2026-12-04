@@ -44,6 +44,7 @@ class Design:
         self.overlay: Dict[str, Any] = {}           # settings a test environment adds on top (never saved)
         self.environment: Optional[Dict[str, Any]] = None
         self.warnings: List[str] = []
+        self.kit_costs: Optional[Dict[str, Any]] = None   # what the run worked out it costs (pcbtestkit.costs)
         self._systems = None
         self._measure_cache = None
         self._tech_cache = None

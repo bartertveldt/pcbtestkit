@@ -187,7 +187,52 @@ def cmd_data(args) -> int:
     return 1 if bad else 0
 
 
+def cmd_costs(args) -> int:
+    from . import costs as K
+    import os
+    target = args.target
+    envj = os.path.join(target, "environment.json") if os.path.isdir(target) else ""
+    if envj and os.path.exists(envj):
+        with open(envj, encoding="utf-8") as fh:
+            env = json.load(fh)
+        r = K.environment_costs(env, target)
+        if args.json:
+            print(json.dumps(r, indent=1))
+            return 0
+        cur = r["currency"]
+        print("Test environment %s: %d of %d board types fit" % (env.get("name", target), r["boards_fit"], r["boards"]))
+        print("  stations, programmers, fixtures  %s" % K.money(r["hardware"], cur))
+        print("  printed jigs                     %s  (%d from builds, %d estimated)" % (
+            K.money(r["jigs"], cur), r["jigs_from_builds"], r["jigs_estimated"]))
+        print("  total                            %s" % K.money(r["total"], cur))
+        print("  per board type                   %s" % K.money(r["per_board_type"], cur))
+        print(r["note"])
+        return 0
+    from .project import Design
+    d = Design.load(target)
+    kit = K.kit_for_board(d)
+    vol = args.volume or kit["per_tested_board"]["volume"] or 100
+    if args.json:
+        kit["per_tested_board"]["at"] = {"volume": vol, "range": K.at_volume(kit, vol)}
+        print(json.dumps(kit, indent=1))
+        return 0
+    cur = kit["currency"]
+    print("%-10s %-58s %5s  %s" % ("group", "item", "qty", "total"))
+    for i in kit["items"]:
+        print("%-10s %-58s %5g  %s" % (i["group"], i["item"][:58], i["qty"], K.money(i["total"], cur)))
+    print("\none-off: %s" % K.money(kit["one_off"], cur))
+    print("per tested board at %d boards: %s" % (vol, K.money(K.at_volume(kit, vol), cur)))
+    print(kit["prices"]["note"])
+    return 0
+
+
 def register(sub) -> None:
+    p = sub.add_parser("costs", help="what a board's kit or a whole test environment costs (ranges, rough prices)")
+    p.add_argument("target", help="a board (.kicad_pcb, .kicad_pro or folder) or a test environment folder")
+    p.add_argument("--volume", type=int, help="boards to test, for the cost per tested board")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_costs)
+
     p = sub.add_parser("jig", help="solder-jig choices: part needs (flexible liners, heat, cushions, ...)")
     p.add_argument("action", choices=["needs"])
     p.add_argument("project")

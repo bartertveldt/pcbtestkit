@@ -57,6 +57,22 @@ It includes the 1.2.1 fixes below (1.2.1 was never released on its own).
   sits": the top views with a legend and a sortable table.
 - A part the check finds loose all round is suggested a flexible liner (part needs).
 
+### What it costs (E6 F6.1, F6.2)
+- **Every board states what its kit costs**, as a range (low, typical, high): the printed jigs, paste nests, nests,
+  press plates and clamp adapters (grams and print time from their volume and the material), the fixture board (from
+  a fab price curve: setup plus area), pogo pins and receptacles, wiring, the nest's screws, springs and toggle clamp,
+  heat inserts, and what the tester needs when the board has its own (ADC boards, the runner computer, a supply,
+  programmers); with `costs.labour` also fixture assembly and post-processing. A board on a test environment shows
+  only what is new for it.
+- **Per tested board**: the one-off cost over `production.volume` boards plus assembly and test time at the operator
+  rate and consumables (shown at 100 boards until the volume is set).
+- Prices are data (`pcbtestkit/pricing/*.json`: two generic fab price curves, bought parts and rates, with
+  validators and test vectors) and rough; your own go in `costs` in pcbtestkit.json or settings.json (a number or
+  `[low, typical, high]`). Nothing is fetched from the network.
+- New `<board>-costs.json` and `<board>-costs.csv` (the purchase list); a "What it costs" section in the guide and the
+  report. `pcbtestkit costs BOARD|ENVIRONMENT [--volume N]` and the MCP tool `get_costs` work out a board's kit
+  without writing anything, or a whole test environment (stations, programmers, fixtures and every board's jigs).
+
 ### Maintenance (B1, B2)
 - The test suite takes about 12 minutes, not 30 s as documented. `PCBTESTKIT_FAST=1` leaves out the 17 slow tests
   (about 1.5 minutes for the rest); CI still runs everything.

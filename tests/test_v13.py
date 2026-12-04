@@ -42,6 +42,11 @@ class Sample(unittest.TestCase):
         return Design.load(self.pcb, overrides=over or None)
 
 
+def _load(path):
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
 def pocket_cells(g, ref):
     """{(i, j): depth below the support (mm)} of a part's pocket in a holding-jig grid."""
     k = [n for n, (r, _t) in enumerate(g["owners"]) if r == ref]
@@ -275,7 +280,7 @@ class TestSnugness(Sample):
         from pcbtestkit import pipeline
         out = os.path.join(self.tmp, "out_snug")
         pipeline.run_pipeline(self.design(), out, outputs={"visuals": False, "video": False})
-        fit = json.load(open(os.path.join(out, "sample_sensor-jig-fit.json")))
+        fit = _load(os.path.join(out, "sample_sensor-jig-fit.json"))
         hold = fit["jigs"]["hand_top"]["holding"]
         self.assertEqual(hold["U1"]["verdict"], "intentional room")          # its heat insert
         self.assertEqual(hold["C1"]["verdict"], "snug")
@@ -288,6 +293,70 @@ class TestSnugness(Sample):
         self.assertIn("How snug every part sits", html)
         self.assertIn("intentional room", html)
         self.assertNotIn(self.tmp, json.dumps(fit))
+
+
+class TestCosts(Sample):
+    """E6 F6.1, F6.2: every build states its cost as a range, from price tables that are data."""
+
+    OWN = {"currency": "EUR", "fab_table": "pool",
+           "items": {"pogo_P75": 1.0, "receptacle_P75": 0.5, "wire_per_connection": 0.1},
+           "rates": {"machine_per_h": 0.0, "operator_per_h": 36.0}}
+
+    def test_kit_equals_a_hand_calculation(self):
+        from pcbtestkit import costs as K
+        from pcbtestkit import pipeline
+        out = os.path.join(self.tmp, "out_costs")
+        d = self.design(costs=self.OWN, production={"volume": 200})
+        res = pipeline.run_pipeline(d, out, outputs={"visuals": False, "video": False})
+        kit = _load(os.path.join(out, "sample_sensor-costs.json"))
+        fx = _load(os.path.join(out, "sample_sensor-fixture.json"))
+        jg = _load(os.path.join(out, "sample_sensor-jig.json"))
+        items = {i["item"]: i for i in kit["items"]}
+        pins = fx["pogo_count"]
+        self.assertEqual(items["Pogo pins P75"]["total"], [pins * 1.0] * 3)
+        self.assertEqual(items["Pogo receptacles P75"]["total"], [pins * 0.5] * 3)
+        # fixture board: (setup + rate x area x 5 boards) / 5, from the pool table
+        area = fx["outline"]["width"] * fx["outline"]["height"] / 100.0
+        want = [(s_ + r * area * 5) / 5 for s_, r in zip([10, 25, 60], [0.04, 0.08, 0.16])]
+        got = [i for n, i in items.items() if n.startswith("Fixture board")][0]["total"]
+        for a, b in zip(got, want):
+            self.assertAlmostEqual(a, b, delta=0.01)
+        # a printed jig: grams x price per kg (machine time free here): volume x density x fill
+        v = jg["mesh"]["volume_mm3"]
+        g_typ = v / 1000.0 * 1.24 * 0.5
+        self.assertAlmostEqual(items["Top side holding jig"]["total"][1], g_typ / 1000.0 * 20.0, delta=0.01)
+        # the total is the sum of the items; per tested board = one-off / volume + time x rate + consumables
+        tot = [round(sum(i["total"][k] for i in kit["items"]), 2) for k in range(3)]
+        for a, b in zip(kit["one_off"], tot):
+            self.assertAlmostEqual(a, b, delta=0.05)
+        per = kit["per_tested_board"]
+        self.assertEqual(per["volume"], 200)
+        self.assertAlmostEqual(per["per_board"][1], kit["one_off"][1] / 200 + per["running"][1], delta=0.01)
+        self.assertEqual(res["costs"]["one_off"], kit["one_off"])
+        # the purchase list, ranges with the currency, in the guide and report
+        with open(os.path.join(out, "sample_sensor-costs.csv"), encoding="utf-8") as fh:
+            self.assertEqual(len(fh.read().strip().splitlines()), len(kit["items"]) + 1)
+        for page in ("guide", "report"):
+            with open(os.path.join(out, "sample_sensor-%s.html" % page), encoding="utf-8") as fh:
+                html = fh.read()
+            self.assertIn("What it costs", html)
+            self.assertIn("\u20ac", html)
+            self.assertIn("not checked against a quote", html)
+
+    def test_tool_cli_and_environment(self):
+        from pcbtestkit.agent import Workspace
+        ws = Workspace(self.pcb, persist=False)
+        r = ws.call("get_costs", {"volume": 50, "items": True})
+        self.assertTrue(r["ok"], r)
+        lo, typ, hi = r["one_off"]
+        self.assertTrue(0 < lo <= typ <= hi)
+        self.assertEqual(r["per_tested_board"]["volume"], 50)
+        env = os.path.join(ROOT, "docs", "examples", "environment")
+        if os.path.exists(os.path.join(env, "environment.json")):
+            e = ws.call("get_costs", {"path": env})
+            self.assertTrue(e["ok"], e)
+            self.assertGreater(e["boards_fit"], 0)
+            self.assertLessEqual(e["total"][0], e["total"][1])
 
 
 class TestDataFiles(unittest.TestCase):

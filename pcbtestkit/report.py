@@ -231,6 +231,9 @@ def build_report(design: Design, spec: Dict[str, Any], plan: Optional[Dict[str, 
                 with open(pj["preview_png"], "rb") as fh:
                     h.append("<p><img class='jig' alt='Placement jig top view' src='data:image/png;base64,%s'></p>" %
                              base64.b64encode(fh.read()).decode())
+    if getattr(design, "kit_costs", None):
+        from .costs import card_html
+        h.append("<h2 id='costs'>What it costs</h2>" + card_html(design.kit_costs, _e).replace("<h3>What it costs</h3>", "", 1))
     if jig and len(jig.get("passes") or []) > 1:
         from .jig import jig_of
         h.append("<h3>Build order</h3><ol>")

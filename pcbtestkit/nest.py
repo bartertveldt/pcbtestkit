@@ -502,6 +502,14 @@ def write_parts(nest: Dict[str, Any], out_dir: str, name: str, count: int = 1) -
     return {"files": files, "mesh": checks, "models": models, "_grids": grids}
 
 
+def part_meshes_volumes(nest: Dict[str, Any]) -> Dict[str, Dict[str, float]]:
+    """{part: {"volume_mm3"}} of the nest, press plate and clamp adapter, from their heightmaps (nothing written)."""
+    parts = [("nest", nest_grid(nest))]
+    if nest.get("clamp") == "toggle":
+        parts += [("press", press_grid(nest)), ("adapter", adapter_grid(nest))]
+    return {tag: {"volume_mm3": round(sum(sum(r) for r in g["H"]) * g["res"] * g["res"] / 100.0, 1)} for tag, g in parts}
+
+
 # =========================================================================== #
 # 3D models (VRML) for the fixture board and the animation
 # =========================================================================== #

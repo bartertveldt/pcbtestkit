@@ -259,6 +259,35 @@ The printer the jigs are printed on: a profile id (pcbtestkit printers list) or 
 }
 ```
 
+## `costs`
+
+
+
+```json
+{
+  "costs": {
+    "currency": "",
+    "fab_table": "pool",
+    "labour": false,
+    "items": {},
+    "rates": {}
+  }
+}
+```
+
+## `production`
+
+
+
+```json
+{
+  "production": {
+    "volume": 0,
+    "years": 1
+  }
+}
+```
+
 ## `batch`
 
 Boards per batch: one fixture site per board, jigs that hold them all (fewer per jig if the printer bed is too small); column count, site spacing, printer bed.
@@ -398,6 +427,7 @@ Which files a run writes by default.
     "jig": true,
     "report": true,
     "runner": true,
+    "costs": true,
     "guide": true,
     "visuals": true,
     "video": false,

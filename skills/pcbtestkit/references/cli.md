@@ -16,6 +16,7 @@ Run `pcbtestkit <command> --help` for the same text. Without a pip install use `
 | `facilities` | test facilities (your tester: connector, buses, driver): list, show, validate, template |
 | `station` | several board types on one test station: plan the batch of each, or run them all |
 | `environment` | design 1-3 test stations for a whole collection of boards (100+) and make every station, fixture, guide and video: init, plan, build |
+| `costs` | what a board's kit or a whole test environment costs (ranges, rough prices) |
 | `jig` | solder-jig choices: part needs (flexible liners, heat, cushions, ...) |
 | `materials` | jig materials (filaments, sheets, cast silicone): list, show, validate |
 | `printers` | printer profiles: list, show, validate |
@@ -321,6 +322,20 @@ pcbtestkit environment [-h] [--use-station USE_STATION] [--use-batch USE_BATCH] 
 | `--no-new-stations-for-new` | add: put the new boards only on the stations there are |
 | `--force` | init: overwrite the spec file |
 | `-q`, `--quiet` |  |
+| `--json` |  |
+
+## `pcbtestkit costs`
+
+what a board's kit or a whole test environment costs (ranges, rough prices)
+
+```text
+pcbtestkit costs [-h] [--volume VOLUME] [--json] target
+```
+
+| Argument | Meaning |
+|---|---|
+| `target` | a board (.kicad_pcb, .kicad_pro or folder) or a test environment folder |
+| `--volume` | boards to test, for the cost per tested board |
 | `--json` |  |
 
 ## `pcbtestkit jig`

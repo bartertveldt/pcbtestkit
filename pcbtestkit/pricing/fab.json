@@ -1,0 +1,109 @@
+{
+ "records": [
+  {
+   "id": "pool",
+   "name": "Pool service (generic, shared panels)",
+   "kind": "fab",
+   "currency": "EUR",
+   "setup": [
+    10,
+    25,
+    60
+   ],
+   "per_cm2": {
+    "1": [
+     0.03,
+     0.06,
+     0.12
+    ],
+    "2": [
+     0.04,
+     0.08,
+     0.16
+    ],
+    "4": [
+     0.1,
+     0.2,
+     0.4
+    ],
+    "6": [
+     0.18,
+     0.35,
+     0.7
+    ]
+   },
+   "min_qty": 5,
+   "class_factor": {
+    "standard": 1.0,
+    "fine": 1.4,
+    "advanced": 2.0
+   },
+   "source": "rough generic curve, no brand: check your fab's own quote",
+   "verified": null
+  },
+  {
+   "id": "budget",
+   "name": "Budget prototype service (generic)",
+   "kind": "fab",
+   "currency": "EUR",
+   "setup": [
+    2,
+    5,
+    15
+   ],
+   "per_cm2": {
+    "1": [
+     0.01,
+     0.02,
+     0.05
+    ],
+    "2": [
+     0.015,
+     0.03,
+     0.06
+    ],
+    "4": [
+     0.05,
+     0.1,
+     0.2
+    ],
+    "6": [
+     0.1,
+     0.2,
+     0.4
+    ]
+   },
+   "min_qty": 5,
+   "class_factor": {
+    "standard": 1.0,
+    "fine": 1.6,
+    "advanced": 2.5
+   },
+   "source": "rough generic curve, no brand: shipping and duties not included",
+   "verified": null
+  }
+ ],
+ "tests": [
+  {
+   "name": "100 cm2 two-layer pool board: (setup + 0.08 x 100 x 5 boards) / 5 = 13 typical",
+   "check": "fab",
+   "table": "pool",
+   "area_cm2": 100,
+   "layers": 2,
+   "expect": [
+    6.0,
+    13.0,
+    28.0
+   ]
+  },
+  {
+   "name": "budget is cheaper",
+   "check": "cheaper",
+   "a": "budget",
+   "b": "pool",
+   "area_cm2": 100,
+   "layers": 2,
+   "expect": true
+  }
+ ]
+}

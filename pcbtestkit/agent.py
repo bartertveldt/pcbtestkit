@@ -1177,6 +1177,25 @@ def t_set_jig_needs(ws: Workspace, updates: Optional[List[Dict[str, Any]]] = Non
         len(ups), "" if len(ups) == 1 else "s"))
 
 
+@tool("get_costs", "What this board's kit costs (jigs, fixture, pins, nest, tester) as ranges, and per tested board at a "
+      "volume; or a whole test environment with path. Rough list prices (your own: pcbtestkit.json costs).",
+      {"properties": {"volume": {"type": "integer", "minimum": 1}, "path": {"type": "string",
+                                                                            "description": "A test environment folder."},
+                      "items": {"type": "boolean", "description": "Every item (default: totals by group)."}}})
+def t_get_costs(ws: Workspace, volume: Optional[int] = None, path: Optional[str] = None, items: bool = False):
+    from . import costs as K
+    if path:
+        d_, env = _env_load(ws, path)
+        return K.environment_costs(env, d_)
+    kit = K.kit_for_board(ws._d())
+    out = {k: kit[k] for k in ("currency", "one_off", "groups", "prices")}
+    out["per_tested_board"] = {"volume": volume or kit["per_tested_board"]["volume"] or 100,
+                               "range": K.at_volume(kit, volume or kit["per_tested_board"]["volume"] or 100)}
+    if items:
+        out["items"] = [[i["group"], i["item"], i["qty"], i["total"]] for i in kit["items"]]
+    return out
+
+
 @tool("list_materials", "Materials a jig can be made of, as rows [id, name, kind, shore, hdt_c, price_per_kg, printed], "
       "and the printer profile in use with the materials on hand.", {"properties": {"kind": {
           "type": "string", "enum": ["rigid", "flexible", "elastomer_cast", "sheet"]}}})
