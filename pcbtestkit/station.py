@@ -642,6 +642,13 @@ def station_html(st: Dict[str, Any], out_dir: Optional[str] = None) -> str:
              "Every board has its own nest and toggle clamp on the fixture: slide a board into each nest up to the stop "
              "(above the pogo pins), close its clamp, and the runner tests the boards one by one; open a clamp to take "
              "that board off.%s" % "".join(" %s: from the %s." % (e(b["name"]), e(b["entry"])) for b in boards if b.get("entry"))]
+    try:                                    # what the station connects to (E8)
+        from . import interfaces as IF
+        sh = IF.sheet_from_station(st)
+        if sh:
+            h.append("<section id='interfaces'><h2>What the station connects to</h2>%s</section>" % IF.sheet_html(sh, e))
+    except Exception:  # noqa: BLE001 - a sheet never costs the page
+        pass
     h.append("<section id='swap'><h2>Swapping to another board type</h2>%s</section>" % "".join(
         "<div class='step'><div class='num'>%d</div><div>%s</div></div>" % (i + 1, s) for i, s in enumerate(steps)))
     if st.get("warnings"):

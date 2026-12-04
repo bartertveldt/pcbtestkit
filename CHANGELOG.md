@@ -97,6 +97,20 @@ It includes the 1.2.1 fixes below (1.2.1 was never released on its own).
 - A fixture plate is checked against its station's locating pins and fixings; a hole that is off is named with how
   far (`environment doctor`).
 
+### Engraving and calibration coupons (A3, A1)
+- **Every jig is engraved** (`jig.engrave`, on; `engrave_mm` 0.4 mm deep): the board's name, revision and the jig's
+  role (`H` holding, `P` placement, `N` paste nest; `-B` for the bottom set) on flat frame outside the board, the
+  slot number beside every board of a batch jig, and a pin-1 or polarity mark (`+` by a capacitor's pin 1, `K` by a
+  diode's, a dot by an IC's or connector's) on the support plane beside its pocket. A 5 x 7 font that reads from
+  above; never cut into a pocket, stop, lip or pin.
+- **Calibration coupons**: `pcbtestkit jig coupons [--printer ID] [--out DIR] [--kinds]` writes sliding-fit pins and
+  sockets, hinge knuckles, liner squeeze coupons (a rigid frame, flexible liners and a dummy part), snap beams and a
+  Shore sampler (interlock and slide coupons come with E5 and E10), each with its values engraved, and
+  `coupons.json` saying what to try and record. `pcbtestkit printers calibrate ID --set mate_clearance_mm=0.2 ...`
+  stores the results in the printer's profile; they replace the defaults for every project printed on it unless
+  the project sets the value itself.
+- The station page gets "What the station connects to": its interface sheet (E8 F8.4).
+
 ### A hinged jig pair with a briefcase latch (E4)
 - **The matched pair folds on a hinge** (`jig.hinge`: `pin`, `slotted`, `lift_off`, `print_in_place`, `living`;
   default `none`, which leaves every jig as it was). The knuckles alternate between the jigs along the edge with the

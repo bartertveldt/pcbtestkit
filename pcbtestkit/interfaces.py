@@ -277,11 +277,12 @@ def _station_facility(env_dir: str, st: Dict[str, Any]) -> Optional[Dict[str, An
     return None
 
 
-def station_sheet(env: Dict[str, Any], st: Dict[str, Any], env_dir: str, shareable: bool = True) -> Dict[str, Any]:
+def station_sheet(env: Dict[str, Any], st: Dict[str, Any], env_dir: str, shareable: bool = True,
+                  fac: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """One station's interface sheet: groups with count, used (the most any board type on it uses at once), free and
     via; connectors; mechanics; the board types by the interfaces they use."""
     spec = env.get("spec") or {}
-    fac = _station_facility(env_dir, st)
+    fac = fac if fac is not None else _station_facility(env_dir, st)
     pcb = os.path.join(env_dir, st.get("board") or "")
     if fac is not None:
         sheet = of_facility(fac, spec, pcb)
@@ -337,6 +338,25 @@ def station_sheet(env: Dict[str, Any], st: Dict[str, Any], env_dir: str, shareab
             "summary": summary_line(ifc), "rows": rows, "interfaces": ifc, "mechanics": sheet["mechanics"],
             "matrix": matrix, "runner": {"driver": bool((fac or {}).get("runner", {}).get("driver")),
                                          "connection": host}}
+
+
+def sheet_from_station(st: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """The interface sheet of a station run (``station plan`` / ``run``): its facility and the board types on it."""
+    fac = st.get("_facility")
+    if not fac:
+        return None
+    env = {"spec": {}, "stations": [{"name": (st.get("station") or {}).get("id", "station"),
+                                     "title": (st.get("station") or {}).get("name", "station")}],
+           "boards": [{"name": b["name"], "station": (st.get("station") or {}).get("id", "station"),
+                       "status": "compatible", "batch": int(b.get("batch") or 0),
+                       "channels": int((b.get("needs") or {}).get("channels") or 0),
+                       "supply": {"needed": bool((b.get("needs") or {}).get("supply"))},
+                       "buses": list((b.get("needs") or {}).get("buses") or []),
+                       "programming": [h.get("protocol") for h in (b.get("program") or [])
+                                       if isinstance(h, dict) and h.get("protocol")]}
+                      for b in st.get("boards") or [] if b.get("status") == "ok"]}
+
+    return station_sheet(env, env["stations"][0], "", shareable=True, fac=fac)
 
 
 def describe(env: Dict[str, Any], env_dir: str, station: Optional[str] = None, shareable: bool = True) -> Dict[str, Any]:

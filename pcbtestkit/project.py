@@ -41,6 +41,7 @@ class Design:
         self.user_config = user_config
         self.config_path = config_path
         self.cfg = effective_config(user_config)
+        self._calibrate()
         self.overlay: Dict[str, Any] = {}           # settings a test environment adds on top (never saved)
         self.environment: Optional[Dict[str, Any]] = None
         self.warnings: List[str] = []
@@ -96,6 +97,14 @@ class Design:
             apply_environment(d, envc)
         return d
 
+    def _calibrate(self) -> None:
+        """The printer's calibrated fits (pcbtestkit printers calibrate) for the jig settings left at their defaults."""
+        try:
+            from .coupons import apply
+            apply(self.cfg, self.user_config, os.path.dirname(self.board.path))
+        except Exception:  # noqa: BLE001 - a calibration never stops a board from loading
+            pass
+
     def set_overlay(self, overlay: Dict[str, Any]) -> None:
         """Settings on top of pcbtestkit.json that are not saved in it (a test environment's station and batch)."""
         self.overlay = dict(overlay or {})
@@ -105,6 +114,7 @@ class Design:
         from .config import deep_merge
         self.user_config = user_config
         self.cfg = effective_config(deep_merge(user_config, self.overlay) if self.overlay else user_config)
+        self._calibrate()
         self._systems = None
         self._tech_cache = None
         self._net_classes = C.classify_all_nets(self.board, self.power_symbol_nets)

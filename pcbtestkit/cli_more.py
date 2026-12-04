@@ -73,6 +73,20 @@ def add_run_options(p) -> None:
 def cmd_jig(args) -> int:
     from . import needs as N
     from .agent import Workspace
+    if args.action == "coupons":
+        from . import coupons as CP
+        from . import printer as PR
+        prof = PR.resolve({"printer": args.printer} if args.printer else {})
+        kinds = [k.strip() for k in (args.kinds or ",".join(CP.KINDS)).split(",") if k.strip()]
+        rep = CP.make(args.out or "jig-coupons", prof, kinds)
+        if args.json:
+            print(json.dumps(rep, indent=1))
+            return 0
+        print("coupons for %s written to %s:" % (rep["printer"], args.out or "jig-coupons"))
+        for i in rep["instructions"]:
+            print("  %-10s %s" % (i["coupon"], i["try"]))
+        print("\nrecord what you find: %s" % rep["record_with"])
+        return 0
     if args.action != "needs":
         print("error: unknown jig action %r" % args.action, file=sys.stderr)
         return 2
@@ -143,6 +157,18 @@ def cmd_materials(args) -> int:
 
 def cmd_printers(args) -> int:
     from . import printer as PR
+    if args.action == "calibrate":
+        from . import coupons as CP
+        if not args.target:
+            print("error: pcbtestkit printers calibrate ID --set key=value ...", file=sys.stderr)
+            return 2
+        try:
+            cal = CP.calibrate(args.target[0], args.cal_set)
+        except ValueError as e:
+            print("error: %s" % e, file=sys.stderr)
+            return 2
+        print("%s calibrated: %s" % (args.target[0], json.dumps(cal)))
+        return 0
     if args.action == "validate":
         return _report("printers", PR.validate(args.target or None), args.json)
     lib, _w = PR.load()
@@ -306,8 +332,11 @@ def register(sub) -> None:
     p.set_defaults(fn=cmd_costs)
 
     p = sub.add_parser("jig", help="solder-jig choices: part needs (flexible liners, heat, cushions, ...)")
-    p.add_argument("action", choices=["needs"])
-    p.add_argument("project")
+    p.add_argument("action", choices=["needs", "coupons"])
+    p.add_argument("project", nargs="?", default="", help="needs: the board")
+    p.add_argument("--out", help="coupons: the folder (default jig-coupons)")
+    p.add_argument("--kinds", help="coupons: fit,hinge,squeeze,interlock,snap,shore,slide (default all)")
+    p.add_argument("--printer", help="coupons: the printer profile they are for")
     p.add_argument("--suggested", action="store_true", help="only what is suggested and not yet decided")
     p.add_argument("--set", nargs="+", metavar="ARG", help="REF need=preset need.parameter=value ... (need=off switches "
                                                            "it off), e.g. --set J1 flex=medium heat=hot")
@@ -325,8 +354,10 @@ def register(sub) -> None:
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_materials)
 
-    p = sub.add_parser("printers", help="printer profiles: list, show, validate")
-    p.add_argument("action", choices=["list", "show", "validate"])
+    p = sub.add_parser("printers", help="printer profiles: list, show, validate, calibrate (values from the coupons)")
+    p.add_argument("action", choices=["list", "show", "validate", "calibrate"])
+    p.add_argument("--set", dest="cal_set", nargs="+", default=[],
+                   help="calibrate: measured values, e.g. mate_clearance_mm=0.2 hinge_clearance_mm=0.3 squeeze_mm=0.15")
     p.add_argument("target", nargs="*", help="printer id (show) or JSON files (validate)")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_printers)
