@@ -1,0 +1,27 @@
+{
+  "id": "fr4-sheet",
+  "name": "FR-4 sheet",
+  "family": "fr4",
+  "kind": "sheet",
+  "shore": null,
+  "modulus_mpa": 20000,
+  "elongation_pct": 2,
+  "tensile_mpa": 300,
+  "hdt_c": null,
+  "max_service_c": 130,
+  "density_g_cm3": 1.85,
+  "price_per_kg": 30,
+  "currency": "EUR",
+  "print": null,
+  "surface_resistivity_ohm": null,
+  "thermal_conductivity_w_mk": 0.3,
+  "chemical": {
+    "flux": "good",
+    "ipa": "good"
+  },
+  "bonds_with": {},
+  "color": "#c9b14a",
+  "printed": false,
+  "source": "typical values (rough)",
+  "verified": null
+}

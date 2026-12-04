@@ -1,0 +1,27 @@
+{
+  "id": "silicone-sheet",
+  "name": "Silicone sheet 50A",
+  "family": "silicone",
+  "kind": "sheet",
+  "shore": "50A",
+  "modulus_mpa": 2.0,
+  "elongation_pct": 300,
+  "tensile_mpa": 6,
+  "hdt_c": null,
+  "max_service_c": 200,
+  "density_g_cm3": 1.2,
+  "price_per_kg": 40,
+  "currency": "EUR",
+  "print": null,
+  "surface_resistivity_ohm": null,
+  "thermal_conductivity_w_mk": 0.2,
+  "chemical": {
+    "flux": "good",
+    "ipa": "good"
+  },
+  "bonds_with": {},
+  "color": "#d4685a",
+  "printed": false,
+  "source": "typical values (rough)",
+  "verified": null
+}

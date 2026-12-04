@@ -1,0 +1,53 @@
+{
+  "id": "asa",
+  "name": "ASA",
+  "family": "asa",
+  "kind": "rigid",
+  "shore": null,
+  "modulus_mpa": 2000,
+  "elongation_pct": 25,
+  "tensile_mpa": 45,
+  "hdt_c": 95,
+  "max_service_c": 85,
+  "density_g_cm3": 1.07,
+  "price_per_kg": 28,
+  "currency": "EUR",
+  "print": {
+    "nozzle_c": 255,
+    "bed_c": 100,
+    "enclosure": true,
+    "hardened_nozzle": false,
+    "max_flow_mm3_s": 15
+  },
+  "surface_resistivity_ohm": null,
+  "thermal_conductivity_w_mk": 0.17,
+  "chemical": {
+    "flux": "good",
+    "ipa": "fair"
+  },
+  "bonds_with": {
+    "pla": "poor",
+    "pla-plus": "poor",
+    "petg": "poor",
+    "petg-cf": "poor",
+    "abs": "good",
+    "pc": "fair",
+    "pa12": "poor",
+    "pa-cf": "poor",
+    "pc-abs": "fair",
+    "pei-1010": "poor",
+    "esd-petg": "poor",
+    "esd-abs": "good",
+    "tpu-95a": "fair",
+    "tpu-90a": "fair",
+    "tpu-85a": "fair",
+    "tpe-70a": "poor",
+    "peba": "fair",
+    "flex-pla": "poor",
+    "esd-tpu": "fair"
+  },
+  "color": "#f4f1e8",
+  "printed": true,
+  "source": "typical values from makers' datasheets (rough: check your own filament's)",
+  "verified": null
+}

@@ -425,19 +425,31 @@ class MainDialog(wx.Dialog):
                           if not C.is_mounting_hole(fp)]
         self.jig_heights = dict((cfg["jig"].get("heights") or {}))
         self.jig_ignore = [str(x) for x in (cfg["jig"].get("ignore") or [])]
-        self.jig_room = {str(k): float(v) for k, v in (cfg["jig"].get("room") or {}).items()}
+        from ..pcbtestkit import needs as N
+        self.jig_room = {str(k): v for k, v in (cfg["jig"].get("room") or {}).items()
+                         if N.room_of(v) is not None}
+        self.jig_needs = json.loads(json.dumps((self.design.user_config.get("jig") or {}).get("needs") or {}))
         try:
             from ..pcbtestkit.heat import hot_parts
             self.jig_hot = hot_parts(self.design, [f for f in self.design.components() if f.is_tht])
         except Exception:                       # the list still works without the heat detection
             self.jig_hot = {}
-        self.jig_list = wx.CheckListBox(p, choices=[self._jig_label(fp) for fp in self.jig_parts])
-        self.jig_list.SetFont(wx.Font(9, wx.FONTFAMILY_TELETYPE, wx.FONTSTYLE_NORMAL, wx.FONTWEIGHT_NORMAL))
         parts = cfg["jig"].get("parts")
-        for i, fp in enumerate(self.jig_parts):
-            sel = (fp.ref in parts) if isinstance(parts, list) else (fp.is_tht and not fp.dnp and not C.is_testpoint(fp))
-            self.jig_list.Check(i, sel)
+        self.jig_checked = {fp.ref: ((fp.ref in parts) if isinstance(parts, list) else
+                                     (fp.is_tht and not fp.dnp and not C.is_testpoint(fp))) for fp in self.jig_parts}
+        self.jig_view = list(self.jig_parts)
+        self.jig_list = wx.CheckListBox(p, choices=[self._jig_label(fp) for fp in self.jig_view])
+        self.jig_list.SetFont(wx.Font(9, wx.FONTFAMILY_TELETYPE, wx.FONTSTYLE_NORMAL, wx.FONTWEIGHT_NORMAL))
+        for i, fp in enumerate(self.jig_view):
+            self.jig_list.Check(i, self.jig_checked[fp.ref])
         s.Add(self.jig_list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        frow = wx.BoxSizer(wx.HORIZONTAL)
+        self.jig_hot_only = wx.CheckBox(p, label="Show the hot parts only")
+        self.jig_hot_only.Bind(wx.EVT_CHECKBOX, lambda e: self._jig_refill())
+        frow.Add(self.jig_hot_only, 0, wx.RIGHT, 12)
+        frow.Add(wx.StaticText(p, label="HOT (auto) = found by the toolkit; untick it with \"Hot part...\" if it "
+                                        "isn't."), 0, wx.ALIGN_CENTER_VERTICAL)
+        s.Add(frow, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         row = wx.BoxSizer(wx.HORIZONTAL)
         b1, b2 = wx.Button(p, label="Select all THT"), wx.Button(p, label="Clear")
         b3 = wx.Button(p, label="Set height of selected part...")
@@ -445,16 +457,21 @@ class MainDialog(wx.Dialog):
         b4 = wx.Button(p, label="Leave out of the jigs / take back")
         b4.SetToolTip("No pocket, no 3D model and no stand-in for this part (an enclosure or a part fitted later)")
         b4.Bind(wx.EVT_BUTTON, self.on_ignore)
-        b5 = wx.Button(p, label="Extra room...")
-        b5.SetToolTip("More room all round this part's pocket in the holding jig, e.g. for a heat-resistant insert")
+        b5 = wx.Button(p, label="More room...")
+        b5.SetToolTip("More room around this part's pocket in the holding jig: horizontal X and Y (in the part's own "
+                      "frame) and vertical, each on its own")
         b5.Bind(wx.EVT_BUTTON, self.on_room)
-        b1.Bind(wx.EVT_BUTTON, lambda e: [self.jig_list.Check(i, fp.is_tht) for i, fp in enumerate(self.jig_parts)])
-        b2.Bind(wx.EVT_BUTTON, lambda e: [self.jig_list.Check(i, False) for i in range(len(self.jig_parts))])
+        b6 = wx.Button(p, label="Hot part...")
+        b6.SetToolTip("Mark this part hot (or not), with a preset and every heat parameter under Advanced")
+        b6.Bind(wx.EVT_BUTTON, self.on_heat)
+        b1.Bind(wx.EVT_BUTTON, lambda e: [self.jig_list.Check(i, fp.is_tht) for i, fp in enumerate(self.jig_view)])
+        b2.Bind(wx.EVT_BUTTON, lambda e: [self.jig_list.Check(i, False) for i in range(len(self.jig_view))])
         row.Add(b1, 0, wx.RIGHT, 6)
         row.Add(b2, 0, wx.RIGHT, 18)
         row.Add(b3, 0, wx.RIGHT, 6)
         row.Add(b4, 0, wx.RIGHT, 6)
-        row.Add(b5, 0)
+        row.Add(b5, 0, wx.RIGHT, 6)
+        row.Add(b6, 0)
         s.Add(row, 0, wx.ALL, 8)
         mrow = wx.BoxSizer(wx.HORIZONTAL)
         mrow.Add(wx.StaticText(p, label="3D model files to leave out (e.g. *enclosure*, case.step):"), 0,
@@ -463,7 +480,7 @@ class MainDialog(wx.Dialog):
         mrow.Add(self.jig_ignore_models, 1)
         s.Add(mrow, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         hrow = wx.BoxSizer(wx.HORIZONTAL)
-        hrow.Add(wx.StaticText(p, label="Room for a heat-resistant insert under parts marked HOT (mm, 0 = none):"), 0,
+        hrow.Add(wx.StaticText(p, label="Heat-resistant insert for parts marked HOT, unless set per part (mm, 0 = none):"), 0,
                  wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
         self.jig_heat = wx.TextCtrl(p, value="%g" % float(cfg["jig"].get("heat_insert_mm", 1.0)), size=(60, -1))
         hrow.Add(self.jig_heat, 0)
@@ -497,42 +514,167 @@ class MainDialog(wx.Dialog):
         mark = "LEFT OUT  " if fp.ref in getattr(self, "jig_ignore", []) else ""
         extra = ""
         if fp.ref in getattr(self, "jig_room", {}):
-            extra = "  +%.1f mm room" % self.jig_room[fp.ref]
-        elif fp.ref in getattr(self, "jig_hot", {}):
-            extra = "  HOT: %s" % self.jig_hot[fp.ref][0][:40]
+            from ..pcbtestkit import needs as N
+            r = N.room_of(self.jig_room[fp.ref]) or {"x_mm": 0, "y_mm": 0, "z_mm": 0}
+            extra = "  +room x%.1f y%.1f z%.1f mm" % (r["x_mm"], r["y_mm"], r["z_mm"])
+        hs = self._heat_state(fp)
+        if hs["hot"]:
+            extra += "  HOT%s %s" % (" (auto)" if hs["how"] == "auto" else "", hs["preset"])
+            if hs["why"]:
+                extra += ": %s" % hs["why"][0][:36]
+        elif hs["how"] == "off":
+            extra += "  not hot (set)"
         return "%s%-6s %-6s %-18s %-34s %s  h=%.1f mm (%s)%s" % (mark, fp.ref, fp.side, fp.value[:18], fp.name[:34],
                                                              fp.mount.upper(), h, src[:28], extra)
 
-    def on_room(self, _evt):
+    def _heat_state(self, fp):
+        try:
+            from ..pcbtestkit import needs as N
+            return N.heat_state(self.design, fp, getattr(self, "jig_needs", None), getattr(self, "jig_hot", {}).get(fp.ref))
+        except Exception:  # noqa: BLE001 - the list still works without it
+            return {"hot": False, "how": "", "preset": "", "params": {}, "why": []}
+
+    def _jig_sync(self):
+        """Keep the ticks of the parts shown before the list changes."""
+        for i, fp in enumerate(self.jig_view):
+            self.jig_checked[fp.ref] = self.jig_list.IsChecked(i)
+
+    def _jig_refill(self):
+        self._jig_sync()
+        hot_only = self.jig_hot_only.GetValue()
+        self.jig_view = [fp for fp in self.jig_parts if not hot_only or self._heat_state(fp)["hot"]]
+        self.jig_list.Set([self._jig_label(fp) for fp in self.jig_view])
+        for i, fp in enumerate(self.jig_view):
+            self.jig_list.Check(i, self.jig_checked.get(fp.ref, False))
+
+    def _jig_selected(self):
         i = self.jig_list.GetSelection()
         if i == wx.NOT_FOUND:
             wx.MessageBox("Select a part in the list first.", "PCB TestKit")
+            return None, None
+        return i, self.jig_view[i]
+
+    def _jig_relabel(self, i, fp):
+        checked = self.jig_list.IsChecked(i)
+        self.jig_list.SetString(i, self._jig_label(fp))
+        self.jig_list.Check(i, checked)
+
+    def on_room(self, _evt):
+        from ..pcbtestkit import needs as N
+        i, fp = self._jig_selected()
+        if fp is None:
             return
-        fp = self.jig_parts[i]
-        dlg = wx.TextEntryDialog(self, "Extra room all round %s's pocket in the holding jig (mm, 0 = none):" % fp.ref,
-                                 "Extra room", "%g" % self.jig_room.get(fp.ref, 0.0))
+        cur = N.room_of(self.jig_room.get(fp.ref, 0.0)) or {"x_mm": 0.0, "y_mm": 0.0, "z_mm": 0.0}
+        dlg = wx.Dialog(self, title="More room for %s" % fp.ref)
+        sz = wx.BoxSizer(wx.VERTICAL)
+        sz.Add(wx.StaticText(dlg, label="Extra room in %s's pocket in the holding jig (mm, 0 = none). X and Y are the "
+                                        "part's own directions\n(they turn with the footprint); vertical makes the pocket "
+                                        "deeper, so the part no longer sits flush." % fp.ref), 0, wx.ALL, 10)
+        g = wx.FlexGridSizer(0, 2, 6, 8)
+        ctl = {}
+        for key, lab in (("x_mm", "Horizontal, along the part's X"), ("y_mm", "Horizontal, along the part's Y"),
+                         ("z_mm", "Vertical (deeper)")):
+            g.Add(wx.StaticText(dlg, label=lab), 0, wx.ALIGN_CENTER_VERTICAL)
+            ctl[key] = wx.TextCtrl(dlg, value="%g" % cur[key], size=(70, -1))
+            g.Add(ctl[key])
+        sz.Add(g, 0, wx.LEFT | wx.RIGHT, 10)
+        sz.Add(dlg.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.ALL | wx.ALIGN_RIGHT, 10)
+        dlg.SetSizerAndFit(sz)
         if dlg.ShowModal() == wx.ID_OK:
             try:
-                v = float(dlg.GetValue().replace(",", "."))
-                if not 0 <= v <= 10:
+                v = {k: float(c.GetValue().replace(",", ".") or 0) for k, c in ctl.items()}
+                if any(not 0 <= x <= 10 for x in v.values()):
                     raise ValueError
-                if v > 0:
-                    self.jig_room[fp.ref] = round(v, 2)
-                else:
+                if max(v.values()) <= 0:
                     self.jig_room.pop(fp.ref, None)
-                checked = self.jig_list.IsChecked(i)
-                self.jig_list.SetString(i, self._jig_label(fp))
-                self.jig_list.Check(i, checked)
+                elif v["z_mm"] == 0 and v["x_mm"] == v["y_mm"]:
+                    self.jig_room[fp.ref] = round(v["x_mm"], 2)             # a number: horizontal all round
+                else:
+                    self.jig_room[fp.ref] = {k: round(x, 2) for k, x in v.items() if x > 0}
+                self._jig_relabel(i, fp)
             except ValueError:
-                wx.MessageBox("Enter a room between 0 and 10 mm.", "PCB TestKit")
+                wx.MessageBox("Enter rooms between 0 and 10 mm.", "PCB TestKit")
+        dlg.Destroy()
+
+    def on_heat(self, _evt):
+        from ..pcbtestkit import needs as N
+        i, fp = self._jig_selected()
+        if fp is None:
+            return
+        hs = self._heat_state(fp)
+        presets = list(N.CATALOGUE["heat"]["presets"])
+        dlg = wx.Dialog(self, title="Hot part: %s" % fp.ref)
+        sz = wx.BoxSizer(wx.VERTICAL)
+        why = ("Found hot by the toolkit: %s." % "; ".join(hs["why"][:2])) if hs["why"] else \
+            "Not found hot by the toolkit."
+        sz.Add(wx.StaticText(dlg, label=why), 0, wx.ALL, 10)
+        hot = wx.CheckBox(dlg, label="%s gets hot while it is soldered (HOT)" % fp.ref)
+        hot.SetValue(hs["hot"])
+        sz.Add(hot, 0, wx.LEFT | wx.RIGHT, 10)
+        prow = wx.BoxSizer(wx.HORIZONTAL)
+        prow.Add(wx.StaticText(dlg, label="How hot:"), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
+        pre = wx.Choice(dlg, choices=["warm (100 C)", "hot (150 C)", "very hot (230 C)"])
+        pre.SetSelection(presets.index(hs["preset"]) if hs["preset"] in presets else 1)
+        prow.Add(pre, 0, wx.RIGHT, 12)
+        adv = wx.Button(dlg, label="Advanced...")
+        prow.Add(adv, 0)
+        sz.Add(prow, 0, wx.ALL, 10)
+        params = dict(hs["params"])
+
+        def on_adv(_e):
+            ad = wx.Dialog(dlg, title="Heat parameters: %s" % fp.ref, size=(640, 620),
+                           style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+            sw = wx.ScrolledWindow(ad)
+            sw.SetScrollRate(0, 10)
+            gs = wx.FlexGridSizer(0, 3, 4, 8)
+            boxes = {}
+            base = N.resolved("heat", {"preset": presets[max(0, pre.GetSelection())], "params": {}})
+            for key, spec in N.CATALOGUE["heat"]["params"].items():
+                gs.Add(wx.StaticText(sw, label=key), 0, wx.ALIGN_CENTER_VERTICAL)
+                tc = wx.TextCtrl(sw, value="" if key not in params else json.dumps(params[key]).strip('"'), size=(110, -1))
+                tc.SetHint(json.dumps(base[key]).strip('"'))           # the default, greyed
+                boxes[key] = tc
+                gs.Add(tc)
+                st = wx.StaticText(sw, label=spec["desc"])
+                st.Wrap(360)
+                gs.Add(st, 0, wx.ALIGN_CENTER_VERTICAL)
+            sw.SetSizer(gs)
+            outer = wx.BoxSizer(wx.VERTICAL)
+            outer.Add(wx.StaticText(ad, label="Leave a field empty for its default (shown greyed)."), 0, wx.ALL, 8)
+            outer.Add(sw, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+            outer.Add(ad.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.ALL | wx.ALIGN_RIGHT, 8)
+            ad.SetSizer(outer)
+            if ad.ShowModal() == wx.ID_OK:
+                new, errs = {}, []
+                for key, tc in boxes.items():
+                    v, err = N.parse_param("heat", key, tc.GetValue())
+                    if err:
+                        errs.append(err)
+                    elif v is not None:
+                        new[key] = v
+                if errs:
+                    wx.MessageBox("Not taken:\n" + "\n".join(errs), "PCB TestKit", wx.ICON_WARNING)
+                else:
+                    params.clear()
+                    params.update(new)
+                    hot.SetValue(True)
+            ad.Destroy()
+        adv.Bind(wx.EVT_BUTTON, on_adv)
+        sz.Add(dlg.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.ALL | wx.ALIGN_RIGHT, 10)
+        dlg.SetSizerAndFit(sz)
+        if dlg.ShowModal() == wx.ID_OK:
+            val = N.dialog_heat_value(hot.GetValue(), presets[max(0, pre.GetSelection())], params,
+                                      detected=bool(self.jig_hot.get(fp.ref)))
+            if val == "hot" and self.jig_hot.get(fp.ref) and not hs["how"] == "off":
+                val = None                                   # ticked as detected: nothing to store
+            self.jig_needs = N.set_heat(self.jig_needs, fp.ref, val)
+            self._jig_relabel(i, fp)
         dlg.Destroy()
 
     def on_ignore(self, _evt):
-        i = self.jig_list.GetSelection()
-        if i == wx.NOT_FOUND:
-            wx.MessageBox("Select a part in the list first.", "PCB TestKit")
+        i, fp = self._jig_selected()
+        if fp is None:
             return
-        fp = self.jig_parts[i]
         if fp.ref in self.jig_ignore:
             self.jig_ignore.remove(fp.ref)
         else:
@@ -542,11 +684,9 @@ class MainDialog(wx.Dialog):
         self.jig_list.Check(i, checked)
 
     def on_height(self, _evt):
-        i = self.jig_list.GetSelection()
-        if i == wx.NOT_FOUND:
-            wx.MessageBox("Select a part in the list first.", "PCB TestKit")
+        i, fp = self._jig_selected()
+        if fp is None:
             return
-        fp = self.jig_parts[i]
         cur = self.jig_heights.get(fp.ref, self.design.height_of(fp)[0])
         dlg = wx.TextEntryDialog(self, "Body height of %s above the PCB (mm, from the datasheet):" % fp.ref, "Part height",
                                  "%g" % float(cur))
@@ -693,11 +833,15 @@ class MainDialog(wx.Dialog):
                           self.weak_reason.GetValue())
         self.problems += apply_stack_edits(u, self._stack_after(), set(self.design.board.by_ref))
         jg = u.setdefault("jig", {})
-        jg["parts"] = [fp.ref for i, fp in enumerate(self.jig_parts) if self.jig_list.IsChecked(i)
-                       and fp.ref not in self.jig_ignore]
+        self._jig_sync()
+        jg["parts"] = [fp.ref for fp in self.jig_parts if self.jig_checked.get(fp.ref) and fp.ref not in self.jig_ignore]
         jg["ignore"] = list(self.jig_ignore)
         jg["ignore_models"] = [x.strip() for x in self.jig_ignore_models.GetValue().replace(";", ",").split(",") if x.strip()]
         jg["room"] = dict(self.jig_room)
+        if self.jig_needs:
+            jg["needs"] = self.jig_needs
+        else:
+            jg.pop("needs", None)
         try:
             jg["heat_insert_mm"] = max(0.0, min(5.0, float(self.jig_heat.GetValue().replace(",", "."))))
         except ValueError:

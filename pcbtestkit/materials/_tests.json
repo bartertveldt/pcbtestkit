@@ -1,0 +1,58 @@
+{
+  "records": [],
+  "tests": [
+    {
+      "name": "PLA is not heat resistant for a hot part",
+      "check": "heat_ok",
+      "material": "pla",
+      "temp_c": 150,
+      "expect": false
+    },
+    {
+      "name": "PA-CF takes a hot part",
+      "check": "heat_ok",
+      "material": "pa-cf",
+      "temp_c": 150,
+      "expect": true
+    },
+    {
+      "name": "PEI does not take a very hot part (230 + 20)",
+      "check": "heat_ok",
+      "material": "pei-1010",
+      "temp_c": 230,
+      "expect": false
+    },
+    {
+      "name": "TPU bonds well with PETG",
+      "check": "bond",
+      "a": "tpu-95a",
+      "b": "petg",
+      "expect": "good"
+    },
+    {
+      "name": "TPU bonds poorly with nylon",
+      "check": "bond",
+      "a": "tpu-95a",
+      "b": "pa12",
+      "expect": "poor"
+    },
+    {
+      "name": "ESD PETG is dissipative",
+      "check": "esd",
+      "material": "esd-petg",
+      "expect": true
+    },
+    {
+      "name": "PETG is not dissipative",
+      "check": "esd",
+      "material": "petg",
+      "expect": false
+    },
+    {
+      "name": "TPU 95A is flexible",
+      "check": "kind",
+      "material": "tpu-95a",
+      "expect": "flexible"
+    }
+  ]
+}

@@ -733,7 +733,8 @@ Checked against KiCad 10.0.8 and the 19 demo projects that ship with it (19,069 
 ## Development
 
 ```bash
-python3 -m unittest discover -s tests     # about 30 s, no dependencies
+python3 -m unittest discover -s tests     # about 12 minutes, no dependencies
+PCBTESTKIT_FAST=1 python3 -m unittest discover -s tests   # the fast set, about 1.5 minutes
 python3 tools/gen_docs.py                 # regenerate docs/reference + skill references after CLI/tool/config changes
 python3 tools/build_pcm.py                # KiCad Plugin Manager zip in dist/
 python3 install.py --version 10.0         # try it in your KiCad

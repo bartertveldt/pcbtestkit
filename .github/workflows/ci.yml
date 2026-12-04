@@ -35,6 +35,8 @@ jobs:
         run: python tools/gen_docs.py --check
       - name: Class systems validate
         run: python -m pcbtestkit classes validate
+      - name: Data files validate (materials, printers, part needs, prices, slides, interfaces)
+        run: python -m pcbtestkit data validate
       - name: KiCad package metadata is valid
         run: python tools/build_pcm.py --check
 

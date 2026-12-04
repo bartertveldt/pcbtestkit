@@ -58,12 +58,10 @@ def _overrides(args) -> Dict[str, Any]:
         if getattr(args, opt, None):
             overrides.setdefault("jig", {})[key] = [p.strip() for p in getattr(args, opt).split(",") if p.strip()]
     if getattr(args, "jig_room", None):
-        room = {}
-        for item in args.jig_room.split(","):
-            if "=" in item:
-                k, v = item.split("=", 1)
-                room[k.strip()] = float(v)
-        overrides.setdefault("jig", {})["room"] = room
+        from .cli_more import parse_room
+        overrides.setdefault("jig", {})["room"] = parse_room(args.jig_room)
+    from .cli_more import needs_overrides
+    needs_overrides(args, overrides)
     if getattr(args, "jig_heat_insert", None) is not None:
         overrides.setdefault("jig", {})["heat_insert_mm"] = float(args.jig_heat_insert)
     if getattr(args, "fab", None):
@@ -947,10 +945,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--jig-ignore", help="parts the jigs leave out completely (no pocket, no 3D model, no stand-in): comma "
                                         "separated refs, values or footprint names, wildcards allowed, e.g. ENC1,*Enclosure*")
     p.add_argument("--jig-ignore-models", help="3D model files the jigs leave out, comma separated, e.g. '*case*.step'")
-    p.add_argument("--jig-room", help="extra room all round in the holding jig for some parts, e.g. J1=1.5,C*=0.5 (mm)")
+    p.add_argument("--jig-room", help="extra room around parts in the holding jig, e.g. J1=1.5,C*=0.5 (mm, horizontal), "
+                                      "U3=xy0.4+z0.5 or U4=x0.5 (per direction, in the part's own frame)")
     p.add_argument("--jig-heat-insert", type=float, metavar="MM",
                    help="room for a heat-resistant insert under parts that get hot all over while soldered (default "
                         "1.0; 0 = none)")
+    from .cli_more import add_run_options
+    add_run_options(p)
     p.add_argument("--no-fixture", action="store_true")
     p.add_argument("--no-route", action="store_true", help="leave the fixture board unrouted (ratsnest only)")
     p.add_argument("--no-jig", action="store_true")
@@ -1125,6 +1126,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("-q", "--quiet", action="store_true")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_environment)
+
+    from .cli_more import register
+    register(sub)
 
     p = sub.add_parser("mcp", help="run the MCP stdio server")
     p.add_argument("--project", help="board or project to open at start (open_project can switch later)")

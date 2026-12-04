@@ -646,6 +646,122 @@ def _shape_src(pm: "P3.PartMesh") -> str:
         ("; " + pm.note if pm.note else "")
 
 
+def _room_text(xy: Optional[List[float]], z: float) -> str:
+    """"1.0 mm around, 1.0 mm deeper" for a room entry."""
+    bits = []
+    if xy and xy[1] > 0:
+        bits.append(("%.1f mm around" % xy[1]) if abs(xy[0] - xy[1]) < 1e-9 else ("%.1f-%.1f mm around" % (xy[0], xy[1])))
+    if z > 0:
+        bits.append("%.1f mm deeper" % z)
+    return ", ".join(bits) or "none"
+
+
+def _room_reach(rm: Dict[str, Any]) -> float:
+    """How far a room entry reaches sideways (mm)."""
+    return max(float(rm.get("x_mm", rm.get("mm", 0.0))), float(rm.get("y_mm", rm.get("mm", 0.0))))
+
+
+def part_axes(fp) -> Tuple[Tuple[float, float], Tuple[float, float]]:
+    """The part's own X and Y axes as unit vectors in the board (or turned-over view) coordinates."""
+    x0, y0 = fp.to_board(0.0, 0.0)
+    ax = fp.to_board(1.0, 0.0)
+    ay = fp.to_board(0.0, 1.0)
+    ux, uy = (ax[0] - x0, ax[1] - y0), (ay[0] - x0, ay[1] - y0)
+    nx_, ny_ = math.hypot(*ux) or 1.0, math.hypot(*uy) or 1.0
+    return (ux[0] / nx_, ux[1] / nx_), (uy[0] / ny_, uy[1] / ny_)
+
+
+def stretch_in_part_frame(env: Dict[int, Tuple[float, float]], fp, nx: int, ny: int, res: float, ex: float, ey: float
+                          ) -> Dict[int, Tuple[float, float]]:
+    """Grow an envelope by ``ex`` along the part's own X and ``ey`` along its own Y (room per direction): every cell
+    takes the values of the cells whose offset lies within that rectangle, turned with the footprint."""
+    if ex <= 0 and ey <= 0:
+        return env
+    ux, uy = part_axes(fp)
+    kx, ky = math.ceil(ex / res - 1e-9) * res + 1e-6, math.ceil(ey / res - 1e-9) * res + 1e-6
+    # a cell is a square: along a turned axis it reaches up to res * (|cos| + |sin|) / 2 further
+    sx = 0.5 * res * (abs(ux[0]) + abs(ux[1]) - 1.0)
+    sy = 0.5 * res * (abs(uy[0]) + abs(uy[1]) - 1.0)
+    k = int(math.ceil(max(ex, ey) / res)) + 1
+    offs = []
+    for dj in range(-k, k + 1):
+        for di in range(-k, k + 1):
+            dx, dy = di * res, dj * res
+            if abs(dx * ux[0] + dy * ux[1]) <= kx + sx and abs(dx * uy[0] + dy * uy[1]) <= ky + sy:
+                offs.append((di, dj))
+    out: Dict[int, Tuple[float, float]] = {}
+    for key, (lo, hi) in env.items():
+        j, i = divmod(key, nx)
+        for di, dj in offs:
+            ii, jj = i + di, j + dj
+            if 0 <= ii < nx and 0 <= jj < ny:
+                kk = jj * nx + ii
+                cur = out.get(kk)
+                out[kk] = (lo, hi) if cur is None else (min(lo, cur[0]), max(hi, cur[1]))
+    return out
+
+
+def _heat_geometry(fp, plan: Dict[str, Any], cells: List[Tuple[int, int]], need: Dict[int, float],
+                   owner: Dict[int, int], k_own: int, nx: int, ny: int, res: float, jx, jy, vents: set) -> float:
+    """Shape a hot part's pocket by its heat plan (methods other than an insert): the jig touches the part only on
+    ribs or points (``contact``), stands ``standoff_mm`` off it elsewhere, keeps ``keepout_mm`` clear of its hot pins
+    and opens vents through the floor. Returns the pocket's deepest cut."""
+    own = [(i, j) for i, j in cells if owner.get(j * nx + i) == k_own]
+    if not own:
+        return 0.0
+    contact, stand = plan["contact"], float(plan["standoff_mm"])
+    deepest = max(need[j * nx + i] for i, j in own)
+    floor_d = min(need[j * nx + i] for i, j in own)
+    ux, uy = part_axes(fp)
+    ci = sum(i for i, _j in own) / float(len(own))
+    cj = sum(j for _i, j in own) / float(len(own))
+    pct = max(5.0, min(100.0, float(plan.get("contact_area_pct", 30.0))))
+    # the short axis of the pocket carries the ribs
+    us = [((i - ci) * ux[0] + (j - cj) * ux[1], (i - ci) * uy[0] + (j - cj) * uy[1]) for i, j in own]
+    span_x = max(u[0] for u in us) - min(u[0] for u in us)
+    span_y = max(u[1] for u in us) - min(u[1] for u in us)
+    period = max(2, int(round(100.0 / pct)))
+    hx, hy = span_x / 2.0, span_y / 2.0
+    pr = max(1.0, math.sqrt(len(own) * pct / 100.0 / (4 * math.pi)))
+    corners = [(sx * hx * 0.6, sy * hy * 0.6) for sx in (-1, 1) for sy in (-1, 1)]
+    touch = set()
+    for (i, j), (u, v) in zip(own, us):
+        if contact == "full":
+            touch.add((i, j))
+        elif contact == "ribs":
+            along = u if span_x <= span_y else v
+            if int(math.floor(along + 0.5)) % period == 0:
+                touch.add((i, j))
+        elif contact == "points":
+            if any(math.hypot(u - a, v - b) <= pr for a, b in corners):
+                touch.add((i, j))
+    for i, j in own:
+        key = j * nx + i
+        if (i, j) not in touch and stand > 0:
+            need[key] += stand
+    # vents: through the floor where the jig stands off the part, away from the pocket's edge
+    if plan.get("vent") and contact != "full":
+        inner = [(i, j) for i, j in own if (i, j) not in touch and need[j * nx + i] >= floor_d + stand - 1e-9
+                 and all(owner.get((j + dj) * nx + i + di) == k_own for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+        step = max(1, int(round(100.0 / 30.0)))
+        for n_, (i, j) in enumerate(inner):
+            if n_ % step == 0:
+                vents.add(j * nx + i)
+    # keepout around the hot pins: no material within keepout_mm, down to the pocket's deepest
+    ko = float(plan.get("keepout_mm", 0.0))
+    hot = set(plan.get("hot_pins") or [])
+    if ko > 0 and hot:
+        for pd in fp.pads:
+            if not pd.is_tht or (pd.number or "") not in hot:
+                continue
+            r = max(pd.w, pd.h) / 2.0 + ko
+            for i, j in _disk_cells(jx(pd.x), jy(pd.y), r, nx, ny, res, False):
+                key = j * nx + i
+                if owner.get(key) == k_own and need[key] < deepest + ko:
+                    need[key] = deepest + ko
+    return max(need[j * nx + i] for i, j in own)
+
+
 def build_jig(design: Design, stl_path: Optional[str] = None, scad_path: Optional[str] = None,
               png_path: Optional[str] = None, stops: Optional[List[Dict[str, float]]] = None,
               grid_out: Optional[Dict[str, Any]] = None, mounted: Optional[set] = None,
@@ -693,7 +809,7 @@ def build_jig(design: Design, stl_path: Optional[str] = None, scad_path: Optiona
     for fp in present:
         sb = P3.silhouette_bbox(meshes[fp.ref], z_min=zcut) if fp.ref in meshes else None
         if sb:
-            g_ = (hold_clr + (room[fp.ref]["mm"] if fp.ref in room else 0.0) if fp.ref in sel else rel_clr) + 1.5
+            g_ = (hold_clr + (_room_reach(room[fp.ref]) if fp.ref in room else 0.0) if fp.ref in sel else rel_clr) + 1.5
             ext.merge(BBox(sb[0] - g_, sb[1] - g_, sb[2] + g_, sb[3] + g_))
     lim = BBox(bb.x0 - border - 40.0, bb.y0 - border - 40.0, bb.x1 + border + 40.0, bb.y1 + border + 40.0)
     if ext.x0 < lim.x0 or ext.y0 < lim.y0 or ext.x1 > lim.x1 or ext.y1 > lim.y1:
@@ -713,6 +829,7 @@ def build_jig(design: Design, stl_path: Optional[str] = None, scad_path: Optiona
         return y - oy
 
     # how deep the jig must be cut under every cell (mm below the support plane) and whose pocket it is
+    vents: set = set()                            # cells cut right through (vents beside very hot parts)
     need: Dict[int, float] = {}
     owner: Dict[int, int] = {}
     owners: List[Tuple[str, str]] = []
@@ -721,7 +838,7 @@ def build_jig(design: Design, stl_path: Optional[str] = None, scad_path: Optiona
     hold_bb = [meshes[r].bbox for r in sel if r in meshes and meshes[r].bbox]
 
     def near_hold(b_) -> bool:
-        m_ = rel_clr + hold_clr + 2 * res + 0.5 + max([r_["mm"] for r_ in room.values()] + [0.0])
+        m_ = rel_clr + hold_clr + 2 * res + 0.5 + max([_room_reach(r_) for r_ in room.values()] + [0.0])
         return any(b_[0] <= h_[3] + m_ and b_[3] >= h_[0] - m_ and b_[1] <= h_[4] + m_ and b_[4] >= h_[1] - m_
                    for h_ in hold_bb)
     for fp in present:
@@ -729,12 +846,17 @@ def build_jig(design: Design, stl_path: Optional[str] = None, scad_path: Optiona
         if pm is None:
             continue
         hold = fp.ref in sel
-        r_mm = room[fp.ref]["mm"] if hold and fp.ref in room else 0.0
-        grow, extra = (hold_clr + r_mm, offset + r_mm) if hold else (rel_clr, rel_extra)
+        rm = room.get(fp.ref) if hold else None
+        rx, ry, rz = (float(rm["x_mm"]), float(rm["y_mm"]), float(rm["z_mm"])) if rm else (0.0, 0.0, 0.0)
+        r_mm = max(rx, ry)
+        # room is horizontal (x, y in the part's own frame) and vertical (z) on its own (B9)
+        grow, extra = (hold_clr + min(rx, ry), offset + rz) if hold else (rel_clr, rel_extra)
         tris = [tr for tr in pm.tris if max(tr[2], tr[5], tr[8]) > zcut]
         if not tris:
             continue
         env = P3.envelope(tris, ox, oy, res, nx, ny, grow, exact=hold or bool(pm.bbox and near_hold(pm.bbox)))
+        if hold and abs(rx - ry) > 1e-9:
+            env = stretch_in_part_frame(env, fp, nx, ny, res, rx - min(rx, ry), ry - min(rx, ry))
         if hold and flat:
             top = max(hi for _lo, hi in env.values())
             env = {k: (lo, top) for k, (lo, _hi) in env.items()}
@@ -751,10 +873,14 @@ def build_jig(design: Design, stl_path: Optional[str] = None, scad_path: Optiona
                 owner[key] = k_own
             dmax = max(dmax, d)
             cells.append(divmod(key, nx)[::-1])
+        plan = (rm or {}).get("heat") if rm and rm.get("why") != "jig.room" else None
+        if plan and cells:
+            dmax = max(dmax, _heat_geometry(fp, plan, cells, need, owner, k_own, nx, ny, res, jx, jy, vents))
         if cells and (hold or hmax > -1e-6):
             pockets.append(_pocket_info(fp, cells, res, dmax, hmax, owners[k_own][1], _shape_src(pm)))
-            if r_mm:
-                pockets[-1].update({"room_mm": r_mm, "room_for": room[fp.ref]["why"], "hot": room[fp.ref]["hot"]})
+            if rm:
+                pockets[-1].update({"room_mm": r_mm, "room_xyz_mm": [rx, ry, rz], "room_for": rm["why"],
+                                    "hot": rm["hot"]})
     # the soldered leads of the other side's parts poke out of this face: at least jig.lead_relief_mm of room
     if lead > 0:
         for fp in present:
@@ -856,6 +982,9 @@ def build_jig(design: Design, stl_path: Optional[str] = None, scad_path: Optiona
         z = S - _qup(d)
         if z < H[j][i]:
             H[j][i] = z
+    for key in vents:
+        j, i = divmod(key, nx)
+        H[j][i] = -1
     if any(H[j][i] < 0 for j in range(ny) for i in range(nx)):
         for j in range(ny):
             H[j] = [max(0, v) for v in H[j]]
@@ -890,6 +1019,23 @@ def build_jig(design: Design, stl_path: Optional[str] = None, scad_path: Optiona
     if png_path:
         write_heightmap_png(png_path, H, nx, ny)
         result["preview_png"] = png_path
+    for r, v in room.items():
+        pl = v.get("heat")
+        if pl and pl.get("warning"):
+            result["notes"].append("Heat warning: " + pl["warning"] + ".")
+        for n_ in (pl or {}).get("notes") or []:
+            result["notes"].append("Heat: " + n_ + ".")
+    hz = [r for r, v in room.items() if v["why"] == "heat"]
+    if hz:
+        pl = room[hz[0]]["heat"]
+        result["notes"].append(
+            "Heat: %s get hot while soldered. Their pockets have %.1f mm of room around them and touch them on %s "
+            "(%.1f mm air gap elsewhere, no material within %.1f mm of their hot pins)%s; let them cool %d s before "
+            "lifting the board out (jig.needs heat)." % (
+                ", ".join(hz), pl["room_xy_mm"], {"ribs": "thin ribs", "points": "a few points", "none": "nothing",
+                                                   "full": "their whole face"}[pl["contact"]],
+                pl["standoff_mm"], pl["keepout_mm"],
+                (", in %s" % pl["material_name"]) if pl.get("material_name") else "", pl["cooldown_s"]))
     ins = [r for r, v in room.items() if v["why"] == "heat insert"]
     if ins:
         whys: List[str] = []
@@ -904,7 +1050,9 @@ def build_jig(design: Design, stl_path: Optional[str] = None, scad_path: Optiona
                 ", ".join(ins), " / ".join(whys[:3]), room[ins[0]]["mm"], room[ins[0]]["mm"]))
     own = [r for r, v in room.items() if v["why"] == "jig.room"]
     if own:
-        result["notes"].append("Extra room (jig.room): %s." % ", ".join("%s %.1f mm" % (r, room[r]["mm"]) for r in own))
+        result["notes"].append("Extra room (jig.room): %s." % ", ".join(
+            "%s %s" % (r, _room_text([min(room[r]["x_mm"], room[r]["y_mm"]), max(room[r]["x_mm"], room[r]["y_mm"])],
+                                     room[r]["z_mm"])) for r in own))
     if lead > 0 and any(p["type"] == "lead" for p in pockets):
         result["notes"].append("Trim the soldered leads of the %s-side parts to at most %.1f mm before this pass "
                                "(lead reliefs %.1f mm deep)." % (down, max(0.5, lead - 1.0), lead))
@@ -1233,6 +1381,13 @@ def build_jigs(design: Design, stl_path: Optional[str] = None, scad_path: Option
     jig["notes"] = jig["notes"] + pass_notes + sorted(set(log))
     if tiled:
         _tile_batch(design, jig, blay, later_files)
+    try:
+        from . import needs as N
+        jig["needs"] = [{k: r.get(k) for k in ("ref", "value", "need", "state", "preset", "source", "confidence",
+                                                 "reason")} for r in N.table(design)]
+    except Exception as e:  # noqa: BLE001 - the jigs never fail for a listing
+        jig["needs"] = []
+        jig["notes"].append("part needs could not be listed: %s" % e)
     if len(hand) > 1:
         jig["notes"].append("Parts on both sides: %s. Each side has its own jig set; the later set has pockets for "
                             "the parts already soldered." % " then ".join("%s side (pass %d)" % (p["side"], p["pass"])
@@ -1256,9 +1411,17 @@ def fit_check(v: Design, g: Dict[str, Dict[str, Any]], jig: Dict[str, Any], moun
     problems: List[str] = []
     if not nest:
         from .heat import room_for
-        room = {r: x["mm"] for r, x in room_for(v, selected).items()}
+        rfull = room_for(v, selected)
+        # the part touches its insert (or ribs) at room_z_mm; with contact "none" it stands off by standoff_mm too
+        room = {r: round(float(x["z_mm"]) + (float((x.get("heat") or {}).get("standoff_mm", 0.0))
+                                             if (x.get("heat") or {}).get("contact") == "none" and x["why"] != "jig.room"
+                                             else 0.0), 3) for r, x in rfull.items()}
+        room = {r: z for r, z in room.items() if z > 0}
+        side_room = {r: (min(float(x["x_mm"]), float(x["y_mm"])), max(float(x["x_mm"]), float(x["y_mm"])))
+                     for r, x in rfull.items()}
         h = F.check_holding(v, g["holding"], meshes, refs, hold, Q, room)
         out["room"] = room
+        out["room_xy"] = {r: list(x) for r, x in side_room.items() if x[1] > 0}
         out.update({"holding_collisions": h["collisions"], "touching": h["touching"], "loose": h["loose"]})
         if h["collisions"]:
             problems.append("parts reach into the holding jig: %s" % _mm_list(h["collisions"]))
@@ -1281,9 +1444,9 @@ def fit_check(v: Design, g: Dict[str, Dict[str, Any]], jig: Dict[str, Any], moun
         play, held = {}, {}
         for r in hold:
             if r in meshes:
-                rr = room.get(r, 0.0)
-                play[r], held[r] = F.side_play(v, g["holding"], meshes[r], Q, low + rr, high + rr, occ=occ,
-                                               far=far + 2 * rr)
+                rlo, rhi = side_room.get(r, (0.0, 0.0))
+                play[r], held[r] = F.side_play(v, g["holding"], meshes[r], Q, low + rlo, high + rhi, occ=occ,
+                                               far=far + 2 * rhi)
         free = sorted((r for r, b_ in held.items() if not all(b_.values())), key=C.natural_key)
         by_part = {r: {d_: "%s %.2f mm" % (b_[d_], play[r][d_]) for d_ in b_ if b_[d_] not in ("", "jig")}
                    for r, b_ in held.items()}
@@ -1318,10 +1481,11 @@ def fit_check(v: Design, g: Dict[str, Dict[str, Any]], jig: Dict[str, Any], moun
     else:
         bp = out.get("held_by_parts") or {}
         rm = out.get("room") or {}
-        vals = [x - rm.get(r, 0.0) for r, p_ in out.get("side_play", {}).items() for d_, x in p_.items()
+        rxy = out.get("room_xy") or {}
+        vals = [x - (rxy.get(r) or [0.0])[0] for r, p_ in out.get("side_play", {}).items() for d_, x in p_.items()
                 if d_ not in bp.get(r, {})]
         side = (" and are held on all four sides (%.2f to %.2f mm of play%s)" % (
-            min(vals), max(vals), ", inserts in place" if rm else "")) if vals else ""
+            min(vals), max(vals), ", inserts in place" if (rm or rxy) else "")) if vals else ""
         if bp:
             items = ["%s %s against %s (%s)" % (r, d_, w.split(" ")[0], w.split(" ", 1)[1])
                      for r in sorted(bp, key=C.natural_key) for d_, w in sorted(bp[r].items())]
@@ -1330,8 +1494,9 @@ def fit_check(v: Design, g: Dict[str, Dict[str, Any]], jig: Dict[str, Any], moun
         out["summary"] = ("Fit check (%d parts, their 3D shapes): nothing touches on the way in; all %d hand-soldered "
                           "parts touch their pockets%s as the board lands on the support (within %.2f mm)%s%s%s."
                           % (len(refs), len(hold), " (or their inserts)" if rm else "", F.TOUCH, side,
-                             ("; room for inserts: %s" % ", ".join("%s %.1f mm" % (r, x) for r, x in sorted(rm.items())))
-                             if rm else "",
+                             ("; room: %s" % ", ".join("%s %s" % (r, _room_text(rxy.get(r), rm.get(r, 0.0)))
+                                                       for r in sorted(set(rm) | set(rxy), key=C.natural_key)))
+                             if (rm or rxy) else "",
                              "; the holding jig closes over the placement jig without touching it" if pg else ""))
     if est:
         out["summary"] += " Estimated (box) shapes: %s." % ", ".join(est[:10])

@@ -1,0 +1,53 @@
+{
+  "id": "pa12",
+  "name": "PA12 (nylon)",
+  "family": "pa",
+  "kind": "rigid",
+  "shore": null,
+  "modulus_mpa": 1500,
+  "elongation_pct": 50,
+  "tensile_mpa": 45,
+  "hdt_c": 150,
+  "max_service_c": 110,
+  "density_g_cm3": 1.01,
+  "price_per_kg": 60,
+  "currency": "EUR",
+  "print": {
+    "nozzle_c": 260,
+    "bed_c": 90,
+    "enclosure": true,
+    "hardened_nozzle": false,
+    "max_flow_mm3_s": 8
+  },
+  "surface_resistivity_ohm": null,
+  "thermal_conductivity_w_mk": 0.24,
+  "chemical": {
+    "flux": "good",
+    "ipa": "good"
+  },
+  "bonds_with": {
+    "pla": "poor",
+    "pla-plus": "poor",
+    "petg": "poor",
+    "petg-cf": "poor",
+    "abs": "poor",
+    "asa": "poor",
+    "pc": "poor",
+    "pa-cf": "good",
+    "pc-abs": "poor",
+    "pei-1010": "poor",
+    "esd-petg": "poor",
+    "esd-abs": "poor",
+    "tpu-95a": "poor",
+    "tpu-90a": "poor",
+    "tpu-85a": "poor",
+    "tpe-70a": "poor",
+    "peba": "poor",
+    "flex-pla": "poor",
+    "esd-tpu": "poor"
+  },
+  "color": "#efece2",
+  "printed": true,
+  "source": "typical values from makers' datasheets (rough: check your own filament's)",
+  "verified": null
+}

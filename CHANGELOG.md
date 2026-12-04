@@ -2,7 +2,54 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org).
 
-## 1.2.1 (unreleased)
+## 1.3.0 (unreleased)
+
+1.3.0 is built against [docs/roadmap/v1.3.0.md](docs/roadmap/v1.3.0.md); the item ids (E, F, A, B) are that document's.
+It includes the 1.2.1 fixes below (1.2.1 was never released on its own).
+
+### Hot parts and room per direction (F5.13, B9)
+- **Extra room no longer makes a pocket deeper (B9).** `jig.room` as a number is now horizontal room all round; the
+  pocket stays as deep as before, so the part still sits flush. An object sets each direction:
+  `{"x_mm": 0.4, "y_mm": 0, "z_mm": 0.5}` or `{"xy_mm": 0.4, "z_mm": 0.5}`, with x and y in the part's own frame (they
+  turn with the footprint). **This changes the jig of a project that set `jig.room` to a number**, only by making the
+  pocket hold its part flush again; `{"xy_mm": n, "z_mm": n}` gives the 1.2.0 shape back. CLI:
+  `--jig-room J1=1.5,U3=xy0.4+z0.5`; the KiCad dialog's "More room..." has X, Y and vertical fields.
+- **Mark hot parts anywhere (F5.13).** HOT is the `heat` part need, set in the KiCad dialog ("Hot part...": a tick box,
+  warm / hot / very hot, and an Advanced editor with every heat parameter, defaults shown greyed; "Show the hot parts
+  only"), the CLI (`pcbtestkit jig needs BOARD --set J1 heat=hot`, `--hot J1,J2`, `--not-hot J3`, also on `run`) and
+  MCP (`set_jig_needs`). All three write the same `jig.needs` entry. Parts the toolkit finds hot are applied as before
+  and shown as "HOT (auto)"; unticking one stores `heat: off` and removes its room.
+- **Every heat parameter**: temperature, process and solder, time, room per direction, how the jig touches the part
+  (`full`, `ribs`, `points`, `none`) and the air gap elsewhere, a keep-out around the hot pins, method (`material`,
+  `insert`, `gap`, `sink`) and material, insert type, thickness and retention, wall thickness, strength, vents, the
+  cool-down and the expected life. The method is worked out from the printer and the materials on hand: a jig printed
+  in a material hot enough (or a heat zone in one, when multi-material jigs are allowed) gets ribs and an air gap;
+  otherwise the pocket gets room for an insert as in 1.2.0. A very hot part on a PLA-only printer gets a warning and
+  the insert.
+- The guide and the report get a **card per hot part** (why it is hot, the settings, the material or insert, the
+  cool-down) and a table of every part need: used, suggested or switched off, with the reason.
+- `jig.hot_parts` and `jig.heat_insert_mm` keep working: they are the heat need's 1.2.0 form.
+
+### Part needs, materials and printers (E5, first part)
+- **Part needs** (`pcbtestkit/needs/`): sixteen needs a part can ask of the jig (`flex`, `heat`, `sturdy`, `esd`,
+  `cushion`, `retain`, `support_leads`, `keepout`, `polarity_key`, `standoff`, `see_through`, `label`, `insert`,
+  `chemical`, `vent`, `custom`), each with presets and every parameter, written in `jig.needs` by reference, value or
+  footprint name with wildcards. The toolkit **suggests** them from rules that are data (`needs/rules.json`, with test
+  vectors) and a package tolerance table (`needs/tolerances.json`); `jig.needs_auto: suggest` (default) shows them in
+  the report, the guide, `get_open_decisions` and `pcbtestkit jig needs` without changing any jig until accepted.
+  `get_schema('jig_needs')` returns every need, preset and parameter.
+- **Materials** (`pcbtestkit/materials/*.json`): 28 materials (PLA to PEI, ESD-safe grades, TPU 95A to TPE 70A, PEBA,
+  cast silicone and sheets) with their heat, stiffness, density, price and bonding. **Printer profiles**
+  (`pcbtestkit/printers/*.json`): generic single, enclosed, IDEX, tool changer and MMU, with what is on hand. Both are
+  data with validators and test vectors (`pcbtestkit materials|printers validate`, `pcbtestkit data validate`; CI runs
+  it). Values are rough typical datasheet values and say so.
+- New MCP tools `get_jig_needs`, `set_jig_needs`, `list_materials`, `set_printer`; new CLI `jig needs`, `materials`,
+  `printers`, `data validate`, `run --printer`.
+
+### Maintenance (B1, B2)
+- The test suite takes about 12 minutes, not 30 s as documented. `PCBTESTKIT_FAST=1` leaves out the 17 slow tests
+  (about 1.5 minutes for the rest); CI still runs everything.
+- The release job tests on Python 3.13, a version CI tests on every push (1.1.1 and 1.1.2 failed on 3.12 only).
 
 ### Fixes
 - **The Python package now ships its test facilities.** The 1.2.0 wheel and source package (`pip install`) left out

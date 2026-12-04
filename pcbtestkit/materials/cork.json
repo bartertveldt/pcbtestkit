@@ -1,0 +1,27 @@
+{
+  "id": "cork",
+  "name": "Cork sheet",
+  "family": "cork",
+  "kind": "sheet",
+  "shore": null,
+  "modulus_mpa": 10,
+  "elongation_pct": 10,
+  "tensile_mpa": 1,
+  "hdt_c": null,
+  "max_service_c": 120,
+  "density_g_cm3": 0.25,
+  "price_per_kg": 30,
+  "currency": "EUR",
+  "print": null,
+  "surface_resistivity_ohm": null,
+  "thermal_conductivity_w_mk": 0.04,
+  "chemical": {
+    "flux": "good",
+    "ipa": "good"
+  },
+  "bonds_with": {},
+  "color": "#b98a56",
+  "printed": false,
+  "source": "typical values (rough)",
+  "verified": null
+}

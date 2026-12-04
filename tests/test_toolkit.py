@@ -31,6 +31,12 @@ from pcbtestkit.project import Design  # noqa: E402
 from pcbtestkit.testplan import build_testplan, design_divider  # noqa: E402
 
 
+# PCBTESTKIT_FAST=1 leaves out the slow tests (environment builds, station runs, whole pipelines: about ten minutes);
+# CI runs them all.
+FAST = os.environ.get("PCBTESTKIT_FAST", "") not in ("", "0")
+slow = unittest.skipIf(FAST, "slow test: left out with PCBTESTKIT_FAST=1")
+
+
 class Base(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -65,6 +71,7 @@ class TestPages(Base):
         self.assertIn("script-src 'none'", K.head("t"))
         self.assertNotRegex(page, r"(src|href)=['\"]https?://")       # nothing from the network
 
+    @slow
     def test_board_pages_escape_everything(self):
         work = os.path.join(self.tmp, "evil")
         shutil.copytree(self.proj, work)
@@ -622,8 +629,9 @@ class TestJigFit(Base):
         self.assertEqual(sorted(f["side_play"]), sorted(j["parts_to_place"]))
         for ref, p in f["side_play"].items():
             for way, v in p.items():                          # less any room asked for an insert
-                self.assertGreaterEqual(v - f["room"].get(ref, 0.0), 0.15, (ref, way))
-                self.assertLess(v - f["room"].get(ref, 0.0), f["side_play_limit_mm"], (ref, way))
+                lo, hi = f["room_xy"].get(ref, (0.0, 0.0))
+                self.assertGreaterEqual(v - lo, 0.15, (ref, way))
+                self.assertLess(v - hi, f["side_play_limit_mm"], (ref, way))
         self.assertEqual(f["not_held_sideways"], [])
         self.assertIn("Fit check", j["notes"][-1] if "Fit check" in j["notes"][-1] else " ".join(j["notes"]))
 
@@ -698,11 +706,13 @@ class TestJigFit(Base):
         j = build_jigs(self.design(jig={"room": {"C1": 0.5}}), grids={})
         f = j["fit"]
         self.assertTrue(f["ok"], f["summary"])
-        self.assertEqual(f["room"], {"U1": 1.0, "C1": 0.5})
+        self.assertEqual(f["room"], {"U1": 1.0})                  # vertical room: the insert under U1
+        self.assertEqual(f["room_xy"], {"U1": [1.0, 1.0], "C1": [0.5, 0.5]})
         self.assertIn("U1", f["touching"])                       # through its 1 mm insert
+        self.assertIn("C1", f["touching"])                       # room of your own is horizontal (B9)
         p = {q["ref"]: q for q in j["pockets"] if q["type"] == "hold"}
         self.assertAlmostEqual(p["U1"]["depth_mm"] - p["U1"]["part_height_mm"], 1.0, places=2)
-        self.assertAlmostEqual(p["C1"]["depth_mm"] - p["C1"]["part_height_mm"], 0.5, places=2)
+        self.assertAlmostEqual(p["C1"]["depth_mm"] - p["C1"]["part_height_mm"], 0.0, places=2)
         self.assertEqual((p["U1"]["room_for"], p["C1"]["room_for"]), ("heat insert", "jig.room"))
         self.assertTrue(all(v >= 1.15 for v in f["side_play"]["U1"].values()))     # room sideways too
         self.assertTrue(any(n.startswith("Heat: U1 get hot") for n in j["notes"]))
@@ -1175,6 +1185,7 @@ class TestPackagingAndAgents(Base):
 
 
 class TestPipelineAndRunner(Base):
+    @slow
     def test_pipeline_and_runner(self):
         out = os.path.join(self.tmp, "out")
         res = run_pipeline(self.design(), out_dir=out, include_kicad=False, outputs={"visuals": False})
@@ -1211,6 +1222,7 @@ class TestWithoutAI(Base):
             else:
                 os.environ["SOURCE_DATE_EPOCH"] = old
 
+    @slow
     def test_outputs_are_identical_run_after_run(self):
         def read_all(d):
             out = {}
@@ -1228,6 +1240,7 @@ class TestWithoutAI(Base):
             self.assertIn(k, fa)
         self.assertEqual([k for k in fa if fa[k] != fb[k]], [])
 
+    @slow
     def test_fixture_modes(self):
         own = self._run(os.path.join(self.tmp, "own"), fixture={"mode": "own"})
         self.assertNotIn("fixture", own["paths"])
@@ -1494,6 +1507,7 @@ class TestStackedAndTwoSided(unittest.TestCase):
         self.assertIn("TEST-STACK-ESTIMATE", {f.id for f in testability_findings(d3, p3)})
         self.assertTrue(math.isclose(p3["stack"][0]["height_mm"], d3.height_of(d3.board.by_ref["J6"])[0] + 4.6, abs_tol=0.01))
 
+    @slow
     def test_two_plate_fixture(self):
         d = self.design(stack=[self.DISPLAY], testplan={"probe_side": "both"})
         plan = build_testplan(d)
@@ -1711,6 +1725,7 @@ class TestFixtureRouting(Base):
                     self.assertGreaterEqual(seg_seg_dist((t.x1, t.y1, t.x2, t.y2), (u.x1, u.y1, u.x2, u.y2)) - (t.width + u.width) / 2,
                                             clearance - 1e-6)
 
+    @slow
     def test_cli_no_route(self):
         out = os.path.join(self.tmp, "noroute")
         r = subprocess.run([sys.executable, "-m", "pcbtestkit", "run", self.pcb, "--out", out, "-q", "--no-visuals",
@@ -1872,6 +1887,7 @@ class TestBatchAndProgramming(unittest.TestCase):
         self.assertEqual(fit_on_bed(6, 0, [(70, 55)], (220, 220)), (6, 2, 3))       # 140 x 165 mm: squarer than 3 x 2
         self.assertEqual(fit_on_bed(6, 0, [(70, 55)], (150, 120))[0], 4)
 
+    @slow
     def test_batch_jigs(self):
         from pcbtestkit.jig import build_jigs, stack_collisions
         out = os.path.join(self.tmp, "jigs")
@@ -2153,6 +2169,7 @@ class TestFacilities(Base):
         holes = sorted((round(fp.x - ox, 2), round(fp.y - oy, 2)) for fp in b.footprints if fp.ref.startswith("H"))
         self.assertEqual(holes, [(5.0, 5.0), (5.0, 115.0), (155.0, 5.0), (155.0, 115.0)])
 
+    @slow
     def test_runner_drives_the_facility(self):
         """The runner hands measuring, power and bus checks to the facility's driver (here: SCPI over TCP)."""
         import socket
@@ -2271,6 +2288,7 @@ class TestBatchFlowAndVideoJob(unittest.TestCase):
         plain = build_testplan(self.design(program={"headers": []}), [])          # nothing to program: no phase for it
         self.assertNotIn("program", [st["phase"] for st in plain["sequence"]])
 
+    @slow
     def test_runner_programs_the_batch_at_the_same_time(self):
         out = os.path.join(self.tmp, "flow")
         prog = os.path.join(self.tmp, "programmer.py")
@@ -2663,6 +2681,7 @@ class TestNest(Base):
         _d, _p, low = self.plan_and_nest(testplan={"probe_clearance_mm": 4.0})
         self.assertTrue(any("probe clearance" in w for w in low["warnings"]))
 
+    @slow
     def test_guide_scenes_and_animation(self):
         from pcbtestkit import animate as A
         from pcbtestkit.nest import clamp_shapes, scene_text
@@ -2845,6 +2864,7 @@ class TestStation(unittest.TestCase):
         for line, want in (("CAN2_H", "2"), ("I2C3_SDA", "3"), ("RS485_2_A", "2"), ("CAN_H", "1"), ("", "1")):
             self.assertEqual(m._instance(line), want, line)
 
+    @slow
     def test_plan_and_run_the_station(self):
         from pcbtestkit.runner.hw import facility_inputs
         from pcbtestkit.station import plan_station, run_station
@@ -2896,6 +2916,7 @@ class TestStation(unittest.TestCase):
                             "--non-interactive", "--serial", "S1"], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
+    @slow
     def test_cli_station_and_from_pcb(self):
         out = os.path.join(self.tmp, "fac.json")
         r = subprocess.run([sys.executable, "-m", "pcbtestkit", "facilities", "from-pcb", self.station, "--out", out],
@@ -3082,6 +3103,7 @@ class TestEnvironmentBuild(unittest.TestCase):
     def tearDownClass(cls):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
+    @slow
     def test_plan_build_resume_and_keep(self):
         from pcbtestkit.environment import build_environment, load_spec
         out = os.path.join(self.tmp, "env")
@@ -3151,6 +3173,7 @@ class TestEnvironmentBuild(unittest.TestCase):
         self.assertTrue(env3["stations"][0]["fixed"])
         self.assertEqual(env3["stations"][0]["resources"], data["stations"][0]["resources"])
 
+    @slow
     def test_cli(self):
         spec = os.path.join(self.tmp, "spec.json")
         r = subprocess.run([sys.executable, "-m", "pcbtestkit", "environment", "init", "--out", spec], capture_output=True,
@@ -3255,6 +3278,7 @@ class TestEnvironmentReuse(unittest.TestCase):
         with open(st_pcb, "w", encoding="utf-8") as fh:
             fh.write(txt)
 
+    @slow
     def test_outputs_and_cli(self):
         out = os.path.join(self.tmp, "run_out")
         home = {"PCBTESTKIT_HOME": os.environ["PCBTESTKIT_HOME"]}
@@ -3628,6 +3652,7 @@ class TestEnvironmentGrow(unittest.TestCase):
     def tearDownClass(cls):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
+    @slow
     def test_add_and_upgrade(self):
         from pcbtestkit import environment as E
         from pcbtestkit import upgrades as U
@@ -3699,6 +3724,7 @@ class TestEnvironmentGrow(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr[-1500:])
         self.assertIn("upgrade options", r.stdout)
 
+    @slow
     def test_agent_tools(self):
         out = os.path.join(self.tmp, "env_tools")
         from pcbtestkit import environment as E
