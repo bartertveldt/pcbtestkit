@@ -1183,6 +1183,40 @@ def t_set_jig_needs(ws: Workspace, updates: Optional[List[Dict[str, Any]]] = Non
         len(ups), "" if len(ups) == 1 else "s"))
 
 
+@tool("set_assembly_options", "The assembly phases: smd (auto = soldered in house, fab = the fab assembles them, none), "
+      "placement (hand or machine), and the reflow (process, paste, stencil_mm, peak_c, flux).",
+      {"properties": dict({"smd": {"type": "string", "enum": ["auto", "fab", "none"]},
+                           "placement": {"type": "string", "enum": ["hand", "machine"]},
+                           "process": {"type": "string", "enum": ["auto", "oven", "hot_plate", "hot_air", "vapour_phase"]},
+                           "paste": {"type": "string", "enum": ["sac305", "sn63pb37", "snbi"]},
+                           "stencil_mm": {"type": ["number", "string"]}, "peak_c": {"type": ["number", "string"]},
+                           "flux": {"type": "string", "enum": ["no_clean", "water_soluble", "rosin"]}}, **WRITE_COMMON)},
+      read_only=False, writes=True)
+def t_set_assembly_options(ws: Workspace, smd: Optional[str] = None, placement: Optional[str] = None,
+                           process: Optional[str] = None, paste: Optional[str] = None, stencil_mm: Any = None,
+                           peak_c: Any = None, flux: Optional[str] = None, rationale: str = "", dry_run: bool = False,
+                           confirm: bool = False):
+    top = {k: v for k, v in (("smd", smd), ("placement", placement)) if v is not None}
+    rf: Dict[str, Any] = {k: v for k, v in (("process", process), ("paste", paste), ("flux", flux)) if v is not None}
+    if stencil_mm is not None:
+        rf["stencil_mm"] = "auto" if str(stencil_mm) == "auto" else _num(stencil_mm, "stencil_mm", 0.05, 0.3)
+    if peak_c is not None:
+        rf["peak_c"] = "auto" if str(peak_c) == "auto" else _num(peak_c, "peak_c", 140, 270)
+    if not top and not rf:
+        raise ToolError("NOTHING_TO_DO", "no options given")
+
+    def mutate(cfg):
+        a = cfg.setdefault("assembly", {})
+        a.update(top)
+        if rf:
+            a["reflow"] = dict(a.get("reflow") or {}, **rf)
+        w = []
+        if rf.get("paste") == "snbi":
+            w.append("SnBi joints are more brittle: fine for most boards, not for parts that see shock or heat")
+        return w
+    return ws.apply(mutate, rationale, dry_run, confirm, what="set assembly options")
+
+
 @tool("get_costs", "What this board's kit costs (jigs, fixture, pins, nest, tester) as ranges, and per tested board at a "
       "volume; or a whole test environment with path. Rough list prices (your own: pcbtestkit.json costs).",
       {"properties": {"volume": {"type": "integer", "minimum": 1}, "path": {"type": "string",

@@ -140,7 +140,8 @@ def _nest_bom_price(T: Dict[str, Any], part: str) -> Tuple[Optional[str], Range]
 
 
 def board_kit(design, plan: Optional[Dict[str, Any]], fixture: Optional[Dict[str, Any]], jig: Optional[Dict[str, Any]],
-              on_environment: bool = False) -> Dict[str, Any]:
+              on_environment: bool = False, nests: Optional[Dict[str, Any]] = None,
+              smd: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
     """Every item of one board's test and assembly kit, its one-off total and the cost per tested board."""
     from . import material as M
     from . import printer as PR
@@ -172,6 +173,14 @@ def board_kit(design, plan: Optional[Dict[str, Any]], fixture: Optional[Dict[str
         if inserts:
             items.append(_item("Heat-resistant inserts (%s)" % ", ".join(inserts), "bought", len(inserts),
                                item_price(T, "heat_insert"), "silicone, PTFE or FR-4 sheet cut to the pocket"))
+    for key, ej in sorted(((nests or {}).get("extra") or {}).items()):
+        v = (ej.get("mesh") or {}).get("volume_mm3")
+        if v:
+            items.append(printed(T, "Paste-print nest, %s side" % key.split("_", 1)[-1], float(v), mat))
+    for ph in smd or []:
+        if ph.get("by") == "house":
+            items.append(_item("Stencil, %s side (%.2f mm)" % (ph["side"], ph["stencil"]["thickness_mm"]), "smd", 1,
+                               item_price(T, "stencil", (5.0, 15.0, 40.0)), "laser-cut, from the fab with the boards"))
     sites = 1
     if fixture:
         sites = max(1, len(fixture.get("sites") or []) or int((fixture.get("batch") or {}).get("count", 1)))
@@ -300,7 +309,7 @@ def card_html(kit: Dict[str, Any], esc) -> str:
     else:
         head += ("<div class='card'><span class='muted'>Per tested board</span><b>%s</b><span class='muted'>at 100 boards "
                  "(set production.volume)</span></div>" % esc(money(per["examples"]["100"], cur)))
-    for k in ("printed", "fixture", "tester", "labour", "bought"):
+    for k in ("printed", "smd", "fixture", "tester", "labour", "bought"):
         if k in g:
             head += "<div class='card'><span class='muted'>%s</span><b>%s</b></div>" % (esc(k.capitalize()),
                                                                                        esc(money(g[k], cur)))

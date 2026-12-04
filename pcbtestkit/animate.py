@@ -725,11 +725,111 @@ class Stage:
             s.add(self.png("orbit", i), self.cam(-5 + 60 * smooth(t), zoom=0.95, tilt=ISO - 6 * math.sin(math.pi * t)), scene=self.b.path)
         return s
 
+    # -- the assembly phases this board needs (E9) ----------------------------------------------
+    def _aplan(self) -> Dict[str, Any]:
+        return getattr(self.design, "assembly_plan", None) or {"smd": True, "hand": True, "phases": []}
+
+    def smd_house(self) -> bool:
+        """The SMD parts are soldered here (not by the fab, not left out): the paste, place and reflow shots."""
+        return bool(self._aplan().get("smd", True))
+
     def machine_parts(self) -> List[Any]:
         jp = set(self.jig_parts) | set(self.later)
-        fps = [fp for fp in self.b.footprints if fp.ref and fp.side == "top" and fp.ref not in jp and self._models(fp)]
+        smd_ok = self.smd_house()
+        fps = [fp for fp in self.b.footprints if fp.ref and fp.side == "top" and fp.ref not in jp and self._models(fp)
+               and (smd_ok or not fp.is_smd)]
         fps.sort(key=lambda fp: (round((fp.y - self.bb.y0) / max(8.0, self.bb.h / 6)), fp.x))
         return fps
+
+    def _smd_top(self) -> List[Any]:
+        return [fp for fp in self.b.footprints if fp.ref and fp.side == "top" and fp.is_smd and fp.pads]
+
+    def _paste_shapes(self, bright: bool = False) -> List[Tuple[list, list, tuple]]:
+        """Paste deposits (or, after the reflow, bright joints) on every SMD pad of the top side, in model
+        coordinates of a footprint at the board centre (y up, z 0 = the board's top face)."""
+        out_v: List[Tuple[float, float, float]] = []
+        out_f: List[Tuple[int, ...]] = []
+        hgt = 0.12 if not bright else 0.09
+        for fp in self._smd_top():
+            for pd in fp.pads:
+                if pd.is_tht or not any(l.endswith("Paste") for l in pd.layers):
+                    continue
+                w, h = pd.w * 0.45, pd.h * 0.45
+                cx, cy = pd.x - self.bb.cx, -(pd.y - self.bb.cy)
+                b = len(out_v)
+                v, f = _box(cx - w, cy - h, 0.0, cx + w, cy + h, hgt)
+                out_v += v
+                out_f += [tuple(i + b for i in face) for face in f]
+        col = (0.86, 0.87, 0.9) if bright else (0.55, 0.56, 0.58)
+        return [(out_v, out_f, col)] if out_f else []
+
+    def _smd_models(self) -> Dict[str, str]:
+        """The paste, the joints, the stencil and the squeegee as scene models (written once)."""
+        if getattr(self, "_smd_m", None) is not None:
+            return self._smd_m
+        from .visuals import scene_model
+        sd = self.rd.scene_dir
+        w, h = self.bb.w / 2 + 6.0, self.bb.h / 2 + 6.0
+        sv, sf = _box(-w, -h, 0.0, w, h, 0.12)
+        qv, qf = _box(-1.5, -h, 0.0, 1.5, h, 9.0)
+        self._smd_m = {"paste": scene_model(sd, "anim_paste", self._paste_shapes(False)) if self._paste_shapes() else "",
+                       "joints": scene_model(sd, "anim_joints_bright", self._paste_shapes(True)) if self._paste_shapes() else "",
+                       "stencil": scene_model(sd, "anim_stencil", [(sv, sf, (0.78, 0.8, 0.84, 0.35))]),
+                       "squeegee": scene_model(sd, "anim_squeegee", [(qv, qf, (0.2, 0.3, 0.75))])}
+        return self._smd_m
+
+    def shot_paste(self) -> Optional[Shot]:
+        """The paste printed through the stencil: the stencil comes down on the bare board, the squeegee sweeps
+        across, the stencil lifts and leaves a deposit on every pad (E9)."""
+        if not self.smd_house() or not self._smd_top():
+            return None
+        m = self._smd_models()
+        if not m["paste"]:
+            return None
+        hide = {fp.ref: (0.0, True) for fp in self.b.footprints if fp.ref}
+        tpl = Template(self.dut_text, list(hide))
+        s = Shot("paste", self.fps, hold=0.6)
+        s.meta = {"pads": sum(1 for fp in self._smd_top() for pd in fp.pads if not pd.is_tht)}
+        n = self.n(3.2)
+        cx, cy = self.bb.cx, self.bb.cy
+        w = self.bb.w / 2 + 4.0
+        for i in range(n):
+            t = i / float(n - 1)
+            down = 1.0 - smooth(phase(t, 0.0, 0.25))                 # the stencil comes down
+            up = smooth(phase(t, 0.75, 1.0))                          # and lifts again
+            lift = 20.0 * (down + up)
+            items = [model_footprint("STENCIL", cx, cy, m["stencil"], offset=(0.0, 0.0, lift))]
+            if 0.25 <= t <= 0.75:
+                k = smooth(phase(t, 0.25, 0.75))
+                items.append(model_footprint("SQUEEGEE", cx - w + 2 * w * k, cy, m["squeegee"], offset=(0.0, 0.0, 0.12)))
+            if t > 0.75:
+                items.append(model_footprint("PASTE", cx, cy, m["paste"]))
+            s.add(self.png("paste", i), self.cam(25 + 10 * smooth(t), zoom=0.9),
+                  make=lambda prefix, it=items: (tpl.text(hide, it), {}))
+        return s
+
+    def shot_reflow(self) -> Optional[Shot]:
+        """The reflow: the placed parts settle as the paste melts and the joints turn bright (E9)."""
+        if not self.smd_house() or not self._smd_top():
+            return None
+        m = self._smd_models()
+        if not m["paste"]:
+            return None
+        smd = [fp.ref for fp in self._smd_top()]
+        hidden = {r: (0.0, True) for r in list(self.jig_parts) + list(self.later)}
+        tpl = Template(self.dut_text, smd + list(hidden))
+        s = Shot("reflow", self.fps, hold=0.8)
+        s.meta = {"parts": smd}
+        n = self.n(3.0)
+        for i in range(n):
+            t = i / float(n - 1)
+            molten = t > 0.5
+            settle = 0.0 if molten else 0.12 * (1.0 - smooth(phase(t, 0.3, 0.5)))
+            edits = dict(hidden, **{r: (settle, False) for r in smd})
+            items = [model_footprint("JOINTS", self.bb.cx, self.bb.cy, m["joints"] if molten else m["paste"])]
+            s.add(self.png("reflow", i), self.cam(40 - 25 * smooth(t), zoom=0.95 + 0.35 * smooth(t)),
+                  make=lambda prefix, e=edits, it=items: (tpl.text(e, it), {}))
+        return s
 
     def shot_place(self) -> Optional[Shot]:
         parts = self.machine_parts()
@@ -1490,10 +1590,10 @@ class Stage:
         return s
 
 
-ANIM_REV = 3               # bumped when the shots change: frames kept from an older run are rendered again
-SHOTS = ("orbit", "place", "print", "load", "slide", "lift", "pogo", "press", "test")      # single-jig workflow
-SHOTS_TWO_JIG = ("orbit", "place", "print2", "place2", "cover", "flip", "unload", "solder", "lift2", "pogo", "press",
-                 "test")
+ANIM_REV = 4               # bumped when the shots change: frames kept from an older run are rendered again
+SHOTS = ("orbit", "paste", "place", "reflow", "print", "load", "slide", "lift", "pogo", "press", "test")      # single jig
+SHOTS_TWO_JIG = ("orbit", "paste", "place", "reflow", "print2", "place2", "cover", "flip", "unload", "solder", "lift2",
+                 "pogo", "press", "test")
 JIG_SHOTS = ("print", "load", "slide", "lift")                    # a later jig set (named <shot>_<side>)
 JIG_SHOTS_TWO_JIG = ("print2", "place2", "cover", "flip", "unload", "solder", "lift2")
 

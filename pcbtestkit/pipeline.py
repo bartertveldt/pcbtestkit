@@ -169,8 +169,25 @@ def run_pipeline(design: Design, out_dir: Optional[str] = None, outputs: Optiona
         paths["fixture_meta"] = os.path.join(out_dir, "%s-fixture.json" % name)
         _write_json(paths["fixture_meta"], meta)
 
+    # the assembly phases this board needs (E9): SMD per side soldered in house, hand per side; nothing else
+    from .assembly import export_positions, phase_plan, smd_phase
+    aplan = phase_plan(design)
+    design.assembly_plan = aplan
+    design.smd_info = [smd_phase(design, ph, aplan) for ph in aplan["phases"] if ph["kind"] == "smd"]
+    if aplan["smd"]:
+        paths.update(export_positions(design, out_dir, name))
     jig = None
-    if want.get("jig", True):
+    nests = None
+    if want.get("jig", True) and not aplan["hand"] and any(ph.get("nest") for ph in aplan["phases"]):
+        step("Generating the paste-print nest", 0.65)
+        nests = build_jigs(design, file_for=lambda tag, ext: os.path.join(out_dir, "%s-%s.%s" % (name, tag, ext)),
+                           hand_jigs=False)
+        for key, ej in sorted((nests.get("extra") or {}).items()):
+            for k, pk in (("stl", "stl"), ("preview_png", "preview")):
+                if ej.get(k):
+                    paths["nest_%s_%s" % (key.split("_", 1)[1], pk)] = ej[k]
+    design.nests = nests
+    if want.get("jig", True) and aplan["hand"]:
         step("Generating solder jig", 0.65)
         paths["jig_stl"] = os.path.join(out_dir, "%s-jig.stl" % name)
         paths["jig_scad"] = os.path.join(out_dir, "%s-jig.scad" % name)
@@ -219,7 +236,10 @@ def run_pipeline(design: Design, out_dir: Optional[str] = None, outputs: Optiona
 
     # how long a batch takes to assemble, program and test (pcbtestkit.timing); kept in the test plan
     from .timing import production_timing
-    plan["timing"] = production_timing(design, plan, jig)
+    plan["timing"] = production_timing(design, plan, jig, smd=[x for x in design.smd_info if x["by"] == "house"])
+    plan["assembly"] = {"phases": [dict({k: ph[k] for k in ("kind", "side", "pass", "by") if k in ph},
+                                        parts=len(ph["parts"])) for ph in aplan["phases"]],
+                        "smd": aplan["smd"], "hand": aplan["hand"], "smd_by": aplan["smd_by"]}
     if "testplan" in paths:
         _write_json(paths["testplan"], plan)
     # what it costs (E6): the kit, per tested board, the purchase list
@@ -227,7 +247,8 @@ def run_pipeline(design: Design, out_dir: Optional[str] = None, outputs: Optiona
     if want.get("costs", True):
         try:
             from . import costs as K
-            kit = K.board_kit(design, plan, fixture, jig, on_environment=bool(getattr(design, "environment", None)))
+            kit = K.board_kit(design, plan, fixture, jig, on_environment=bool(getattr(design, "environment", None)),
+                              nests=nests, smd=design.smd_info)
             paths.update(K.write_files(kit, out_dir, name))
         except Exception as e:  # noqa: BLE001 - a price never stops a run
             design.warnings.append("costs not worked out: %s" % e)

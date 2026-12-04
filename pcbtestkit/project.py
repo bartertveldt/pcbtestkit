@@ -45,6 +45,9 @@ class Design:
         self.environment: Optional[Dict[str, Any]] = None
         self.warnings: List[str] = []
         self.kit_costs: Optional[Dict[str, Any]] = None   # what the run worked out it costs (pcbtestkit.costs)
+        self.assembly_plan: Optional[Dict[str, Any]] = None   # the assembly phases (pcbtestkit.assembly)
+        self.smd_info: List[Dict[str, Any]] = []
+        self.nests: Optional[Dict[str, Any]] = None
         self.environment_match: Optional[Dict[str, Any]] = None   # environment.path "auto": every candidate (registry)
         self._systems = None
         self._measure_cache = None

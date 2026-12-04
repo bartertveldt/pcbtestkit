@@ -114,6 +114,8 @@ def assembly_passes(design: Design) -> Tuple[List[Dict[str, Any]], List[str]]:
             first = "bottom" if len(smd["bottom"]) <= len(smd["top"]) else "top"
         smt_sides = [first, other(first)]
     nest = str(jc.get("paste_nest", "auto"))
+    if str((design.cfg.get("assembly") or {}).get("smd", "auto")).lower() in ("none", "fab"):
+        nest = "none"                    # nobody prints paste here (E9): no paste-print nest
     passes: List[Dict[str, Any]] = []
     for k, s in enumerate(smt_sides):
         passes.append({"process": "smt", "side": s, "parts": smd[s],
@@ -1525,8 +1527,10 @@ def build_jigs(design: Design, stl_path: Optional[str] = None, scad_path: Option
                png_path: Optional[str] = None, place_stl: Optional[str] = None,
                place_png: Optional[str] = None, grids: Optional[Dict[str, Dict[str, Any]]] = None,
                file_for: Optional[Callable[[str, str], str]] = None, check: bool = True,
-               fit_dir: Optional[str] = None) -> Dict[str, Any]:
-    """Every solder jig of the board, in assembly order (:func:`assembly_passes`).
+               fit_dir: Optional[str] = None, hand_jigs: bool = True) -> Dict[str, Any]:
+    """Every solder jig of the board, in assembly order (:func:`assembly_passes`). ``hand_jigs=False``: only the
+    paste-print nests of the SMD passes (a board with no hand-soldered parts gets no hand jigs; the result has
+    ``nests_only`` and its nests in ``extra``).
 
     Per hand-solder pass: the holding jig and, in the two-jig workflow (default), the placement jig that pairs
     with it; per SMD pass that needs one: a paste-print nest. Returns the first hand pass's jig (written to the
@@ -1624,19 +1628,28 @@ def build_jigs(design: Design, stl_path: Optional[str] = None, scad_path: Option
             fh.write(FIT_README)
         return [os.path.basename(f) for f in write_fit_files(v, g, mounted, os.path.join(fit_dir, stem), nest, log)]
 
+    want_hand = hand_jigs
+    hand = hand if want_hand else []
     primary = hand[0] if hand else None
     p_side = primary["side"] if primary else "top"
     p_mounted = refs - (later[primary["pass"]] if primary else set())
-    jig = hand_jig(p_side, p_mounted, {"stl": stl_path, "scad": scad_path, "png": png_path, "place_stl": place_stl,
-                                       "place_png": place_png})
-    grids["holding"], grids["placement"] = grids[p_side]["holding"], grids[p_side].get("placement", {})
-    jig["key"] = "hand_%s" % p_side if primary else None
+    if want_hand:
+        jig = hand_jig(p_side, p_mounted, {"stl": stl_path, "scad": scad_path, "png": png_path, "place_stl": place_stl,
+                                           "place_png": place_png})
+        grids["holding"], grids["placement"] = grids[p_side]["holding"], grids[p_side].get("placement", {})
+        jig["key"] = "hand_%s" % p_side if primary else None
+    else:
+        jig = {"key": None, "nests_only": True, "notes": [], "parts_to_place": []}
     extra: Dict[str, Any] = {}
     summary: List[Dict[str, Any]] = []
     smd_done: set = set()
     for p in passes:
         key = None
         if p["process"] == "hand":
+            if not want_hand:
+                summary.append({"pass": p["pass"], "process": p["process"], "side": p["side"],
+                                "parts": list(p["parts"]), "jig": None})
+                continue
             key = "hand_%s" % p["side"]
             if p is not primary:
                 tag = "jig-%s" % p["side"]
@@ -1669,6 +1682,8 @@ def build_jigs(design: Design, stl_path: Optional[str] = None, scad_path: Option
     jig["notes"] = jig["notes"] + pass_notes + sorted(set(log))
     if tiled:
         _tile_batch(design, jig, blay, later_files)
+    if not want_hand:
+        return jig
     try:
         from . import needs as N
         loose = set()

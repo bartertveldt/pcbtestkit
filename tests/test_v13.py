@@ -710,6 +710,84 @@ class TestKiCadDialog(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout[-2000:] + r.stderr[-2000:])
 
 
+class TestAssemblyPhases(Sample):
+    """E9: an SMD phase of its own, and only the phases a board needs, everywhere."""
+
+    VARIANTS = {"both": {}, "smd_only": {"jig": {"parts": []}}, "hand_only": {"assembly": {"smd": "none"}},
+                "fab": {"assembly": {"smd": "fab"}}}
+
+    def test_phase_plan(self):
+        from pcbtestkit.assembly import phase_plan
+        kinds = {k: [(ph["kind"], ph.get("by")) for ph in phase_plan(self.design(**v))["phases"]]
+                 for k, v in self.VARIANTS.items()}
+        self.assertEqual(kinds["both"], [("smd", "house"), ("smd", "house"), ("hand", None)])
+        self.assertEqual(kinds["smd_only"], [("smd", "house"), ("smd", "house")])
+        self.assertEqual(kinds["hand_only"], [("hand", None)])
+        self.assertEqual(kinds["fab"], [("smd", "fab"), ("smd", "fab"), ("hand", None)])
+
+    def test_profile_never_exceeds_the_weakest_part(self):
+        from pcbtestkit.assembly import part_limit, phase_plan, smd_phase
+        d = self.design(assembly={"reflow": {"paste": "sac305"}})
+        plan = phase_plan(d)
+        for ph in [p for p in plan["phases"] if p["kind"] == "smd"]:
+            info = smd_phase(d, ph, plan)
+            lim = min([part_limit(d.board.by_ref[r])[0] for r in ph["parts"]] + [260])
+            self.assertLessEqual(info["profile"]["peak_c"], lim - 5 if lim < 260 else 245)
+            self.assertIn(info["stencil"]["thickness_mm"], (0.10, 0.12, 0.15))
+        # a part that takes only 230 C caps the peak, and SAC305 then warns
+        fp = d.board.by_ref[plan["phases"][0]["parts"][0]]
+        old = fp.value
+        fp.value = "supercap 1F"
+        try:
+            info = smd_phase(d, plan["phases"][0], plan)
+            self.assertEqual(info["profile"]["peak_c"], 225)
+            self.assertIn("SnBi", info["profile"]["warning"])
+        finally:
+            fp.value = old
+
+    @slow
+    def test_every_output_has_only_its_phases(self):
+        import re
+        from pcbtestkit import pipeline
+        smd_words, hand_words = ("reflow", "paste", "stencil"), ("hand-solder", "jig")
+        for name, ov in self.VARIANTS.items():
+            out = os.path.join(self.tmp, "out_" + name)
+            pipeline.run_pipeline(self.design(**ov), out, outputs={"visuals": False, "video": False})
+            with open(os.path.join(out, "sample_sensor-guide.html"), encoding="utf-8") as fh:
+                text = re.sub(r"<style.*?</style>|<script.*?</script>", "", fh.read(), flags=re.S).lower()
+            plan = _load(os.path.join(out, "sample_sensor-testplan.json"))
+            kit = _load(os.path.join(out, "sample_sensor-costs.json"))
+            smd_house = any(p["kind"] == "smd" and p.get("by") == "house" for p in plan["assembly"]["phases"])
+            hand = any(p["kind"] == "hand" for p in plan["assembly"]["phases"])
+            for w in smd_words:
+                self.assertEqual(w in text, smd_house, (name, w))
+            for w in hand_words:
+                self.assertEqual(w in text, hand, (name, w))
+            asm = plan["timing"]["assembly"]
+            self.assertEqual(bool(asm.get("smd_batch_s")), smd_house, name)
+            self.assertEqual(bool(asm.get("parts")), hand, name)
+            groups = {i["group"] for i in kit["items"]}
+            self.assertEqual("smd" in groups, smd_house, name)
+            self.assertEqual(any("jig" in i["item"].lower() for i in kit["items"]), hand, name)
+            if smd_house and name == "smd_only":
+                self.assertFalse(any(f.endswith("-jig.stl") for f in os.listdir(out)))
+
+    def test_video_shots_follow_the_plan(self):
+        from pcbtestkit.animate import Stage
+        for name, ov, want in (("both", {}, True), ("fab", {"assembly": {"smd": "fab"}}, False)):
+            d = self.design(**ov)
+            from pcbtestkit.assembly import phase_plan
+            d.assembly_plan = phase_plan(d)
+
+            class RD:
+                scene_dir = self.tmp
+                log = []
+            st = Stage.__new__(Stage)
+            st.design, st.b, st.rd = d, d.board, RD()
+            st.jig_parts, st.later = [], []
+            self.assertEqual(st.smd_house(), want, name)
+
+
 class TestDataFiles(unittest.TestCase):
     """Materials, printers, need rules and package tolerances are data with validators and test vectors."""
 

@@ -45,12 +45,20 @@ def needs_overrides(args, overrides: Dict[str, Any]) -> None:
         overrides["printer"] = args.printer
     if getattr(args, "needs_auto", None):
         overrides.setdefault("jig", {})["needs_auto"] = args.needs_auto
+    if getattr(args, "smd", None):
+        overrides.setdefault("assembly", {})["smd"] = args.smd
+    if getattr(args, "placement", None):
+        overrides.setdefault("assembly", {})["placement"] = args.placement
 
 
 def add_run_options(p) -> None:
     p.add_argument("--hot", help="mark parts hot (the heat need, preset 'hot'), comma separated refs or wildcards")
     p.add_argument("--not-hot", help="parts that are not hot even when detected, comma separated")
     p.add_argument("--printer", help="printer profile (pcbtestkit printers list)")
+    p.add_argument("--smd", choices=["auto", "fab", "none"], help="SMD parts: auto (soldered in house: paste, place, "
+                                                                     "reflow), fab (the fab assembles them), none")
+    p.add_argument("--placement", choices=["hand", "machine"], help="SMD placement by hand, or by machine from KiCad's "
+                                                                    "position file")
     p.add_argument("--needs-auto", choices=["suggest", "apply", "off"],
                    help="part needs the toolkit suggests: suggest (default: shown only), apply, off")
 

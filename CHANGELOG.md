@@ -91,6 +91,26 @@ It includes the 1.2.1 fixes below (1.2.1 was never released on its own).
 - A fixture plate is checked against its station's locating pins and fixings; a hole that is off is named with how
   far (`environment doctor`).
 
+### An SMD phase, and only the phases a board needs (E9)
+- **The assembly is planned in phases** (`pcbtestkit/assembly.py`): an SMD phase per side whose SMD parts are soldered
+  in house, a hand phase per side with hand-soldered parts, in build order. Every page, video shot, timing row and
+  cost line follows the plan, and **nothing mentions a phase the board does not have**: no SMD parts, no paste,
+  stencil or reflow; no hand-soldered parts, no jigs (none are made: a board with SMD parts only gets its paste-print
+  nest and nothing else). Tests check the words in four variants.
+- **The SMD phase** in the guide: the paste (stencil thickness from the finest pitch and the smallest chips, the
+  alloy, printed with a stencil frame or the paste-print nest), the placement (by hand in groups of the same value,
+  smallest and lowest first, with a placement map per group; or by machine from KiCad's position file, written next
+  to the guide), the reflow (oven, hot plate, hot air or vapour phase, with a profile from the paste whose peak never
+  exceeds the most heat-sensitive part's limit; on the second side, the first side's parts that would fall off upside
+  down and need glue) and the inspection and cleaning (fine-pitch bridges, small chips, thermal pads, polarity, the
+  flux).
+- **Video**: a paste shot (the stencil comes down, the squeegee sweeps, a deposit on every pad) and a reflow shot (the
+  parts settle, the joints turn bright) around the placement, only when the SMD parts are soldered in house.
+- **Timing and costs** include the SMD phase (paste, placement, reflow cycle, inspection; a stencil per side).
+- Settings: `assembly.smd` (`auto`, `fab`: one line saying the fab assembles them, `none`), `assembly.placement`
+  (`hand`, `machine`), `assembly.reflow` (`process`, `paste`, `stencil_mm`, `peak_c`, `flux`). The KiCad dialog's jig
+  tab gets an Assembly box; CLI `run --smd`, `--placement`; MCP `set_assembly_options`.
+
 ### Renders that can be trusted (B7, B8)
 - **Render doctor**: `pcbtestkit doctor renders [--out DIR] [--keep]` finds kicad-cli and its version, KiCad's
   settings folder and the 3D library path variables, renders a one-part board with a library model and a scene with a

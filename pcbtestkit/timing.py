@@ -113,18 +113,27 @@ def assembly_times(design: Any, jig: Optional[Dict[str, Any]], n: int, t: Dict[s
 
 
 def production_timing(design: Any, plan: Dict[str, Any], jig: Optional[Dict[str, Any]],
-                      max_batch: int = 8) -> Dict[str, Any]:
-    """The estimates for the configured batch, and the time per board for every batch size up to ``max_batch``."""
+                      max_batch: int = 8, smd: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+    """The estimates for the configured batch, and the time per board for every batch size up to ``max_batch``.
+    ``smd``: the SMD phases soldered in house (:func:`pcbtestkit.assembly.smd_phase`), timed with the assembly."""
+    from .assembly import smd_times
     t = settings(design.cfg)
     n = int((plan.get("batch") or {}).get("count") or 1)
     test = test_times(plan, n, t)
     asm = assembly_times(design, jig, n, t)
+    sm = smd_times(smd or [], n)
+    if smd:
+        asm = dict(asm, smd_per_board_s=sm["per_board_s"], smd_batch_s=sm["batch_s"],
+                   hand_per_board_s=asm["per_board_s"], hand_batch_s=asm["batch_s"],
+                   per_board_s=round(asm["per_board_s"] + sm["per_board_s"], 1),
+                   batch_s=round(asm["batch_s"] + sm["batch_s"], 1))
     sizes = []
     for k in range(1, max(n, max_batch) + 1):
         tt = test_times(plan, k, t)
         aa = assembly_times(design, jig, k, t) if jig else {"per_board_s": 0.0}
-        sizes.append({"boards": k, "test_per_board_s": tt["per_board_s"], "assembly_per_board_s": aa["per_board_s"],
-                      "per_board_s": round(tt["per_board_s"] + aa["per_board_s"], 1)})
+        ap = aa["per_board_s"] + (smd_times(smd, k)["per_board_s"] if smd else 0.0)
+        sizes.append({"boards": k, "test_per_board_s": tt["per_board_s"], "assembly_per_board_s": round(ap, 1),
+                      "per_board_s": round(tt["per_board_s"] + ap, 1)})
     best = min(sizes, key=lambda r: (r["per_board_s"], r["boards"]))
     # past this size a bigger batch saves less than 5 % per board: worth no larger fixture
     knee = next((r for r in sizes if r["per_board_s"] <= best["per_board_s"] * 1.05), best)
