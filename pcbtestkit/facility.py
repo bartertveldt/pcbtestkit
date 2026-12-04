@@ -346,24 +346,50 @@ def buses_for(design: Any, fac: Dict[str, Any]) -> List[Dict[str, Any]]:
     return out
 
 
+def _axis(c: Dict[str, Any]) -> Tuple[float, float]:
+    """The direction a connector's pins run along, on the plate (its local +y turned by its angle)."""
+    a = math.radians(float(c.get("angle", 0) or 0))
+    return math.sin(a), math.cos(a)
+
+
+def by_position(chans: List[str], pins: List[Any], c: Dict[str, Any],
+                positions: Optional[Dict[str, Tuple[float, float]]]) -> List[str]:
+    """The channels in the order of their probes along the connector, so channel k gets the k-th pin of the block
+    in that same order and no two tracks need to cross (E7 F7.3). ``pins``: the block's pin numbers."""
+    if not positions or any(ch not in positions for ch in chans):
+        return list(chans)
+    ax = _axis(c)
+    return sorted(chans, key=lambda ch: (positions[ch][0] * ax[0] + positions[ch][1] * ax[1], ch))
+
+
 def assign_pins(fac: Dict[str, Any], channels: List[str], supply: bool, buses: List[Dict[str, Any]],
-                sites: int = 1) -> List[Dict[str, Any]]:
+                sites: int = 1, positions: Optional[Dict[str, Tuple[float, float]]] = None,
+                mode: str = "position") -> List[Dict[str, Any]]:
     """What each facility connector pin carries for this board, per connector: channels CH01.. on AIN1.. in order,
     the supply on VOUT1, GND, the buses wired through the fixture; everything else is left open.
 
     A shared connector (a station) serves every board of the batch: board k gets the k-th block of AIN pins (as
     many as it has channels), VOUT<k> for its supply and instance k of each bus. Every pin then also says which
-    board ("site") it belongs to; GND belongs to all."""
+    board ("site") it belongs to; GND belongs to all.
+
+    ``mode`` "position" (default): within each board's block the channels take the pins in the order of their
+    probes along the connector (``positions``: channel -> probe x, y on the plate), so their tracks do not cross;
+    "fixed": CH01 on the first pin of the block, as in 1.2.0."""
     wired = {sig for b in buses if b["via"] == "fixture" for sig in b["signals"]}
+    pos = positions if mode == "position" else None
     out = []
     shared_out = iter(_assign_shared([c for c in connectors(fac) if c.get("shared")], channels, supply, wired,
-                                     max(1, int(sites))))
+                                     max(1, int(sites)), pos))
     for c in connectors(fac):
         if c.get("shared"):
             out.append(next(shared_out))
             continue
         ains = sorted((int(f[3:]), num) for num, f in c["pins"].items() if f.startswith("AIN"))
-        ch_of = {num: channels[i] for i, (_n, num) in enumerate(ains) if i < len(channels)}
+        use = ains[:len(channels)]
+        if pos:                                     # the block's pins along the connector, the channels likewise
+            use = sorted(use, key=lambda t: (pin_xy(c, int(t[1]))[1], pin_xy(c, int(t[1]))[0]))
+        chans = by_position(list(channels[:len(use)]), [n for _a, n in use], c, pos)
+        ch_of = {num: chans[i] for i, (_n, num) in enumerate(use)}
         pins = []
         for num in sorted(c["pins"], key=int):
             fn = c["pins"][num]
@@ -383,7 +409,7 @@ def assign_pins(fac: Dict[str, Any], channels: List[str], supply: bool, buses: L
 
 
 def _assign_shared(conns: List[Dict[str, Any]], channels: List[str], supply: bool, wired: set,
-                   sites: int) -> List[Dict[str, Any]]:
+                   sites: int, positions: Optional[Dict[str, Tuple[float, float]]] = None) -> List[Dict[str, Any]]:
     """The shared connectors' pins as one pool (a station may have two sockets): board k gets the k-th block of
     AIN pins by number (AIN1.. across the sockets), VOUT<k> and bus instance k."""
     pool = [(ci, str(num), str(fn)) for ci, c in enumerate(conns) for num, fn in c["pins"].items()]
@@ -393,7 +419,12 @@ def _assign_shared(conns: List[Dict[str, Any]], channels: List[str], supply: boo
     for k in range(1, sites + 1):
         block = ains[(k - 1) * per: k * per]
         if per and len(block) == per:
-            for ch, (_n, ci, num) in zip(channels, block):
+            chans = list(channels)
+            if positions:
+                block = sorted(block, key=lambda t: (t[1], pin_xy(conns[t[1]], int(t[2]))[1],
+                                                     pin_xy(conns[t[1]], int(t[2]))[0]))
+                chans = by_position(chans, [t[2] for t in block], conns[block[0][1]], positions)
+            for ch, (_n, ci, num) in zip(chans, block):
                 who[(ci, num)] = (k, ch)
     for ci, num, f in pool:
         if f.startswith("VOUT") and supply:

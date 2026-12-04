@@ -40,10 +40,11 @@ pcbtestkit run [-h] [--config CONFIG] [--probe-side {auto,bottom,top}]
                       [--outline {rect,outline}] [--jig-parts JIG_PARTS] [--jig-ignore JIG_IGNORE]
                       [--jig-ignore-models JIG_IGNORE_MODELS] [--jig-room JIG_ROOM]
                       [--jig-heat-insert MM] [--hot HOT] [--not-hot NOT_HOT] [--printer PRINTER]
-                      [--smd {auto,fab,none}] [--placement {hand,machine}]
-                      [--needs-auto {suggest,apply,off}] [--no-fixture] [--no-route] [--no-jig]
-                      [--no-jig-fit-files] [--no-runner] [--no-visuals] [--video]
-                      [--video-fps VIDEO_FPS] [--video-stills]
+                      [--router-effort {fast,balanced,thorough}]
+                      [--gnd-plane {auto,on,F.Cu,B.Cu,off}] [--smd {auto,fab,none}]
+                      [--placement {hand,machine}] [--needs-auto {suggest,apply,off}]
+                      [--no-fixture] [--no-route] [--no-jig] [--no-jig-fit-files] [--no-runner]
+                      [--no-visuals] [--video] [--video-fps VIDEO_FPS] [--video-stills]
                       [--video-quality {basic,standard,best,high}]
                       [--image-quality {basic,standard,best,high}] [--background] [-q]
                       project
@@ -78,6 +79,8 @@ pcbtestkit run [-h] [--config CONFIG] [--probe-side {auto,bottom,top}]
 | `--hot` | mark parts hot (the heat need, preset 'hot'), comma separated refs or wildcards |
 | `--not-hot` | parts that are not hot even when detected, comma separated |
 | `--printer` | printer profile (pcbtestkit printers list) |
+| `--router-effort` | how hard the fixture router tries (one of: fast, balanced, thorough) |
+| `--gnd-plane` | a GND copper plane on the fixture: auto (only when tracks alone leave connections unrouted) (one of: auto, on, F.Cu, B.Cu, off) |
 | `--smd` | SMD parts: auto (soldered in house: paste, place, reflow), fab (the fab assembles them), none (one of: auto, fab, none) |
 | `--placement` | SMD placement by hand, or by machine from KiCad's position file (one of: hand, machine) |
 | `--needs-auto` | part needs the toolkit suggests: suggest (default: shown only), apply, off (one of: suggest, apply, off) |

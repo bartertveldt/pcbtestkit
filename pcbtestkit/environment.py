@@ -76,7 +76,7 @@ SPEC_DEFAULTS: Dict[str, Any] = {
     "nest": True,                    # every board in a nest with a toggle clamp (fixture.nest)
     # the fixture router's effort per board (100+ fixtures): a faster search, two passes; what it leaves is listed
     # in each board's warnings to route in KiCad. {} = the router's own thorough defaults
-    "router": {"weight": 1.6, "max_passes": 2, "last_resort_expansions": 500000},
+    "router": {"effort": "balanced"},   # 1.2.0's hand-tuned block (weight, max_passes, ...) still works
     # the guides' 3D images: best (shadows, anti-aliasing) | standard | basic | high (KiCad's own, ~6x slower)
     "visuals": {"quality": "best"},
     "video_quality": None,           # ray tracing of the videos: None = station videos basic, board explainers standard

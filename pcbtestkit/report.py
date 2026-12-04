@@ -59,11 +59,25 @@ def routing_note(st: Optional[Dict[str, Any]]) -> str:
     """One sentence on the fixture board's routing, for the report and the guide."""
     if not st:
         return "Route the ratsnest in KiCad before ordering."
+    extra = []
+    for n, pl in sorted((st.get("planes") or {}).items()):
+        extra.append("%s is a copper plane on %s joining %d of its %d pins (%d island%s)" % (
+            n, pl["layer"], pl["pins_on_plane"], pl["pins"], pl["islands"], "" if pl["islands"] == 1 else "s"))
+    if st.get("copied_nets"):
+        extra.append("%d nets of the other boards copied from board 1" % len(st["copied_nets"]))
+    if st.get("length_mm"):
+        ln = st.get("longest_net") or {}
+        extra.append("%.0f mm of track%s" % (st["length_mm"], (", the longest net %s %.0f mm" % (ln["net"], ln["length_mm"]))
+                                              if ln.get("net") else ""))
+    tail = (" " + "; ".join(extra) + ".") if extra else ""
     if not st.get("unrouted_connections"):
         return ("Routed by PCB TestKit (%d connections, %d vias, KiCad's default rules): open it in KiCad, run DRC "
-                "and order it." % (st["connections"], st["vias"]))
-    return ("The router left %d of %d connection(s) unrouted (%s): route them in KiCad, run DRC and order it."
-            % (st["unrouted_connections"], st["connections"], ", ".join(st["unrouted_nets"][:6])))
+                "and order it.%s" % (st["connections"], st["vias"], tail))
+    why = "; ".join("%s: %s" % (n, (st.get("unrouted") or {}).get(n, {}).get("reason", "?"))
+                    for n in st["unrouted_nets"][:4])
+    return ("The router left %d of %d connection(s) unrouted (%s): route them in KiCad, or try %s.%s"
+            % (st["unrouted_connections"], st["connections"], why or ", ".join(st["unrouted_nets"][:6]),
+               " or ".join(st.get("fixes") or ["KiCad"]), tail))
 
 
 def build_report(design: Design, spec: Dict[str, Any], plan: Optional[Dict[str, Any]], jig: Optional[Dict[str, Any]],

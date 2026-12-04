@@ -788,6 +788,106 @@ class TestAssemblyPhases(Sample):
             self.assertEqual(st.smd_house(), want, name)
 
 
+class TestRouting(Sample):
+    """E7: every connection, in less time."""
+
+    def _fx(self, **over):
+        from pcbtestkit.fixture import build_fixture
+        from pcbtestkit.testplan import build_testplan
+        d = self.design(**over)
+        return build_fixture(d, build_testplan(d, []))
+
+    def test_tracks_only_and_fixed_pins_give_the_same_board(self):
+        a = self._fx()
+        b = self._fx(fixture={"planes": {}, "pin_assignment": "fixed"})
+        self.assertEqual(a["kicad_pcb"], b["kicad_pcb"])           # the sample routes fully: no plane needed
+        self.assertEqual(a["routing"]["unrouted_connections"], 0)
+        self.assertEqual(a["routing"]["planes"], {})
+        c = self._fx()
+        self.assertEqual(a["kicad_pcb"], c["kicad_pcb"])           # deterministic
+        self.assertTrue(c["routing"]["reused"])                     # and the routing is reused while nothing changed
+
+    def test_ground_plane(self):
+        fx = self._fx(fixture={"planes": {"GND": "on"}})
+        st = fx["routing"]
+        self.assertEqual(st["unrouted_connections"], 0)
+        pl = st["planes"]["GND"]
+        self.assertGreaterEqual(pl["pins_on_plane"], 1)
+        self.assertIn(pl["layer"], ("F.Cu", "B.Cu"))
+        self.assertIn("(zone", fx["kicad_pcb"])
+        tracks_gnd = fx["kicad_pcb"].count('"GND"')
+        self.assertTrue(tracks_gnd)
+        from pcbtestkit.kicad_cli import drc_file, find_kicad_cli
+        cli = find_kicad_cli()
+        if cli:
+            path = os.path.join(self.tmp, "plane.kicad_pcb")
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(fx["kicad_pcb"])
+            rep = drc_file(cli, path, refill=True)
+            self.assertEqual(len(rep.get("unconnected_items", [])), 0)
+            bad = [v for v in rep.get("violations", []) if v.get("type") in ("clearance", "shorting_items",
+                                                                              "tracks_crossing", "hole_clearance")]
+            self.assertEqual(bad, [])
+
+    def test_unrouted_connections_are_named_with_a_fix(self):
+        fx = self._fx(fixture={"clearance_mm": 2.0, "power_track_mm": 0.25, "planes": {}})
+        st = fx["routing"]
+        self.assertGreater(st["unrouted_connections"], 0)
+        n = st["unrouted_nets"][0]
+        self.assertIn("reason", st["unrouted"][n])
+        self.assertTrue(st["fixes"])
+        self.assertTrue(any("GND plane" in f for f in st["fixes"]))
+        self.assertGreaterEqual(st["ripups"], 0)
+
+    def test_a_batch_is_routed_once_and_copied(self):
+        fx = self._fx(batch={"count": 2}, fixture={"batch_connector": "per_site"})
+        st = fx["routing"]
+        self.assertEqual(st["unrouted_connections"], 0)
+        self.assertTrue(st["copied_nets"], st)
+        self.assertTrue(all(n.startswith("S2_") for n in st["copied_nets"]))
+
+    def test_power_tracks_follow_the_current(self):
+        a = self._fx(supply={"current_limit_a": 0.3})
+        b = self._fx(supply={"current_limit_a": 4.0})
+        self.assertAlmostEqual(a["routing"]["power_track_mm"], 0.5, places=3)
+        self.assertGreater(b["routing"]["power_track_mm"], 1.0)
+
+    def test_pins_by_position(self):
+        from pcbtestkit.facility import assign_pins
+        fac = {"id": "x", "fixture": {"connectors": [{
+            "name": "T", "shared": True, "angle": 0, "pins_across": 2, "pins_along": 4, "pitch_mm": 2.54,
+            "pins": {"1": "AIN1", "2": "GND", "3": "AIN2", "4": "GND", "5": "AIN3", "6": "GND", "7": "AIN4", "8": "GND"}}]}}
+        chans = ["CH01", "CH02", "CH03", "CH04"]
+        pos = {"CH01": (0.0, 30.0), "CH02": (0.0, 20.0), "CH03": (0.0, 10.0), "CH04": (0.0, 0.0)}
+        fixed = assign_pins(fac, chans, False, [], 1, pos, "fixed")[0]["pins"]
+        by_pos = assign_pins(fac, chans, False, [], 1, pos, "position")[0]["pins"]
+        f = {q["function"]: q["signal"] for q in fixed if q["function"].startswith("AIN")}
+        p = {q["function"]: q["signal"] for q in by_pos if q["function"].startswith("AIN")}
+        self.assertEqual(f, {"AIN1": "CH01", "AIN2": "CH02", "AIN3": "CH03", "AIN4": "CH04"})
+        self.assertEqual(p, {"AIN1": "CH04", "AIN2": "CH03", "AIN3": "CH02", "AIN4": "CH01"})
+
+    @slow
+    def test_station_fixture_of_eight_boards(self):
+        """The published environment's sensor_20 fixture (1.2.0 left connections unrouted): every connection made,
+        within 40 s."""
+        import time
+        env = os.path.join(ROOT, "docs", "examples", "environment")
+        if not os.path.exists(os.path.join(env, "environment.json")):
+            self.skipTest("published examples not present")
+        import make_collection
+        coll = os.path.join(self.tmp, "coll")
+        make_collection.main(coll, count=128, seed=7)
+        from pcbtestkit.fixture import build_fixture
+        from pcbtestkit.testplan import build_testplan
+        d = Design.load(os.path.join(coll, "sensor_20", "sensor_20.kicad_pcb"),
+                        overrides={"environment": {"path": env, "station": "station-1", "batch": 8}})
+        plan = build_testplan(d, [])
+        t0 = time.time()
+        fx = build_fixture(d, plan)
+        self.assertEqual(fx["routing"]["unrouted_connections"], 0, fx["routing"].get("unrouted"))
+        self.assertLess(time.time() - t0, 40.0)
+
+
 class TestDataFiles(unittest.TestCase):
     """Materials, printers, need rules and package tolerances are data with validators and test vectors."""
 

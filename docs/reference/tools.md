@@ -381,6 +381,10 @@ Fixture options: mode (generate\|own\|none), outline, margin, panel of N x M sit
 | `nest_clamp_holes_mm` | array of number | The toggle clamp base's hole pattern [along, across] in mm. |
 | `nest_lead_in_mm` | number |  |
 | `nest_tip_gap_mm` | number |  |
+| `router_effort` | fast \| balanced \| thorough |  |
+| `gnd_plane` | auto \| on \| F.Cu \| B.Cu \| off | auto: a GND plane only when tracks alone leave connections unrouted. |
+| `pin_assignment` | position \| fixed | Station connector pins by where the probes are (position) or by number. |
+| `copy_sites` | boolean | A batch: route board 1 and copy it to the others. |
 
 ### set_batch_and_programming
 

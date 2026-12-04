@@ -45,6 +45,10 @@ def needs_overrides(args, overrides: Dict[str, Any]) -> None:
         overrides["printer"] = args.printer
     if getattr(args, "needs_auto", None):
         overrides.setdefault("jig", {})["needs_auto"] = args.needs_auto
+    if getattr(args, "router_effort", None):
+        overrides.setdefault("fixture", {})["router"] = {"effort": args.router_effort}
+    if getattr(args, "gnd_plane", None):
+        overrides.setdefault("fixture", {})["planes"] = {} if args.gnd_plane == "off" else {"GND": args.gnd_plane}
     if getattr(args, "smd", None):
         overrides.setdefault("assembly", {})["smd"] = args.smd
     if getattr(args, "placement", None):
@@ -55,6 +59,9 @@ def add_run_options(p) -> None:
     p.add_argument("--hot", help="mark parts hot (the heat need, preset 'hot'), comma separated refs or wildcards")
     p.add_argument("--not-hot", help="parts that are not hot even when detected, comma separated")
     p.add_argument("--printer", help="printer profile (pcbtestkit printers list)")
+    p.add_argument("--router-effort", choices=["fast", "balanced", "thorough"], help="how hard the fixture router tries")
+    p.add_argument("--gnd-plane", choices=["auto", "on", "F.Cu", "B.Cu", "off"],
+                   help="a GND copper plane on the fixture: auto (only when tracks alone leave connections unrouted)")
     p.add_argument("--smd", choices=["auto", "fab", "none"], help="SMD parts: auto (soldered in house: paste, place, "
                                                                      "reflow), fab (the fab assembles them), none")
     p.add_argument("--placement", choices=["hand", "machine"], help="SMD placement by hand, or by machine from KiCad's "
