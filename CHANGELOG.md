@@ -91,6 +91,25 @@ It includes the 1.2.1 fixes below (1.2.1 was never released on its own).
 - A fixture plate is checked against its station's locating pins and fixings; a hole that is off is named with how
   far (`environment doctor`).
 
+### A hinged jig pair with a briefcase latch (E4)
+- **The matched pair folds on a hinge** (`jig.hinge`: `pin`, `slotted`, `lift_off`, `print_in_place`, `living`;
+  default `none`, which leaves every jig as it was). The knuckles alternate between the jigs along the edge with the
+  fewest tall parts (`jig.hinge_edge`), with a hole for a 3 mm steel pin (`hinge_pin_mm`); the axis lies where both
+  jigs lie flat on the bench when unfolded, exactly as they are printed. Knuckles and latch blocks are closed meshes
+  written into each jig's STL (a heightmap cannot hold a horizontal hole).
+- **Motion checks**: the holding jig is turned about the axis in 2-degree steps and checked against every part's real
+  shape and the PCB. When a plain hinge would sweep a part, the toolkit finds the shortest slot that clears (the
+  holding jig comes straight down the last millimetres) or another edge, and says why. The swing of the placement jig
+  after the flip is checked against the leads that point up: leads longer than a slot takes give an open-hook
+  `lift_off` hinge (or trim them: `jig.lead_trim_mm`).
+- **Latches** on the opposite edge (`jig.latch`: `briefcase`, a printed over-centre lever `<board>-jig-latch-lever.stl`;
+  `snap`, a cantilever sized for `latch_force_n` from the material's stiffness; `magnet` pockets; thumb `screw`
+  holes; two of them on an edge longer than `latch_every_mm`). `print_in_place` is refused with the reason when the
+  unfolded pair does not fit the bed, `living` when no flexible material may be printed with the jig.
+- The guide's steps become print the pair, place the PCB, fit the parts, **fold**, **latch**, turn over, **unlatch and
+  swing** (or lift off its hooks), solder; the video gets `fold`, `latch` and `swing` shots instead of cover and
+  unload; the timing counts the fold, the latch and the swing.
+
 ### Fixture routing: every connection, in less time (E7)
 - **Rip-up and reroute**: when a pass leaves connections unrouted, the nets that run across their way are ripped up,
   the unrouted net is routed first and the others after it; the change is kept when fewer connections are left.

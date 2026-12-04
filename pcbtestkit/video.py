@@ -195,10 +195,23 @@ def _hand_pass_scenes(jig, shots, im, sfx: str = "", side: Optional[str] = None,
         if shot.get("cover"):
             scenes.append(_anim(shot["cover"], step=1, title="Put the holding jig on top",
                                 caption="Pockets down: every part sits in its pocket, the posts go through the mounting holes."))
+        hpg = jig.get("hinge") or {}
+        if shot.get("fold"):
+            scenes.append(_anim(shot["fold"], step=1, title="Fold the holding jig over",
+                                caption="On its hinge%s: every part goes into its pocket." % (
+                                    ", the last %.0f mm straight down its slot" % hpg["slot_mm"] if hpg.get("slot_mm")
+                                    else "")))
+        if shot.get("latch"):
+            scenes.append(_anim(shot["latch"], step=1, title="Latch it",
+                                caption="The %s latch holds the pair shut: turning it over cannot shift anything." %
+                                        (hpg.get("latch") or "briefcase")))
         if shot.get("flip"):
             scenes.append(_anim(shot["flip"], step=1, title="Turn the stack over",
                                 caption="Hold both jigs together and turn them over as one%s." % (
                                     ": the %s side now faces up" % other(side) if side else "")))
+        if shot.get("swing"):
+            scenes.append(_anim(shot["swing"], step=1, title="Unlatch and swing the placement jig away",
+                                caption="Every lead now points up; the holding jig keeps each part flush and square."))
         if shot.get("unload"):
             scenes.append(_anim(shot["unload"], step=1, title="Lift off the placement jig",
                                 caption="Every lead now points up; the holding jig keeps each part flush and square."))

@@ -380,6 +380,34 @@ def _hand_steps(design, jig: Dict[str, Any], side: str, stl: str, place_stl: str
                   im.get("jig2_unload"), "Stack turned over, placement jig lifted off: the board lies in the holding jig, leads up"),
                  ("Solder all leads from above, clip them, lift the board out with the finger notches.",
                   im.get("jig2_solder") or im.get("jig_assembled"), "Solder from above; the jig holds every part flush and square")]
+        hp = jig.get("hinge") or {}
+        if hp.get("hinge", "none") != "none":
+            # E4: the pair folds on its hinge and latches; turning it over can no longer shift anything
+            fl = hp.get("files") or {}
+            latch = {"briefcase": "Close the briefcase latch%s: the lever goes over centre and holds the stack shut",
+                     "snap": "Press the stack shut until the snap latch%s clicks",
+                     "magnet": "The magnets%s hold the stack shut",
+                     "screw": "Tighten the thumb screw%s"}.get(hp.get("latch"), "Hold the stack shut%s") % (
+                         "es" if len(hp.get("latches") or []) > 1 and hp.get("latch") == "briefcase" else
+                         ("s" if len(hp.get("latches") or []) > 1 else ""))
+            fold = ("Fold the holding jig over on its hinge (%s edge)%s: every part goes into its pocket." % (
+                _e(hp.get("edge_word", "")), (" until it stops, then let it come straight down the last %.1f mm in "
+                                               "its slot" % hp["slot_mm"]) if hp.get("slot_mm") else ""))
+            swing = ("Unlatch and lift the placement jig straight off its hooks, then swing it away: every lead now "
+                     "points up." if hp.get("hinge") == "lift_off" else
+                     "Unlatch and swing the placement jig open%s: every lead now points up." % (
+                         " (it lifts straight up the slot first)" if hp.get("slot_mm") else ""))
+            steps[0] = (("Print the pair: <code>%s</code> (placement jig) and <code>%s</code> (holding jig)%s, then join "
+                         "them with the hinge pin (a %.1f mm steel rod or filament%s)." % (
+                             _e(os.path.basename(place_stl)), _e(os.path.basename(stl)),
+                             (", the latch lever <code>%s</code>" % _e(fl["lever"])) if fl.get("lever") else "",
+                             hp.get("pin_d", 3.0), (", or the printed pin <code>%s</code>" % _e(fl["pin"]))
+                             if fl.get("pin") else "")), steps[0][1], steps[0][2])
+            steps[3] = (fold, steps[3][1], steps[3][2])
+            steps[4] = ("%s. Turn the closed pair over." % latch, steps[4][1], steps[4][2])
+            steps.insert(5, (swing, None, ""))
+            steps[-1] = ("Solder all leads from above, clip them, let hot parts cool, unlatch and lift the board out.",
+                         steps[-1][1], steps[-1][2])
         if leads:
             steps.insert(0, ("Clip the soldered leads of the earlier pass short (the holding jig has shallow reliefs for them).", None, ""))
         ins = _insert_step(jig)
