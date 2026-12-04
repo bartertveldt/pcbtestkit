@@ -1729,6 +1729,15 @@ def shareable(env: Dict[str, Any]) -> Dict[str, Any]:
 
 def write_docs(env: Dict[str, Any], out_dir: str) -> Dict[str, str]:
     os.makedirs(out_dir, exist_ok=True)
+    if not env.get("id"):                     # a stable id for the registry (E1), kept across rebuilds
+        try:
+            with open(os.path.join(out_dir, "environment.json"), encoding="utf-8") as fh:
+                env["id"] = json.load(fh).get("id")
+        except (OSError, ValueError):
+            pass
+        if not env.get("id"):
+            import uuid
+            env["id"] = str(uuid.uuid4())
     files = {"index": "index.html", "requirements": "requirements.md", "ranking": "ranking.csv", "boards": "boards.csv",
              "environment": "environment.json", "spec": "environment-spec.json"}
     with open(os.path.join(out_dir, files["requirements"]), "w", encoding="utf-8") as fh:
@@ -1748,6 +1757,19 @@ def write_docs(env: Dict[str, Any], out_dir: str) -> Dict[str, str]:
         files.update(U.write(env, out_dir))
     except Exception as exc:  # noqa: BLE001 - the analysis must never cost the build its documents
         env.setdefault("warnings", []).append("the constraints and upgrade options could not be worked out: %r" % exc)
+    try:                                    # the interface sheet: what every station connects to (E8)
+        from . import interfaces as IF
+        desc = IF.describe(env, out_dir, shareable=True)
+        env["interfaces"] = {"summary": desc["summary"], "derived": desc["derived"],
+                             "stations": {s_["station"]: s_["summary"] for s_ in desc["stations"]}}
+        files["interfaces"] = "environment-interfaces.html"
+        with open(os.path.join(out_dir, files["interfaces"]), "w", encoding="utf-8") as fh:
+            fh.write(IF.page(desc))
+        with open(os.path.join(out_dir, files["environment"]), "w", encoding="utf-8") as fh:
+            json.dump(shareable(env), fh, indent=1, default=str)
+            fh.write("\n")
+    except Exception as exc:  # noqa: BLE001 - a sheet never costs the build its documents
+        env.setdefault("warnings", []).append("the interface sheet could not be made: %r" % exc)
     with open(os.path.join(out_dir, files["index"]), "w", encoding="utf-8") as fh:
         fh.write(environment_html(env, out_dir))
     link_stations(env, out_dir)

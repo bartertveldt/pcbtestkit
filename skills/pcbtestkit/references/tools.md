@@ -2,7 +2,7 @@
 
 # Tool reference (agent API and MCP)
 
-The same 45 tools are available through `pcbtestkit api <tool> --args '<json>' --compact`, the MCP server (`pcbtestkit mcp`) and Python (`pcbtestkit.agent.Workspace.call`). Every call returns one JSON object with `"ok": true|false`; errors carry `code`, `message` and often `hint` or `did_you_mean`.
+The same 47 tools are available through `pcbtestkit api <tool> --args '<json>' --compact`, the MCP server (`pcbtestkit mcp`) and Python (`pcbtestkit.agent.Workspace.call`). Every call returns one JSON object with `"ok": true|false`; errors carry `code`, `message` and often `hint` or `did_you_mean`.
 
 R = read-only, W = write (stored in `pcbtestkit.json` with an audit entry; `undo_last` reverts up to 20 writes). Every write accepts `rationale` (one sentence), `dry_run` (preview the effects) and `confirm` (needed after a `CONFIRM_REQUIRED` answer). Core = included in the MCP `core` profile (tool profiles: full, core, readonly).
 
@@ -38,6 +38,8 @@ R = read-only, W = write (stored in `pcbtestkit.json` with an audit entry; `undo
 | [`plan_environment_upgrade`](#plan_environment_upgrade) | R |  | What changing a test environment gains and costs, without changing it: option ids, a path, changes of your own, or goals (boards that must fit, batches, a budget) solved at the lowest cost |
 | [`upgrade_environment`](#upgrade_environment) | W |  | Make a test environment upgrade and rebuild it in the background (hours for 100+ boards): the stations keep every pin, so existing fixtures still plug in |
 | [`add_boards_to_environment`](#add_boards_to_environment) | W |  | Add boards (project folders or .kicad_pcb files) to a built test environment in the background: its stations stay, its boards are reused, the swap videos get the new boards |
+| [`match_test_environments`](#match_test_environments) | R |  | Rank every registered test environment and station for this board, mainly by batch size: rows [env, station, batch, limit, s_per_board, new_cost, score] and the chosen one |
+| [`describe_test_environment`](#describe_test_environment) | R |  | What every station of a test environment connects to: compact rows [station, connection, count, used, free, via], each station's summary line, plate and locating pins |
 | [`get_environment_job`](#get_environment_job) | R |  | How far a test environment's background job is (build, add, upgrade): state, message, fraction; and what it will do with the computer's power afterwards |
 | [`set_stacked_boards`](#set_stacked_boards) | W |  | Declare boards stacked on this one (daughter board, shield, display): parts, outline, height, fitted during the test or after |
 | [`set_analysis_options`](#set_analysis_options) | W | yes | Analysis settings: class system + class you will order (class_system e.g |
@@ -388,7 +390,7 @@ Pick the test facility (tester) the fixture plugs into, by id from get_schema('f
 
 ### set_test_environment
 
-Make this board's fixture and jigs for an existing test environment (a folder an environment build made, or a station board): station (auto = the one that takes most) and batch (auto = as many as it allows, or N); remember=true uses it for every future build. path 'none' switches it off.
+Make this board's fixture and jigs for an existing test environment (a folder an environment build made, or a station board): station (auto = the one that takes most) and batch (auto = as many as it allows, or N); remember=true uses it for every future build. path 'none' switches it off; 'auto' (or 'auto:throughput' etc.) picks the best registered environment at every run.
 
 | Argument | Type | Description |
 |---|---|---|
@@ -448,6 +450,25 @@ Add boards (project folders or .kicad_pcb files) to a built test environment in 
 | `boards` (required) | array of string |  |
 | `new_stations` | boolean | Design a further station for new boards no station takes (within max_stations; default true). |
 | `when_done` | none \| sleep \| hibernate \| shutdown |  |
+
+### match_test_environments
+
+Rank every registered test environment and station for this board, mainly by batch size: rows [env, station, batch, limit, s_per_board, new_cost, score] and the chosen one. Builds nothing.
+
+| Argument | Type | Description |
+|---|---|---|
+| `objective` | batch \| throughput \| cost \| coverage \| reuse |  |
+| `exact` | integer |  |
+
+### describe_test_environment
+
+What every station of a test environment connects to: compact rows [station, connection, count, used, free, via], each station's summary line, plate and locating pins.
+
+| Argument | Type | Description |
+|---|---|---|
+| `path` (required) | string |  |
+| `station` | string |  |
+| `mechanics` | boolean | Add each station's plate, pins and connectors. |
 
 ### get_environment_job
 

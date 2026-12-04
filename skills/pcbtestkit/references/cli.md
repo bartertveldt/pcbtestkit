@@ -21,6 +21,7 @@ Run `pcbtestkit <command> --help` for the same text. Without a pip install use `
 | `materials` | jig materials (filaments, sheets, cast silicone): list, show, validate |
 | `printers` | printer profiles: list, show, validate |
 | `data` | check every built-in data file (materials, printers, part needs, prices, ...) |
+| `match` | rank every registered test environment and station for a board (no building) |
 | `mcp` | run the MCP stdio server |
 
 ## `pcbtestkit run`
@@ -272,14 +273,18 @@ pcbtestkit environment [-h] [--use-station USE_STATION] [--use-batch USE_BATCH] 
                               [--no-keep-awake] [--lid] [--option OPTION]
                               [--path {value,fit,batch}] [--steps STEPS] [--add ADD_CHANGES]
                               [--fit FIT] [--batch BATCH_GOAL] [--budget BUDGET] [--apply]
-                              [--board BOARD] [--no-new-stations-for-new] [--force] [-q] [--json]
-                              {init,plan,build,add,upgrade,constraints,options,use,forget,show,stay-on}
+                              [--board BOARD] [--no-new-stations-for-new] [--force] [--shareable]
+                              [--describe-station DESCRIBE_STATION] [--set INV_SET]
+                              [--no-register] [--keep KEEP] [--drop-unprofitable]
+                              [--objective {batch,throughput,cost,coverage,reuse}] [--exact EXACT]
+                              [-q] [--json]
+                              {init,plan,build,add,upgrade,constraints,options,use,forget,show,stay-on,describe,register,list,discover,inventory,doctor,downgrade,match}
                               [boards ...]
 ```
 
 | Argument | Meaning |
 |---|---|
-| `action` | init: write the spec; plan / build: design the stations for the boards; add DIR BOARDS...: new boards for a built environment (its stations stay, their videos get the new boards); upgrade DIR: what a change gains and costs, --apply makes it; constraints DIR: what limits every board; options DIR: the upgrade options; use DIR: remember an environment for every future build; forget; show; stay-on DIR: keep the computer on after the run there (one of: init, plan, build, add, upgrade, constraints, options, use, forget, show, stay-on) |
+| `action` | init: write the spec; plan / build: design the stations for the boards; add DIR BOARDS...: new boards for a built environment (its stations stay, their videos get the new boards); upgrade DIR: what a change gains and costs, --apply makes it; constraints DIR: what limits every board; options DIR: the upgrade options; use DIR: remember an environment for every future build; forget; show; stay-on DIR: keep the computer on after the run there (one of: init, plan, build, add, upgrade, constraints, options, use, forget, show, stay-on, describe, register, list, discover, inventory, doctor, downgrade, match) |
 | `boards` | project folders (searched recursively), .kicad_pro / .kicad_pcb files or @list.txt (one path per line); use: the environment folder |
 | `--use-station` | use: the station every board goes on (default auto: the one that takes the most) |
 | `--use-batch` | use: boards per batch (default auto: as many as the station allows) |
@@ -321,6 +326,14 @@ pcbtestkit environment [-h] [--use-station USE_STATION] [--use-batch USE_BATCH] 
 | `--board` | constraints: only this board |
 | `--no-new-stations-for-new` | add: put the new boards only on the stations there are |
 | `--force` | init: overwrite the spec file |
+| `--shareable` | describe: leave out host names and addresses |
+| `--describe-station` | describe: only this station |
+| `--set` | inventory: what the environment owns, e.g. swd=4 isp=2 fixture_plates=6 P75=400 (default: []) |
+| `--no-register` | build/add: don't add the result to the registry |
+| `--keep` | downgrade: 'all', or boards that must stay (comma separated) |
+| `--drop-unprofitable` | downgrade: leave out boards worth less than they cost |
+| `--objective` | match: what the best environment is best at (default batch) (one of: batch, throughput, cost, coverage, reuse; default: batch) |
+| `--exact` | match: check the best N candidates with their real fixture layout (default: 3) |
 | `-q`, `--quiet` |  |
 | `--json` |  |
 
@@ -400,6 +413,23 @@ pcbtestkit data [-h] [--json] {validate}
 | Argument | Meaning |
 |---|---|
 | `action` | (one of: validate) |
+| `--json` |  |
+
+## `pcbtestkit match`
+
+rank every registered test environment and station for a board (no building)
+
+```text
+pcbtestkit match [-h] [--objective {batch,throughput,cost,coverage,reuse}] [--exact EXACT]
+                        [--json]
+                        board
+```
+
+| Argument | Meaning |
+|---|---|
+| `board` |  |
+| `--objective` | (one of: batch, throughput, cost, coverage, reuse; default: batch) |
+| `--exact` | check the best N with their real fixture layout (default 3) (default: 3) |
 | `--json` |  |
 
 ## `pcbtestkit mcp`

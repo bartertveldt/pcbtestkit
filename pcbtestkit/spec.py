@@ -196,4 +196,26 @@ def build_spec(design: Design, findings, plan: Optional[Dict[str, Any]] = None) 
         "summary": summarize(findings),
         "decision_log": (design.user_config.get("_audit") or [])[-100:],
         "warnings": list(design.warnings),
+        "environment": environment_section(design),
     }
+
+
+def environment_section(design) -> Optional[Dict[str, Any]]:
+    """Where the board is tested (E1): the environment and station it is made for, and with environment.path "auto"
+    the choice (id, name, station, batch, score, runner-up) and every candidate, so a rerun makes the same choice."""
+    env = getattr(design, "environment", None)
+    m = getattr(design, "environment_match", None)
+    if not env and not m:
+        return None
+    out: Dict[str, Any] = {}
+    if env:
+        out.update({k: env.get(k) for k in ("ok", "environment", "station", "batch", "limit", "reason") if k in env})
+        out["considered"] = env.get("considered") or []
+    if m is not None:
+        from .registry import compact
+        c = compact(m)
+        out["chosen"] = {k: v for k, v in (c["chosen"] or {}).items() if k != "path"} if c["chosen"] else None
+        out["objective"] = c["objective"]
+        out["candidates"] = c["rows"]
+        out["skipped"] = c["skipped"]
+    return out

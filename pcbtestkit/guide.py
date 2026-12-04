@@ -459,6 +459,37 @@ def heat_cards(jig: Dict[str, Any]) -> str:
     return "<h3>Hot parts</h3><div class='cards'>%s</div>" % "".join(cards)
 
 
+def where_card(env: Optional[Dict[str, Any]]) -> str:
+    """"Where to test it" (E1): the environment and station, the batch and what limits it, and the other candidates
+    with the reason each lost; one line per environment that cannot take the board."""
+    if not env:
+        return ""
+    rows = env.get("candidates") or []
+    head = ""
+    if env.get("ok"):
+        head = ("<div class='cards'><div class='card'><span class='muted'>Test environment</span><b>%s</b><span class='muted'>"
+                "station %s</span></div><div class='card'><span class='muted'>Boards per load</span><b>%s</b><span "
+                "class='muted'>limited by %s</span></div></div>" % (
+                    _e(env.get("environment") or ""), _e(env.get("station") or ""), _e(env.get("batch")),
+                    _e(env.get("limit") or "-")))
+    elif env.get("reason"):
+        head = "<div class='callout warn'><p>%s</p></div>" % _e(env["reason"])
+    body = ""
+    if rows:
+        body = ("<table class='sortable'><tr><th>Environment</th><th>Station</th><th>Batch</th><th>Limit / why not</th>"
+                "<th>s per board</th><th>New hardware</th></tr>%s</table>" % "".join(
+                    "<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (
+                        _e(r[0]), _e(r[1]), _e(r[2]), _e(r[3] or ""), _e("-" if r[4] is None else r[4]),
+                        _e("-" if r[5] is None else r[5])) for r in rows))
+    for sk in env.get("skipped") or []:
+        body += "<p class='small muted'>%s: %s</p>" % (_e(sk.get("env")), _e(sk.get("reason")))
+    if not head and not body:
+        return ""
+    return ("<section id='where'><h2>Where to test it</h2>%s%s%s</section>" % (
+        head, ("<p class='small'>Chosen automatically (objective: %s) from every registered test environment.</p>"
+               % _e(env.get("objective"))) if env.get("objective") else "", body))
+
+
 def snug_section(jig: Dict[str, Any], paths: Dict[str, str]) -> str:
     """How snug every part sits (E3 F3.4, A7): the gap field as top views with the legend, and a table per part."""
     from . import fitmap as FM
@@ -568,6 +599,7 @@ def build_guide(design, spec: Dict[str, Any], plan: Dict[str, Any], fixture: Opt
              (_img(im.get("dut_iso"), "Board, 3D view"), _img(im.get("dut_bottom"), "Board bottom")))
 
     # ---- before you order -------------------------------------------------------------------
+    h.append(where_card(spec.get("environment")))
     h.append("<section id='order'><h2>Before you order the boards</h2>")
     h.append("<div class='cards'><div class='card'><span class='muted'>Readiness</span><b>%s</b><span class='muted'>score %d/100</span></div>"
              "<div class='card'><span class='muted'>Technology class needed</span><b>%s</b><span class='muted'>%s</span></div>"
