@@ -883,6 +883,58 @@ class MainDialog(wx.Dialog):
         r1.Add(b_dir, 0, wx.RIGHT, 6)
         r1.Add(b_st, 0)
         box.Add(r1, 0, wx.EXPAND | wx.ALL, 6)
+        # every registered environment (E1), with what it connects (E8); "Best match" picks at every run
+        self.env_reg = []
+        try:
+            from ..pcbtestkit import registry as RG
+            self.env_reg = [e for e in RG.load() if os.path.exists(e["path"])]
+        except Exception:  # noqa: BLE001 - the box still works without the registry
+            self.env_reg = []
+        self.env_pick = wx.Choice(sb, choices=["Best match (chosen at every run)"] + [self._env_label(e) for e in self.env_reg])
+        self.env_pick.SetSelection(0 if str(ec.get("path") or "").lower().startswith("auto") else wx.NOT_FOUND)
+        b_rank = wx.Button(sb, label="Rank for this board")
+        b_rank.SetToolTip("Match this board against every registered environment and station (a few seconds)")
+        rr = wx.BoxSizer(wx.HORIZONTAL)
+        rr.Add(wx.StaticText(sb, label="Registered"), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
+        rr.Add(self.env_pick, 1, wx.RIGHT, 6)
+        rr.Add(b_rank, 0)
+        box.Add(rr, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
+
+        def on_pick(_e):
+            k = self.env_pick.GetSelection()
+            if k == 0:
+                self.env_path.SetValue("auto")
+                self.env_off.SetValue(False)
+            elif k > 0:
+                set_path(self.env_reg[k - 1]["path"])
+
+        def on_rank(_e):
+            try:
+                from ..pcbtestkit import registry as RG
+                wx.BeginBusyCursor()
+                try:
+                    m = RG.match(self.design.board.path, "batch", 3)
+                finally:
+                    wx.EndBusyCursor()
+            except Exception as exc:  # noqa: BLE001
+                wx.MessageBox("Matching failed: %s" % exc, "PCB TestKit", wx.ICON_WARNING)
+                return
+            best = {}
+            for r in m["rows"]:
+                k = r["env_path"]
+                if k not in best or r["batch"] > best[k]["batch"]:
+                    best[k] = r
+            self.env_reg.sort(key=lambda e: -(best.get(e["path"]) or {"batch": -1})["batch"])
+            self.env_pick.Set(["Best match: %s" % ("%s / %s, %d per load" % (m["chosen"]["env"], m["chosen"]["station"],
+                                                                              m["chosen"]["batch"]) if m["chosen"] else
+                                                   "none fits")] +
+                              ["%s / %s: %s" % (e.get("name"), best[e["path"]]["station"],
+                                                ("%d per load (%s)" % (best[e["path"]]["batch"], best[e["path"]]["limit"]))
+                                                if best[e["path"]]["batch"] else "does not fit")
+                               if e["path"] in best else self._env_label(e) for e in self.env_reg])
+            self.env_pick.SetSelection(0)
+        self.env_pick.Bind(wx.EVT_CHOICE, on_pick)
+        b_rank.Bind(wx.EVT_BUTTON, on_rank)
         self.env_off = wx.CheckBox(sb, label="No test environment for this board")
         self.env_off.SetValue(str(ec.get("path") or "").lower() == "none")
         self.env_station = wx.ComboBox(sb, value=str(ec.get("station") or "auto"), choices=["auto"], size=(200, -1))
@@ -942,6 +994,16 @@ class MainDialog(wx.Dialog):
             self.env_station.Set(["auto"] + stations(p_))
             self.env_station.SetValue(str(ec.get("station") or "auto"))
         return box
+
+    @staticmethod
+    def _env_label(e) -> str:
+        """"Lab A: 16 analog in, 8 digital I/O, 2 CAN" for a registry entry (its interface summary, E8)."""
+        try:
+            with open(os.path.join(e["path"], "environment.json"), encoding="utf-8") as fh:
+                summ = ((json.load(fh).get("interfaces") or {}).get("summary") or "")
+        except (OSError, ValueError, TypeError):
+            summ = ""
+        return "%s%s" % (e.get("name") or os.path.basename(e["path"]), (": " + summ) if summ else "")
 
     def environment_setting(self) -> dict:
         """The dialog's test environment choice as pcbtestkit.json "environment"."""
