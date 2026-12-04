@@ -276,6 +276,15 @@ class TestSnugness(Sample):
         self.assertAlmostEqual(out, c["volume_in_mm3"], delta=0.02 * c["volume_in_mm3"])
         self.assertTrue(all(c["thick"][k] <= max(0.0, cells[k][0]) + 1e-9 for k in cells))   # never above the gap
 
+    def test_clay_shots_only_when_asked_or_needed(self):
+        from pcbtestkit.animate import Stage
+        from pcbtestkit.jig import build_jigs
+        for clay, want in (("off", False), ("on", True), ("auto", False)):
+            d = self.design(video={"clay": clay})
+            st = Stage.__new__(Stage)
+            st.design, st.jig = d, build_jigs(d, grids={})
+            self.assertEqual(st.clay_on(), want, clay)     # the sample has no loose part: auto leaves the video as it was
+
     def test_outputs(self):
         from pcbtestkit import pipeline
         out = os.path.join(self.tmp, "out_snug")

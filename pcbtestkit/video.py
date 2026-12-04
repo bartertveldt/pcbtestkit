@@ -192,6 +192,9 @@ def _hand_pass_scenes(jig, shots, im, sfx: str = "", side: Optional[str] = None,
                             caption="PCB %s side up, then %s into %s holes." % (side or "top", _refs_text(parts), its(parts)),
                             sub="The leads go into the wells below the board; trim leads longer than %.0f mm."
                                 % max(1.0, float(pj.get("lead_clearance_mm", 10.0)) - 0.5)))
+        if shot.get("clay_place"):
+            scenes.append(_anim(shot["clay_place"], step=1, title="How the board lies in the placement jig",
+                                caption="Clay squeezed under the board shows where it rests and how much room is left."))
         if shot.get("cover"):
             scenes.append(_anim(shot["cover"], step=1, title="Put the holding jig on top",
                                 caption="Pockets down: every part sits in its pocket, the posts go through the mounting holes."))
@@ -205,6 +208,11 @@ def _hand_pass_scenes(jig, shots, im, sfx: str = "", side: Optional[str] = None,
             scenes.append(_anim(shot["latch"], step=1, title="Latch it",
                                 caption="The %s latch holds the pair shut: turning it over cannot shift anything." %
                                         (hpg.get("latch") or "briefcase")))
+        if shot.get("clay_hold"):
+            scenes.append(_anim(shot["clay_hold"], step=1, title="How snug every part sits",
+                                caption="Clay squeezed between the parts and the holding jig: thin and dark blue where it "
+                                        "is snug, orange to red where it is loose.",
+                                sub="Grey hatching in the guide marks room left on purpose (leads, inserts)."))
         if shot.get("flip"):
             scenes.append(_anim(shot["flip"], step=1, title="Turn the stack over",
                                 caption="Hold both jigs together and turn them over as one%s." % (

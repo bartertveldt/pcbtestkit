@@ -56,6 +56,12 @@ It includes the 1.2.1 fixes below (1.2.1 was never released on its own).
   `<board>-jig-fit-<side>.png` / `-placement.png` in a colour-blind safe palette. The guide gets "How snug every part
   sits": the top views with a legend and a sortable table.
 - A part the check finds loose all round is suggested a flexible liner (part needs).
+- **The clay in the video** (`video.clay`: `auto`, on when a part sits loose or touches its jig; `on`; `off`): a
+  blanket of modelling clay (`video.clay_mm`, 2 mm) settles over the parts, the holding jig comes down and squeezes
+  it (the squeezed volume flows to where there is room and curls out at the frame), lifts, and the imprint stays on
+  the parts in the gap colours; a second shot squeezes clay between the placement jig and the board. Every frame is
+  an ordinary KiCad scene with one VRML shape per colour band. With `off` (and on boards that need no clay) the
+  video is as before.
 
 ### The best test environment for a new board (E1, A6)
 - **Every test environment you build is remembered** (`environments` in settings.json): builds and `add` register

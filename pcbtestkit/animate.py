@@ -1023,6 +1023,7 @@ class Stage:
             grids: Dict[str, Dict[str, Any]] = {}
             build_jigs(self.design, grids=grids, check=False)   # the picture only: the printed jigs were checked
             g = grids.get(self.side) or grids                   # this jig set's side ("holding" = the first pass)
+            self._rgrids = g
             hold = JigMesh.from_grid(g["holding"])
             place_ = JigMesh.from_grid(g["placement"]) if g.get("placement", {}).get("H") else None
         except Exception as exc:  # pragma: no cover - the STLs always work
@@ -1201,6 +1202,146 @@ class Stage:
                   make=lambda prefix, pl=pcb_lift, lf=lifts: (self.scene2(self.stack_items(tw["up"], a=Xf(), parts_lift=lf,
                                                                                           pcb_lift=pl)), {}))
         return s
+
+    # -- the clay (E3): how snug every part sits ------------------------------------------
+    def clay_on(self) -> bool:
+        """video.clay: on | off | auto (on when a part sits loose or touches its jig)."""
+        mode = str((self.design.cfg.get("video") or {}).get("clay", "auto")).lower()
+        if mode in ("off", "false", "0"):
+            return False
+        if mode in ("on", "true", "1"):
+            return True
+        sn = ((self.jig or {}).get("fit") or {}).get("snug") or {}
+        return bool(sn.get("loose")) or any(x.get("verdict") == "interference" for x in (sn.get("holding") or {}).values())
+
+    def _clay_field(self, which: str):
+        from . import fitmap as FM
+        from .jig import Q as JQ, present_parts, select_parts, view_meshes
+        from .sides import view as _view
+        self.two()
+        g = getattr(self, "_rgrids", None)
+        if not g:
+            return None
+        v = _view(self.design, self.side)
+        sel = select_parts(v)[0]
+        meshes = view_meshes(v, present_parts(v, sel, None))
+        if which == "hold":
+            return FM.holding_field(v, g["holding"], meshes, [fp.ref for fp in sel], JQ), g["holding"], v
+        if not g.get("placement", {}).get("H"):
+            return None
+        return FM.placement_field(v, g["placement"], meshes, JQ), g["placement"], v
+
+    def _clay_wrl(self, prefix: str, cells: List[Tuple[float, float, float, float, int]], bands: Sequence[float]) -> str:
+        """Clay boxes (x, y, z0, z1 in D, band) as one shape per colour band (KiCad's VRML reader keeps materials per
+        shape, not per vertex)."""
+        from . import fitmap as FM
+        cols = [FM._rgb(c) for c in FM.band_colors(bands)] + [FM._rgb(FM.INTERFERENCE)]
+        res = self._clay_res
+        out = ["#VRML V2.0 utf8\n"]
+        for b in sorted({c[4] for c in cells}):
+            verts: List[Tuple[float, float, float]] = []
+            faces: List[Tuple[int, ...]] = []
+            for x, y, z0, z1, bb in cells:
+                if bb != b or z1 - z0 < 0.01:
+                    continue
+                v, f = _box(x - res / 2, y - res / 2, z0, x + res / 2, y + res / 2, z1)
+                k = len(verts)
+                verts += v
+                faces += [tuple(i + k for i in face) for face in f]
+            if faces:
+                c = cols[b if b >= 0 else -1]
+                out.append(_shape_wrl(verts, _faces_txt(faces), (c[0] / 255.0, c[1] / 255.0, c[2] / 255.0), 0.15))
+        path = prefix + "_clay.wrl"
+        return path, "".join(out)
+
+    def shot_clay_hold(self, seconds: float = 6.0) -> Optional[Shot]:
+        """A blanket of modelling clay settles over the parts in the placement jig, the holding jig comes down and
+        squeezes it, holds, lifts: the imprint stays on the parts, coloured by how snug each sits (E3)."""
+        if not self.two_ok() or not self.clay_on():
+            return None
+        from . import fitmap as FM
+        got = self._clay_field("hold")
+        if not got:
+            return None
+        fld, g, v = got
+        tw = self.two()
+        bands = FM.bands(self.design.cfg)
+        t0 = float((self.design.cfg.get("video") or {}).get("clay_mm", 2.0))
+        sq = FM.squeeze(fld, t0)
+        self._clay_res = g["res"]
+        base = self.t + g["support"]
+        cx, cy = self.vbb.cx, self.vbb.cy
+        cells = []
+        for key, (gap, _ref) in fld["cells"].items():
+            j, i = divmod(key, g["nx"])
+            x, y = g["ox"] + (i + 0.5) * g["res"], g["oy"] + (j + 0.5) * g["res"]
+            hi = base - g["H"][j][i] / 100.0 - gap
+            cells.append((x - cx, -(y - cy), hi - self.t, gap, key))
+        s = Shot("clay_hold", self.fps, hold=0.6)
+        s.meta = {"cells": len(cells), "excess_mm3": sq["excess_mm3"]}
+        n = self.n(seconds)
+        h0 = max(35.0, 0.25 * self.big)
+        for i in range(n):
+            t = i / float(n - 1)
+            drop = 12.0 * (1.0 - smooth(phase(t, 0.0, 0.2)))                  # the clay settles
+            h = h0 * (1.0 - smooth(phase(t, 0.2, 0.55))) + h0 * smooth(phase(t, 0.75, 0.95))
+            squeezed = t > 0.55
+            boxes = []
+            for x, y, z, gap, key in cells:
+                th = sq["thick"].get(key, t0) if squeezed else min(t0, max(0.0, gap) + h)
+                b = FM.band_of(gap, bands)
+                boxes.append((x, y, z + drop, z + drop + th, b))
+            jig_b = Xf.T(0, 0, h) if t >= 0.2 else None
+            s.add(self.png("clay_hold", i), self.cam(32 + 40 * smooth(phase(t, 0.6, 1.0)), zoom=0.8, rise=0.3 * h + 6.0),
+                  make=lambda prefix, bx=boxes, jb=jig_b: self._clay_scene(prefix, bx, bands, tw["up"], jb, hold_jig=True))
+        return s
+
+    def shot_clay_place(self, seconds: float = 5.0) -> Optional[Shot]:
+        """Clay on the placement jig; the PCB with its parts comes down and squeezes it, then lifts to show the
+        imprint under the board (E3)."""
+        if not self.two_ok() or not self.clay_on():
+            return None
+        from . import fitmap as FM
+        got = self._clay_field("place")
+        if not got:
+            return None
+        fld, g, v = got
+        tw = self.two()
+        bands = FM.bands(self.design.cfg)
+        t0 = float((self.design.cfg.get("video") or {}).get("clay_mm", 2.0))
+        sq = FM.squeeze(fld, t0)
+        self._clay_res = g["res"]
+        cx, cy = self.vbb.cx, self.vbb.cy
+        cells = []
+        for key, (gap, _ref) in fld["cells"].items():
+            if key in fld["intentional"]:
+                continue
+            j, i = divmod(key, g["nx"])
+            x, y = g["ax0"] + (i + 0.5) * g["res"], g["ay1"] - (j + 0.5) * g["res"]
+            top = g["H"][j][i] / 100.0 - g["rest"]
+            cells.append((x - cx, -(y - cy), top - self.t, gap, key))
+        s = Shot("clay_place", self.fps, hold=0.6)
+        n = self.n(seconds)
+        h0 = max(25.0, 0.2 * self.big)
+        for i in range(n):
+            t = i / float(n - 1)
+            h = h0 * (1.0 - smooth(phase(t, 0.1, 0.5))) + h0 * smooth(phase(t, 0.7, 0.95))
+            squeezed = t > 0.5
+            boxes = []
+            for x, y, z, gap, key in cells:
+                th = sq["thick"].get(key, t0) if squeezed else min(t0, max(0.0, gap) + h)
+                boxes.append((x, y, z, z + th, FM.band_of(gap, bands)))
+            s.add(self.png("clay_place", i), self.cam(28 + 20 * smooth(phase(t, 0.6, 1.0)), zoom=0.8, rise=0.3 * h + 4.0),
+                  make=lambda prefix, bx=boxes, h=h: self._clay_scene(prefix, bx, bands, tw["up"], None, hold_jig=False,
+                                                                       pcb_lift=h))
+        return s
+
+    def _clay_scene(self, prefix, boxes, bands, pose, jig_b, hold_jig: bool, pcb_lift: float = 0.0):
+        path, text = self._clay_wrl(prefix, boxes, bands)
+        items = self.stack_items(pose, a=Xf(), b=jig_b, seated=hold_jig and pcb_lift == 0.0, pcb_lift=pcb_lift,
+                                 parts_lift={r: pcb_lift for r in self.jig_parts} if pcb_lift else None)
+        items.append(place("CLAY", path, pose))
+        return self.scene2(items), {path: text}
 
     def shot_cover(self, seconds: float = 2.4) -> Optional[Shot]:
         if not self.two_ok():
@@ -1714,6 +1855,12 @@ def build_shots(design, plan, fixture, jig, paths, visuals_dir: str, fps: float 
     if two and only is None and st.hinged():           # E4: fold and latch instead of cover, swing instead of unload
         names = [{"cover": "fold", "unload": "swing"}.get(n, n) for n in names]
         names.insert(names.index("fold") + 1, "latch")
+    if only is None and st.clay_on():                  # E3: the clay after the jigs close, before the flip
+        anchor = "latch" if "latch" in names else ("fold" if "fold" in names else ("cover" if "cover" in names else None))
+        if anchor:
+            names.insert(names.index(anchor) + 1, "clay_hold")
+        if "place2" in names:
+            names.insert(names.index("place2") + 1, "clay_place")
     todo = [(st, name, name) for name in names]
     stages = [st]
     for p, ej in later_jig_sets(jig):
