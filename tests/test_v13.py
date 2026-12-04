@@ -693,6 +693,23 @@ class TestRenders(unittest.TestCase):
         self.assertEqual(bad, [])
 
 
+class TestKiCadDialog(unittest.TestCase):
+    """The KiCad dialog under KiCad's own Python 3.9 with wxPython (F5.13 HOT, B9 room, E1 environments)."""
+
+    @slow
+    def test_dialog_smoke(self):
+        from pcbtestkit.video import kicad_python
+        kp = kicad_python()
+        if not kp:
+            self.skipTest("KiCad's Python not found")
+        chk = subprocess.run([kp, "-c", "import wx"], capture_output=True)
+        if chk.returncode:
+            self.skipTest("KiCad's Python has no wxPython")
+        r = subprocess.run([kp, os.path.join(ROOT, "tools", "dialog_smoke.py")], capture_output=True, text=True,
+                           timeout=600)
+        self.assertEqual(r.returncode, 0, r.stdout[-2000:] + r.stderr[-2000:])
+
+
 class TestDataFiles(unittest.TestCase):
     """Materials, printers, need rules and package tolerances are data with validators and test vectors."""
 

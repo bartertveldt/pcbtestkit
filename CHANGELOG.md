@@ -67,6 +67,9 @@ It includes the 1.2.1 fixes below (1.2.1 was never released on its own).
   (inputs, supplies, buses, its batch limit, the plate, programmers on hand), then the exact check with the real
   fixture layout for the best few (`--exact N`). Objectives: `batch` (default), `throughput`, `cost`, `coverage`,
   `reuse`. `pcbtestkit match BOARD [--objective] [--json]`, MCP `match_test_environments`.
+- The KiCad dialog's environment box lists every registered environment with what it connects, a "Best match" entry
+  (chosen at every run) and "Rank for this board" ("Lab A / station-1: 8 per load (supplies)").
+  `tools/dialog_smoke.py` opens the dialog under KiCad's own Python and a slow test runs it.
 - `environment.path: "auto"` (or `"auto:throughput"`, ...; `set_test_environment` takes it too) picks the best match
   at every run; the spec records the choice and every candidate, and a changed choice is reported. The guide and the
   report get "Where to test it": the environment and station, the batch and what limits it, the other candidates and
