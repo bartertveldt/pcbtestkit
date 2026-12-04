@@ -1327,6 +1327,15 @@ def build_jigs(design: Design, stl_path: Optional[str] = None, scad_path: Option
         if check:
             jig["fit"] = fit_check(v, g, jig, mounted)
             jig["notes"].append(jig["fit"]["summary"])
+            fields = jig["fit"].pop("_fields", {})
+            sn = jig["fit"].get("snug") or {}
+            for which, fld in fields.items():
+                path = name("jig-fit-%s%s" % (side, "" if which == "holding" else "-placement"), "png")
+                if path:
+                    from .fitmap import write_png
+                    write_png(path, fld, sn.get("bands") or (0.2, 0.5, 1.0),
+                              g.get(which, {}).get("H"))
+                    sn.setdefault("png", {})[which] = os.path.basename(path)
         if fit_dir:
             jig["fit_files"] = _fit_files(v, g, mounted, "%s-%s" % (design.board.name, side))
         return jig
@@ -1383,8 +1392,11 @@ def build_jigs(design: Design, stl_path: Optional[str] = None, scad_path: Option
         _tile_batch(design, jig, blay, later_files)
     try:
         from . import needs as N
+        loose = set()
+        for ej in [jig] + list(extra.values()):
+            loose |= set((((ej.get("fit") or {}).get("snug") or {}).get("loose")) or [])
         jig["needs"] = [{k: r.get(k) for k in ("ref", "value", "need", "state", "preset", "source", "confidence",
-                                                 "reason")} for r in N.table(design)]
+                                                 "reason")} for r in N.table(design, loose=loose)]
     except Exception as e:  # noqa: BLE001 - the jigs never fail for a listing
         jig["needs"] = []
         jig["notes"].append("part needs could not be listed: %s" % e)
@@ -1454,7 +1466,31 @@ def fit_check(v: Design, g: Dict[str, Dict[str, Any]], jig: Dict[str, Any], moun
         out.update({"side_play": play, "side_play_limit_mm": high, "not_held_sideways": free, "held_by_parts": by_part})
         if free:
             problems.append("parts not held sideways (they slide %.2f mm or more): %s" % (high, ", ".join(free[:10])))
+        # how snug every part sits (A7, E3): the gap field over the held parts' faces, per part in bands
+        from . import fitmap as FM
+        bnd = FM.bands(v.cfg)
+        intent = {}
+        fld = FM.holding_field(v, g["holding"], meshes, hold, Q, intent)
+        for key, (_gp, ref) in fld["cells"].items():
+            if ref in rfull:
+                fld["intentional"][key] = "room you asked for" if rfull[ref]["why"] == "jig.room" else "room for heat"
+        stats = FM.part_stats(fld, bnd, {r: x for r, x in rfull.items()}, play, low)
+        out["snug"] = {"bands": list(bnd), "holding": stats, "loose": FM.loose_parts(stats)}
+        out["_fields"] = {"holding": fld}
     pg = g.get("placement") or {}
+    if pg and not nest:
+        from . import fitmap as FM
+        pf = FM.placement_field(v, pg, meshes, Q)
+        gaps = [x[0] for k, x in pf["cells"].items() if k not in pf["intentional"]]
+        if gaps and "snug" in out:
+            b_ = out["snug"]["bands"]
+            cnt = [0] * (len(b_) + 1)
+            for gp in gaps:
+                cnt[max(0, FM.band_of(gp, b_))] += 1
+            out["snug"]["placement"] = {"min_gap_mm": round(min(gaps), 3), "max_gap_mm": round(max(gaps), 3),
+                                        "share_pct": [round(100.0 * c / len(gaps), 1) for c in cnt],
+                                        "intentional_cells": len(pf["intentional"])}
+            out.setdefault("_fields", {})["placement"] = pf
     if pg:
         pl = F.check_placement(v, pg, meshes, refs, Q)
         out["placement_collisions"] = pl["collisions"]

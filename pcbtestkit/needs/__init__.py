@@ -786,9 +786,10 @@ def held_parts(design) -> List[Any]:
     return sorted(out, key=lambda f: C.natural_key(f.ref))
 
 
-def table(design, suggested_only: bool = False, ref: Optional[str] = None) -> List[Dict[str, Any]]:
+def table(design, suggested_only: bool = False, ref: Optional[str] = None, loose: Optional[set] = None
+          ) -> List[Dict[str, Any]]:
     """One row per (held part, need) that is suggested, accepted or switched off: {ref, value, need, state, preset,
-    source, confidence, reason, params, set}."""
+    source, confidence, reason, params, set}. ``loose``: parts the fit check finds loose all round (E3)."""
     from .. import heat as Ht
     parts = held_parts(design)
     hot = Ht.hot_parts(design, parts)
@@ -796,7 +797,7 @@ def table(design, suggested_only: bool = False, ref: Optional[str] = None) -> Li
     for fp in parts:
         if ref and fp.ref != ref:
             continue
-        for n, row in for_part(design, fp, hot.get(fp.ref)).items():
+        for n, row in for_part(design, fp, hot.get(fp.ref), {"loose": fp.ref in (loose or set())}).items():
             if suggested_only and row["state"] != "suggested":
                 continue
             rows.append(dict(row, ref=fp.ref, value=fp.value, need=n))

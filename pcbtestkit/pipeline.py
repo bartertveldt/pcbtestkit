@@ -194,6 +194,21 @@ def run_pipeline(design: Design, out_dir: Optional[str] = None, outputs: Optiona
                 if (ej.get("placement") or {}).get(k):
                     paths["jig_%s_%s" % (key, pk)] = ej["placement"][k]
         paths["jig_meta"] = os.path.join(out_dir, "%s-jig.json" % name)
+        # how snug every part sits (A7, E3): per jig set, per part, in bands; top views of the gap field
+        fitd: Dict[str, Any] = {}
+        for key, ej in [(jig.get("key") or "hand_top", jig)] + sorted((jig.get("extra") or {}).items()):
+            sn = (ej.get("fit") or {}).get("snug")
+            if not sn:
+                continue
+            fitd[key] = sn
+            for which, f in (sn.get("png") or {}).items():
+                paths["jig_fit_%s_%s_png" % (key, which)] = os.path.join(out_dir, f)
+        if fitd:
+            paths["jig_fit"] = os.path.join(out_dir, "%s-jig-fit.json" % name)
+            _write_json(paths["jig_fit"], {"bands_mm": next(iter(fitd.values()))["bands"], "jigs": fitd,
+                                           "how": "gap between each held part's faces and its pocket (holding jig), "
+                                                  "and under the board (placement jig); see the guide's 'How snug "
+                                                  "every part sits'"})
 
         def rel(d):
             # in the file, refer to the jig's own outputs by name (they sit next to it), never by absolute path
