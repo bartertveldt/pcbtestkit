@@ -1,0 +1,27 @@
+{
+  "id": "ptfe-sheet",
+  "name": "PTFE sheet",
+  "family": "ptfe",
+  "kind": "sheet",
+  "shore": null,
+  "modulus_mpa": 500,
+  "elongation_pct": 300,
+  "tensile_mpa": 25,
+  "hdt_c": null,
+  "max_service_c": 260,
+  "density_g_cm3": 2.2,
+  "price_per_kg": 60,
+  "currency": "EUR",
+  "print": null,
+  "surface_resistivity_ohm": null,
+  "thermal_conductivity_w_mk": 0.25,
+  "chemical": {
+    "flux": "good",
+    "ipa": "good"
+  },
+  "bonds_with": {},
+  "color": "#f7f7f7",
+  "printed": false,
+  "source": "typical values (rough)",
+  "verified": null
+}

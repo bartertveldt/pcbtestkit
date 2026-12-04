@@ -29,7 +29,8 @@ Never read generated files whole (`*-spec.json`, `*.html`, `*.kicad_pcb`, `*.stl
 
 | Task | Command |
 |---|---|
-| Run all tests (about 30 s) | `python3 -m unittest discover -s tests` |
+| Run all tests (about 12 minutes; CI runs them all) | `python3 -m unittest discover -s tests` |
+| The fast set while working (about 1.5 minutes: no environment builds or whole pipelines) | `PCBTESTKIT_FAST=1 python3 -m unittest discover -s tests` |
 | One test class | `python3 -m unittest tests.test_toolkit.TestAnimation -v` |
 | Regenerate reference docs after changing CLI options, tools or config defaults | `python3 tools/gen_docs.py` (CI runs `--check`) |
 | Validate class-system JSON | `python3 -m pcbtestkit classes validate` |

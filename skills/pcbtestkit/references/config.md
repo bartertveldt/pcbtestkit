@@ -249,6 +249,16 @@ Fixture PCB outline, margins, N x M panel, mounting holes, dividers, routing (tr
 }
 ```
 
+## `printer`
+
+The printer the jigs are printed on: a profile id (pcbtestkit printers list) or an object that overrides a profile's fields, e.g. {"id": "generic-idex", "inventory": ["petg", "tpu-95a"]}. Empty: settings.json's printer, else generic-single.
+
+```json
+{
+  "printer": ""
+}
+```
+
 ## `batch`
 
 Boards per batch: one fixture site per board, jigs that hold them all (fewer per jig if the printer bed is too small); column count, site spacing, printer bed.
@@ -324,6 +334,14 @@ Solder-jig parts (auto = all THT), pocket clearances and depths, part heights by
     "heat_insert_mm": 1.0,
     "hot_parts": "auto",
     "room": {},
+    "needs": {},
+    "needs_auto": "suggest",
+    "needs_esd": "off",
+    "materials": {},
+    "multi_material": {
+      "allow": false,
+      "strategy": "auto"
+    },
     "floor_mm": 2.0,
     "rim_mm": 3.0,
     "rim_height_mm": 1.2,

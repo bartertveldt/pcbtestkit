@@ -1,0 +1,22 @@
+{
+  "id": "generic-mmu",
+  "name": "One nozzle with a material changer (MMU, AMS)",
+  "tool_type": "mmu_single_nozzle",
+  "tools": 4,
+  "bed_mm": [
+    256,
+    256,
+    256
+  ],
+  "nozzle_mm": 0.4,
+  "max_nozzle_c": 300,
+  "enclosed": false,
+  "hardened": false,
+  "purge_mm3": 110,
+  "inventory": [
+    "pla",
+    "petg",
+    "tpu-95a"
+  ],
+  "calibration": {}
+}

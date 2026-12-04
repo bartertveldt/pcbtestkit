@@ -13,7 +13,8 @@ pocket:
 
 A part with both is hot; so is a part with a very heavy joint alone (a big pin joined solidly to a plane). jig.hot_parts
 overrides the detection ("auto", "none", or a list of references and wildcards), jig.room gives any part room of
-your own.
+your own. A hot part has the ``heat`` need (:mod:`pcbtestkit.needs`): jig.needs sets it for any part, with every heat
+parameter (room per direction, contact, standoff, keepout, method, material, insert, cool-down, ...).
 """
 from __future__ import annotations
 
@@ -94,6 +95,20 @@ def assess(design, fp) -> List[str]:
     return []
 
 
+def hot_pins(design, fp) -> List[str]:
+    """Pad numbers of a part's heavy joints (the pins that get hot: a ground or supply pin joined solidly to a zone,
+    a big pin, a shell pin)."""
+    out = []
+    for p in getattr(fp, "_orig", fp).pads:
+        if not p.is_tht or not p.net or design.net_kind(p.net) not in ("ground", "power"):
+            continue
+        area = p.w * p.h if p.shape in ("rect", "roundrect") else math.pi * p.w * p.h / 4.0
+        if _zone_mode(design, p) == "solid" or p.drill_w >= 1.4 or area >= 7.0 or SHELL_PAD.match(p.number or "") \
+                or not p.number:
+            out.append(p.number or "")
+    return out
+
+
 def hot_parts(design, parts) -> Dict[str, List[str]]:
     """{ref: reasons} of the parts in ``parts`` (footprints) that get hot where they touch the holding jig,
     following jig.hot_parts ("auto" | "none" | list of references or wildcards)."""
@@ -112,18 +127,32 @@ def hot_parts(design, parts) -> Dict[str, List[str]]:
 
 
 def room_for(design, parts) -> Dict[str, Dict[str, Any]]:
-    """{ref: {"mm", "why"}}: extra room in the holding jig for the parts in ``parts``: jig.room (references or
-    wildcards -> mm, wins) and jig.heat_insert_mm for the hot parts (:func:`hot_parts`)."""
+    """{ref: {"mm", "x_mm", "y_mm", "z_mm", "why", "hot", "heat"}}: extra room in the holding jig for the parts in
+    ``parts``. jig.room (references or wildcards -> mm or {x_mm, y_mm, xy_mm, z_mm}) wins; else a part with the
+    ``heat`` need applied (:mod:`pcbtestkit.needs`: detected hot parts, jig.hot_parts, jig.needs) gets the room its
+    heat plan asks for. x and y are in the part's own frame; a number is horizontal room (1.3.0), ``mm`` is the
+    larger of x and y. ``heat`` is the part's heat plan (:func:`pcbtestkit.needs.heat_plan`) or None."""
+    from . import needs as N
     jc = design.cfg["jig"]
-    insert = float(jc.get("heat_insert_mm", 1.0) or 0.0)
-    manual = {str(k): float(v) for k, v in (jc.get("room") or {}).items()}
-    hot = hot_parts(design, parts) if insert > 0 else {}
+    manual = [(str(k), v) for k, v in (jc.get("room") or {}).items()]
+    hot = hot_parts(design, parts)
     out: Dict[str, Dict[str, Any]] = {}
     for fp in sorted(parts, key=lambda f: C.natural_key(f.ref)):
-        pick = next((v for k, v in manual.items() if fnmatch.fnmatchcase(fp.ref.lower(), k.lower())), None)
+        nd = N.for_part(design, fp, hot.get(fp.ref))
+        h = nd.get("heat")
+        plan = N.heat_plan(design, fp, h["params"], hot.get(fp.ref) or [], h.get("set")) if h and h["applied"] else None
+        if plan is not None:
+            plan["hot_pins"] = hot_pins(design, fp)
+        pats = N.matching(fp, [k for k, _v in manual])
+        pick = N.room_of(dict(manual)[pats[-1]]) if pats else None
         if pick is not None:
-            if pick > 0:
-                out[fp.ref] = {"mm": round(pick, 3), "why": "jig.room", "hot": hot.get(fp.ref, [])}
-        elif fp.ref in hot:
-            out[fp.ref] = {"mm": round(insert, 3), "why": "heat insert", "hot": hot[fp.ref]}
+            if max(pick.values()) > 0:
+                out[fp.ref] = dict(pick, mm=round(max(pick["x_mm"], pick["y_mm"]), 3), why="jig.room",
+                                   hot=hot.get(fp.ref, []), heat=plan)
+        elif plan is not None:
+            rm = {"x_mm": plan["room_xy_mm"], "y_mm": plan["room_xy_mm"], "z_mm": plan["room_z_mm"]}
+            if max(rm.values()) > 0 or plan["contact"] != "full" or plan["keepout_mm"] > 0 or plan["vent"]:
+                out[fp.ref] = dict(rm, mm=round(plan["room_xy_mm"], 3),
+                                   why="heat insert" if plan["method"] == "insert" else "heat",
+                                   hot=plan["why"] or ["set as hot"], heat=plan)
     return out

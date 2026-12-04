@@ -1,0 +1,303 @@
+{
+ "schema": "pcbtestkit-need-rules/1",
+ "rules": [
+  {
+   "id": "wound-caps",
+   "why": "diameters vary by up to 0.5 mm between makers",
+   "match": {
+    "any_name": [
+     "*cp_radial*",
+     "*cp_axial*",
+     "*c_radial*",
+     "*c_axial*",
+     "*cp_elec*",
+     "*film*",
+     "*l_radial*",
+     "*l_axial*",
+     "*toroid*"
+    ]
+   },
+   "suggest": {
+    "flex": "medium"
+   },
+   "confidence": 0.8
+  },
+  {
+   "id": "shell-connectors",
+   "why": "shield and ground lugs often stand further out than the 3D model",
+   "match": {
+    "any_name": [
+     "*usb*",
+     "*rj45*",
+     "*rj11*",
+     "*8p8c*",
+     "*dsub*",
+     "*d-sub*",
+     "*db9*",
+     "*barreljack*",
+     "*barrel_jack*",
+     "*jack_3.5*",
+     "*audiojack*",
+     "*bnc*",
+     "*sma*"
+    ]
+   },
+   "suggest": {
+    "flex": {
+     "preset": "medium",
+     "pin_tolerance_mm": 0.3
+    }
+   },
+   "confidence": 0.75
+  },
+  {
+   "id": "bodies-with-tolerance",
+   "why": "body tolerance 0.25 to 1.0 mm",
+   "match": {
+    "any_name": [
+     "*pinheader*",
+     "*pin_header*",
+     "*terminalblock*",
+     "*terminal_block*",
+     "*relay*",
+     "*transformer*"
+    ]
+   },
+   "suggest": {
+    "flex": {
+     "preset": "firm",
+     "coverage": [
+      "walls"
+     ]
+    }
+   },
+   "confidence": 0.6
+  },
+  {
+   "id": "box-stand-in",
+   "why": "only a box stands in for its 3D model: the real shape is unknown",
+   "match": {
+    "box_model": true
+   },
+   "suggest": {
+    "flex": "medium"
+   },
+   "confidence": 0.5
+  },
+  {
+   "id": "tab-packages",
+   "why": "the metal tab gets hot",
+   "match": {
+    "any_name": [
+     "*to-220*",
+     "*to-247*",
+     "*to-3p*",
+     "*to-218*",
+     "*to-264*"
+    ]
+   },
+   "suggest": {
+    "heat": "hot"
+   },
+   "confidence": 0.8
+  },
+  {
+   "id": "fragile",
+   "why": "fragile: glass, crystal, ceramic or optics",
+   "match": {
+    "any_name": [
+     "*do-35*",
+     "*do35*",
+     "*minimelf*",
+     "*crystal*",
+     "*hc-49*",
+     "*hc49*",
+     "*resonator*",
+     "*display*",
+     "*lcd*",
+     "*oled*",
+     "*optical*",
+     "*photo*"
+    ]
+   },
+   "suggest": {
+    "cushion": "gentle"
+   },
+   "confidence": 0.7
+  },
+  {
+   "id": "large-mlcc",
+   "why": "large ceramic capacitors crack under pressure",
+   "match": {
+    "category": [
+     "mlcc"
+    ],
+    "size_mm_min": 4.5
+   },
+   "suggest": {
+    "cushion": "gentle"
+   },
+   "confidence": 0.5
+  },
+  {
+   "id": "tall-parts",
+   "why": "tall parts fall out when the stack is turned over",
+   "match": {
+    "height_mm_min": 15.0
+   },
+   "suggest": {
+    "retain": "light"
+   },
+   "confidence": 0.6
+  },
+  {
+   "id": "static-sensitive",
+   "why": "static sensitive",
+   "match": {
+    "esd_auto": true,
+    "any_name": [
+     "*mosfet*",
+     "*sot-23*",
+     "*rf*",
+     "*sensor*",
+     "*bme*",
+     "*bmp*"
+    ]
+   },
+   "suggest": {
+    "esd": "on"
+   },
+   "confidence": 0.4
+  },
+  {
+   "id": "polarised",
+   "why": "polarised with a symmetric body: it fits the wrong way round otherwise",
+   "match": {
+    "category": [
+     "polarized"
+    ],
+    "tht": true
+   },
+   "suggest": {
+    "polarity_key": "on"
+   },
+   "confidence": 0.5
+  },
+  {
+   "id": "long-leads",
+   "why": "long thin leads bend",
+   "match": {
+    "any_name": [
+     "*_axial*",
+     "*led_d*",
+     "*led_*thd*",
+     "*led_*tht*"
+    ]
+   },
+   "suggest": {
+    "support_leads": "on"
+   },
+   "confidence": 0.5
+  },
+  {
+   "id": "loose-parts",
+   "why": "the fit check shows it loose all round: a liner takes up the gap",
+   "match": {
+    "loose": true
+   },
+   "suggest": {
+    "flex": "medium"
+   },
+   "confidence": 0.6
+  }
+ ],
+ "tests": [
+  {
+   "name": "radial electrolytic gets a flexible liner",
+   "part": {
+    "lib": "capacitor_tht",
+    "name": "cp_radial_d8.0mm_p3.50mm",
+    "value": "100u"
+   },
+   "expect": {
+    "flex": "medium"
+   }
+  },
+  {
+   "name": "USB connector gets a liner with shield-pin tolerance",
+   "part": {
+    "lib": "connector_usb",
+    "name": "usb_b_ok-ub-1_vertical",
+    "value": "usb_b"
+   },
+   "expect": {
+    "flex": "medium"
+   }
+  },
+  {
+   "name": "glass diode gets a cushion",
+   "part": {
+    "lib": "diode_tht",
+    "name": "d_do-35_sod27_p7.62mm_horizontal",
+    "value": "1n4148",
+    "category": [
+     "diode",
+     "polarized"
+    ],
+    "tht": true
+   },
+   "expect": {
+    "cushion": "gentle",
+    "polarity_key": "on",
+    "support_leads": null
+   }
+  },
+  {
+   "name": "TO-220 gets heat",
+   "part": {
+    "lib": "package_to_sot_tht",
+    "name": "to-220-3_vertical",
+    "value": "lm7805"
+   },
+   "expect": {
+    "heat": "hot"
+   }
+  },
+  {
+   "name": "a resistor gets nothing",
+   "part": {
+    "lib": "resistor_smd",
+    "name": "r_0603_1608metric",
+    "value": "10k"
+   },
+   "expect": {
+    "flex": null,
+    "heat": null,
+    "cushion": null
+   }
+  },
+  {
+   "name": "ESD only when asked",
+   "part": {
+    "lib": "package_to_sot_smd",
+    "name": "sot-23",
+    "value": "bss138"
+   },
+   "expect": {
+    "esd": null
+   }
+  },
+  {
+   "name": "ESD when needs_esd is auto",
+   "part": {
+    "lib": "package_to_sot_smd",
+    "name": "sot-23",
+    "value": "bss138",
+    "needs_esd": "auto"
+   },
+   "expect": {
+    "esd": "on"
+   }
+  }
+ ]
+}

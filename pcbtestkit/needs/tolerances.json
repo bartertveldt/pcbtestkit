@@ -1,0 +1,102 @@
+{
+ "schema": "pcbtestkit-package-tolerances/1",
+ "families": [
+  {
+   "family": "radial electrolytic",
+   "match": [
+    "*cp_radial*",
+    "*c_radial*",
+    "*cp_elec*"
+   ],
+   "d_mm": 0.5,
+   "h_mm": 1.0,
+   "pin_mm": 0.2,
+   "verified": null
+  },
+  {
+   "family": "axial capacitor or inductor",
+   "match": [
+    "*cp_axial*",
+    "*c_axial*",
+    "*l_axial*"
+   ],
+   "d_mm": 0.5,
+   "h_mm": 0.5,
+   "pin_mm": 0.2,
+   "verified": null
+  },
+  {
+   "family": "film capacitor",
+   "match": [
+    "*film*",
+    "*c_rect*"
+   ],
+   "d_mm": 0.4,
+   "h_mm": 0.5,
+   "pin_mm": 0.2,
+   "verified": null
+  },
+  {
+   "family": "radial inductor or toroid",
+   "match": [
+    "*l_radial*",
+    "*toroid*"
+   ],
+   "d_mm": 0.6,
+   "h_mm": 0.8,
+   "pin_mm": 0.3,
+   "verified": null
+  },
+  {
+   "family": "USB, RJ45, D-sub and jacks",
+   "match": [
+    "*usb*",
+    "*rj45*",
+    "*rj11*",
+    "*dsub*",
+    "*barreljack*",
+    "*jack*"
+   ],
+   "d_mm": 0.3,
+   "h_mm": 0.3,
+   "pin_mm": 0.4,
+   "verified": null
+  },
+  {
+   "family": "pin headers and terminal blocks",
+   "match": [
+    "*pinheader*",
+    "*pin_header*",
+    "*terminalblock*",
+    "*terminal_block*"
+   ],
+   "d_mm": 0.25,
+   "h_mm": 0.3,
+   "pin_mm": 0.1,
+   "verified": null
+  },
+  {
+   "family": "relays and transformers",
+   "match": [
+    "*relay*",
+    "*transformer*"
+   ],
+   "d_mm": 0.5,
+   "h_mm": 1.0,
+   "pin_mm": 0.2,
+   "verified": null
+  },
+  {
+   "family": "TO-220 and other tab packages",
+   "match": [
+    "*to-220*",
+    "*to-247*",
+    "*to-3p*"
+   ],
+   "d_mm": 0.3,
+   "h_mm": 0.4,
+   "pin_mm": 0.1,
+   "verified": null
+  }
+ ]
+}

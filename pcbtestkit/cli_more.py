@@ -1,0 +1,220 @@
+"""CLI commands for the 1.3.0 data and choices: part needs (``jig needs``), materials, printers and the data check
+(``data validate``). Registered by :func:`register` from :mod:`pcbtestkit.cli`."""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from typing import Any, Dict, List
+
+
+def parse_room(text: str) -> Dict[str, Any]:
+    """``J1=1.5,C*=xy0.4+z0.5,U3=x0.5`` -> jig.room. A plain number is horizontal room all round."""
+    room: Dict[str, Any] = {}
+    for item in text.split(","):
+        if "=" not in item:
+            continue
+        k, v = item.split("=", 1)
+        v = v.strip().lower()
+        try:
+            room[k.strip()] = float(v)
+            continue
+        except ValueError:
+            pass
+        ent: Dict[str, float] = {}
+        for part in v.split("+"):
+            m = re.match(r"^(xy|x|y|z)\s*:?\s*([0-9.]+)$", part.strip())
+            if not m:
+                raise SystemExit("error: --jig-room %s: write mm, or xy0.4+z0.5 / x0.5 / z0.5" % item)
+            ent[m.group(1) + "_mm"] = float(m.group(2))
+        room[k.strip()] = ent
+    return room
+
+
+def needs_overrides(args, overrides: Dict[str, Any]) -> None:
+    """--hot, --not-hot, --printer, --needs-auto on ``run``."""
+    hot = [r.strip() for r in (getattr(args, "hot", None) or "").split(",") if r.strip()]
+    cold = [r.strip() for r in (getattr(args, "not_hot", None) or "").split(",") if r.strip()]
+    if hot or cold:
+        nd = overrides.setdefault("jig", {}).setdefault("needs", {})
+        for r in hot:
+            nd.setdefault(r, {})["heat"] = "hot"
+        for r in cold:
+            nd.setdefault(r, {})["heat"] = "off"
+    if getattr(args, "printer", None):
+        overrides["printer"] = args.printer
+    if getattr(args, "needs_auto", None):
+        overrides.setdefault("jig", {})["needs_auto"] = args.needs_auto
+
+
+def add_run_options(p) -> None:
+    p.add_argument("--hot", help="mark parts hot (the heat need, preset 'hot'), comma separated refs or wildcards")
+    p.add_argument("--not-hot", help="parts that are not hot even when detected, comma separated")
+    p.add_argument("--printer", help="printer profile (pcbtestkit printers list)")
+    p.add_argument("--needs-auto", choices=["suggest", "apply", "off"],
+                   help="part needs the toolkit suggests: suggest (default: shown only), apply, off")
+
+
+def cmd_jig(args) -> int:
+    from . import needs as N
+    from .agent import Workspace
+    if args.action != "needs":
+        print("error: unknown jig action %r" % args.action, file=sys.stderr)
+        return 2
+    ws = Workspace(args.project, persist=not args.no_save, actor="cli")
+    updates: List[Dict[str, Any]] = []
+    if args.set:
+        ref, items = args.set[0], args.set[1:]
+        vals, errs = N.parse_assignments(items)
+        if errs or not vals:
+            print("error: %s" % ("; ".join(errs) or "--set REF need=preset ..."), file=sys.stderr)
+            return 2
+        updates += [dict(v, ref=ref) for v in vals]
+    if args.clear:
+        ref, names = args.clear[0], args.clear[1:] or list(N.ORDER)
+        updates += [{"ref": ref, "need": n, "value": None} for n in names]
+    for r in [x.strip() for x in (args.hot or "").split(",") if x.strip()]:
+        updates.append({"ref": r, "need": "heat", "value": "hot"})
+    for r in [x.strip() for x in (args.not_hot or "").split(",") if x.strip()]:
+        updates.append({"ref": r, "need": "heat", "value": "off"})
+    if updates or args.accept_all:
+        res = ws.call("set_jig_needs", {"updates": updates, "accept_all": bool(args.accept_all)})
+        if not res.get("ok"):
+            print("error: %s" % res["error"]["message"], file=sys.stderr)
+            return 1
+        if not args.json:
+            print("saved: %s" % res.get("what", "jig needs"))
+    res = ws.call("get_jig_needs", {"suggested_only": bool(args.suggested), "with_params": bool(args.json)})
+    if not res.get("ok"):
+        print("error: %s" % res["error"]["message"], file=sys.stderr)
+        return 1
+    if args.json:
+        print(json.dumps(res, indent=1, default=str))
+        return 0
+    if not res["rows"]:
+        print("No part needs%s." % (" suggested" if args.suggested else ""))
+        return 0
+    print("%-8s %-14s %-10s %-9s %s" % ("part", "need", "state", "preset", "why"))
+    for ref, need, state, preset, _conf, why in res["rows"]:
+        print("%-8s %-14s %-10s %-9s %s" % (ref, need, state, preset or "-", why))
+    if any(r[2] == "suggested" for r in res["rows"]):
+        print("\naccept one: pcbtestkit jig needs %s --set REF need=preset   all: --accept-all" % args.project)
+    return 0
+
+
+def cmd_materials(args) -> int:
+    from . import material as M
+    if args.action == "validate":
+        r = M.validate(args.target or None)
+        return _report("materials", r, args.json)
+    lib = M.library()
+    if args.action == "show":
+        if not args.target or args.target[0].lower() not in lib:
+            print("error: give a material id (pcbtestkit materials list)", file=sys.stderr)
+            return 2
+        from .datalib import public
+        print(json.dumps(public(lib[args.target[0].lower()]), indent=1))
+        return 0
+    rows = M.rows(lib)
+    if args.json:
+        print(json.dumps({"columns": ["id", "name", "kind", "shore", "hdt_c", "price_per_kg", "printed"], "rows": rows}))
+        return 0
+    print("%-18s %-28s %-15s %-6s %-6s %s" % ("id", "name", "kind", "shore", "HDT C", "price/kg"))
+    for mid, name, kind, shore, hdt, price, _p in rows:
+        print("%-18s %-28s %-15s %-6s %-6s %s" % (mid, name, kind, shore or "-", hdt if hdt is not None else "-", price))
+    print("\nValues are rough typical datasheet values: check your own material's (your own file in ~/.pcbtestkit/materials/).")
+    return 0
+
+
+def cmd_printers(args) -> int:
+    from . import printer as PR
+    if args.action == "validate":
+        return _report("printers", PR.validate(args.target or None), args.json)
+    lib, _w = PR.load()
+    if args.action == "show":
+        if not args.target or args.target[0] not in lib:
+            print("error: give a printer id (pcbtestkit printers list)", file=sys.stderr)
+            return 2
+        from .datalib import public
+        print(json.dumps(public(lib[args.target[0]]), indent=1))
+        return 0
+    if args.json:
+        from .datalib import public
+        print(json.dumps([public(p) for p in lib.values()], indent=1))
+        return 0
+    for pid, p in sorted(lib.items()):
+        print("%-24s %-48s %d tool%s, bed %s mm, on hand: %s" % (pid, p["name"], p["tools"], "" if p["tools"] == 1 else "s",
+                                                               "x".join("%g" % x for x in p["bed_mm"][:2]),
+                                                               ", ".join(p["inventory"])))
+    return 0
+
+
+def _report(kind: str, r: Dict[str, Any], as_json: bool) -> int:
+    if as_json:
+        print(json.dumps(r, indent=1))
+    else:
+        print("%s %s: %d file(s), %d record(s), %d/%d test vector(s) passed" % (
+            "OK  " if r["ok"] else "FAIL", kind, r["files"], r.get("records", 0), r["tests"]["passed"], r["tests"]["run"]))
+        for e in r["errors"]:
+            print("  " + e)
+    return 0 if r["ok"] else 1
+
+
+def validate_all() -> List[Any]:
+    """Every built-in data kind's check, as (kind, result)."""
+    from . import material as M
+    from . import needs as N
+    from . import printer as PR
+    out = [("materials", M.validate()), ("printers", PR.validate()), ("part needs", N.validate())]
+    for kind, mod in (("prices", "costs"), ("slide packages", "slides"), ("interfaces", "interfaces")):
+        try:
+            m = __import__("pcbtestkit." + mod, fromlist=["validate"])
+        except ImportError:
+            continue
+        if hasattr(m, "validate"):
+            out.append((kind, m.validate()))
+    return out
+
+
+def cmd_data(args) -> int:
+    bad = 0
+    res = validate_all()
+    if args.json:
+        print(json.dumps({k: r for k, r in res}, indent=1))
+        return 0 if all(r["ok"] for _k, r in res) else 1
+    for kind, r in res:
+        bad += _report(kind, r, False)
+    return 1 if bad else 0
+
+
+def register(sub) -> None:
+    p = sub.add_parser("jig", help="solder-jig choices: part needs (flexible liners, heat, cushions, ...)")
+    p.add_argument("action", choices=["needs"])
+    p.add_argument("project")
+    p.add_argument("--suggested", action="store_true", help="only what is suggested and not yet decided")
+    p.add_argument("--set", nargs="+", metavar="ARG", help="REF need=preset need.parameter=value ... (need=off switches "
+                                                           "it off), e.g. --set J1 flex=medium heat=hot")
+    p.add_argument("--clear", nargs="+", metavar="ARG", help="REF [need ...]: back to the suggestions")
+    p.add_argument("--accept-all", action="store_true", help="take every suggestion as it is")
+    p.add_argument("--hot", help="mark parts hot, comma separated")
+    p.add_argument("--not-hot", help="parts that are not hot, comma separated")
+    p.add_argument("--no-save", action="store_true")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_jig)
+
+    p = sub.add_parser("materials", help="jig materials (filaments, sheets, cast silicone): list, show, validate")
+    p.add_argument("action", choices=["list", "show", "validate"])
+    p.add_argument("target", nargs="*", help="material id (show) or JSON files (validate)")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_materials)
+
+    p = sub.add_parser("printers", help="printer profiles: list, show, validate")
+    p.add_argument("action", choices=["list", "show", "validate"])
+    p.add_argument("target", nargs="*", help="printer id (show) or JSON files (validate)")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_printers)
+
+    p = sub.add_parser("data", help="check every built-in data file (materials, printers, part needs, prices, ...)")
+    p.add_argument("action", choices=["validate"])
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_data)

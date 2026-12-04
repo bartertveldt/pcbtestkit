@@ -155,6 +155,7 @@ DEFAULTS: Dict[str, Any] = {
     # path "" = the one remembered for every build (pcbtestkit environment use), "none" = none for this board.
     # station "auto" = the station that takes the most boards of this type; batch "auto" = as many as it allows.
     "environment": {"path": "", "station": "auto", "batch": "auto"},
+    "printer": "",                  # printer profile id (pcbtestkit printers list) or {"id": ..., "inventory": [...]}
     "batch": {
         "count": 1,                 # boards per batch: one fixture site per board, jigs that hold them all
         "cols": 0,                  # 0 = automatic (as square as possible); rows follow from count
@@ -201,7 +202,15 @@ DEFAULTS: Dict[str, Any] = {
         # hot all over while soldered (heavy ground pins on a metal body: pcbtestkit/heat.py); 0 = none
         "heat_insert_mm": 1.0,
         "hot_parts": "auto",        # auto | none | [refs or wildcards]
-        "room": {},                 # extra room of your own: {"J1": 1.5, "C*": 0.5} (mm all round; 0 = none)
+        # extra room of your own: {"J1": 1.5} (mm, horizontal all round) or {"U3": {"x_mm": .4, "y_mm": 0, "z_mm": .5}}
+        # (x, y in the part's own frame; z makes the pocket deeper); 0 = none
+        "room": {},
+        # part needs (flex, heat, cushion, esd, ...): {"J1": {"flex": "medium", "heat": "hot"}}; pcbtestkit jig needs
+        "needs": {},
+        "needs_auto": "suggest",    # suggest (shown, unused until accepted) | apply | off
+        "needs_esd": "off",         # auto: suggest ESD-safe contact for static-sensitive parts
+        "materials": {},            # {"rigid": "petg", "flexible": "tpu-95a", "heat": "pa-cf", "esd": "esd-petg"}
+        "multi_material": {"allow": False, "strategy": "auto"},   # several materials in one jig, if the printer can
         "floor_mm": 2.0,
         "rim_mm": 3.0,
         "rim_height_mm": 1.2,

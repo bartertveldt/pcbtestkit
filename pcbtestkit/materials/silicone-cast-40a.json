@@ -1,0 +1,27 @@
+{
+  "id": "silicone-cast-40a",
+  "name": "Cast silicone 40A",
+  "family": "silicone",
+  "kind": "elastomer_cast",
+  "shore": "40A",
+  "modulus_mpa": 1.5,
+  "elongation_pct": 400,
+  "tensile_mpa": 6,
+  "hdt_c": null,
+  "max_service_c": 200,
+  "density_g_cm3": 1.12,
+  "price_per_kg": 25,
+  "currency": "EUR",
+  "print": null,
+  "surface_resistivity_ohm": null,
+  "thermal_conductivity_w_mk": 0.2,
+  "chemical": {
+    "flux": "good",
+    "ipa": "good"
+  },
+  "bonds_with": {},
+  "color": "#e06c58",
+  "printed": false,
+  "source": "typical values (rough)",
+  "verified": null
+}

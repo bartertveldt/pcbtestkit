@@ -1,0 +1,53 @@
+{
+  "id": "esd-tpu",
+  "name": "ESD-safe TPU 95A",
+  "family": "tpu",
+  "kind": "flexible",
+  "shore": "95A",
+  "modulus_mpa": 28,
+  "elongation_pct": 400,
+  "tensile_mpa": 35,
+  "hdt_c": 70,
+  "max_service_c": 80,
+  "density_g_cm3": 1.25,
+  "price_per_kg": 60,
+  "currency": "EUR",
+  "print": {
+    "nozzle_c": 230,
+    "bed_c": 50,
+    "enclosure": false,
+    "hardened_nozzle": false,
+    "max_flow_mm3_s": 3.0
+  },
+  "surface_resistivity_ohm": 10000000.0,
+  "thermal_conductivity_w_mk": 0.25,
+  "chemical": {
+    "flux": "good",
+    "ipa": "good"
+  },
+  "bonds_with": {
+    "pla": "good",
+    "pla-plus": "good",
+    "petg": "good",
+    "petg-cf": "good",
+    "abs": "fair",
+    "asa": "fair",
+    "pc": "fair",
+    "pa12": "poor",
+    "pa-cf": "poor",
+    "pc-abs": "fair",
+    "pei-1010": "poor",
+    "esd-petg": "good",
+    "esd-abs": "fair",
+    "tpu-95a": "good",
+    "tpu-90a": "good",
+    "tpu-85a": "good",
+    "tpe-70a": "fair",
+    "peba": "good",
+    "flex-pla": "good"
+  },
+  "color": "#26292d",
+  "printed": true,
+  "source": "typical values from makers' datasheets (rough: check your own filament's)",
+  "verified": null
+}

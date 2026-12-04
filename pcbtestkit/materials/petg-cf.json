@@ -1,0 +1,53 @@
+{
+  "id": "petg-cf",
+  "name": "PETG-CF",
+  "family": "petg",
+  "kind": "rigid",
+  "shore": null,
+  "modulus_mpa": 3800,
+  "elongation_pct": 8,
+  "tensile_mpa": 55,
+  "hdt_c": 75,
+  "max_service_c": 70,
+  "density_g_cm3": 1.3,
+  "price_per_kg": 40,
+  "currency": "EUR",
+  "print": {
+    "nozzle_c": 250,
+    "bed_c": 80,
+    "enclosure": false,
+    "hardened_nozzle": true,
+    "max_flow_mm3_s": 10
+  },
+  "surface_resistivity_ohm": null,
+  "thermal_conductivity_w_mk": 0.25,
+  "chemical": {
+    "flux": "good",
+    "ipa": "good"
+  },
+  "bonds_with": {
+    "pla": "poor",
+    "pla-plus": "poor",
+    "petg": "good",
+    "abs": "poor",
+    "asa": "poor",
+    "pc": "poor",
+    "pa12": "poor",
+    "pa-cf": "poor",
+    "pc-abs": "poor",
+    "pei-1010": "poor",
+    "esd-petg": "good",
+    "esd-abs": "poor",
+    "tpu-95a": "good",
+    "tpu-90a": "good",
+    "tpu-85a": "good",
+    "tpe-70a": "fair",
+    "peba": "good",
+    "flex-pla": "poor",
+    "esd-tpu": "good"
+  },
+  "color": "#3a3d40",
+  "printed": true,
+  "source": "typical values from makers' datasheets (rough: check your own filament's)",
+  "verified": null
+}

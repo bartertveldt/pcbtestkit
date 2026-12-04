@@ -2,7 +2,7 @@
 
 # Tool reference (agent API and MCP)
 
-The same 40 tools are available through `pcbtestkit api <tool> --args '<json>' --compact`, the MCP server (`pcbtestkit mcp`) and Python (`pcbtestkit.agent.Workspace.call`). Every call returns one JSON object with `"ok": true|false`; errors carry `code`, `message` and often `hint` or `did_you_mean`.
+The same 44 tools are available through `pcbtestkit api <tool> --args '<json>' --compact`, the MCP server (`pcbtestkit mcp`) and Python (`pcbtestkit.agent.Workspace.call`). Every call returns one JSON object with `"ok": true|false`; errors carry `code`, `message` and often `hint` or `did_you_mean`.
 
 R = read-only, W = write (stored in `pcbtestkit.json` with an audit entry; `undo_last` reverts up to 20 writes). Every write accepts `rationale` (one sentence), `dry_run` (preview the effects) and `confirm` (needed after a `CONFIRM_REQUIRED` answer). Core = included in the MCP `core` profile (tool profiles: full, core, readonly).
 
@@ -20,11 +20,15 @@ R = read-only, W = write (stored in `pcbtestkit.json` with an audit entry; `undo
 | [`get_finding`](#get_finding) | R | yes | Full detail of one finding (by uid like F003, or check id), items truncated to max_items |
 | [`get_testplan`](#get_testplan) | R |  | Current test plan |
 | [`get_config`](#get_config) | R |  | Project config |
-| [`get_schema`](#get_schema) | R |  | JSON schema/allowed values for: test_step \| net_spec \| testplan_options \| jig_options \| fixture_options \| stacked_boards \| profiles \| tech_classes (the ordered class system) \| class_system (format, metric names, template) \| facilities (testers to pick with set_facility) |
+| [`get_schema`](#get_schema) | R |  | JSON schema/allowed values for: test_step \| net_spec \| testplan_options \| jig_options \| fixture_options \| stacked_boards \| profiles \| tech_classes (the ordered class system) \| class_system (format, metric names, template) \| facilities (testers to pick with set_facility) \| jig_needs (every part need, preset and parameter) |
 | [`set_net_specs`](#set_net_specs) | W | yes | Set expected voltage limits / kind / test inclusion for one or more nets (batch up to 200) |
 | [`set_supply`](#set_supply) | W | yes | Set how the tester powers the DUT: net, voltage, current limit, idle current window |
 | [`set_test_options`](#set_test_options) | W | yes | Test-plan options (probe side, pogo family, signal policy, include/exclude nets, channels, ADC range...) |
 | [`set_jig_options`](#set_jig_options) | W |  | Solder-jig options: workflow (two jigs or one), which parts it holds, parts or 3D models it leaves out, part heights, clearances |
+| [`get_jig_needs`](#get_jig_needs) | R |  | Part needs of the held parts (flexible liner, heat, cushion, ...) as rows [ref, need, state (suggested\|accepted\|off), preset, confidence, reason] |
+| [`set_jig_needs`](#set_jig_needs) | W |  | Set, switch off or clear part needs (batch up to 200): value is a preset, true, 'off', an object of parameters, or null to clear |
+| [`list_materials`](#list_materials) | R |  | Materials a jig can be made of, as rows [id, name, kind, shore, hdt_c, price_per_kg, printed], and the printer profile in use with the materials on hand |
+| [`set_printer`](#set_printer) | W |  | The printer this board's jigs are printed on: a profile id (list_materials lists them) and/or fields that override it (inventory of material ids, bed_mm, tools), and whether multi-material jigs are allowed |
 | [`set_fixture_options`](#set_fixture_options) | W |  | Fixture options: mode (generate\|own\|none), outline, margin, panel of N x M sites, dividers, holes, routing (route, track and via sizes), every board's nest and clamp (nest_*) |
 | [`set_batch_and_programming`](#set_batch_and_programming) | W |  | Batch size (boards per fixture and jig set) and programming: headers, fixture connector type, flash command |
 | [`set_facility`](#set_facility) | W |  | Pick the test facility (tester) the fixture plugs into, by id from get_schema('facilities'): its channel count and range, fixed connector and plate, buses and runner driver |
@@ -160,11 +164,11 @@ Project config. scope: overrides (what was decided, default) \| effective (all v
 
 ### get_schema
 
-JSON schema/allowed values for: test_step \| net_spec \| testplan_options \| jig_options \| fixture_options \| stacked_boards \| profiles \| tech_classes (the ordered class system) \| class_system (format, metric names, template) \| facilities (testers to pick with set_facility).
+JSON schema/allowed values for: test_step \| net_spec \| testplan_options \| jig_options \| fixture_options \| stacked_boards \| profiles \| tech_classes (the ordered class system) \| class_system (format, metric names, template) \| facilities (testers to pick with set_facility) \| jig_needs (every part need, preset and parameter).
 
 | Argument | Type | Description |
 |---|---|---|
-| `name` (required) | test_step \| net_spec \| testplan_options \| jig_options \| fixture_options \| stacked_boards \| profiles \| tech_classes \| class_system \| facilities |  |
+| `name` (required) | test_step \| net_spec \| testplan_options \| jig_options \| fixture_options \| stacked_boards \| profiles \| tech_classes \| class_system \| facilities \| jig_needs |  |
 
 ### set_net_specs
 
@@ -239,7 +243,7 @@ Solder-jig options: workflow (two jigs or one), which parts it holds, parts or 3
 | `overhang_clearance_mm` | number | Placement jig: room around leads and overhanging parts. |
 | `heat_insert_mm` | number | Room in the holding jig for a heat-resistant insert under parts that get hot all over while soldered (0 = none). |
 | `hot_parts` | array \| string | 'auto' (detected: heavy ground pins on a metal body), 'none', or refs / wildcards. |
-| `room` | object | {ref or wildcard: mm} extra room all round in the holding jig (0 = none). |
+| `room` | object | {ref or wildcard: mm} extra room around the part in the holding jig (horizontal; 0 = none), or {x_mm, y_mm, xy_mm, z_mm} per direction (x, y in the part's own frame). |
 | `heights` | object | {ref: body height above PCB in mm} |
 | `relief_all_top` | boolean |  |
 | `resolution_mm` | number |  |
@@ -267,6 +271,49 @@ Solder-jig options: workflow (two jigs or one), which parts it holds, parts or 3
 | `paste_nest` | auto \| both \| none | Paste-print nest: auto = for the second SMD side (rests on the first side's parts). |
 | `lead_relief_mm` | number | Relief depth for the soldered leads of the other side's parts. |
 | `nest_border_mm` | number |  |
+
+### get_jig_needs
+
+Part needs of the held parts (flexible liner, heat, cushion, ...) as rows [ref, need, state (suggested\|accepted\|off), preset, confidence, reason]. Every need and parameter: get_schema('jig_needs').
+
+| Argument | Type | Description |
+|---|---|---|
+| `suggested_only` | boolean |  |
+| `ref` | string |  |
+| `with_params` | boolean | Add every parameter's value per row. |
+
+### set_jig_needs
+
+Set, switch off or clear part needs (batch up to 200): value is a preset, true, 'off', an object of parameters, or null to clear. accept_all takes every suggestion as it is.
+
+| Argument | Type | Description |
+|---|---|---|
+| `updates` | array of object |  |
+| `updates[].ref` (required) | string | Reference, value or footprint name; wildcards. |
+| `updates[].need` (required) | string |  |
+| `updates[].value` | any |  |
+| `accept_all` | boolean |  |
+| `needs_auto` | suggest \| apply \| off |  |
+
+### list_materials
+
+Materials a jig can be made of, as rows [id, name, kind, shore, hdt_c, price_per_kg, printed], and the printer profile in use with the materials on hand.
+
+| Argument | Type | Description |
+|---|---|---|
+| `kind` | rigid \| flexible \| elastomer_cast \| sheet |  |
+
+### set_printer
+
+The printer this board's jigs are printed on: a profile id (list_materials lists them) and/or fields that override it (inventory of material ids, bed_mm, tools), and whether multi-material jigs are allowed.
+
+| Argument | Type | Description |
+|---|---|---|
+| `printer` | string |  |
+| `inventory` | array of string |  |
+| `bed_mm` | array of number |  |
+| `materials` | object | {rigid, flexible, heat, esd}: material ids. |
+| `allow_multi_material` | boolean |  |
 
 ### set_fixture_options
 

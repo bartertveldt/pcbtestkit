@@ -544,6 +544,16 @@ def _decisions(ws: Workspace) -> List[Dict[str, Any]]:
             "body); the holding jig gives them room for a heat-resistant insert. Confirm, change the list, or set "
             "'none'.", [{"ref": r, "room_mm": v["mm"], "why": v["hot"][:2]} for r, v in hot.items()], "set_jig_options",
             {"hot_parts": sorted(hot), "rationale": "ground pins on a plane heat the shell"})
+    if str(d.cfg["jig"].get("needs_auto", "suggest")) == "suggest":
+        from . import needs as N
+        sug = N.table(d, suggested_only=True)
+        if sug:
+            add("jig_needs", "low", "The jigs could serve these parts better (a flexible liner for parts whose size "
+                "varies, a cushion for fragile ones, ...). Accept, change or switch off each; nothing changes until "
+                "you do.", [{"ref": r["ref"], "need": r["need"], "preset": r["preset"], "why": r["reason"]}
+                            for r in sug[:20]], "set_jig_needs",
+                {"updates": [{"ref": sug[0]["ref"], "need": sug[0]["need"], "value": N.value_of(sug[0])}],
+                 "rationale": sug[0]["reason"]})
     if not isinstance(d.cfg["jig"].get("parts"), list):
         add("jig_parts", "low", "Parts the solder jig holds for hand soldering (auto = all through-hole parts).",
             [{"ref": f.ref, "value": f.value} for f in sel], "set_jig_options", {"parts": [f.ref for f in sel]})
@@ -756,11 +766,14 @@ def t_get_config(ws: Workspace, scope: str = "overrides", section: Optional[str]
 
 @tool("get_schema", "JSON schema/allowed values for: test_step | net_spec | testplan_options | jig_options | fixture_options | "
       "stacked_boards | profiles | tech_classes (the ordered class system) | class_system (format, metric names, template) | "
-      "facilities (testers to pick with set_facility).",
+      "facilities (testers to pick with set_facility) | jig_needs (every part need, preset and parameter).",
       {"properties": {"name": {"type": "string", "enum": ["test_step", "net_spec", "testplan_options", "jig_options",
                                                           "fixture_options", "stacked_boards", "profiles", "tech_classes",
-                                                          "class_system", "facilities"]}}, "required": ["name"]})
+                                                          "class_system", "facilities", "jig_needs"]}}, "required": ["name"]})
 def t_schema(ws: Workspace, name: str):
+    if name == "jig_needs":
+        from . import needs as N
+        return N.schema()
     if name == "facilities":
         from .facility import facility_for, load_facilities, summary
         d = ws.design
@@ -1006,7 +1019,8 @@ JIG_OPTS = {
                                                          "that get hot all over while soldered (0 = none)."},
     "hot_parts": {"type": ["array", "string"], "items": {"type": "string"},
                   "description": "'auto' (detected: heavy ground pins on a metal body), 'none', or refs / wildcards."},
-    "room": {"type": "object", "description": "{ref or wildcard: mm} extra room all round in the holding jig (0 = none)."},
+    "room": {"type": "object", "description": "{ref or wildcard: mm} extra room around the part in the holding jig "
+             "(horizontal; 0 = none), or {x_mm, y_mm, xy_mm, z_mm} per direction (x, y in the part's own frame)."},
     "heights": {"type": "object", "description": "{ref: body height above PCB in mm}"},
     "relief_all_top": {"type": "boolean"}, "resolution_mm": {"type": "number"}, "hold_clearance_mm": {"type": "number"},
     "relief_clearance_mm": {"type": "number"}, "relief_extra_depth_mm": {"type": "number"},
@@ -1044,9 +1058,19 @@ def t_set_jig_options(ws: Workspace, rationale: str = "", dry_run: bool = False,
     if "exclude" in opts:
         opts["exclude"] = [ws.resolve_ref(r).ref for r in opts["exclude"]]
     if "room" in opts and opts["room"] is not None:
+        from . import needs as N
         if not isinstance(opts["room"], dict):
-            raise ToolError("BAD_VALUE", "room must be {ref or wildcard: mm}")
-        opts["room"] = {str(k): _num(v, "room of %s" % k, 0, 10) for k, v in opts["room"].items()}
+            raise ToolError("BAD_VALUE", "room must be {ref or wildcard: mm or {x_mm, y_mm, xy_mm, z_mm}}")
+        room = {}
+        for k, v in opts["room"].items():
+            if isinstance(v, dict):
+                err = N.room_error(v)
+                if err:
+                    raise ToolError("OUT_OF_RANGE" if "0..10" in err else "BAD_VALUE", "%s: %s" % (k, err))
+                room[str(k)] = {kk: float(vv) for kk, vv in v.items()}
+            else:
+                room[str(k)] = _num(v, "room of %s" % k, 0, 10)
+        opts["room"] = room
     if "hot_parts" in opts and opts["hot_parts"] is not None:
         hp = opts["hot_parts"]
         if not (hp in ("auto", "none") or (isinstance(hp, list) and all(isinstance(x, str) for x in hp))):
@@ -1092,6 +1116,128 @@ def t_set_jig_options(ws: Workspace, rationale: str = "", dry_run: bool = False,
     if res is None:
         raise ToolError("NOTHING_TO_DO", "no options given")
     return res
+
+
+@tool("get_jig_needs", "Part needs of the held parts (flexible liner, heat, cushion, ...) as rows [ref, need, state "
+      "(suggested|accepted|off), preset, confidence, reason]. Every need and parameter: get_schema('jig_needs').",
+      {"properties": {"suggested_only": {"type": "boolean"}, "ref": {"type": "string"},
+                      "with_params": {"type": "boolean", "description": "Add every parameter's value per row."}}})
+def t_get_jig_needs(ws: Workspace, suggested_only: bool = False, ref: Optional[str] = None, with_params: bool = False):
+    from . import needs as N
+    d = ws._d()
+    if ref:
+        ref = ws.resolve_ref(ref).ref
+    rows = N.table(d, suggested_only, ref)
+    out = [[r["ref"], r["need"], r["state"], r["preset"], r["confidence"], r["reason"]] + (
+        [r.get("params")] if with_params else []) for r in rows]
+    return {"columns": ["ref", "need", "state", "preset", "confidence", "reason"] + (["params"] if with_params else []),
+            "rows": out, "needs_auto": d.cfg["jig"].get("needs_auto", "suggest"),
+            "accept": "set_jig_needs {updates: [{ref, need, value}]} or {accept_all: true}"}
+
+
+@tool("set_jig_needs", "Set, switch off or clear part needs (batch up to 200): value is a preset, true, 'off', an object "
+      "of parameters, or null to clear. accept_all takes every suggestion as it is.",
+      {"properties": dict({"updates": {"type": "array", "maxItems": 200, "items": {
+          "type": "object", "additionalProperties": False, "required": ["ref", "need"],
+          "properties": {"ref": {"type": "string", "description": "Reference, value or footprint name; wildcards."},
+                         "need": {"type": "string"}, "value": {}}}},
+          "accept_all": {"type": "boolean"},
+          "needs_auto": {"type": "string", "enum": ["suggest", "apply", "off"]}}, **WRITE_COMMON)},
+      read_only=False, writes=True)
+def t_set_jig_needs(ws: Workspace, updates: Optional[List[Dict[str, Any]]] = None, accept_all: bool = False,
+                    needs_auto: Optional[str] = None, rationale: str = "", dry_run: bool = False, confirm: bool = False):
+    from . import needs as N
+    d = ws._d()
+    ups = list(updates or [])
+    if accept_all:
+        ups += [{"ref": r["ref"], "need": r["need"], "value": N.value_of(r)} for r in N.table(d, suggested_only=True)]
+    if not ups and needs_auto is None:
+        raise ToolError("NOTHING_TO_DO", "no updates given", hint="get_jig_needs lists what is suggested")
+    import fnmatch
+    keys = [k.lower() for fp in d.components() for k in (fp.ref, fp.value, fp.lib_id, fp.lib_id.rpartition(":")[2]) if k]
+    unknown = sorted({str(u.get("ref")) for u in ups if not any(fnmatch.fnmatchcase(k, str(u.get("ref", "")).lower())
+                                                                 for k in keys)})
+    if unknown:
+        raise ToolError("UNKNOWN_PART", "no part matches %s" % ", ".join(unknown))
+    cur = (d.user_config.get("jig") or {}).get("needs") or {}
+    new, errs = N.apply_updates(cur, ups)
+    if errs:
+        raise ToolError("BAD_VALUE", "; ".join(errs[:5]), hint="get_schema('jig_needs') lists every need and parameter")
+
+    def mutate(cfg):
+        jg = cfg.setdefault("jig", {})
+        if new:
+            jg["needs"] = new
+        else:
+            jg.pop("needs", None)
+        if needs_auto is not None:
+            jg["needs_auto"] = needs_auto
+        return []
+    return ws.apply(mutate, rationale, dry_run, confirm, what="set jig needs (%d update%s)" % (
+        len(ups), "" if len(ups) == 1 else "s"))
+
+
+@tool("list_materials", "Materials a jig can be made of, as rows [id, name, kind, shore, hdt_c, price_per_kg, printed], "
+      "and the printer profile in use with the materials on hand.", {"properties": {"kind": {
+          "type": "string", "enum": ["rigid", "flexible", "elastomer_cast", "sheet"]}}})
+def t_list_materials(ws: Workspace, kind: Optional[str] = None):
+    from . import material as M
+    from . import printer as PR
+    d = ws.design
+    lib = M.library(d.cfg if d else None, d.project_dir if d else "")
+    rows = [r for r in M.rows(lib) if not kind or r[2] == kind]
+    prof = PR.resolve(d.cfg, d.project_dir, d.user_config) if d else PR.resolve({})
+    return {"columns": ["id", "name", "kind", "shore", "hdt_c", "price_per_kg", "printed"], "rows": rows,
+            "printer": {k: prof.get(k) for k in ("id", "name", "tool_type", "tools", "bed_mm", "inventory")},
+            "printers": sorted(PR.load(d.project_dir if d else "")[0])}
+
+
+@tool("set_printer", "The printer this board's jigs are printed on: a profile id (list_materials lists them) and/or "
+      "fields that override it (inventory of material ids, bed_mm, tools), and whether multi-material jigs are allowed.",
+      {"properties": dict({"printer": {"type": "string"}, "inventory": {"type": "array", "items": {"type": "string"}},
+                           "bed_mm": {"type": "array", "items": {"type": "number"}},
+                           "materials": {"type": "object", "description": "{rigid, flexible, heat, esd}: material ids."},
+                           "allow_multi_material": {"type": "boolean"}}, **WRITE_COMMON)},
+      read_only=False, writes=True)
+def t_set_printer(ws: Workspace, printer: Optional[str] = None, inventory: Optional[List[str]] = None,
+                  bed_mm: Optional[List[float]] = None, materials: Optional[Dict[str, str]] = None,
+                  allow_multi_material: Optional[bool] = None, rationale: str = "", dry_run: bool = False,
+                  confirm: bool = False):
+    from . import material as M
+    from . import printer as PR
+    d = ws._d()
+    lib = M.library(d.cfg, d.project_dir)
+    if printer is not None and printer not in PR.load(d.project_dir)[0]:
+        raise ToolError("UNKNOWN_PRINTER", "no printer profile %r" % printer, hint="list_materials lists the profiles")
+    for mid in list(inventory or []) + list((materials or {}).values()):
+        if str(mid).lower() not in lib:
+            raise ToolError("UNKNOWN_MATERIAL", "no material %r" % mid, hint="list_materials lists them")
+    for k in (materials or {}):
+        if k not in ("rigid", "flexible", "heat", "esd", "sturdy", "cushion"):
+            raise ToolError("BAD_VALUE", "materials keys: rigid, flexible, heat, esd, sturdy, cushion")
+    if bed_mm is not None and not (2 <= len(bed_mm) <= 3 and all(40 <= float(x) <= 2000 for x in bed_mm)):
+        raise ToolError("OUT_OF_RANGE", "bed_mm must be [x, y] or [x, y, z], 40..2000 mm")
+    if all(v is None for v in (printer, inventory, bed_mm, materials, allow_multi_material)):
+        raise ToolError("NOTHING_TO_DO", "nothing given")
+
+    def mutate(cfg):
+        cur = cfg.get("printer")
+        pr: Dict[str, Any] = dict(cur) if isinstance(cur, dict) else ({"id": cur} if cur else {})
+        if printer is not None:
+            pr["id"] = printer
+        if inventory is not None:
+            pr["inventory"] = [str(x).lower() for x in inventory]
+        if bed_mm is not None:
+            pr["bed_mm"] = [float(x) for x in bed_mm]
+        if pr:
+            cfg["printer"] = pr if set(pr) != {"id"} else pr["id"]
+        jg = cfg.setdefault("jig", {})
+        if materials:
+            jg["materials"] = dict(jg.get("materials") or {}, **{k: str(v).lower() for k, v in materials.items()})
+        if allow_multi_material is not None:
+            jg["multi_material"] = dict(jg.get("multi_material") or {}, allow=bool(allow_multi_material))
+        return []
+    return ws.apply(mutate, rationale, dry_run, confirm, what="set printer")
 
 
 FIXTURE_OPTS = {

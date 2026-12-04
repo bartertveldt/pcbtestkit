@@ -1,0 +1,21 @@
+{
+  "id": "generic-single",
+  "name": "One nozzle, one material (most printers)",
+  "tool_type": "single",
+  "tools": 1,
+  "bed_mm": [
+    220,
+    220,
+    250
+  ],
+  "nozzle_mm": 0.4,
+  "max_nozzle_c": 260,
+  "enclosed": false,
+  "hardened": false,
+  "purge_mm3": 0,
+  "inventory": [
+    "pla",
+    "petg"
+  ],
+  "calibration": {}
+}

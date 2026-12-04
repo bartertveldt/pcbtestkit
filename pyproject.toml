@@ -47,7 +47,9 @@ include = ["pcbtestkit", "pcbtestkit.*"]
 
 [tool.setuptools.package-data]
 pcbtestkit = ["classsys/systems/*.json", "runner/*.py", "runner/*.md", "runner/firmware/*.py",
-              "facilities/*.json", "facilities/*/*.json", "facilities/*/*.py", "facilities/*/*.md"]
+              "facilities/*.json", "facilities/*/*.json", "facilities/*/*.py", "facilities/*/*.md",
+              "materials/*.json", "printers/*.json", "needs/*.json", "pricing/*.json", "slides/*.json",
+              "interfaces/*.json"]
 
 [tool.setuptools.dynamic]
 version = { attr = "pcbtestkit.__version__" }

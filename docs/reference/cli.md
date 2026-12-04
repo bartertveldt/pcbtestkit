@@ -16,6 +16,10 @@ Run `pcbtestkit <command> --help` for the same text. Without a pip install use `
 | `facilities` | test facilities (your tester: connector, buses, driver): list, show, validate, template |
 | `station` | several board types on one test station: plan the batch of each, or run them all |
 | `environment` | design 1-3 test stations for a whole collection of boards (100+) and make every station, fixture, guide and video: init, plan, build |
+| `jig` | solder-jig choices: part needs (flexible liners, heat, cushions, ...) |
+| `materials` | jig materials (filaments, sheets, cast silicone): list, show, validate |
+| `printers` | printer profiles: list, show, validate |
+| `data` | check every built-in data file (materials, printers, part needs, prices, ...) |
 | `mcp` | run the MCP stdio server |
 
 ## `pcbtestkit run`
@@ -32,7 +36,8 @@ pcbtestkit run [-h] [--config CONFIG] [--probe-side {auto,bottom,top}]
                       [--program-connector {same,swd10,jtag20,avr_isp6,pic_icsp6,pins}]
                       [--outline {rect,outline}] [--jig-parts JIG_PARTS] [--jig-ignore JIG_IGNORE]
                       [--jig-ignore-models JIG_IGNORE_MODELS] [--jig-room JIG_ROOM]
-                      [--jig-heat-insert MM] [--no-fixture] [--no-route] [--no-jig]
+                      [--jig-heat-insert MM] [--hot HOT] [--not-hot NOT_HOT] [--printer PRINTER]
+                      [--needs-auto {suggest,apply,off}] [--no-fixture] [--no-route] [--no-jig]
                       [--no-jig-fit-files] [--no-runner] [--no-visuals] [--video]
                       [--video-fps VIDEO_FPS] [--video-stills]
                       [--video-quality {basic,standard,best,high}]
@@ -64,8 +69,12 @@ pcbtestkit run [-h] [--config CONFIG] [--probe-side {auto,bottom,top}]
 | `--jig-parts` | comma separated refs (default: all THT) |
 | `--jig-ignore` | parts the jigs leave out completely (no pocket, no 3D model, no stand-in): comma separated refs, values or footprint names, wildcards allowed, e.g. ENC1,*Enclosure* |
 | `--jig-ignore-models` | 3D model files the jigs leave out, comma separated, e.g. '*case*.step' |
-| `--jig-room` | extra room all round in the holding jig for some parts, e.g. J1=1.5,C*=0.5 (mm) |
+| `--jig-room` | extra room around parts in the holding jig, e.g. J1=1.5,C*=0.5 (mm, horizontal), U3=xy0.4+z0.5 or U4=x0.5 (per direction, in the part's own frame) |
 | `--jig-heat-insert` | room for a heat-resistant insert under parts that get hot all over while soldered (default 1.0; 0 = none) |
+| `--hot` | mark parts hot (the heat need, preset 'hot'), comma separated refs or wildcards |
+| `--not-hot` | parts that are not hot even when detected, comma separated |
+| `--printer` | printer profile (pcbtestkit printers list) |
+| `--needs-auto` | part needs the toolkit suggests: suggest (default: shown only), apply, off (one of: suggest, apply, off) |
 | `--no-fixture` |  |
 | `--no-route` | leave the fixture board unrouted (ratsnest only) |
 | `--no-jig` |  |
@@ -312,6 +321,70 @@ pcbtestkit environment [-h] [--use-station USE_STATION] [--use-batch USE_BATCH] 
 | `--no-new-stations-for-new` | add: put the new boards only on the stations there are |
 | `--force` | init: overwrite the spec file |
 | `-q`, `--quiet` |  |
+| `--json` |  |
+
+## `pcbtestkit jig`
+
+solder-jig choices: part needs (flexible liners, heat, cushions, ...)
+
+```text
+pcbtestkit jig [-h] [--suggested] [--set ARG [ARG ...]] [--clear ARG [ARG ...]]
+                      [--accept-all] [--hot HOT] [--not-hot NOT_HOT] [--no-save] [--json]
+                      {needs} project
+```
+
+| Argument | Meaning |
+|---|---|
+| `action` | (one of: needs) |
+| `project` |  |
+| `--suggested` | only what is suggested and not yet decided |
+| `--set` | REF need=preset need.parameter=value ... (need=off switches it off), e.g. --set J1 flex=medium heat=hot |
+| `--clear` | REF [need ...]: back to the suggestions |
+| `--accept-all` | take every suggestion as it is |
+| `--hot` | mark parts hot, comma separated |
+| `--not-hot` | parts that are not hot, comma separated |
+| `--no-save` |  |
+| `--json` |  |
+
+## `pcbtestkit materials`
+
+jig materials (filaments, sheets, cast silicone): list, show, validate
+
+```text
+pcbtestkit materials [-h] [--json] {list,show,validate} [target ...]
+```
+
+| Argument | Meaning |
+|---|---|
+| `action` | (one of: list, show, validate) |
+| `target` | material id (show) or JSON files (validate) |
+| `--json` |  |
+
+## `pcbtestkit printers`
+
+printer profiles: list, show, validate
+
+```text
+pcbtestkit printers [-h] [--json] {list,show,validate} [target ...]
+```
+
+| Argument | Meaning |
+|---|---|
+| `action` | (one of: list, show, validate) |
+| `target` | printer id (show) or JSON files (validate) |
+| `--json` |  |
+
+## `pcbtestkit data`
+
+check every built-in data file (materials, printers, part needs, prices, ...)
+
+```text
+pcbtestkit data [-h] [--json] {validate}
+```
+
+| Argument | Meaning |
+|---|---|
+| `action` | (one of: validate) |
 | `--json` |  |
 
 ## `pcbtestkit mcp`

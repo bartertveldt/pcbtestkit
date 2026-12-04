@@ -401,17 +401,79 @@ def _insert_step(jig: Dict[str, Any]) -> str:
     if not room:
         return ""
     hot = [r for r, v in room.items() if v.get("why") == "heat insert"]
-    own = [r for r in room if r not in hot]
+    own = [r for r, v in room.items() if v.get("why") == "jig.room"]
     bits = []
+    hz = [r for r, v in room.items() if v.get("why") == "heat"]
+    if hz:
+        pl = room[hz[0]].get("heat") or {}
+        bits.append("<b>Heat:</b> %s get hot while soldered: their pockets touch them on %s only; let them cool %d s "
+                    "before you lift the board out." % (_e(", ".join(hz)), _e(pl.get("contact", "ribs")),
+                                                        int(pl.get("cooldown_s", 0))))
     if hot:
         bits.append("<b>Heat:</b> %s get hot all over while soldered (%s). Line their pockets in the holding jig with "
                     "%.1f mm of heat-resistant material (silicone sheet, PTFE or FR-4) so the hot part never touches the "
                     "print." % (_e(", ".join(hot)), _e(room[hot[0]]["hot"][0] if room[hot[0]].get("hot") else "heavy pins"),
                                 room[hot[0]]["mm"]))
     if own:
+        from .jig import _room_text
         bits.append("The pockets of %s have extra room (%s) for what you put in them." % (
-            _e(", ".join(own)), _e(", ".join("%s %.1f mm" % (r, room[r]["mm"]) for r in own))))
+            _e(", ".join(own)), _e(", ".join("%s %s" % (r, _room_text(
+                [min(room[r].get("x_mm", room[r]["mm"]), room[r].get("y_mm", room[r]["mm"])), room[r]["mm"]],
+                room[r].get("z_mm", 0.0))) for r in own))))
     return " ".join(bits)
+
+
+def heat_cards(jig: Dict[str, Any]) -> str:
+    """A card per hot part: why it is hot, its heat settings, the material or insert, and the cool-down."""
+    room = jig.get("room") or {}
+    plans = [(r, v["heat"]) for r, v in sorted(room.items()) if isinstance(v.get("heat"), dict)]
+    if not plans:
+        return ""
+    contact = {"full": "its whole face", "ribs": "thin ribs (%d%% of its face)", "points": "a few points",
+               "none": "nothing (the board holds it)"}
+    cards = []
+    for r, pl in plans:
+        how = {"insert": "a %.1f mm %s insert (%s) lines the pocket" % (pl["insert_thickness_mm"], pl.get("insert") or
+                                                                     "silicone", pl.get("insert_retention") or "lip"),
+               "material": "the pocket is %s (HDT at least %.0f C)" % (pl.get("material_name") or "heat-resistant",
+                                                                       pl["min_hdt_c"]),
+               "gap": "an air gap with ribs", "sink": "a pocket for a metal block"}.get(pl["method"], pl["method"])
+        c = contact.get(pl["contact"], pl["contact"])
+        if "%d" in c:
+            c = c % pl["contact_area_pct"]
+        rows = [("Why", "; ".join(pl.get("why") or []) or "set as hot"),
+                ("Temperature", "up to %.0f C next to it (%s, %s: about %d C at the joint, %d s per pass)" % (
+                    pl["max_temp_c"], pl["process"].replace("_", " "), pl["solder"], pl["working_c"], pl["duration_s"])),
+                ("Jig", "%s; touches it on %s%s; %.1f mm extra room around%s" % (
+                    how, c, (", %.1f mm air gap elsewhere" % pl["standoff_mm"]) if pl["standoff_mm"] else "",
+                    pl["room_xy_mm"], (", %.1f mm deeper" % pl["room_z_mm"]) if pl["room_z_mm"] else "")),
+                ("Cool-down", "wait %d s before lifting the board out" % pl["cooldown_s"])]
+        if pl.get("keepout_mm"):
+            rows.insert(3, ("Keep-out", "no jig material within %.1f mm of its hot pins" % pl["keepout_mm"]))
+        if pl.get("vent"):
+            rows.insert(3, ("Vents", "openings through the floor let air past it"))
+        if pl.get("warning"):
+            rows.append(("Warning", pl["warning"]))
+        cards.append("<div class='card'><b>%s</b><table class='small'>%s</table></div>" % (
+            _e(r), "".join("<tr><td class='muted'>%s</td><td>%s</td></tr>" % (_e(k), _e(v)) for k, v in rows)))
+    return "<h3>Hot parts</h3><div class='cards'>%s</div>" % "".join(cards)
+
+
+def needs_table(jig: Dict[str, Any]) -> str:
+    """The part needs: accepted, suggested and switched off, with the reason (jig.needs)."""
+    rows = [r for r in jig.get("needs") or [] if r.get("state") in ("accepted", "suggested", "off")]
+    if not rows:
+        return ""
+    state = {"accepted": "used", "suggested": "suggested", "off": "switched off"}
+    body = "".join("<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td class='small'>%s</td></tr>" % (
+        _e(r["ref"]), _e(r["need"]), _e(state[r["state"]]), _e(r.get("preset") or "-"), _e(r.get("reason") or ""))
+        for r in rows)
+    sug = sum(1 for r in rows if r["state"] == "suggested")
+    return ("<h3>What each part needs from the jig</h3><p class='small'>%s</p><table class='sortable'><tr><th>Part</th>"
+            "<th>Need</th><th>State</th><th>Preset</th><th>Why</th></tr>%s</table>" % (
+                ("%d suggestion(s) are not used until you accept them: <code>pcbtestkit jig needs BOARD --accept-all</code>, "
+                 "the KiCad dialog or the MCP tool <code>set_jig_needs</code>." % sug) if sug else
+                "Every need below is in use.", body))
 
 
 def build_guide(design, spec: Dict[str, Any], plan: Dict[str, Any], fixture: Optional[Dict[str, Any]],
@@ -735,6 +797,8 @@ def build_guide(design, spec: Dict[str, Any], plan: Dict[str, Any], fixture: Opt
         h.append("<p class='small muted'>Print <code>%s</code> as it is (pockets face up, no supports): PLA or PETG, 0.2 mm layers, "
                  "3 walls. The pocket map is the jig as it lies on your desk.</p>" % _e(os.path.basename(paths.get("jig_stl", "jig.stl"))))
         h.append(_fit_box(jig, paths))
+        h.append(heat_cards(jig))
+        h.append(needs_table(jig))
         h.append(_hand_steps(design, jig, side0, paths.get("jig_stl", "jig.stl"), paths.get("jig_place_stl", "jig-placement.stl"), im))
         if not jig.get("placement"):        # single-jig workflow: parts in the pockets, PCB lowered onto them
             h.append("<div class='grid2'><div>%s<div class='cap'>Parts in their pockets, PCB coming down (top side facing the jig)</div></div>"
