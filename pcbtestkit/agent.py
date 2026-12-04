@@ -1416,7 +1416,8 @@ def t_set_facility(ws: Workspace, facility: str, rationale: str = "", dry_run: b
 
 @tool("set_test_environment", "Make this board's fixture and jigs for an existing test environment (a folder an "
       "environment build made, or a station board): station (auto = the one that takes most) and batch (auto = as many "
-      "as it allows, or N); remember=true uses it for every future build. path 'none' switches it off.",
+      "as it allows, or N); remember=true uses it for every future build. path 'none' switches it off; 'auto' (or "
+      "'auto:throughput' etc.) picks the best registered environment at every run.",
       {"properties": dict({"path": {"type": "string"}, "station": {"type": "string"},
                            "batch": {"description": "'auto' or a number"}, "remember": {"type": "boolean"}},
                           **WRITE_COMMON), "required": ["path"]}, read_only=False, writes=True)
@@ -1424,6 +1425,20 @@ def t_set_test_environment(ws: Workspace, path: str, station: str = "auto", batc
                            rationale: str = "", dry_run: bool = False, confirm: bool = False):
     from .environment import board_setup
     p = str(path or "").strip()
+    auto = p.lower().startswith("auto")
+    if auto:                                  # the best registered environment at every run (E1)
+        from . import registry as RG
+        obj = p.partition(":")[2] or "batch"
+        if obj not in RG.OBJECTIVES:
+            raise ToolError("BAD_VALUE", "auto:<objective>: one of %s" % ", ".join(RG.OBJECTIVES))
+        m = RG.match(ws._d().board.path, obj, 3)
+        ch = m["chosen"]
+
+        def mutate_auto(cfg):
+            cfg["environment"] = {"path": "auto" if obj == "batch" else "auto:" + obj, "station": "auto", "batch": "auto"}
+            return ["now: %s / %s, %d per load" % (ch["env"], ch["station"], ch["batch"]) if ch else
+                    "CONFIRM: none of the registered environments takes this board yet"]
+        return ws.apply(mutate_auto, rationale, dry_run, confirm, what="set test environment auto (%s)" % obj)
     if p.lower() not in ("none", ""):
         p = os.path.abspath(p if os.path.isabs(p) else os.path.join(ws._d().project_dir, p))
         if not os.path.exists(p):
@@ -1610,6 +1625,34 @@ def t_add_boards_to_environment(ws: Workspace, path: str, boards: List[str], new
     if not res.get("ok"):
         raise ToolError("NOT_STARTED", res.get("reason") or "the job did not start")
     return dict(info, started=True, pid=res["pid"], log=res["log"], status_tool="get_environment_job")
+
+
+@tool("match_test_environments", "Rank every registered test environment and station for this board, mainly by batch "
+      "size: rows [env, station, batch, limit, s_per_board, new_cost, score] and the chosen one. Builds nothing.",
+      {"properties": {"objective": {"type": "string", "enum": ["batch", "throughput", "cost", "coverage", "reuse"]},
+                      "exact": {"type": "integer", "minimum": 0, "maximum": 10}}})
+def t_match_test_environments(ws: Workspace, objective: str = "batch", exact: int = 3):
+    from . import registry as RG
+    d = ws._d()
+    return RG.compact(RG.match(d.board.path, objective, exact))
+
+
+@tool("describe_test_environment", "What every station of a test environment connects to: compact rows [station, "
+      "connection, count, used, free, via], each station's summary line, plate and locating pins.",
+      {"properties": {"path": {"type": "string"}, "station": {"type": "string"},
+                      "mechanics": {"type": "boolean", "description": "Add each station's plate, pins and connectors."}},
+       "required": ["path"]})
+def t_describe_test_environment(ws: Workspace, path: str, station: Optional[str] = None, mechanics: bool = False):
+    from . import interfaces as IF
+    d_, env = _env_load(ws, path)
+    desc = IF.describe(env, d_, station, shareable=True)
+    out = {"summary": desc["summary"], "derived": desc["derived"],
+           "columns": ["station", "connection", "count", "used", "free", "via"], "rows": IF.rows(desc),
+           "stations": {s_["station"]: s_["summary"] for s_ in desc["stations"]}}
+    if mechanics:
+        out["mechanics"] = {s_["station"]: {k: s_["mechanics"].get(k) for k in ("plate_mm", "locating", "fixings", "keying")}
+                            for s_ in desc["stations"]}
+    return out
 
 
 @tool("get_environment_job", "How far a test environment's background job is (build, add, upgrade): state, message, "

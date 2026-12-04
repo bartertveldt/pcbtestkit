@@ -57,6 +57,37 @@ It includes the 1.2.1 fixes below (1.2.1 was never released on its own).
   sits": the top views with a legend and a sortable table.
 - A part the check finds loose all round is suggested a flexible liner (part needs).
 
+### The best test environment for a new board (E1, A6)
+- **Every test environment you build is remembered** (`environments` in settings.json): builds and `add` register
+  their result (`--no-register` opts out), `pcbtestkit environment register DIR [--name]`, `list`, `use` (also makes it
+  the default), `forget DIR|NAME`, `discover DIR...` (lists what it finds; `--apply` registers them, never silently),
+  `inventory DIR --set swd=4 isp=2 P75=400`. 1.2.0's single remembered environment becomes the default entry. A folder
+  that is gone stays listed as missing until forgotten; an edited station board is noticed.
+- **A board is matched against every environment and station**: a fast estimate from each station's interfaces
+  (inputs, supplies, buses, its batch limit, the plate, programmers on hand), then the exact check with the real
+  fixture layout for the best few (`--exact N`). Objectives: `batch` (default), `throughput`, `cost`, `coverage`,
+  `reuse`. `pcbtestkit match BOARD [--objective] [--json]`, MCP `match_test_environments`.
+- `environment.path: "auto"` (or `"auto:throughput"`, ...; `set_test_environment` takes it too) picks the best match
+  at every run; the spec records the choice and every candidate, and a changed choice is reported. The guide and the
+  report get "Where to test it": the environment and station, the batch and what limits it, the other candidates and
+  why each lost.
+- **Environment doctor (A6)**: `pcbtestkit environment doctor` checks every registered environment (folder present,
+  station boards edited since the build, inventory, fixture plates whose holes no longer match their station) and
+  changes nothing.
+
+### Test environments described by their connections (E8)
+- **An interface sheet per environment and station**: what you can connect first (analog inputs, digital I/O,
+  supplies, CAN, Ethernet, USB, UART, RS-485, I2C, SPI, LIN and other buses, programmers per protocol), each with its
+  count, what the board types on it use, what is free, and whether it goes through the fixture or a cable; then the
+  connector pinouts, a dimensioned top view of the plate with its locating pins (one round, one slot along the line
+  between them), fixings and connectors, the keying, and a matrix of board types by the interfaces they use.
+- `environment-interfaces.html` is written with every environment build; `pcbtestkit environment describe DIR
+  [--station] [--json] [--shareable]`; MCP `describe_test_environment` (compact rows). Environments and facilities
+  without a description get one **derived** from their station boards (pin names, outline, holes), marked derived;
+  their fixtures build exactly as before.
+- A fixture plate is checked against its station's locating pins and fixings; a hole that is off is named with how
+  far (`environment doctor`).
+
 ### Jigs of one size that slot together (E2)
 - **The placement and holding jigs share one outline** and slot into each other (`jig.pair: matched`, the new default):
   the holding jig's lip slides over the placement jig's frame like a lid on a box (with a lead-in chamfer), and two

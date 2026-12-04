@@ -1,0 +1,133 @@
+{
+ "tests": [
+  {
+   "name": "a station with analog inputs, CAN and a plate with two locating pins",
+   "expect": "ok",
+   "object": {
+    "interfaces": {
+     "analog_in": {
+      "count": 16,
+      "max_v": 10,
+      "via": "fixture"
+     },
+     "can": {
+      "count": 2,
+      "fd": true,
+      "via": "fixture"
+     },
+     "usb": {
+      "count": 1,
+      "via": "cable"
+     }
+    },
+    "mechanics": {
+     "plate_mm": [
+      300,
+      220
+     ],
+     "locating": [
+      {
+       "id": "P1",
+       "at_mm": [
+        5,
+        5
+       ],
+       "d_mm": 3.0,
+       "kind": "round"
+      },
+      {
+       "id": "P2",
+       "at_mm": [
+        295,
+        215
+       ],
+       "d_mm": 3.0,
+       "kind": "slot"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "unknown group",
+   "expect": "unknown interface group",
+   "object": {
+    "interfaces": {
+     "telepathy": {
+      "count": 1
+     }
+    }
+   }
+  },
+  {
+   "name": "count must be whole",
+   "expect": "count must be a whole number",
+   "object": {
+    "interfaces": {
+     "uart": {
+      "count": 1.5
+     }
+    }
+   }
+  },
+  {
+   "name": "via is fixture, cable or both",
+   "expect": "via must be",
+   "object": {
+    "interfaces": {
+     "uart": {
+      "count": 1,
+      "via": "radio"
+     }
+    }
+   }
+  },
+  {
+   "name": "one locating pin is not enough",
+   "expect": "two pins are needed",
+   "object": {
+    "interfaces": {},
+    "mechanics": {
+     "locating": [
+      {
+       "id": "P1",
+       "at_mm": [
+        5,
+        5
+       ],
+       "d_mm": 3
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a pin kind",
+   "expect": "kind must be round",
+   "object": {
+    "interfaces": {},
+    "mechanics": {
+     "locating": [
+      {
+       "id": "P1",
+       "at_mm": [
+        5,
+        5
+       ],
+       "d_mm": 3,
+       "kind": "square"
+      },
+      {
+       "id": "P2",
+       "at_mm": [
+        9,
+        9
+       ],
+       "d_mm": 3
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

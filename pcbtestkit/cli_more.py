@@ -166,13 +166,14 @@ def validate_all() -> List[Any]:
     from . import needs as N
     from . import printer as PR
     out = [("materials", M.validate()), ("printers", PR.validate()), ("part needs", N.validate())]
-    for kind, mod in (("prices", "costs"), ("slide packages", "slides"), ("interfaces", "interfaces")):
+    for kind, mod, fn in (("prices", "costs", "validate"), ("slide packages", "slides", "validate"),
+                          ("interfaces", "interfaces", "validate_files")):
         try:
-            m = __import__("pcbtestkit." + mod, fromlist=["validate"])
+            m = __import__("pcbtestkit." + mod, fromlist=[fn])
         except ImportError:
             continue
-        if hasattr(m, "validate"):
-            out.append((kind, m.validate()))
+        if hasattr(m, fn):
+            out.append((kind, getattr(m, fn)()))
     return out
 
 
@@ -224,6 +225,62 @@ def cmd_costs(args) -> int:
     print("per tested board at %d boards: %s" % (vol, K.money(K.at_volume(kit, vol), cur)))
     print(kit["prices"]["note"])
     return 0
+
+
+ENV_ACTIONS = ("describe", "register", "list", "discover", "inventory", "doctor", "downgrade", "match")
+
+
+def add_environment_options(p) -> None:
+    p.add_argument("--shareable", action="store_true", help="describe: leave out host names and addresses")
+    p.add_argument("--describe-station", dest="describe_station", help="describe: only this station")
+    p.add_argument("--set", dest="inv_set", action="append", default=[],
+                   help="inventory: what the environment owns, e.g. swd=4 isp=2 fixture_plates=6 P75=400")
+    p.add_argument("--no-register", action="store_true", help="build/add: don't add the result to the registry")
+    p.add_argument("--keep", help="downgrade: 'all', or boards that must stay (comma separated)")
+    p.add_argument("--drop-unprofitable", action="store_true", help="downgrade: leave out boards worth less than they cost")
+    p.add_argument("--objective", choices=["batch", "throughput", "cost", "coverage", "reuse"], default="batch",
+                   help="match: what the best environment is best at (default batch)")
+    p.add_argument("--exact", type=int, default=3, help="match: check the best N candidates with their real fixture layout")
+
+
+def _load_env(target: str):
+    import os
+    envj = os.path.join(target, "environment.json")
+    if not os.path.exists(envj):
+        raise SystemExit("error: %s is not a built test environment (no environment.json)" % target)
+    with open(envj, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def cmd_environment_more(args) -> int:
+    act = args.action
+    if act == "describe":
+        from . import interfaces as IF
+        if not args.boards:
+            print("error: pcbtestkit environment describe FOLDER [--station NAME]", file=sys.stderr)
+            return 2
+        target = args.boards[0]
+        env = _load_env(target)
+        desc = IF.describe(env, target, getattr(args, "describe_station", None) or (args.station[0] if args.station else None),
+                           shareable=bool(args.shareable))
+        if args.json:
+            print(json.dumps(desc, indent=1, default=str))
+            return 0
+        print("%s: %s%s" % (desc.get("environment") or target, desc["summary"],
+                            "  (derived from the station boards)" if desc["derived"] else ""))
+        for sh in desc["stations"]:
+            print("\n%s: %s" % (sh["station"], sh["summary"]))
+            print("  %-28s %6s %6s %6s  %s" % ("connection", "count", "used", "free", "via"))
+            for r in sh["rows"]:
+                print("  %-28s %6d %6d %6d  %s" % (r["label"][:28], r["count"], r["used"], r["free"], r["via"]))
+            m = sh["mechanics"]
+            if m.get("plate_mm"):
+                print("  plate %.0f x %.0f mm; locating pins: %s" % (m["plate_mm"][0], m["plate_mm"][1], ", ".join(
+                    "%s %s at (%.1f, %.1f)" % (p["id"], p.get("kind"), p["at_mm"][0], p["at_mm"][1])
+                    for p in m.get("locating") or []) or "none"))
+        return 0
+    from . import registry as RG
+    return RG.cli(args)
 
 
 def register(sub) -> None:

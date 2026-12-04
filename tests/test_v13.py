@@ -419,6 +419,173 @@ class TestMatchedPair(Sample):
         self.assertIn("printer bed", j["pair"]["why"])
 
 
+def make_env(root, name, ain=32, vout=4, max_batch=12):
+    """A synthetic test environment: one station board (the example station with ``ain`` inputs and ``vout``
+    supplies) and an environment.json, as an environment build would leave them."""
+    import hashlib
+    import make_station
+    d = os.path.join(root, name)
+    os.makedirs(d, exist_ok=True)
+    orig = make_station.pin_map
+
+    def pins():
+        m = orig()
+        for k, v in list(m.items()):
+            if v.startswith("AIN") and int(v[3:]) > ain:
+                del m[k]
+            if v.startswith("VOUT") and int(v[4:]) > vout:
+                del m[k]
+        return m
+    make_station.pin_map = pins
+    try:
+        text = make_station.build()
+    finally:
+        make_station.pin_map = orig
+    pcb = os.path.join(d, "station.kicad_pcb")
+    with open(pcb, "w", encoding="utf-8") as fh:
+        fh.write(text)
+    sha = hashlib.sha1(text.encode()).hexdigest()
+    from pcbtestkit.environment import default_spec
+    spec = default_spec()
+    spec["max_batch"] = max_batch
+    env = {"schema": "pcbtestkit-environment/1", "name": name, "id": "id-" + name, "spec": spec,
+           "stations": [{"name": "st-" + name, "board": "station.kicad_pcb", "board_sha": sha,
+                         "resources": {"ain": ain, "vout": vout, "buses": {}, "dio": 8}, "plate_mm": [260, 190]}],
+           "boards": []}
+    with open(os.path.join(d, "environment.json"), "w", encoding="utf-8") as fh:
+        json.dump(env, fh)
+    return d
+
+
+class TestEnvironmentMatching(Sample):
+    """E1: every environment you built is remembered; a new board is matched against all of them. A6: the doctor."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.envs = os.path.join(cls.tmp, "envs")
+        cls.big = make_env(cls.envs, "big", ain=32, vout=4)
+        cls.small = make_env(cls.envs, "small", ain=8, vout=1, max_batch=2)
+        cls.nosup = make_env(cls.envs, "nosupply", ain=32, vout=0)
+
+    def setUp(self):
+        from pcbtestkit import settings
+        if os.path.exists(settings.path()):
+            os.remove(settings.path())
+
+    def test_registry(self):
+        from pcbtestkit import registry as RG, settings
+        # 1.2.0's remembered environment becomes the default entry
+        settings.remember_environment({"path": self.small})
+        reg = RG.load()
+        self.assertEqual([(e["name"], e.get("default")) for e in reg], [("small", True)])
+        RG.register(self.big)
+        RG.register(self.big, name="Lab B")                       # once, renamed
+        self.assertEqual(sorted(e["name"] for e in RG.load()), ["Lab B", "small"])
+        found = RG.discover([self.envs])
+        self.assertEqual(found, [self.nosup])                      # listed, not registered
+        self.assertEqual(len(RG.load()), 2)
+        gone = make_env(self.tmp, "gone")
+        RG.register(gone)
+        shutil.rmtree(gone)
+        rows = {r["name"]: r for r in RG.listing()}
+        self.assertEqual(rows["gone"]["health"], "missing")       # kept until forgotten
+        self.assertTrue(RG.forget("gone"))
+        self.assertNotIn("gone", [e["name"] for e in RG.load()])
+        inv = RG.set_inventory(self.big, ["swd=4", "isp=2", "P75=400"])
+        self.assertEqual(inv["programmers"], {"swd": 4, "avr_isp": 2})
+
+    @slow
+    def test_match_batch_and_throughput(self):
+        from pcbtestkit import registry as RG
+        for e in (self.big, self.small, self.nosup):
+            RG.register(e)
+        m = RG.match(self.pcb, "batch", exact=3)
+        ok = [r for r in m["rows"] if r["batch"] >= 1]
+        self.assertEqual(m["chosen"]["env"], "big")
+        self.assertEqual(sorted(r["env"] for r in ok), ["big", "small"])
+        no = [r for r in m["rows"] if r["env"] == "nosupply"][0]
+        self.assertEqual(no["batch"], 0)
+        self.assertIn("suppl", no["why"] + str(no["limit"]))
+        self.assertTrue(all(r["exact"] for r in ok))
+        t = RG.match(self.pcb, "throughput", exact=3)
+        best = max((r for r in t["rows"] if r["batch"] >= 1), key=lambda r: r["boards_per_h"])
+        self.assertEqual(t["chosen"]["env"], best["env"])
+        # auto: the same choice on two runs, recorded on the design
+        d1 = self.design(environment={"path": "auto"})
+        d2 = self.design(environment={"path": "auto"})
+        self.assertEqual(d1.environment_match["chosen"]["env"], d2.environment_match["chosen"]["env"])
+        self.assertEqual(d1.environment["station"], "st-big")
+        # a missing environment folder never breaks a run
+        gone = make_env(self.tmp, "gone2")
+        RG.register(gone)
+        shutil.rmtree(gone)
+        m2 = RG.match(self.pcb, "batch", exact=1)
+        self.assertIn("gone2", [s["env"] for s in m2["skipped"]])
+        from pcbtestkit.agent import Workspace
+        r = Workspace(self.pcb, persist=False).call("match_test_environments", {"exact": 1})
+        self.assertTrue(r["ok"], r)
+        self.assertEqual(r["chosen"]["env"], "big")
+
+    def test_doctor(self):
+        from pcbtestkit import registry as RG
+        RG.register(self.big)
+        rows = RG.doctor()
+        self.assertEqual(rows[0]["name"], "big")
+        with open(os.path.join(self.big, "station.kicad_pcb"), "a", encoding="utf-8") as fh:
+            fh.write("\n")
+        rows = RG.doctor()
+        self.assertTrue(any("edited since the build" in n for n in rows[0]["notes"]), rows)
+
+
+class TestInterfaces(unittest.TestCase):
+    """E8: environments described by their connections and mechanics."""
+    ENV = os.path.join(ROOT, "docs", "examples", "environment")
+
+    def test_example_environment_lists_its_station_pins(self):
+        if not os.path.exists(os.path.join(self.ENV, "environment.json")):
+            self.skipTest("published examples not present")
+        from pcbtestkit import facility as F
+        from pcbtestkit import interfaces as IF
+        env = _load(os.path.join(self.ENV, "environment.json"))
+        desc = IF.describe(env, self.ENV)
+        self.assertTrue(desc["derived"])
+        for sh, st in zip(desc["stations"], env["stations"]):
+            fac = F.facility_from_pcb(os.path.join(self.ENV, st["board"]))[0]
+            fns = [f for c in fac["fixture"]["connectors"] for f in c["pins"].values()]
+            rows = {r["group"]: r for r in sh["rows"]}
+            self.assertEqual(rows["analog_in"]["count"], sum(1 for f in fns if f.startswith("AIN")))
+            if any(f.startswith("VOUT") for f in fns):
+                self.assertEqual(rows["supplies"]["count"], len({f for f in fns if f.startswith("VOUT")}))
+            holes = {tuple(h["at_mm"]) for h in fac["fixture"]["holes"]}
+            m = sh["mechanics"]
+            drawn = {tuple(p["at_mm"]) for p in m["locating"] + m["fixings"]}
+            self.assertEqual(drawn, holes)                    # every hole of the station board is in the sheet
+            svg = IF.plate_svg(m, str)
+            self.assertEqual(svg.count("P1 round"), 1)
+        html = IF.page(desc)
+        self.assertIn("Locating pins", html)
+
+    def test_fixture_hole_check_names_the_hole(self):
+        from pcbtestkit import interfaces as IF
+        mech = {"locating": [{"id": "P1", "at_mm": [5.0, 5.0], "d_mm": 3.0, "kind": "round"},
+                             {"id": "P2", "at_mm": [255.0, 185.0], "d_mm": 3.0, "kind": "slot"}],
+                "fixings": [{"id": "F1", "at_mm": [255.0, 5.0], "d_mm": 3.2}]}
+        good = [{"at_mm": [5.0, 5.0], "d_mm": 3.2}, {"at_mm": [255.0, 185.0], "d_mm": 3.2}, {"at_mm": [255.0, 5.0], "d_mm": 3.2}]
+        self.assertEqual(IF.check_fixture_holes(good, mech), [])
+        bad = [dict(good[0], at_mm=[5.5, 5.0])] + good[1:]
+        errs = IF.check_fixture_holes(bad, mech)
+        self.assertEqual(len(errs), 1)
+        self.assertIn("P1", errs[0])
+        self.assertIn("0.50 mm off", errs[0])
+
+    def test_validation_and_vectors(self):
+        from pcbtestkit import interfaces as IF
+        r = IF.validate_files()
+        self.assertTrue(r["ok"], r["errors"])
+        self.assertEqual(r["tests"]["run"], r["tests"]["passed"])
+
+
 class TestDataFiles(unittest.TestCase):
     """Materials, printers, need rules and package tolerances are data with validators and test vectors."""
 

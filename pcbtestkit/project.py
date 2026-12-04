@@ -45,6 +45,7 @@ class Design:
         self.environment: Optional[Dict[str, Any]] = None
         self.warnings: List[str] = []
         self.kit_costs: Optional[Dict[str, Any]] = None   # what the run worked out it costs (pcbtestkit.costs)
+        self.environment_match: Optional[Dict[str, Any]] = None   # environment.path "auto": every candidate (registry)
         self._systems = None
         self._measure_cache = None
         self._tech_cache = None
@@ -71,6 +72,23 @@ class Design:
             d.warnings.append("no schematic found next to the board; schematic-based checks are skipped")
         from .environment import apply_environment, environment_setting
         envc = environment_setting(d.cfg)
+        if envc and str(envc.get("path", "")).lower().startswith("auto"):
+            # the best registered test environment for this board (E1), the same choice every run with the same inputs
+            from . import registry as RG
+            obj = str(envc["path"]).partition(":")[2] or "batch"
+            try:
+                pick, m = RG.resolve_auto(d, obj if obj in RG.OBJECTIVES else "batch")
+            except Exception as e:  # noqa: BLE001 - no match never stops a run
+                pick, m = None, {"rows": [], "skipped": [], "chosen": None, "error": str(e)}
+            d.environment_match = m
+            if pick is None:
+                d.warnings.append("test environment auto: none of the registered environments takes this board; the "
+                                  "fixture is made without one")
+            envc = pick
+            if pick is not None:
+                note = RG.remember_choice(d.board.path, m["chosen"])
+                if note:
+                    d.warnings.append("test environment auto: %s" % note)
         if envc:                                   # made for a test environment: its station, the batch it allows
             apply_environment(d, envc)
         return d

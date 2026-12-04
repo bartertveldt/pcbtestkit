@@ -416,6 +416,9 @@ def _env_spec(args):
 def cmd_environment(args) -> int:
     """A test environment for a whole collection of boards: init (the editable spec), plan, build."""
     from . import environment as E
+    from .cli_more import ENV_ACTIONS, cmd_environment_more
+    if args.action in ENV_ACTIONS:
+        return cmd_environment_more(args)
     if args.action == "stay-on":
         from . import power as PW
         out = args.out or (args.boards[0] if args.boards else "")
@@ -442,6 +445,11 @@ def cmd_environment(args) -> int:
                 return 2
             settings.remember_environment({"path": target, "station": args.use_station or "auto",
                                            "batch": args.use_batch or "auto"})
+            try:                                # the registry's default entry too (E1)
+                from . import registry as RG
+                RG.register(target, default=True)
+            except ValueError:
+                pass
         elif args.action == "forget":
             settings.remember_environment(None)
         rem = settings.remembered_environment()
@@ -539,6 +547,10 @@ def cmd_environment(args) -> int:
         if args.action == "build" or args.out:
             print("\n  environment page  %s" % os.path.join(args.out, "index.html"))
             print("  requirements      %s" % os.path.join(args.out, "requirements.md"))
+    if args.action == "build" and args.out and not getattr(args, "no_register", False) and \
+            os.path.exists(os.path.join(args.out, "environment.json")):
+        from . import registry as RG
+        RG.register(args.out)               # every build is remembered for matching (E1); --no-register opts out
     sys.stdout.flush()
     if ses:                                 # the results are on screen first, then the computer sleeps / shuts down
         page = os.path.join(args.out, "index.html") if args.out else ""
@@ -699,6 +711,9 @@ def _environment_folder_action(args, power_cfg) -> Optional[int]:
         for u in out.get("upgraded") or []:
             print("  upgraded: %s" % u["text"])
         print("\n  environment page  %s" % os.path.join(env_dir, "index.html"))
+    if not getattr(args, "no_register", False) and os.path.exists(os.path.join(env_dir, "environment.json")):
+        from . import registry as RG
+        RG.register(env_dir)
     sys.stdout.flush()
     if ses:
         ses.finish("done")
@@ -1049,7 +1064,8 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("environment", help="design 1-3 test stations for a whole collection of boards (100+) and make "
                                           "every station, fixture, guide and video: init, plan, build")
     p.add_argument("action", choices=["init", "plan", "build", "add", "upgrade", "constraints", "options", "use", "forget",
-                                      "show", "stay-on"],
+                                      "show", "stay-on", "describe", "register", "list", "discover", "inventory",
+                                      "doctor", "downgrade", "match"],
                    help="init: write the spec; plan / build: design the stations for the boards; add DIR BOARDS...: new "
                         "boards for a built environment (its stations stay, their videos get the new boards); upgrade "
                         "DIR: what a change gains and costs, --apply makes it; constraints DIR: what limits every board; "
@@ -1123,12 +1139,21 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--no-new-stations-for-new", dest="add_no_new", action="store_true",
                    help="add: put the new boards only on the stations there are")
     p.add_argument("--force", action="store_true", help="init: overwrite the spec file")
+    from .cli_more import add_environment_options
+    add_environment_options(p)
     p.add_argument("-q", "--quiet", action="store_true")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_environment)
 
     from .cli_more import register
     register(sub)
+    p = sub.add_parser("match", help="rank every registered test environment and station for a board (no building)")
+    p.add_argument("board")
+    p.add_argument("--objective", choices=["batch", "throughput", "cost", "coverage", "reuse"], default="batch")
+    p.add_argument("--exact", type=int, default=3, help="check the best N with their real fixture layout (default 3)")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=lambda a: __import__("pcbtestkit.registry", fromlist=["print_match"]).print_match(
+        a.board, a.objective, a.exact, a.json))
 
     p = sub.add_parser("mcp", help="run the MCP stdio server")
     p.add_argument("--project", help="board or project to open at start (open_project can switch later)")

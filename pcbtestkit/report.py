@@ -109,6 +109,8 @@ def build_report(design: Design, spec: Dict[str, Any], plan: Optional[Dict[str, 
     tech = spec.get("technology")
     if tech:
         h.extend(tech_html(tech))
+    from .guide import where_card
+    h.append(where_card(spec.get("environment")).replace("<section id='where'><h2>", "<section><h2 id='where'>"))
     h.append("<h2 id='findings'>Weak points</h2><div class='wrap'><table><tr><th>#</th><th>Severity</th><th>Finding</th><th>Why it matters / what to do</th><th>Parts / nets</th></tr>")
     for f in findings:
         refs = ", ".join(f.get("refs", [])[:20]) + (" ..." if len(f.get("refs", [])) > 20 else "")
