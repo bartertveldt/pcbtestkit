@@ -213,6 +213,7 @@ display:flex;align-items:center;justify-content:center;font-weight:760;font-size
 ol,ul{padding-left:22px}li{margin:4px 0}
 details{border-radius:10px}details summary{cursor:pointer;font-weight:600}
 .legend span{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 4px -1px 12px}
+.legend .hatch{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.75) 0 2px,transparent 2px 5px)}
 .chips span{display:inline-block;border-radius:99px;padding:1px 9px;margin:2px;color:#fff;font-size:12px;font-weight:600}
 [id]{scroll-margin-top:64px}
 .callout{border-radius:var(--radius);padding:12px 16px;margin:14px 0;border:1px solid var(--line);background:var(--surface)}

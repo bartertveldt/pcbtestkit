@@ -459,6 +459,41 @@ def heat_cards(jig: Dict[str, Any]) -> str:
     return "<h3>Hot parts</h3><div class='cards'>%s</div>" % "".join(cards)
 
 
+def snug_section(jig: Dict[str, Any], paths: Dict[str, str]) -> str:
+    """How snug every part sits (E3 F3.4, A7): the gap field as top views with the legend, and a table per part."""
+    from . import fitmap as FM
+    sn = (jig.get("fit") or {}).get("snug") or {}
+    st = sn.get("holding") or {}
+    if not st:
+        return ""
+    b = sn.get("bands") or list(FM.DEFAULT_BANDS)
+    key = jig.get("key") or "hand_top"
+    imgs = []
+    for which, cap in (("holding", "Holding jig: the gap above every held part"),
+                       ("placement", "Placement jig: the gap under the board")):
+        p = paths.get("jig_fit_%s_%s_png" % (key, which))
+        if p:
+            imgs.append(_png(p, cap))
+    labels = FM.band_labels(b)
+    rows = []
+    for ref, x in sorted(st.items()):
+        share = ", ".join("%s %.0f%%" % (labels[k].split(" (")[0], v) for k, v in enumerate(x["share_pct"]) if v > 0)
+        rows.append("<tr><td>%s</td><td>%.2f</td><td>%.2f</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (
+            _e(ref), x["min_gap_mm"], x["max_gap_mm"],
+            "-" if x.get("side_play_min_mm") is None else "%.2f" % x["side_play_min_mm"], _e(share), _e(x["verdict"])))
+    pl = sn.get("placement")
+    extra = ("<p class='small'>Under the board in the placement jig: %.2f to %.2f mm where it rests (the lead wells "
+             "and reliefs are intentional room).</p>" % (pl["min_gap_mm"], pl["max_gap_mm"])) if pl else ""
+    return ("<h3>How snug every part sits</h3><p class='small'>The gap between each part and its jig, as if modelling "
+            "clay had been squeezed between them: thin where the fit is snug, thick where it is loose. A loose part "
+            "can get a flexible liner (part needs). Numbers for agents: <code>%s</code>.</p>%s%s"
+            "<table class='sortable'><tr><th>Part</th><th>Smallest gap (mm)</th><th>Largest gap (mm)</th>"
+            "<th>Side play (mm)</th><th>Share of its face</th><th>Verdict</th></tr>%s</table>%s" % (
+                _e(os.path.basename(paths.get("jig_fit", "jig-fit.json"))),
+                "".join(imgs), FM.legend_html(b, _e), "".join(rows),
+                extra))
+
+
 def needs_table(jig: Dict[str, Any]) -> str:
     """The part needs: accepted, suggested and switched off, with the reason (jig.needs)."""
     rows = [r for r in jig.get("needs") or [] if r.get("state") in ("accepted", "suggested", "off")]
@@ -797,6 +832,7 @@ def build_guide(design, spec: Dict[str, Any], plan: Dict[str, Any], fixture: Opt
         h.append("<p class='small muted'>Print <code>%s</code> as it is (pockets face up, no supports): PLA or PETG, 0.2 mm layers, "
                  "3 walls. The pocket map is the jig as it lies on your desk.</p>" % _e(os.path.basename(paths.get("jig_stl", "jig.stl"))))
         h.append(_fit_box(jig, paths))
+        h.append(snug_section(jig, paths))
         h.append(heat_cards(jig))
         h.append(needs_table(jig))
         h.append(_hand_steps(design, jig, side0, paths.get("jig_stl", "jig.stl"), paths.get("jig_place_stl", "jig-placement.stl"), im))

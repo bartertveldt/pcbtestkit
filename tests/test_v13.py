@@ -219,6 +219,77 @@ class TestHotParts(Sample):
         self.assertEqual([p["depth_mm"] for p in a["pockets"]], [p["depth_mm"] for p in b["pockets"]])
 
 
+class TestSnugness(Sample):
+    """A7 and E3: how snug every part sits, as numbers, top views and the clay."""
+
+    def test_known_gaps_give_their_bands(self):
+        from pcbtestkit import fitmap as FM
+
+        class B:
+            thickness = 1.6
+
+        class V:
+            board = B()
+        Q = 100
+        nx, ny, res = 30, 10, 0.25
+        support = 5.0
+        # three regions of a part's top 0.15, 0.5 and 1.2 mm below the pocket floor
+        H = [[int(round((support - 2.0) * Q))] * nx for _ in range(ny)]
+        tops = {0: 0.15, 1: 0.5, 2: 1.2}
+        tris = []
+        for k, gap in tops.items():
+            z = 1.6 + 2.0 - gap
+            x0, x1 = k * 10 * res, (k + 1) * 10 * res
+            tris += [(x0, 0.0, z, x1, 0.0, z, x1, ny * res, z), (x0, 0.0, z, x1, ny * res, z, x0, ny * res, z)]
+
+        class M:
+            pass
+        m = M()
+        m.tris = tris
+        g = {"H": H, "nx": nx, "ny": ny, "res": res, "ox": 0.0, "oy": 0.0, "support": support}
+        fld = FM.holding_field(V(), g, {"X1": m}, ["X1"], Q)
+        b = FM.DEFAULT_BANDS
+        seen = {}
+        for key, (gap, _r) in fld["cells"].items():
+            seen.setdefault(round(gap, 2), set()).add(FM.band_of(gap, b))
+        self.assertEqual(seen[0.15], {0})
+        self.assertEqual(seen[0.5], {1})
+        self.assertEqual(seen[1.2], {3})
+        self.assertEqual(FM.band_of(-0.01, b), -1)
+
+    def test_clay_volume_is_conserved(self):
+        from pcbtestkit import fitmap as FM
+        nx, ny = 20, 12
+        cells = {}
+        for j in range(ny):
+            for i in range(nx):
+                gap = 0.1 if 5 <= i < 15 and 3 <= j < 9 else (3.0 if i < 3 else 1.0)
+                cells[j * nx + i] = (gap, "X")
+        fld = {"cells": cells, "intentional": {}, "nx": nx, "ny": ny, "res": 0.25}
+        c = FM.squeeze(fld, 2.0)
+        out = c["volume_shown_mm3"] + c["excess_mm3"] + c["pooled_mm3"]
+        self.assertAlmostEqual(out, c["volume_in_mm3"], delta=0.02 * c["volume_in_mm3"])
+        self.assertTrue(all(c["thick"][k] <= max(0.0, cells[k][0]) + 1e-9 for k in cells))   # never above the gap
+
+    def test_outputs(self):
+        from pcbtestkit import pipeline
+        out = os.path.join(self.tmp, "out_snug")
+        pipeline.run_pipeline(self.design(), out, outputs={"visuals": False, "video": False})
+        fit = json.load(open(os.path.join(out, "sample_sensor-jig-fit.json")))
+        hold = fit["jigs"]["hand_top"]["holding"]
+        self.assertEqual(hold["U1"]["verdict"], "intentional room")          # its heat insert
+        self.assertEqual(hold["C1"]["verdict"], "snug")
+        self.assertTrue(all(abs(sum(x["share_pct"]) - 100) < 0.5 for x in hold.values()))
+        for f in fit["jigs"]["hand_top"]["png"].values():
+            with open(os.path.join(out, f), "rb") as fh:
+                self.assertEqual(fh.read(8), b"\x89PNG\r\n\x1a\n")
+        guide = [f for f in os.listdir(out) if f.endswith("-guide.html")][0]
+        html = open(os.path.join(out, guide), encoding="utf-8").read()
+        self.assertIn("How snug every part sits", html)
+        self.assertIn("intentional room", html)
+        self.assertNotIn(self.tmp, json.dumps(fit))
+
+
 class TestDataFiles(unittest.TestCase):
     """Materials, printers, need rules and package tolerances are data with validators and test vectors."""
 

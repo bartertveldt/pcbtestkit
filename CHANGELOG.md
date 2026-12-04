@@ -46,6 +46,17 @@ It includes the 1.2.1 fixes below (1.2.1 was never released on its own).
 - New MCP tools `get_jig_needs`, `set_jig_needs`, `list_materials`, `set_printer`; new CLI `jig needs`, `materials`,
   `printers`, `data validate`, `run --printer`.
 
+### How snug every part sits (A7, E3 pages)
+- The fit check measures the **gap between every held part and its pocket** (the gap field: the holding jig's pocket
+  over each part's top, the placement jig under the board), per part in bands (`jig.snug_bands_mm`, default 0.2 / 0.5
+  / 1.0 mm): smallest and largest gap, the share of its face in each band, its side play and a verdict (snug, loose:
+  consider a flexible liner, intentional room). Room you asked for, heat inserts, lead wells and reliefs are
+  *intentional room*, shown hatched and never judged.
+- New `<board>-jig-fit.json` (the numbers per jig and part, for agents and CI) and top views
+  `<board>-jig-fit-<side>.png` / `-placement.png` in a colour-blind safe palette. The guide gets "How snug every part
+  sits": the top views with a legend and a sortable table.
+- A part the check finds loose all round is suggested a flexible liner (part needs).
+
 ### Maintenance (B1, B2)
 - The test suite takes about 12 minutes, not 30 s as documented. `PCBTESTKIT_FAST=1` leaves out the 17 slow tests
   (about 1.5 minutes for the rest); CI still runs everything.
