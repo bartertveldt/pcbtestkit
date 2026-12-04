@@ -20,6 +20,7 @@ Run `pcbtestkit <command> --help` for the same text. Without a pip install use `
 | `jig` | solder-jig choices: part needs (flexible liners, heat, cushions, ...) |
 | `materials` | jig materials (filaments, sheets, cast silicone): list, show, validate |
 | `printers` | printer profiles: list, show, validate |
+| `doctor` | check this computer: renders (kicad-cli, 3D models, ffmpeg, KiCad's Python) |
 | `data` | check every built-in data file (materials, printers, part needs, prices, ...) |
 | `match` | rank every registered test environment and station for a board (no building) |
 | `mcp` | run the MCP stdio server |
@@ -400,6 +401,21 @@ pcbtestkit printers [-h] [--json] {list,show,validate} [target ...]
 |---|---|
 | `action` | (one of: list, show, validate) |
 | `target` | printer id (show) or JSON files (validate) |
+| `--json` |  |
+
+## `pcbtestkit doctor`
+
+check this computer: renders (kicad-cli, 3D models, ffmpeg, KiCad's Python)
+
+```text
+pcbtestkit doctor [-h] [--keep] [--out OUT] [--json] {renders}
+```
+
+| Argument | Meaning |
+|---|---|
+| `what` | (one of: renders) |
+| `--keep` | keep the test boards and pictures |
+| `--out` | write render-doctor.json and the pictures here |
 | `--json` |  |
 
 ## `pcbtestkit data`

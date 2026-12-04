@@ -1011,6 +1011,9 @@ class MainDialog(wx.Dialog):
             nxt += ("\n\nThe video could NOT be made: %s\nThe whole error is in %s. The frames rendered so far are kept "
                     "in visuals/scenes: generate again with the same settings and they are reused, so only the MP4 is "
                     "made again." % (vid.get("reason"), os.path.basename(vid.get("error_file") or "")))
+        failed = [w for w in res.get("warnings") or [] if "picture(s) failed or were left out" in w]
+        if failed:                               # B7: never silently: say how many and where the reasons are
+            nxt += "\n\n" + failed[0].replace("see visuals/render.log", "see visuals/render.log for why")
         msg = ("%s - score %d/100\n%s\n\nTest coverage: %s%% of nets\n\nFiles written to:\n%s\n\n%s\n\nThe production "
                "guide is the place to start: it links the findings report, the files and the video.") % (
             s["verdict"].upper(), s["score"], ", ".join("%d %s" % (v, k) for k, v in s["counts"].items() if v),

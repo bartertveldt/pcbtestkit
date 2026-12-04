@@ -69,6 +69,8 @@ jobs:
           python-version: "3.12"
       - name: Install KiCad and ffmpeg
         run: choco install kicad ffmpeg -y --no-progress
+      - name: Render doctor (kicad-cli, settings, 3D library, a library model and a scene model, ffmpeg, KiCad's Python)
+        run: python -m pcbtestkit doctor renders --out out/render-doctor
       - name: Sample board with a short, quick video
         shell: bash
         run: |
@@ -85,6 +87,8 @@ jobs:
         with:
           name: windows-video
           path: |
+            out/render-doctor/*
+            out/visuals/render.log
             out/*.mp4
             out/*-guide.html
             out/*-video-error.txt

@@ -316,6 +316,13 @@ def register(sub) -> None:
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_printers)
 
+    p = sub.add_parser("doctor", help="check this computer: renders (kicad-cli, 3D models, ffmpeg, KiCad's Python)")
+    p.add_argument("what", choices=["renders"])
+    p.add_argument("--keep", action="store_true", help="keep the test boards and pictures")
+    p.add_argument("--out", help="write render-doctor.json and the pictures here")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=lambda a: __import__("pcbtestkit.renderdoc", fromlist=["cli"]).cli(a))
+
     p = sub.add_parser("data", help="check every built-in data file (materials, printers, part needs, prices, ...)")
     p.add_argument("action", choices=["validate"])
     p.add_argument("--json", action="store_true")
