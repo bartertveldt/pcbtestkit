@@ -3798,3 +3798,67 @@ class TestPublishedExamples(unittest.TestCase):
                  if os.path.basename(p) in ("sources.json", ".pcbtestkit-station.json") or p.endswith(".kicad_prl")
                  or os.path.basename(p).startswith(("environment-job", "video-job."))]
         self.assertEqual(state, [])
+
+
+class TestPackaging(unittest.TestCase):
+    """What leaves the repository: the Python package's data files and the Agensi skill package."""
+
+    def test_wheel_package_data_covers_every_data_file(self):
+        """pip users get every file the code loads (1.2.0's wheel lacked facilities/raspberry-pi.json)."""
+        import fnmatch
+        import re as _re
+        with open(os.path.join(ROOT, "pyproject.toml"), encoding="utf-8") as fh:
+            toml = fh.read()
+        block = _re.search(r"\[tool\.setuptools\.package-data\]\s*pcbtestkit\s*=\s*\[(.*?)\]", toml, _re.S).group(1)
+        globs = _re.findall(r'"([^"]+)"', block)
+        pkg = os.path.join(ROOT, "pcbtestkit")
+        missing = []
+        for dirpath, dirs, files in os.walk(pkg):
+            dirs[:] = [d for d in dirs if d != "__pycache__"]
+            rel_dir = os.path.relpath(dirpath, pkg)
+            in_package = all(os.path.exists(os.path.join(pkg, *os.path.normpath(rel_dir).split(os.sep)[:i + 1], "__init__.py"))
+                             for i in range(len(os.path.normpath(rel_dir).split(os.sep)))) if rel_dir != "." else True
+            for fn in files:
+                rel = fn if rel_dir == "." else "%s/%s" % (rel_dir.replace(os.sep, "/"), fn)
+                if fn.endswith(".py") and in_package:
+                    continue                                  # a module of a package: always in the wheel
+                if fn.endswith((".pyc", ".DS_Store")):
+                    continue
+                if not any(fnmatch.fnmatch(rel, g) for g in globs):
+                    missing.append(rel)
+        self.assertEqual(missing, [], "add these to [tool.setuptools.package-data] in pyproject.toml")
+
+    def test_agensi_skill_package(self):
+        import importlib.util
+        import re as _re
+        import zipfile as _zip
+        spec = importlib.util.spec_from_file_location("build_agensi", os.path.join(ROOT, "tools", "build_agensi.py"))
+        ba = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(ba)
+        res = ba.build(write=False)
+        self.assertEqual(res["problems"], [])
+        files = ba.package_files(res["version"])
+        self.assertEqual({p.split("/")[0] for p in files}, {"pcbtestkit"})          # one folder named after the skill
+        for need in ("pcbtestkit/SKILL.md", "pcbtestkit/LICENSE", "pcbtestkit/requirements.txt",
+                     "pcbtestkit/references/tools.md", "pcbtestkit/references/cli.md"):
+            self.assertIn(need, files)
+        skill = files["pcbtestkit/SKILL.md"].decode("utf-8")
+        front = _re.match(r"---\n(.*?)\n---\n", skill, _re.S).group(1)
+        self.assertIn("name: pcbtestkit", front)
+        self.assertIn("license: MIT", front)
+        self.assertIn("pcbtestkit --version", skill)                                # buyers get no scripts
+        self.assertNotIn("ptk.py", skill)
+        floor = ba.min_version(res["version"])
+        self.assertGreaterEqual(ba._vtuple(floor), (1, 2, 1))                        # never the broken 1.2.0 wheel
+        self.assertIn("pcbtestkit>=%s" % floor, files["pcbtestkit/requirements.txt"].decode("utf-8"))
+        self.assertIn("version %s or later" % floor, skill)
+        everything = "\n".join(b.decode("utf-8") for b in files.values())
+        for word in ("shutdown", "hibernate", "--lid", "<!--"):                     # left out for the security scan
+            self.assertNotIn(word, everything)
+        # the checks catch a problem, and the zip is reproducible
+        bad = dict(files)
+        bad["pcbtestkit/references/extra.md"] = b"run: sudo rm -rf /\n"
+        self.assertTrue(any("privilege escalation" in p for p in ba.check(bad)[0]))
+        self.assertEqual(ba.zip_bytes(files), ba.zip_bytes(ba.package_files(res["version"])))
+        names = _zip.ZipFile(io.BytesIO(ba.zip_bytes(files))).namelist()
+        self.assertEqual(sorted(names), sorted(files))
