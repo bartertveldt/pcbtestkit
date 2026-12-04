@@ -154,6 +154,10 @@ class Xf:
     def Rz(a: float) -> "Xf":
         return Xf(_rz(a))
 
+    @staticmethod
+    def Ry(a: float) -> "Xf":
+        return Xf(_ry(a))
+
 
 def place(ref: str, path: str, xf: Xf, scale=(1.0, 1.0, 1.0)) -> list:
     """A scene footprint that puts a 3D model at world pose xf (KiCad applies scale, then rotation, then offset)."""
@@ -973,7 +977,7 @@ class Stage:
         wa, wb = self.scene_file("anim_jig_place"), self.scene_file("anim_jig_hold")
         for path, m in ((wa, mesh_a), (wb, mesh_b)):
             with open(path, "w", encoding="ascii") as fh:
-                fh.write(m.wrl())
+                fh.write(m.wrl(None, getattr(m, "extra", None) or ()))
         # bench plate: hidden under whichever jig lies on it (the overlap of both footprints)
         a_w = (up * A_D.inv()).t
         bx0, by0, bx1, by1 = mesh_b.bbox
@@ -1028,6 +1032,19 @@ class Stage:
             jc["resolution_mm"] = old
         if place_ is None and self.paths.get("jig_place_stl") and os.path.exists(self.paths["jig_place_stl"]):
             place_ = JigMesh(self.paths["jig_place_stl"])
+        hold.extra, extra_p = [], []
+        hp = (self.jig or {}).get("hinge") or {}
+        if hp.get("hinge", "none") != "none" and place_ is not None:
+            try:                                        # the knuckles and latch blocks show in the video too (E4)
+                from .hinge import shells
+                from .sides import view as _view
+                sh = shells(hp, _view(self.design, self.side), g["holding"], g["placement"])
+                hold.extra = [(v, list(f), JigMesh.COLOR) for v, f in sh.get("holding") or []]
+                extra_p = [(v, list(f), JigMesh.COLOR) for v, f in sh.get("placement") or []]
+            except Exception as exc:  # noqa: BLE001 - the picture works without them
+                self.log.append("animation: hinge shapes left out (%r)" % exc)
+        if place_ is not None:
+            place_.extra = extra_p
         return hold, place_
 
     def scene2(self, items: List[list], plate=None) -> str:
@@ -1197,6 +1214,83 @@ class Stage:
             h = h0 * (1.0 - smooth(phase(t, 0.0, 0.85)))
             s.add(self.png("cover", i), self.cam(32 + 4 * smooth(t), zoom=0.78, rise=0.35 * h + 8.0),
                   make=lambda prefix, h=h: (self.scene2(self.stack_items(tw["up"], a=Xf(), b=Xf.T(0, 0, h), seated=True)), {}))
+        return s
+
+    # -- the hinged pair (E4) ------------------------------------------------------------
+    def hinged(self) -> bool:
+        return ((self.jig or {}).get("hinge") or {}).get("hinge", "none") != "none"
+
+    def _hinge_turn(self, pose: Xf, angle: float, mover: str) -> Xf:
+        """The extra world motion of one jig turned ``angle`` (0 = closed) about the hinge axis, the stack at
+        ``pose``. ``mover`` "hold" folds the holding jig open, "place" swings the placement jig away (after the
+        flip). The sign is chosen so the far side of the moving jig goes up."""
+        hp = self.jig["hinge"]
+        ax = hp["axis"]
+        cx, cy = self.vbb.cx, self.vbb.cy
+        if ax["along"] == "x":
+            pd = (0.0, -(ax["at"] - cy), hp["z_axis"] - self.t)
+        else:
+            pd = (ax["at"] - cx, 0.0, hp["z_axis"] - self.t)
+        P = pose.apply(pd)
+        R = (lambda a: Xf.Rx(a)) if ax["along"] == "x" else (lambda a: Xf.Ry(a))
+        far = pose.apply((0.0, 0.0, 0.0))                         # the board's middle: the jigs' far side lies there
+
+        def turn(a):
+            return Xf.T(*P) * R(a) * Xf.T(-P[0], -P[1], -P[2])
+        up_pos = turn(0.3).apply(far)[2]
+        sign = 1.0 if up_pos > turn(-0.3).apply(far)[2] else -1.0
+        if mover == "place":
+            sign = -sign
+        return turn(sign * angle)
+
+    def shot_fold(self, seconds: float = 2.6) -> Optional[Shot]:
+        """The holding jig folds over on its hinge (and comes straight down its slot, if it has one)."""
+        if not self.two_ok() or not self.hinged():
+            return None
+        tw = self.two()
+        hp = self.jig["hinge"]
+        slot = float(hp.get("slot_mm") or 0.0)
+        s = Shot("fold", self.fps, hold=0.5)
+        n = self.n(seconds)
+        for i in range(n):
+            t = i / float(n - 1)
+            a = math.radians(175.0) * (1.0 - smooth(phase(t, 0.0, 0.7 if slot else 0.9)))
+            down = slot * (1.0 - smooth(phase(t, 0.7, 0.95))) if slot else 0.0
+            b = Xf.T(0, 0, down) * self._hinge_turn(tw["up"], a, "hold")
+            s.add(self.png("fold", i), self.cam(32 + 4 * smooth(t), zoom=0.62, rise=12.0),
+                  make=lambda prefix, b=b: (self.scene2(self.stack_items(tw["up"], a=Xf(), b=b, seated=True)), {}))
+        return s
+
+    def shot_latch(self, seconds: float = 1.4) -> Optional[Shot]:
+        """A close look at the latch side of the closed pair."""
+        if not self.two_ok() or not self.hinged() or ((self.jig.get("hinge") or {}).get("latch") in (None, "none")):
+            return None
+        tw = self.two()
+        s = Shot("latch", self.fps, hold=0.6)
+        n = self.n(seconds)
+        turn = {"y1": 180.0, "y0": 0.0, "x1": 90.0, "x0": -90.0}.get(self.jig["hinge"].get("latch_edge"), 0.0)
+        for i in range(n):
+            t = i / float(n - 1)
+            s.add(self.png("latch", i), self.cam(turn + 20 * (smooth(t) - 0.5), zoom=0.7 + 0.15 * smooth(t), tilt=-50),
+                  make=lambda prefix: (self.scene2(self.stack_items(tw["up"], a=Xf(), b=Xf(), seated=True)), {}))
+        return s
+
+    def shot_swing(self, seconds: float = 2.4) -> Optional[Shot]:
+        """After the flip: unlatched, the placement jig lifts off its hooks (or up its slot) and swings away."""
+        if not self.two_ok() or not self.hinged():
+            return None
+        tw = self.two()
+        hp = self.jig["hinge"]
+        lift = float((hp.get("swing") or {}).get("lift_mm") or 0.0) if hp.get("hinge") in ("lift_off", "slotted") else 0.0
+        s = Shot("swing", self.fps, hold=0.5)
+        n = self.n(seconds)
+        for i in range(n):
+            t = i / float(n - 1)
+            up_ = lift * smooth(phase(t, 0.0, 0.3))
+            a = math.radians(170.0) * smooth(phase(t, 0.3 if lift else 0.0, 1.0))
+            mv = Xf.T(0, 0, up_) * self._hinge_turn(tw["final"], a, "place")
+            s.add(self.png("swing", i), self.cam(32, zoom=0.62, rise=14.0),
+                  make=lambda prefix, mv=mv: (self.scene2(self.stack_items(tw["final"], a=mv, b=Xf(), seated=True)), {}))
         return s
 
     def shot_flip(self, seconds: float = 3.0) -> Optional[Shot]:
@@ -1616,7 +1710,11 @@ def build_shots(design, plan, fixture, jig, paths, visuals_dir: str, fps: float 
     anim_dir = os.path.join(rd.scene_dir, "anim")
     st = Stage(design, plan, fixture, jig, paths, rd, anim_dir, fps, size, quality)
     two = str((jig or {}).get("workflow", "")) == "two_jig" and st.two_ok()
-    todo = [(st, name, name) for name in (only or (SHOTS_TWO_JIG if two else SHOTS))]
+    names = list(only or (SHOTS_TWO_JIG if two else SHOTS))
+    if two and only is None and st.hinged():           # E4: fold and latch instead of cover, swing instead of unload
+        names = [{"cover": "fold", "unload": "swing"}.get(n, n) for n in names]
+        names.insert(names.index("fold") + 1, "latch")
+    todo = [(st, name, name) for name in names]
     stages = [st]
     for p, ej in later_jig_sets(jig):
         key = p["jig"]

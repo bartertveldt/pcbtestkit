@@ -197,6 +197,9 @@ DEFAULTS: Dict[str, Any] = {
         "place_part_s": 6.0,        # fit one hand-soldered part in the placement jig
         "solder_joint_s": 2.5,      # solder and clip one lead
         "jig_cycle_s": 45.0,        # load the PCBs, close the holding jig, turn over, lift off, unload (per jig load)
+        "fold_s": 3.0,              # hinged pair (E4): fold the holding jig over (instead of putting it on)
+        "latch_s": 4.0,             # close and later open the latch
+        "swing_s": 3.0,             # unlatch and swing the placement jig open (instead of lifting it off)
     },
     "jig": {
         "parts": "auto",            # auto | [refs]
@@ -253,6 +256,16 @@ DEFAULTS: Dict[str, Any] = {
         "min_frame_mm": 4.0,             # extra frame narrower than this is solid; wider is a shell with ribs
         "frame_style": "ribbed",         # ribbed | solid
         "paste_nest_matched": False,     # the paste-print nest gets the pair's outline too
+        # the hinged pair (E4): none | pin | print_in_place | lift_off | slotted | living (multi-material)
+        "hinge": "none",
+        "hinge_edge": "auto",            # auto | north | south | east | west
+        "hinge_clearance_mm": 0.35,      # between knuckles, and around the pin
+        "hinge_pin_mm": 3.0,             # a 3 mm steel rod (or a piece of 1.75 mm filament: set 1.75)
+        "latch": "auto",                 # auto (snap under 60 mm, else briefcase) | briefcase | snap | magnet | screw | none
+        "latch_every_mm": 120.0,         # two latches on a longer edge
+        "latch_force_n": 15.0,           # the snap latch's holding force
+        "magnet": "6x3",                 # disc magnets: diameter x height (mm)
+        "lead_trim_mm": "auto",          # how far leads stand out when the placement jig swings away (auto: its room)
         "lead_well_margin_mm": 1.0,
         "stop_length_mm": 8.0,
         "stop_width_mm": 2.5,

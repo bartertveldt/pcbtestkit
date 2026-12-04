@@ -249,6 +249,9 @@ Solder-jig options: workflow (two jigs or one), which parts it holds, parts or 3
 | `pin_diameter_mm` | number |  |
 | `frame_style` | ribbed \| solid |  |
 | `paste_nest_matched` | boolean |  |
+| `hinge` | none \| pin \| print_in_place \| lift_off \| slotted \| living | Join the matched pair on a hinge so it folds and latches (E4). |
+| `hinge_edge` | auto \| north \| south \| east \| west |  |
+| `latch` | auto \| briefcase \| snap \| magnet \| screw \| none |  |
 | `pocket_floor` | shaped \| flat | shaped (default): pockets follow each part's 3D shape; flat: one depth per part. |
 | `overhang_clearance_mm` | number | Placement jig: room around leads and overhanging parts. |
 | `heat_insert_mm` | number | Room in the holding jig for a heat-resistant insert under parts that get hot all over while soldered (0 = none). |

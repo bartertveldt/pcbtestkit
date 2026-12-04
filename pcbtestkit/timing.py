@@ -107,7 +107,11 @@ def assembly_times(design: Any, jig: Optional[Dict[str, Any]], n: int, t: Dict[s
                       if pd.drill_w > 0 and pd.has_copper)
         loads += int(math.ceil(n / float(per_jig)))
     work = n * (parts * t["place_part_s"] + joints * t["solder_joint_s"])
-    total = work + loads * t["jig_cycle_s"]
+    cycle = t["jig_cycle_s"]
+    if (jig.get("hinge") or {}).get("hinge", "none") != "none":
+        # a hinged pair folds and swings instead of being put on and lifted off, and is latched in between
+        cycle += t.get("fold_s", 3.0) + t.get("latch_s", 4.0) + t.get("swing_s", 3.0) - 6.0
+    total = work + loads * cycle
     return {"per_board_s": round(total / n, 1), "batch_s": round(total, 1), "parts": parts, "joints": joints,
             "jig_loads": loads, "boards_per_jig": per_jig}
 

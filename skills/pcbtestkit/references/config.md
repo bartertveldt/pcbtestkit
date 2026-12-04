@@ -365,7 +365,10 @@ Programming headers (auto-detected SWD/JTAG/ISP/ICSP/UPDI/UART-boot or by ref), 
     "bus_s": 3.0,
     "place_part_s": 6.0,
     "solder_joint_s": 2.5,
-    "jig_cycle_s": 45.0
+    "jig_cycle_s": 45.0,
+    "fold_s": 3.0,
+    "latch_s": 4.0,
+    "swing_s": 3.0
   }
 }
 ```
@@ -423,6 +426,15 @@ Solder-jig parts (auto = all THT), pocket clearances and depths, part heights by
     "min_frame_mm": 4.0,
     "frame_style": "ribbed",
     "paste_nest_matched": false,
+    "hinge": "none",
+    "hinge_edge": "auto",
+    "hinge_clearance_mm": 0.35,
+    "hinge_pin_mm": 3.0,
+    "latch": "auto",
+    "latch_every_mm": 120.0,
+    "latch_force_n": 15.0,
+    "magnet": "6x3",
+    "lead_trim_mm": "auto",
     "lead_well_margin_mm": 1.0,
     "stop_length_mm": 8.0,
     "stop_width_mm": 2.5,

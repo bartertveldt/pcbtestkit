@@ -888,6 +888,73 @@ class TestRouting(Sample):
         self.assertLess(time.time() - t0, 40.0)
 
 
+class TestHingedPair(Sample):
+    """E4: the jig pair folds on a hinge and latches; its motions are checked against every part."""
+
+    def _jigs(self, out=None, **jig):
+        from pcbtestkit.jig import build_jigs
+        if out:
+            os.makedirs(out, exist_ok=True)
+            return build_jigs(self.design(jig=jig), os.path.join(out, "s-jig.stl"), None, None,
+                              os.path.join(out, "s-jig-placement.stl"), None,
+                              file_for=lambda tag, ext: os.path.join(out, "s-%s.%s" % (tag, ext)))
+        return build_jigs(self.design(jig=jig), grids={})
+
+    def test_no_hinge_changes_nothing(self):
+        a, b = self._jigs(), self._jigs(hinge="none")
+        self.assertNotIn("hinge", a)
+        self.assertEqual([p["depth_mm"] for p in a["pockets"]], [p["depth_mm"] for p in b["pockets"]])
+
+    def test_pin_hinge_with_sweeps_and_parts(self):
+        from pcbtestkit.jig import mesh_check
+        from pcbtestkit.visuals import read_stl
+        out = os.path.join(self.tmp, "hinged")
+        j = self._jigs(out, hinge="pin", lead_trim_mm=2.0)
+        h = j["hinge"]
+        self.assertIn(h["hinge"], ("pin", "slotted"))
+        self.assertTrue(h["fold"]["ok"], h)                  # the sweep passes, with the slot it chose
+        if h["hinge"] == "slotted":
+            self.assertGreater(h["slot_mm"], 0)
+            self.assertTrue(any("slotted hinge" in n for n in j["notes"]))
+        self.assertGreaterEqual(len(h["knuckles"]), 3)
+        self.assertEqual(len(h["knuckles"]) % 2, 1)
+        self.assertTrue(j["mesh"]["watertight"])
+        self.assertTrue(j["placement"]["mesh"]["watertight"])
+        for f in h["files"].values():
+            tris = [tuple(tuple(v) for v in t) for t in read_stl(os.path.join(out, f))]
+            self.assertTrue(mesh_check(tris)["watertight"], f)
+        self.assertEqual(h["latch"], "briefcase")
+        self.assertIn("lever", h["files"])
+        # the timing counts the fold, the latch and the swing
+        from pcbtestkit.timing import assembly_times, settings
+        d = self.design()
+        hinged = assembly_times(d, j, 1, settings(d.cfg))["batch_s"]
+        plain = assembly_times(d, self._jigs(), 1, settings(d.cfg))["batch_s"]
+        self.assertGreater(hinged, plain)
+
+    def test_long_leads_give_a_lift_off_hinge(self):
+        j = self._jigs(hinge="pin")
+        self.assertEqual(j["hinge"]["hinge"], "lift_off")
+        self.assertTrue(any("lifts straight off" in n for n in j["notes"]))
+
+    def test_refusals(self):
+        j = self.design(jig={"hinge": "print_in_place", "lead_trim_mm": 2.0}, batch={"bed_mm": [100, 100]})
+        from pcbtestkit.jig import build_jigs
+        r = build_jigs(j)
+        self.assertTrue(any("print_in_place refused" in n for n in r["notes"]), r["notes"])
+        r2 = self._jigs(hinge="living", lead_trim_mm=2.0)
+        self.assertTrue(any("living hinge refused" in n for n in r2["notes"]))
+
+    def test_knuckle_with_a_slot(self):
+        from pcbtestkit import hinge as Hg
+        from pcbtestkit.jig import mesh_check
+        plain = Hg.holed_prism(0, 10, (-4, -10, 4, 6), (0, 0, 1.65), "x")
+        slot = Hg.holed_prism(0, 10, (-4, -10, 4, 6), (0, 0, 1.65), "x", slot=4.0)
+        a, b = mesh_check(Hg.tris(plain)), mesh_check(Hg.tris(slot))
+        self.assertTrue(a["watertight"] and b["watertight"])
+        self.assertAlmostEqual(a["volume_mm3"] - b["volume_mm3"], 2 * 1.65 * 4.0 * 10, delta=6.0)
+
+
 class TestDataFiles(unittest.TestCase):
     """Materials, printers, need rules and package tolerances are data with validators and test vectors."""
 
