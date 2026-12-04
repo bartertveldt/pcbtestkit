@@ -271,6 +271,11 @@ def run_pipeline(design: Design, out_dir: Optional[str] = None, outputs: Optiona
                 visuals = build_visuals(design, plan, fixture, jig, paths, vdir)
             except Exception as exc:  # renders are optional
                 visuals = {"images": {}, "log": ["renders failed: %r" % exc]}
+            if os.path.exists(os.path.join(vdir, "render.log")):
+                paths["render_log"] = os.path.join(vdir, "render.log")
+            if visuals.get("missing"):
+                design.warnings.append("%d picture(s) failed or were left out (%s): see visuals/render.log" % (
+                    len(visuals["missing"]), ", ".join(visuals["missing"][:6])))
         if want.get("video"):
             step("Rendering the explainer video with KiCad (several minutes)", 0.9)
             from .video import build_video

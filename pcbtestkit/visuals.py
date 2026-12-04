@@ -37,19 +37,102 @@ Shape = Tuple[List[Tuple[float, float, float]], List[Tuple[int, ...]], Tuple[flo
 # --------------------------------------------------------------------------- #
 # VRML
 # --------------------------------------------------------------------------- #
-def write_wrl(path: str, shapes: Sequence[Shape], shininess: float = 0.3) -> None:
+SPLIT_FACES = 120000        # faces per VRML shape: very large meshes are split so kicad-cli loads them (B8)
+
+
+def _closed(faces: Sequence[Tuple[int, ...]]) -> bool:
+    edges: Dict[Tuple[int, int], int] = {}
+    for f in faces:
+        for k in range(len(f)):
+            a, b = f[k], f[(k + 1) % len(f)]
+            key = (a, b) if a < b else (b, a)
+            edges[key] = edges.get(key, 0) + 1
+    return bool(edges) and all(v == 2 for v in edges.values())
+
+
+def orient_outward(verts: Sequence[Tuple[float, float, float]], faces: Sequence[Tuple[int, ...]]) -> List[Tuple[int, ...]]:
+    """A closed mesh's faces wound so they point outwards (KiCad's ray tracer draws a face only from the side it
+    points to): after any transform, mirrored ones included, the signed volume says which way they point (B8)."""
+    if not faces or not _closed(faces):
+        return list(faces)
+    vol = 0.0
+    for f in faces:
+        a = verts[f[0]]
+        for k in range(1, len(f) - 1):
+            b, c = verts[f[k]], verts[f[k + 1]]
+            vol += (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) +
+                    a[2] * (b[0] * c[1] - b[1] * c[0]))
+    return [tuple(reversed(f)) for f in faces] if vol < 0 else list(faces)
+
+
+def _split(verts, faces, limit: int):
+    """A shape cut into pieces of at most ``limit`` faces, each with only the vertices it uses."""
+    if len(faces) <= limit:
+        yield verts, faces
+        return
+    for k in range(0, len(faces), limit):
+        chunk = faces[k:k + limit]
+        idx: Dict[int, int] = {}
+        vs = []
+        out = []
+        for f in chunk:
+            g = []
+            for i in f:
+                if i not in idx:
+                    idx[i] = len(vs)
+                    vs.append(verts[i])
+                g.append(idx[i])
+            out.append(tuple(g))
+        yield vs, out
+
+
+def wrl_text(shapes: Sequence[Shape], shininess: float = 0.3, split: int = SPLIT_FACES) -> str:
     s = 1.0 / MM_PER_UNIT
-    with open(path, "w", encoding="ascii") as fh:
-        fh.write("#VRML V2.0 utf8\n")
-        for verts, faces, col in shapes:          # col (r, g, b) or (r, g, b, transparency)
-            fh.write("Shape { appearance Appearance { material Material { diffuseColor %.3f %.3f %.3f "
-                     "specularColor 0.25 0.25 0.25 shininess %.2f%s } }\n" % (
-                         col[0], col[1], col[2], shininess, " transparency %.2f" % col[3] if len(col) > 3 else ""))
-            fh.write(" geometry IndexedFaceSet { solid FALSE creaseAngle 0.6 coord Coordinate { point [\n")
-            fh.write(",\n".join("%.4f %.4f %.4f" % (x * s, y * s, z * s) for x, y, z in verts))
-            fh.write(" ] }\n coordIndex [\n")
-            fh.write(",\n".join(",".join(str(i) for i in f) + ",-1" for f in faces))
-            fh.write(" ] } }\n")
+    out = ["#VRML V2.0 utf8\n"]
+    for verts, faces, col in shapes:          # col (r, g, b) or (r, g, b, transparency)
+        faces = orient_outward(verts, faces)
+        for vs, fs in _split(verts, faces, split):
+            out.append("Shape { appearance Appearance { material Material { diffuseColor %.3f %.3f %.3f "
+                       "specularColor 0.25 0.25 0.25 shininess %.2f%s } }\n" % (
+                           col[0], col[1], col[2], shininess, " transparency %.2f" % col[3] if len(col) > 3 else ""))
+            out.append(" geometry IndexedFaceSet { solid FALSE creaseAngle 0.6 coord Coordinate { point [\n")
+            out.append(",\n".join("%.4f %.4f %.4f" % (x * s, y * s, z * s) for x, y, z in vs))
+            out.append(" ] }\n coordIndex [\n")
+            out.append(",\n".join(",".join(str(i) for i in f) + ",-1" for f in fs))
+            out.append(" ] } }\n")
+    return "".join(out)
+
+
+def replace_file(path: str, data: str, encoding: str = "ascii", tries: int = 6) -> None:
+    """Write a file atomically, retrying a moment when Windows still holds the old one (a viewer, a virus scanner)."""
+    import time as _t
+    tmp = "%s.%d.tmp" % (path, os.getpid())
+    with open(tmp, "w", encoding=encoding) as fh:
+        fh.write(data)
+    for k in range(tries):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError:
+            if k == tries - 1:
+                raise
+            _t.sleep(0.25 * (k + 1))
+
+
+def write_wrl(path: str, shapes: Sequence[Shape], shininess: float = 0.3) -> str:
+    replace_file(path, wrl_text(shapes, shininess))
+    return path
+
+
+def scene_model(folder: str, stem: str, shapes: Sequence[Shape], shininess: float = 0.3) -> str:
+    """A scene model written under a name with its content's hash, so a renderer can never serve an older mesh of
+    the same name from a cache (B8). Returns its path (written once per content)."""
+    import hashlib
+    text = wrl_text(shapes, shininess)
+    path = os.path.join(folder, "%s-%s.wrl" % (stem, hashlib.sha1(text.encode()).hexdigest()[:10]))
+    if not os.path.exists(path):
+        replace_file(path, text)
+    return path
 
 
 def cylinder(cx: float, cy: float, z0: float, z1: float, r0: float, r1: Optional[float] = None, n: int = 20) -> Tuple[list, list]:
@@ -230,6 +313,42 @@ def kicad_user_config_dir(version: str) -> Optional[str]:
     return next((c for c in cands if os.path.isdir(c)), None)
 
 
+def model_dirs(version: str = "10.0") -> Dict[str, str]:
+    """The 3D model library folders this computer has, by path variable (KICAD10_3DMODEL_DIR, ...): set in the
+    environment, in KiCad's own settings (kicad_common.json), or where KiCad installs them."""
+    out: Dict[str, str] = {}
+    for k, v in os.environ.items():
+        if re.match(r"^KICAD\d*_3DMODEL_DIR$", k) and v and os.path.isdir(v):
+            out[k] = v
+    cfg = kicad_user_config_dir(version)
+    if cfg:
+        try:
+            with open(os.path.join(cfg, "kicad_common.json"), encoding="utf-8") as fh:
+                vars_ = ((json.load(fh).get("environment") or {}).get("vars") or {})
+            for k, v in vars_.items():
+                if re.match(r"^KICAD\d*_3DMODEL_DIR$", str(k)) and v and os.path.isdir(str(v)):
+                    out.setdefault(str(k), str(v))
+        except (OSError, ValueError, AttributeError):
+            pass
+    if not out:
+        major = version.split(".")[0]
+        cands = []
+        if sys.platform == "darwin":
+            cands = ["/Applications/KiCad/KiCad.app/Contents/SharedSupport/3dmodels",
+                     "/Volumes/KiCad/KiCad/KiCad.app/Contents/SharedSupport/3dmodels"]
+        elif os.name == "nt":
+            pf = os.environ.get("ProgramFiles", "C:\\Program Files")
+            cands = [os.path.join(pf, "KiCad", "%s.0" % major, "share", "kicad", "3dmodels"),
+                     os.path.join(pf, "KiCad", version, "share", "kicad", "3dmodels")]
+        else:
+            cands = ["/usr/share/kicad/3dmodels", "/usr/local/share/kicad/3dmodels"]
+        for c in cands:
+            if os.path.isdir(c):
+                out["KICAD%s_3DMODEL_DIR" % major] = c
+                break
+    return out
+
+
 class Renderer:
     def __init__(self, out_dir: str, width: int = 1600, height: int = 1000, quality: str = "high"):
         self.cli = find_kicad_cli()
@@ -242,6 +361,16 @@ class Renderer:
         # private cache that is deleted with the scenes instead of filling the user's KiCad cache.
         self.env = dict(os.environ)
         self.env["KICAD_CACHE_HOME"] = os.path.join(self.scene_dir, "kicad_cache")
+        # every KiCad version's 3D library variable points at the library this computer has: a scene or a fixture
+        # board that says ${KICAD8_3DMODEL_DIR} still finds its models under KiCad 9 or 10 (B7)
+        try:
+            dirs = model_dirs()
+            if dirs:
+                lib = next(iter(dirs.values()))
+                for k in range(6, 12):
+                    self.env.setdefault("KICAD%d_3DMODEL_DIR" % k, lib)
+        except Exception:  # noqa: BLE001 - never worth stopping a render for
+            pass
         self._preset_env: Dict[str, Dict[str, str]] = {}
 
     def env_for(self, quality: str) -> Dict[str, str]:
@@ -252,7 +381,7 @@ class Renderer:
             from .kicad_cli import kicad_version
             m = re.search(r"(\d+)\.(\d+)", (kicad_version(self.cli) if self.cli else "") or "")
             ver = "%s.%s" % (m.group(1), m.group(2)) if m else "10.0"
-            home = os.path.join(self.scene_dir, "kicad_config_" + quality)
+            home = os.path.join(self.scene_dir, "kc_" + quality)       # short: Windows paths stay under 260 (B7)
             dst = os.path.join(home, ver)
             os.makedirs(dst, exist_ok=True)
             src = kicad_user_config_dir(ver)
@@ -306,8 +435,26 @@ class Renderer:
             return False
         ok = r.returncode == 0 and os.path.exists(png)
         if not ok:
-            self.log.append("render failed for %s: %s" % (os.path.basename(png), (r.stderr or r.stdout)[-300:]))
+            err = (r.stderr or r.stdout or b"")
+            err = err.decode("utf-8", "replace") if isinstance(err, bytes) else err
+            self.log.append("render failed for %s (exit %s): %s" % (os.path.basename(png), r.returncode, err[-300:]))
         return ok
+
+    def fresh_cache(self) -> None:
+        """Forget every cached 3D model (a picture missing its jig is rendered again from scratch)."""
+        shutil.rmtree(self.env["KICAD_CACHE_HOME"], ignore_errors=True)
+
+    def write_log(self, path: str, missing: Sequence[str] = ()) -> None:
+        """visuals/render.log: every renderer message, always written (B7)."""
+        try:
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write("PCB TestKit render log\nkicad-cli: %s\n\n" % (self.cli or "not found"))
+                for ln in self.log:
+                    fh.write(ln.rstrip() + "\n")
+                if missing:
+                    fh.write("\npictures left out (failed or missing their jig): %s\n" % ", ".join(missing))
+        except OSError:
+            pass
 
     def export_vrml(self, board: str, wrl: str, origin: Tuple[float, float]) -> bool:
         if not self.cli:
@@ -342,6 +489,7 @@ def build_visuals(design, plan: Dict[str, Any], fixture: Optional[Dict[str, Any]
         queue.append((name, a, k))
     if not rd.available:
         rd.log.append("kicad-cli not found: 3D renders skipped")
+        rd.write_log(os.path.join(out_dir, "render.log"))
         return res
     img = res["images"]
     b = design.board
@@ -398,8 +546,7 @@ def build_visuals(design, plan: Dict[str, Any], fixture: Optional[Dict[str, Any]
         x0, y0, _, _ = jig["board_bbox_in_jig_mm"]
         ox, oy = bb.x0 - x0, bb.y0 - y0               # board coords of the jig frame origin
         support = float(jig["support_height_mm"])
-        jig_wrl = os.path.join(sd, "jig_scene.wrl")
-        write_wrl(jig_wrl, jig_scene_shapes(paths["jig_stl"], ox, oy, support))
+        jig_wrl = scene_model(sd, "jig_scene", jig_scene_shapes(paths["jig_stl"], ox, oy, support))
         # jig alone, on a neutral plate
         jw, jl = jig["jig_size_mm"][0], jig["jig_size_mm"][1]
         plate = [W.gr_rect(ox - 2, oy - jl - 2, ox + jw + 2, oy + 2),
@@ -448,6 +595,26 @@ def build_visuals(design, plan: Dict[str, Any], fixture: Optional[Dict[str, Any]
                     img[futs[fut]] = P(futs[fut])
             except Exception as exc:  # a still that fails is left out of the guide
                 rd.log.append("render %s failed: %r" % (futs[fut], exc))
+    res["missing"] = sorted(n for n, _a, _k in queue if n not in img)
+    # B8: a picture that should show a jig and does not is rendered again with a fresh cache, else left out
+    jig_pics = [n for n in ("jig_iso", "jig_exploded", "jig_assembled") if n in img]
+    if jig_pics:
+        from .renderdoc import jig_visible
+        bad = [n for n in jig_pics if not jig_visible(img[n])[0]]
+        if bad:
+            rd.log.append("jig not visible in %s: rendering again with a fresh 3D model cache" % ", ".join(bad))
+            rd.fresh_cache()
+            for n in bad:
+                _name, a, k = next(q for q in queue if q[0] == n)
+                if not (rd.render(*a, **k) and jig_visible(img[n])[0]):
+                    rd.log.append("jig still not visible in %s: the picture is left out" % n)
+                    img.pop(n, None)
+                    try:
+                        os.remove(P(n))
+                    except OSError:
+                        pass
+                    res["missing"].append(n)
+        res["jig_checked"] = jig_pics
     if jig and paths.get("jig_stl") and os.path.exists(paths["jig_stl"]):
         # two-jig workflow: one still per step (print, fit the parts, holding jig on top, turned over, solder)
         if str(jig.get("workflow", "")) == "two_jig" and jig.get("placement"):
@@ -457,11 +624,30 @@ def build_visuals(design, plan: Dict[str, Any], fixture: Optional[Dict[str, Any]
                 shot = st.step_stills()
                 if shot is not None:
                     render_shots([shot], rd, workers)
+                    from .renderdoc import jig_visible
+                    bad = [f for f in shot.files if os.path.exists(f) and not jig_visible(f)[0]]
+                    if bad:                              # B8: once more with a fresh cache, else left out
+                        rd.log.append("jig not visible in %s: rendering again with a fresh 3D model cache" % ", ".join(
+                            os.path.basename(f) for f in bad))
+                        rd.fresh_cache()
+                        render_shots([shot], rd, workers)
                     for f in shot.files:
-                        img[os.path.splitext(os.path.basename(f))[0]] = f
+                        n = os.path.splitext(os.path.basename(f))[0]
+                        if not os.path.exists(f):
+                            res["missing"].append(n)
+                        elif f in bad and not jig_visible(f)[0]:
+                            rd.log.append("jig still not visible in %s: the picture is left out" % n)
+                            res["missing"].append(n)
+                            try:
+                                os.remove(f)
+                            except OSError:
+                                pass
+                        else:
+                            img[n] = f
                 rd.log.extend(st.log)
             except Exception as exc:  # the step stills are optional
                 rd.log.append("jig step renders failed: %r" % exc)
+    rd.write_log(os.path.join(out_dir, "render.log"), res["missing"])
     return res
 
 

@@ -88,6 +88,25 @@ It includes the 1.2.1 fixes below (1.2.1 was never released on its own).
 - A fixture plate is checked against its station's locating pins and fixings; a hole that is off is named with how
   far (`environment doctor`).
 
+### Renders that can be trusted (B7, B8)
+- **Render doctor**: `pcbtestkit doctor renders [--out DIR] [--keep]` finds kicad-cli and its version, KiCad's
+  settings folder and the 3D library path variables, renders a one-part board with a library model and a scene with a
+  small jig mesh (each checked to show its model), runs ffmpeg and KiCad's Python for the captions, and writes
+  `render-doctor.json` with every command, exit code and the last lines of its output. The Windows CI job (KiCad
+  installed) runs it and keeps the report.
+- **`visuals/render.log` is always written**, and a run says "N picture(s) failed or were left out: see
+  visuals/render.log" (also in the KiCad dialog) instead of leaving pictures out silently.
+- **A jig never disappears from a picture unnoticed**: every picture that should show a jig is checked for the jig's
+  colour (a standard-library PNG reader); a picture without it is rendered again with a fresh 3D model cache, and when
+  the jig is still missing the picture is left out and the log says so. All 101 jig pictures of the published examples
+  pass the check.
+- Fixes for the suspects: scene models are named by a hash of their content (a cache can never serve an older mesh
+  of the same name); very large meshes are split into several shapes; every closed shape's faces are turned outward
+  after any transform, mirrored ones included; every KiCad version's 3D library variable (`KICAD6_3DMODEL_DIR` ..
+  `KICAD11_3DMODEL_DIR`) points at the library this computer has, so a board that says `${KICAD8_3DMODEL_DIR}` still
+  finds its models under KiCad 10; the private settings folder has a short name (Windows paths stay under 260
+  characters); scene files are replaced atomically, retrying while Windows still holds the old one.
+
 ### Jigs of one size that slot together (E2)
 - **The placement and holding jigs share one outline** and slot into each other (`jig.pair: matched`, the new default):
   the holding jig's lip slides over the placement jig's frame like a lid on a box (with a lead-in chamfer), and two

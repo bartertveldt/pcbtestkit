@@ -586,6 +586,113 @@ class TestInterfaces(unittest.TestCase):
         self.assertEqual(r["tests"]["run"], r["tests"]["passed"])
 
 
+def _cube(x0, y0, z0, x1, y1, z1):
+    v = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]
+    f = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    return v, f
+
+
+class TestRenders(unittest.TestCase):
+    """B7 and B8: renders that can be trusted."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="pcbtk_r_")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_png_reader_and_hue_share(self):
+        from pcbtestkit import fitmap as FM
+        from pcbtestkit.renderdoc import hue_share, read_png
+        fld = {"cells": {k: (0.1, "X") for k in range(40)}, "intentional": {}, "nx": 10, "ny": 8, "res": 0.25,
+               "frame": "y_down"}
+        p = os.path.join(self.tmp, "f.png")
+        FM.write_png(p, fld, FM.DEFAULT_BANDS, scale=3)
+        w, h, ch, px = read_png(p)
+        self.assertEqual((w, h, ch), (30, 24, 3))
+        self.assertEqual(tuple(px[:3]), (245, 245, 245))                 # the top row: no cells
+        self.assertAlmostEqual(hue_share(p, (195, 215), 0.3, 1), 0.5, delta=0.01)   # half the picture is band 0 blue
+
+    def test_faces_point_outwards_after_any_transform(self):
+        from pcbtestkit.visuals import orient_outward, wrl_text
+        v, f = _cube(0, 0, 0, 2, 3, 4)
+        mirrored = [(x, -y, z) for x, y, z in v]                       # a mirror turns every face inside out
+        fixed = orient_outward(mirrored, f)
+        self.assertEqual(fixed, [tuple(reversed(x)) for x in f])
+        self.assertEqual(orient_outward(v, f), f)
+        big = (v * 1, f * 5)
+        txt = wrl_text([(v, f * 30000, (1, 0.5, 0.1))], split=50000)
+        self.assertEqual(txt.count("Shape {"), 4)                       # 180000 faces in pieces of 50000
+
+    def test_scene_models_are_named_by_content(self):
+        from pcbtestkit.visuals import scene_model
+        a = scene_model(self.tmp, "jig", [(_cube(0, 0, 0, 1, 1, 1)[0], _cube(0, 0, 0, 1, 1, 1)[1], (1, 0.5, 0.1))])
+        b = scene_model(self.tmp, "jig", [(_cube(0, 0, 0, 2, 1, 1)[0], _cube(0, 0, 0, 2, 1, 1)[1], (1, 0.5, 0.1))])
+        c = scene_model(self.tmp, "jig", [(_cube(0, 0, 0, 1, 1, 1)[0], _cube(0, 0, 0, 1, 1, 1)[1], (1, 0.5, 0.1))])
+        self.assertNotEqual(a, b)
+        self.assertEqual(a, c)
+
+    @slow
+    def test_regression_scene_and_check(self):
+        """A large jig, turned over, rewritten twice under one name: every render shows it; a scene without the jig
+        is flagged."""
+        from pcbtestkit import kicad_writer as W
+        from pcbtestkit.kicad_cli import find_kicad_cli
+        from pcbtestkit.renderdoc import jig_visible
+        from pcbtestkit.visuals import Renderer, model_footprint, scene_model
+        if not find_kicad_cli():
+            self.skipTest("kicad-cli not installed")
+        rd = Renderer(self.tmp, 480, 300, quality="basic")
+        for k, size in enumerate((40.0, 46.0)):
+            v, f = _cube(0, 0, 0, size, 30, 12)
+            turned = [(x, -y, -z) for x, y, z in v]                     # turned over: 180 degrees about X
+            v2, f2 = [], []
+            # many faces: the box's top split into a fine grid of quads
+            n = 60
+            for j in range(n):
+                for i in range(n):
+                    x0, y0 = size * i / n, 30.0 * j / n
+                    x1, y1 = size * (i + 1) / n, 30.0 * (j + 1) / n
+                    b = len(v2)
+                    v2 += [(x0, -y0, -12.01), (x1, -y0, -12.01), (x1, -y1, -12.01), (x0, -y1, -12.01)]
+                    f2.append((b, b + 1, b + 2, b + 3))
+            wrl = scene_model(self.tmp, "regression_jig", [(turned, f, (0.95, 0.55, 0.12)), (v2, f2, (0.95, 0.55, 0.12))])
+            pcb = os.path.join(self.tmp, "scene.kicad_pcb")               # the scene board: one name, rewritten
+            with open(pcb, "w", encoding="utf-8") as fh:
+                fh.write(W.board([], [W.gr_rect(80, 80, 140, 130, "Edge.Cuts", 0.1),
+                                      model_footprint("JIG", 90, 90, wrl, offset=(0, 0, 14))], thickness=1.6))
+            png = os.path.join(self.tmp, "scene_%d.png" % k)
+            self.assertTrue(rd.render(pcb, png, rotate="-40,0,25", zoom=0.8), rd.log)
+            self.assertTrue(jig_visible(png)[0], (k, jig_visible(png)))
+        with open(pcb, "w", encoding="utf-8") as fh:
+            fh.write(W.board([], [W.gr_rect(80, 80, 140, 130, "Edge.Cuts", 0.1)], thickness=1.6))
+        png = os.path.join(self.tmp, "no_jig.png")
+        self.assertTrue(rd.render(pcb, png, rotate="-40,0,25"))
+        self.assertFalse(jig_visible(png)[0])
+
+    @slow
+    def test_doctor(self):
+        from pcbtestkit import renderdoc as RD
+        from pcbtestkit.kicad_cli import find_kicad_cli
+        if not find_kicad_cli():
+            self.skipTest("kicad-cli not installed")
+        rep = RD.run(os.path.join(self.tmp, "doc"))
+        self.assertTrue(os.path.exists(rep["report"]))
+        steps = {s["step"]: s for s in rep["steps"]}
+        self.assertTrue(steps["render a scene model"]["shows_model"], rep)
+        self.assertIn("command", steps["render a scene model"])
+
+    @slow
+    def test_published_pictures_show_their_jigs(self):
+        import glob
+        from pcbtestkit.renderdoc import jig_visible
+        pics = sorted(glob.glob(os.path.join(ROOT, "docs", "examples", "**", "visuals", "jig*.png"), recursive=True))
+        if not pics:
+            self.skipTest("published examples not present")
+        bad = [p for p in pics if not jig_visible(p)[0]]
+        self.assertEqual(bad, [])
+
+
 class TestDataFiles(unittest.TestCase):
     """Materials, printers, need rules and package tolerances are data with validators and test vectors."""
 
