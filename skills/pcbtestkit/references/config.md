@@ -249,6 +249,26 @@ Fixture PCB outline, margins, N x M panel, mounting holes, dividers, routing (tr
 }
 ```
 
+## `assembly`
+
+
+
+```json
+{
+  "assembly": {
+    "smd": "auto",
+    "placement": "hand",
+    "reflow": {
+      "process": "auto",
+      "paste": "sac305",
+      "stencil_mm": "auto",
+      "peak_c": "auto",
+      "flux": "no_clean"
+    }
+  }
+}
+```
+
 ## `printer`
 
 The printer the jigs are printed on: a profile id (pcbtestkit printers list) or an object that overrides a profile's fields, e.g. {"id": "generic-idex", "inventory": ["petg", "tpu-95a"]}. Empty: settings.json's printer, else generic-single.

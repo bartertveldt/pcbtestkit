@@ -2,7 +2,7 @@
 
 # Tool reference (agent API and MCP)
 
-The same 47 tools are available through `pcbtestkit api <tool> --args '<json>' --compact`, the MCP server (`pcbtestkit mcp`) and Python (`pcbtestkit.agent.Workspace.call`). Every call returns one JSON object with `"ok": true|false`; errors carry `code`, `message` and often `hint` or `did_you_mean`.
+The same 48 tools are available through `pcbtestkit api <tool> --args '<json>' --compact`, the MCP server (`pcbtestkit mcp`) and Python (`pcbtestkit.agent.Workspace.call`). Every call returns one JSON object with `"ok": true|false`; errors carry `code`, `message` and often `hint` or `did_you_mean`.
 
 R = read-only, W = write (stored in `pcbtestkit.json` with an audit entry; `undo_last` reverts up to 20 writes). Every write accepts `rationale` (one sentence), `dry_run` (preview the effects) and `confirm` (needed after a `CONFIRM_REQUIRED` answer). Core = included in the MCP `core` profile (tool profiles: full, core, readonly).
 
@@ -27,6 +27,7 @@ R = read-only, W = write (stored in `pcbtestkit.json` with an audit entry; `undo
 | [`set_jig_options`](#set_jig_options) | W |  | Solder-jig options: workflow (two jigs or one), which parts it holds, parts or 3D models it leaves out, part heights, clearances |
 | [`get_jig_needs`](#get_jig_needs) | R |  | Part needs of the held parts (flexible liner, heat, cushion, ...) as rows [ref, need, state (suggested\|accepted\|off), preset, confidence, reason] |
 | [`set_jig_needs`](#set_jig_needs) | W |  | Set, switch off or clear part needs (batch up to 200): value is a preset, true, 'off', an object of parameters, or null to clear |
+| [`set_assembly_options`](#set_assembly_options) | W |  | The assembly phases: smd (auto = soldered in house, fab = the fab assembles them, none), placement (hand or machine), and the reflow (process, paste, stencil_mm, peak_c, flux) |
 | [`get_costs`](#get_costs) | R |  | What this board's kit costs (jigs, fixture, pins, nest, tester) as ranges, and per tested board at a volume; or a whole test environment with path |
 | [`list_materials`](#list_materials) | R |  | Materials a jig can be made of, as rows [id, name, kind, shore, hdt_c, price_per_kg, printed], and the printer profile in use with the materials on hand |
 | [`set_printer`](#set_printer) | W |  | The printer this board's jigs are printed on: a profile id (list_materials lists them) and/or fields that override it (inventory of material ids, bed_mm, tools), and whether multi-material jigs are allowed |
@@ -303,6 +304,20 @@ Set, switch off or clear part needs (batch up to 200): value is a preset, true, 
 | `updates[].value` | any |  |
 | `accept_all` | boolean |  |
 | `needs_auto` | suggest \| apply \| off |  |
+
+### set_assembly_options
+
+The assembly phases: smd (auto = soldered in house, fab = the fab assembles them, none), placement (hand or machine), and the reflow (process, paste, stencil_mm, peak_c, flux).
+
+| Argument | Type | Description |
+|---|---|---|
+| `smd` | auto \| fab \| none |  |
+| `placement` | hand \| machine |  |
+| `process` | auto \| oven \| hot_plate \| hot_air \| vapour_phase |  |
+| `paste` | sac305 \| sn63pb37 \| snbi |  |
+| `stencil_mm` | number \| string |  |
+| `peak_c` | number \| string |  |
+| `flux` | no_clean \| water_soluble \| rosin |  |
 
 ### get_costs
 

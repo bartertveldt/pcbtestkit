@@ -155,6 +155,12 @@ DEFAULTS: Dict[str, Any] = {
     # path "" = the one remembered for every build (pcbtestkit environment use), "none" = none for this board.
     # station "auto" = the station that takes the most boards of this type; batch "auto" = as many as it allows.
     "environment": {"path": "", "station": "auto", "batch": "auto"},
+    # the assembly phases (E9): smd auto (soldered in house) | fab (the fab assembles them) | none; placement hand |
+    # machine (KiCad's position file); reflow process auto (hot plate for one SMD side, oven for two) | oven |
+    # hot_plate | hot_air | vapour_phase; paste sac305 | sn63pb37 | snbi; stencil_mm auto | mm; peak_c auto | C
+    "assembly": {"smd": "auto", "placement": "hand",
+                 "reflow": {"process": "auto", "paste": "sac305", "stencil_mm": "auto", "peak_c": "auto",
+                            "flux": "no_clean"}},
     "printer": "",                  # printer profile id (pcbtestkit printers list) or {"id": ..., "inventory": [...]}
     # what it costs: your own prices on top of pcbtestkit/pricing (every price a number or [low, typical, high])
     "costs": {"currency": "", "fab_table": "pool", "labour": False, "items": {}, "rates": {}},

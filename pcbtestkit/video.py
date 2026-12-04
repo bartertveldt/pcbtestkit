@@ -315,19 +315,33 @@ def storyboard(design, spec, plan, fixture, jig, visuals, out_dir, work,
                    "caption": "Fix the weak points first - they cost yield and field returns.",
                    "sub": "The full list with locations is in the HTML report."})
 
-    # ---- 1. assemble ----------------------------------------------------------------------------
+    # ---- 1. assemble: only the phases this board needs (E9) ---------------------------------------
+    ap = getattr(design, "assembly_plan", None) or {"smd": True, "hand": bool(jig)}
+    smd_info = [x for x in (getattr(design, "smd_info", None) or []) if x.get("by") == "house"]
+    top_smd = next((x for x in smd_info if x["side"] == "top"), smd_info[0] if smd_info else None)
+    if shots.get("paste") and top_smd:
+        scenes.append(_anim(shots["paste"], step=1, title="Print the paste",
+                            caption="A %.2f mm stencil, %s" % (top_smd["stencil"]["thickness_mm"], top_smd["paste"]),
+                            sub="One stroke of the squeegee: a deposit on every SMD pad."))
     if shots.get("place"):
         meta = shots["place"].get("meta") or {}
         refs = meta.get("parts", [])
         n, smd = len(refs), int(meta.get("smd", 0))
         if smd == n:
-            cap = "Pick-and-place: %d SMD part%s" % (n, "" if n == 1 else "s")
+            cap = "Place the %d SMD part%s, smallest first" % (n, "" if n == 1 else "s")
         elif smd:
             cap = "First the %d parts the jig does not hold (%d of them SMD)" % (n, smd)
         else:
             cap = "First fit %s - the jig does not hold %s" % (_refs_text(refs, 4), "it" if n == 1 else "them")
-        scenes.append(_anim(shots["place"], step=1, title="Assemble the board", caption=cap,
-                            sub="Reflow or solder these before the hand-soldered parts go in the jig."))
+        sub = ("Solder these before the hand-soldered parts go in the jig." if ap.get("hand") else
+               "Every part on its pads, the right way round.")
+        scenes.append(_anim(shots["place"], step=1, title="Assemble the board", caption=cap, sub=sub))
+    if shots.get("reflow") and top_smd:
+        pr = top_smd["profile"]
+        scenes.append(_anim(shots["reflow"], step=1, title="Reflow",
+                            caption="Peak %d C, %d-%d s above %d C" % (pr["peak_c"], pr["tal_s"][0], pr["tal_s"][1],
+                                                                       pr["liquidus_c"]),
+                            sub="Then check: %s." % (top_smd["inspection"][0] if top_smd["inspection"] else "every joint")))
     later_sets = later_jig_sets(jig) if jig else []
     if jig:
         # one jig set per hand-solder pass: the first, then (parts on both sides) the other side's, turned over

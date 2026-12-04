@@ -50,11 +50,12 @@ def main() -> int:
         d._jig_refill()
         u = d.collect()
         out.update(needs=u["jig"].get("needs"), room=u["jig"].get("room"), problems=d.problems,
+                   assembly=u.get("assembly"),
                    environments=d.env_pick.GetCount(), environment=d.environment_setting())
         d.Destroy()
         print(json.dumps(out))
         ok = (out["needs"] == {"J2": {"heat": "hot"}, "U1": {"heat": "off"}} and out["room"] == {"C1": {"x_mm": 0.5}}
-              and not out["problems"] and out["hot_only"] == ["J2"])
+              and not out["problems"] and out["hot_only"] == ["J2"] and (out["assembly"] or {}).get("smd") == "auto")
         return 0 if ok else 1
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

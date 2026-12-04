@@ -74,9 +74,13 @@ def timing_section(t: Dict[str, Any]) -> str:
     line = ("A batch of <b>%d</b> takes about <b>%s</b> to test (%s per board)" % (n, _mmss(test["batch_s"]), _mmss(test["per_board_s"])))
     if n > 1 and test.get("saved_s", 0) > 0:
         line += ", %s less than one board after the other" % _mmss(test["saved_s"])
-    if asm.get("batch_s"):
+    if asm.get("hand_batch_s", asm.get("batch_s")) and asm.get("parts"):
         line += ", and about <b>%s</b> to hand-solder with the jigs (%d parts, %d joints per board, %d jig load%s)" % (
-            _mmss(asm["batch_s"]), asm["parts"], asm["joints"], asm["jig_loads"], "" if asm["jig_loads"] == 1 else "s")
+            _mmss(asm.get("hand_batch_s", asm["batch_s"])), asm["parts"], asm["joints"], asm["jig_loads"],
+            "" if asm["jig_loads"] == 1 else "s")
+    if asm.get("smd_batch_s"):
+        line += ", and about <b>%s</b> to solder the SMD parts (paste, placement, reflow, inspection)" % _mmss(
+            asm["smd_batch_s"])
     out.append("<p>%s. Per board, everything together: <b>%s</b>.</p>" % (line, _mmss(t["per_board_s"])))
     # timeline (the runner's batch flow)
     lanes = test.get("timeline") or []
@@ -553,10 +557,14 @@ def build_guide(design, spec: Dict[str, Any], plan: Dict[str, Any], fixture: Opt
     fix_title = {"generate": "Build the fixture", "own": "Your test fixture", "none": "Test points"}.get(mode, "Build the fixture")
     req = (tech.get("required") or {})
     nb = int((plan.get("batch") or {}).get("count") or 1)
-    hand = list((jig or {}).get("parts_to_place") or [])
-    lead = "%s%s · %.1f x %.1f mm, %d copper layers · how to order, test and hand-solder it" % (
+    ap0 = getattr(design, "assembly_plan", None) or {"hand": bool(jig), "smd": False}
+    hand = list((jig or {}).get("parts_to_place") or []) if ap0.get("hand", True) else []
+    verbs = ["order"] + (["solder its SMD parts"] if ap0.get("smd") else []) + \
+        (["hand-solder"] if ap0.get("hand", bool(jig)) else []) + ["test it"]
+    howto = ", ".join(verbs[:-1]) + " and " + verbs[-1]
+    lead = "%s%s · %.1f x %.1f mm, %d copper layers · how to %s" % (
         ("rev %s · " % b["revision"]) if b["revision"] else "", b["name"], b["outline_mm"]["width"], b["outline_mm"]["height"],
-        b["copper_layers"])
+        b["copper_layers"], howto)
     cov = plan["coverage"]["percent"]
     pills = [(s["verdict"], K.tone_of_score(s["score"])),
              ("class %s" % req["class"] if req.get("class") else "finer than %s" % tech.get("name", "the class system"),
@@ -568,7 +576,7 @@ def build_guide(design, spec: Dict[str, Any], plan: Dict[str, Any], fixture: Opt
              ("%s%%" % cov, "test coverage", ""), (len(plan["probes"]), "probes", "")]
     if nb > 1:
         stats.append((nb, "boards per fixture", ""))
-    if jig:
+    if jig and hand:
         stats.append((len(hand), "hand-soldered parts", ""))
     if plan.get("timing"):
         stats.append((_mmss(plan["timing"]["per_board_s"]), "per board, all steps", ""))
@@ -576,18 +584,23 @@ def build_guide(design, spec: Dict[str, Any], plan: Dict[str, Any], fixture: Opt
     actions = [("#video" if have_video else "", "Watch the explainer", True),
                (os.path.basename(paths["report"]) if paths.get("report") else "", "Full findings report", False),
                ("#files", "Files", False)]
-    h: List[str] = [K.head("%s - production guide" % title, "How to order, test and hand-solder %s" % title, css=GUIDE_CSS),
+    show_jig = bool(jig) and ap0.get("hand", True)
+    smd_nav = bool(getattr(design, "smd_info", None))
+    h: List[str] = [K.head("%s - production guide" % title, "How to %s: %s" % (howto, title), css=GUIDE_CSS),
                     K.hero("Production guide", title, lead, pills, stats, actions),
                     K.nav([("video", "Video") if have_video or paths.get("video_error") else ("", ""),
                            ("order", "Before you order"), ("fixture", "1 · " + fix_title), ("test", "2 · Run a test"),
-                           ("jig", "3 · Solder with the jigs") if jig else ("", ""),
+                           ("smd", "3 · SMD parts") if smd_nav else ("", ""),
+                           ("jig", "%d · Solder with the jigs" % (4 if smd_nav else 3)) if show_jig else ("", ""),
                            ("costs", "Costs") if getattr(design, "kit_costs", None) else ("", ""), ("files", "Files")]),
                     "<main id='content'>"]
     if have_video:
         here = os.path.dirname(paths["guide"]) if paths.get("guide") else os.path.dirname(paths["video"])
         poster = im.get("dut_iso")
         h.append("<section id='video'>%s</section>" % K.video(
-            os.path.basename(paths["video"]), "Explainer video", "assembly, the jigs, the fixture and the test, rendered by KiCad",
+            os.path.basename(paths["video"]), "Explainer video",
+            "%sthe fixture and the test, rendered by KiCad" % ("assembly, the jigs, " if show_jig else
+                                                                ("assembly, " if smd_nav else "")),
             poster=K.rel(poster, here) if poster and os.path.exists(poster) else ""))
     elif paths.get("video_error"):
         why = next((w[len("video not made: "):] for w in design.warnings if w.startswith("video not made: ")), "")
@@ -821,32 +834,48 @@ def build_guide(design, spec: Dict[str, Any], plan: Dict[str, Any], fixture: Opt
         h.append(timing_section(plan["timing"]))
     h.append("</section>")
 
+    # ---- assembly: the phases this board needs (E9), and nothing else ------------------------------
+    ap = getattr(design, "assembly_plan", None) or {"phases": [], "smd": False, "hand": bool(jig)}
+    smd_info = list(getattr(design, "smd_info", None) or [])
+    num = 3
+    if len(ap["phases"]) > 1:
+        rows = []
+        for ph in ap["phases"]:
+            if ph["kind"] == "smd":
+                what = ("the fab assembles the %d SMD part(s) on the %s side" % (len(ph["parts"]), ph["side"])
+                        if ph.get("by") == "fab" else
+                        "SMD parts on the %s side (%d): paste, place, reflow, inspect" % (ph["side"], len(ph["parts"])))
+            else:
+                what = "hand-solder %s (%s side)" % (", ".join(ph["parts"]), ph["side"])
+            rows.append("<tr><td><b>%d</b></td><td>%s</td></tr>" % (ph["pass"], _e(what)))
+        h.append("<section id='order-of-build'><h2>Build order</h2><table><tr><th>Pass</th><th>What</th></tr>%s</table>"
+                 "</section>" % "".join(rows))
+    if smd_info:
+        from .assembly import smd_html
+        house = any(x["by"] == "house" for x in smd_info)
+        h.append("<section id='smd'><h2>%d &middot; %s</h2>" % (num, "Solder the SMD parts" if house else "SMD parts"))
+        for info in smd_info:
+            h.append(smd_html(design, info, _e))
+            nest = (getattr(design, "nests", None) or {}).get("extra") or (jig or {}).get("extra") or {}
+            ej = nest.get("nest_%s" % info["side"])
+            if info["by"] == "house" and ej and info["print_with"] == "paste-print nest":
+                stl = paths.get("nest_%s_stl" % info["side"]) or paths.get("jig_nest_%s_stl" % info["side"]) or ""
+                h.append("<p class='small'>The paste-print nest: <code>%s</code>. Print it in PLA or PETG; it does not go "
+                         "through the reflow, only the board does.</p>" % _e(os.path.basename(stl) or "paste-nest.stl"))
+                h.append(_png(ej.get("preview_png"), "Paste-print nest (%s x %s x %s mm)" % tuple(ej["jig_size_mm"])))
+        for k in ("pos_top", "pos_bottom"):
+            if paths.get(k) and any(x["placement"] == "machine" for x in smd_info):
+                h.append("<p class='small'>Position file: <code>%s</code>.</p>" % _e(os.path.basename(paths[k])))
+        h.append("</section>")
+        num += 1
+
     # ---- jig ---------------------------------------------------------------------------------------
-    if jig:
+    if jig and ap.get("hand", True):
         from .jig import jig_of
         passes = jig.get("passes") or []
         sides_ = [p["side"] for p in passes if p["process"] == "hand"]
-        h.append("<section id='jig'><h2>3 &middot; Hand-solder with the %s</h2>" % ("jigs" if jig.get("placement") or len(sides_) > 1 else "jig"))
-        if len(passes) > 1:
-            rows = []
-            for p in passes:
-                what = ("reflow the %d SMD part(s) on the %s side" % (p["parts"], p["side"]) if p["process"] == "smt" else
-                        "hand-solder %s (%s side)" % (", ".join(p["parts"]), p["side"]))
-                tool = {"nest": "paste-print nest", "hand": "jig set"}.get((p.get("jig") or "").split("_")[0], "")
-                rows.append("<tr><td><b>%d</b></td><td>%s</td><td class='small'>%s</td></tr>" % (p["pass"], _e(what), _e(tool)))
-            h.append("<h3>Build order</h3><table><tr><th>Pass</th><th>What</th><th>Jig</th></tr>%s</table>" % "".join(rows))
-        for p in passes:
-            ej = jig_of(jig, p.get("jig"))
-            if ej is None or not p["jig"].startswith("nest_"):
-                continue
-            key = p["jig"]
-            h.append("<h3>Paste-print nest for the %s side (pass %d)</h3>" % (_e(p["side"]), p["pass"]))
-            h.append("<p>The %s side is printed after the other side has been reflowed. Print <code>%s</code>, put the PCB in "
-                     "it %s side up: its parts on the underside sit in pockets, the board lies flat and the frame around it "
-                     "is flush with the board, so the stencil lies flat for printing the paste. PLA or PETG: the nest does "
-                     "not go into the reflow oven.</p>" % (_e(p["side"]), _e(os.path.basename(paths.get("jig_%s_stl" % key, "paste-nest.stl"))),
-                                                           _e(p["side"])))
-            h.append(_png(ej.get("preview_png"), "Paste-print nest (%s x %s x %s mm)" % tuple(ej["jig_size_mm"])))
+        h.append("<section id='jig'><h2>%d &middot; Hand-solder with the %s</h2>" % (
+            num, "jigs" if jig.get("placement") or len(sides_) > 1 else "jig"))
         jb = jig.get("batch") or {}
         if jb.get("boards_per_jig", 1) > 1 or jb.get("batch_count", 1) > 1:
             h.append("<p><b>Batch:</b> every jig holds %d board(s) (%d x %d)%s.</p>" % (
@@ -854,7 +883,7 @@ def build_guide(design, spec: Dict[str, Any], plan: Dict[str, Any], fixture: Opt
                 "; print %d sets for a batch of %d (one set for all of them does not fit the %.0f x %.0f mm printer bed)" % (
                     jb["sets"], jb["batch_count"], jb["bed_mm"][0], jb["bed_mm"][1]) if jb["sets"] > 1 else ""))
         side0 = jig.get("side", "top")
-        if len(sides_) > 1 or any((p.get("jig") or "").startswith("nest_") for p in passes):
+        if len(sides_) > 1:
             h.append("<h3>%s-side parts</h3>" % _e(side0.capitalize()))
         h.append("<div class='grid2'><div>%s<div class='cap'>3D-printed jig (%s x %s x %s mm)</div></div><div class='svgbox'>%s"
                  "<div class='legend small'><span style='background:var(--hold)'></span>place part here"
@@ -883,7 +912,7 @@ def build_guide(design, spec: Dict[str, Any], plan: Dict[str, Any], fixture: Opt
                      (_img(im.get("jig_exploded"), "Exploded jig"), _img(im.get("jig_assembled"), "Assembled jig")))
         for p in passes:
             ej = jig_of(jig, p.get("jig"))
-            if ej is None or ej is jig:
+            if ej is None or ej is jig or (p.get("jig") or "").startswith("nest_"):
                 continue
             key = p["jig"]
             if key.startswith("hand_"):
