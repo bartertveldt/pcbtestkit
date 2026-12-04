@@ -458,6 +458,8 @@ Explainer video: real 3D animation on/off, frame rate, size, parallel renders, r
 {
   "video": {
     "animate": true,
+    "clay": "auto",
+    "clay_mm": 2.0,
     "fps": 24,
     "width": 1280,
     "height": 720,
