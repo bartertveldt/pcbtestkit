@@ -18,7 +18,7 @@ The full specification, with every feature, setting, check and acceptance test, 
 | E7 | Fixture routing: every connection, in less time | a GND plane, rip-up and reroute, station pins assigned by where the probes are, one board of a batch routed and copied; every published fixture complete and DRC-clean |
 | E8 | Test environments described by their connections | an interface sheet per environment and station: analog and digital I/O, CAN, Ethernet and every other bus, programmers, then the plate, its locating holes and slots, height budget and supplies |
 | E9 | An SMD soldering phase | paste, placement, reflow and inspection as a phase of their own in the guide and video; a phase a board does not need is never mentioned |
-| E10 | Drop-in placer ("waterslide") | a printed tray is loaded with every part of a batch, one gate releases them all, and each slides down its own chute onto its pads or holes, SMD and through-hole; parts a slide cannot place reliably are named |
+| E10 | Drop-in placer ("waterslide") | a printed tray is loaded with every part of a batch; the parts slide down their own chutes into the jig, onto their pads or holes, SMD and through-hole: all at once with one pull, or one at a time with an indexed gate, per batch or per board; parts a slide cannot place reliably are named |
 
 Within E5, hot parts can be marked in the KiCad dialog with a complete set of heat parameters (F5.13), and materials
 are bonded by verified woodpile interlocks built into the jig (F5.14). Bugs to fix: renders on Windows (B7), jigs
