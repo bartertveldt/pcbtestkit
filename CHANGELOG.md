@@ -2,6 +2,24 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.2.1 (unreleased)
+
+### Fixes
+- **The Python package now ships its test facilities.** The 1.2.0 wheel and source package (`pip install`) left out
+  `pcbtestkit/facilities/` (the default Raspberry Pi tester and the example bench tester), so every `api` call and
+  `run` failed with `KeyError: 'raspberry-pi'`. The KiCad plugin and the repository were not affected. A test now
+  checks that the package data in `pyproject.toml` covers every data file in the package.
+
+### Agent skill marketplaces
+- `tools/build_agensi.py` builds the skill for the Agensi marketplace (agensi.io) from `skills/pcbtestkit`:
+  `dist/agensi/pcbtestkit-skill-<version>.zip` (one `pcbtestkit/` folder with `SKILL.md`, the reference pages,
+  `LICENSE` and `requirements.txt`), `dist/agensi/LISTING.md` with the listing text, price advice and the upload
+  checklist, and five screenshots from the published examples. Agensi serves skills through its own connector, so
+  the package has no scripts: `SKILL.md` starts by checking that the `pcbtestkit` command is installed and asks the
+  user before installing it. The options that power the computer down after a long run or keep it running with the
+  lid closed are left out of the skill (they stay in the CLI). Before writing, the build checks Agensi's limits, the
+  frontmatter, file types, links and the patterns its security scan looks for; `--check` only checks.
+
 ## 1.2.0 (2026-11-27)
 
 1.2.0 is the first published release since 1.1.0. Tags v1.1.1 and v1.1.2 exist, but their release builds failed, so

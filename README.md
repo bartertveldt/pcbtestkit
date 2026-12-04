@@ -611,6 +611,16 @@ files, so it can't corrupt them.
 The skill ([skills/pcbtestkit/SKILL.md](skills/pcbtestkit/SKILL.md)) maps each kind of request to the shortest
 command sequence; its reference pages load only when needed. `llms.txt` indexes the docs for LLM tools.
 
+### Agent skill marketplaces
+
+`python3 tools/build_agensi.py` builds the skill for the [Agensi](https://www.agensi.io) marketplace:
+`dist/agensi/pcbtestkit-skill-<version>.zip`, `dist/agensi/LISTING.md` (title, descriptions, category, tags, price
+advice and the upload checklist) and `dist/agensi/screenshots/`. Agensi serves skills through its own connector,
+so the package carries no scripts: the skill checks that the `pcbtestkit` command is installed (`pip install
+pcbtestkit`, so the package must be on PyPI first) and asks the user before installing it. Options that power the
+computer down or keep it running with the lid closed are left out of the skill, and the build checks the package
+against Agensi's limits and the patterns its security scan looks for (`--check` only checks).
+
 ### The workflow the tools steer a model through
 
 1. `get_overview`: about 200 tokens covering board, rails, supply, readiness, coverage and open decisions.
