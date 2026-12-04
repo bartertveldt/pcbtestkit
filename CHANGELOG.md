@@ -91,6 +91,32 @@ It includes the 1.2.1 fixes below (1.2.1 was never released on its own).
 - A fixture plate is checked against its station's locating pins and fixings; a hole that is off is named with how
   far (`environment doctor`).
 
+### Fixture routing: every connection, in less time (E7)
+- **Rip-up and reroute**: when a pass leaves connections unrouted, the nets that run across their way are ripped up,
+  the unrouted net is routed first and the others after it; the change is kept when fewer connections are left.
+  Every round makes vias dearer, so fewer of them are used. Deterministic (fixed order and counts, no time limit).
+- **A GND plane** (`fixture.planes`, default `{"GND": "auto"}`): when tracks alone leave connections unrouted, GND
+  becomes a copper plane on the emptier layer; the router works out which pads the plane joins (a flood fill of
+  its free cells) and routes only between its islands. `"on"` or a layer name always makes a plane, `{}` never. The
+  pipeline fills the plane with kicad-cli (`pcb drc --refill-zones --save-board`, KiCad 9+); otherwise press B in
+  KiCad. A board that tracks alone route completely is unchanged, so 1.2.0's fixtures stay as they were.
+- **Board 1 of a batch routed, the others copied** where a net lies on its own board and the copy keeps every
+  clearance (exact check); only the rest is routed.
+- **Station connector pins by position** (`fixture.pin_assignment`, default `position`): within each board's block
+  of a station's analog inputs, the channels take the pins in the order of their probes along the connector, so the
+  tracks do not cross; the test plan, the runner's channel map and the probes CSV follow. `fixed` keeps 1.2.0's
+  numbering.
+- **Power tracks as wide as their current needs** (IPC-2221, outer layer, 1 oz, 10 C rise), at least
+  `power_track_mm`. **The routing is reused** while the board, its nets and the rules are unchanged.
+- **Effort** (`fixture.router.effort`: `fast`, `balanced`, `thorough`; CLI `--router-effort`; MCP
+  `set_fixture_options` `router_effort`, `gnd_plane`, `pin_assignment`, `copy_sites`); test environments now use
+  `balanced` (1.2.0's hand-tuned `router` block still works).
+- **Statistics** in `<board>-fixture.json`, the report and the guide: connections, length, the longest net, vias,
+  rip-up rounds, copied nets, the plane's layer, islands and coverage, and for every connection left unrouted what
+  blocks it and the cheapest fixes (a GND plane, the plane on the other layer, one board fewer, a bigger plate,
+  effort thorough). On the published environment's 8-board sensor_20 station fixture the router now makes every
+  connection in about 10 s (1.2.0: one left unrouted, 22 s, 75 vias instead of 61).
+
 ### An SMD phase, and only the phases a board needs (E9)
 - **The assembly is planned in phases** (`pcbtestkit/assembly.py`): an SMD phase per side whose SMD parts are soldered
   in house, a hand phase per side with hand-soldered parts, in build order. Every page, video shot, timing row and

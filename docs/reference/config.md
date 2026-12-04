@@ -211,6 +211,14 @@ Fixture PCB outline, margins, N x M panel, mounting holes, dividers, routing (tr
     "clearance_mm": 0.2,
     "via_mm": 0.6,
     "via_drill_mm": 0.3,
+    "planes": {
+      "GND": "auto"
+    },
+    "router": {
+      "effort": "balanced"
+    },
+    "pin_assignment": "position",
+    "copy_sites": true,
     "nest": {
       "enabled": true,
       "entry": "front",

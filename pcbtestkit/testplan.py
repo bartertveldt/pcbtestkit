@@ -669,8 +669,12 @@ def build_testplan(design: Design, findings=None) -> Dict[str, Any]:
         if pl.side == "both":
             pl.warnings.append("facility %s: its connector goes on the %s fixture plate only" % (
                 pl.fac["id"], (r.get("plates") or ["bottom"])[0]))
+        mir = -1.0 if pl.side == "top" else 1.0          # the fixture sees the probed side from below
         fac_plan["connectors"] = assign_pins(pl.fac, [p.channel for p in points if p.channel], bool(sup.get("net")),
-                                             r.get("buses") or [], sites=batch["count"])
+                                             r.get("buses") or [], sites=batch["count"],
+                                             positions={p.channel: (mir * p.x, p.y) for p in points if p.channel},
+                                             mode=str((design.cfg.get("fixture") or {}).get("pin_assignment",
+                                                                                            "position")))
         first = dict(fac_plan["connectors"][0])
         if first.get("shared"):            # a station: the plan's header is the first board's share of the connector
             first["pins"] = [q for q in first["pins"] if q.get("site") == 1]

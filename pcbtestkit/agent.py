@@ -1317,6 +1317,12 @@ FIXTURE_OPTS = {
     "nest_clamp_holes_mm": {"type": "array", "items": {"type": "number"},
                             "description": "The toggle clamp base's hole pattern [along, across] in mm."},
     "nest_lead_in_mm": {"type": "number"}, "nest_tip_gap_mm": {"type": "number"},
+    "router_effort": {"type": "string", "enum": ["fast", "balanced", "thorough"]},
+    "gnd_plane": {"type": "string", "enum": ["auto", "on", "F.Cu", "B.Cu", "off"],
+                  "description": "auto: a GND plane only when tracks alone leave connections unrouted."},
+    "pin_assignment": {"type": "string", "enum": ["position", "fixed"],
+                       "description": "Station connector pins by where the probes are (position) or by number."},
+    "copy_sites": {"type": "boolean", "description": "A batch: route board 1 and copy it to the others."},
 }
 NEST_RANGES = {"lead_in_mm": (0.0, 40.0), "tip_gap_mm": (0.3, 5.0)}
 
@@ -1350,7 +1356,28 @@ def t_set_fixture_options(ws: Workspace, rationale: str = "", dry_run: bool = Fa
                 panel[pk] = int(panel[pk])
         else:
             opts.pop(k, None)
+    eff = opts.pop("router_effort", None)
+    gp = opts.pop("gnd_plane", None)
+    for k, allowed in (("router_effort", ("fast", "balanced", "thorough")), ("gnd_plane", ("auto", "on", "F.Cu", "B.Cu",
+                                                                                           "off"))):
+        v = eff if k == "router_effort" else gp
+        if v is not None and v not in allowed:
+            raise ToolError("BAD_VALUE", "%s must be one of %s" % (k, ", ".join(allowed)))
     clean = {k: v for k, v in opts.items() if v is not None}
+    if eff is not None or gp is not None:
+        nest = dict(nest)
+
+        def mutate_route(cfg):
+            fx_ = cfg.setdefault("fixture", {})
+            if eff is not None:
+                fx_["router"] = dict(fx_.get("router") or {}, effort=eff)
+            if gp is not None:
+                fx_["planes"] = {} if gp == "off" else dict(fx_.get("planes") or {}, GND=gp)
+            fx_.update(clean)
+            if nest:
+                fx_["nest"] = dict(fx_.get("nest") or {}, **nest)
+            return []
+        return ws.apply(mutate_route, rationale, dry_run, confirm, what="set fixture routing options")
     if panel or nest:
         cur = dict(ws._d().cfg["fixture"].get("panel") or {})
         cur.update(panel)

@@ -131,6 +131,12 @@ DEFAULTS: Dict[str, Any] = {
         "clearance_mm": 0.2,
         "via_mm": 0.6,
         "via_drill_mm": 0.3,
+        # E7: a copper plane for a net: "auto" (only when tracks alone leave connections unrouted), "on", "F.Cu",
+        # "B.Cu"; {} = tracks only, as in 1.2.0
+        "planes": {"GND": "auto"},
+        "router": {"effort": "balanced"},   # fast | balanced | thorough (plus search settings of your own)
+        "pin_assignment": "position",       # station connector pins by where the probes are | fixed (1.2.0: by number)
+        "copy_sites": True,                 # a batch: route board 1, copy it to the others where it keeps clearance
         # Every board gets a nest and a clamp: it slides in on two rails to an end stop, carried above the pogo tips
         # by a nest floating on four sprung M3 standoffs; a toggle clamp behind it presses it down onto the pins.
         "nest": {

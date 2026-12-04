@@ -47,7 +47,19 @@ DEFAULTS: Dict[str, Any] = {
     "max_cells": 1600000,        # per layer; the grid is made coarser for very large boards
     "max_expansions": 250000,    # per search (the last resort per connection has no cap...)
     "last_resort_expansions": 0,  # ...unless this is set (0 = the whole board): large fixtures in a hurry
+    "ripups": 24,                # rip-up and reroute rounds for connections a pass left unrouted
+    "via_cost_growth": 1.5,      # every rip-up round makes a via this much dearer (fewer vias where they can go)
+    "planes": {},                # {net: "on" | "F.Cu" | "B.Cu"}: a copper plane instead of tracks (route_board: "auto")
+    "plane_min_cells": 60,       # a plane island smaller than this many grid cells does not count as connected
+    "copies": [],                # [{"src": "S1_", "dst": "S2_", "dx", "dy"}]: a batch's boards are alike
 }
+# fixture.router.effort: how hard the router tries (environment builds used "fast" by hand in 1.2.0)
+EFFORTS: Dict[str, Dict[str, Any]] = {
+    "fast": {"weight": 1.6, "max_passes": 2, "last_resort_expansions": 500000, "ripups": 8},
+    "balanced": {},
+    "thorough": {"weight": 1.0, "max_passes": 6, "ripups": 60, "max_expansions": 600000},
+}
+ROUTER_REV = 2              # bumped when routing changes: cached routes are made again
 
 _SLACK = 0.005       # extra clearance on every rule, so rounding never lands exactly on a limit
 _PIECE = 2.0         # long shapes are stamped in pieces of this length (keeps the stamped boxes small)
@@ -192,6 +204,9 @@ class Router:
         self.via_r = float(o["via_mm"]) / 2
         self.via_drill = float(o["via_drill_mm"])
         self.power = set(power_nets)
+        self.planes = {str(n): str(m) for n, m in (o.get("planes") or {}).items() if m not in (None, False, "off", "auto")}
+        self.copies = [c for c in (o.get("copies") or []) if c.get("src") and c.get("dst")]
+        self._stamps: List[tuple] = []          # what the net being routed stamped (for rip-up and reroute)
         # class keys: half widths of the track classes, plus "via"
         self.track_keys = sorted({self.hw_sig, self.hw_pwr})
         self.keys: List[Any] = list(self.track_keys) + ["via"]
@@ -340,7 +355,7 @@ class Router:
 
     # ------------------------------------------------------------------ #
     def route(self) -> Dict[str, Any]:
-        nets = [n for n in self.net_names if len(self.pins[n]) >= 2]
+        nets = [n for n in self.net_names if len(self.pins[n]) >= 2 and n not in self.planes]
         need = {n: len(self.pins[n]) - 1 for n in nets}
 
         def span(n):
@@ -348,6 +363,9 @@ class Router:
             xs, ys = [p.x for p in ps], [p.y for p in ps]
             return (max(xs) - min(xs) + max(ys) - min(ys), self.net_id[n])
         order = sorted(nets, key=span)
+        if self.copies:                 # a batch: board 1's own nets first, so the others can be copies of them
+            src = tuple(c["src"] for c in self.copies)
+            order = [n for n in order if n.startswith(src)] + [n for n in order if not n.startswith(src)]
         base_arrs, base_holes = self._base()
         best = None
         tried = set()
@@ -361,11 +379,14 @@ class Router:
             arrs = {k: [array("H", a) for a in v] for k, v in base_arrs.items()}
             holes = bytearray(base_holes)
             results: Dict[str, Dict[str, Any]] = {}
+            self._geo_reset()
             for n in order:
-                results[n] = self._route_net(arrs, holes, n)
+                r = self._copy(arrs, holes, n, results, need) if self.copies else None
+                results[n] = r if r is not None else self._route_net(arrs, holes, n)
+                self._geo_add(n, results[n])
             bad = self._verify(results)
             for n in bad:
-                results[n] = {"tracks": [], "vias": [], "connected": 0, "rejected": True}
+                results[n] = {"tracks": [], "vias": [], "connected": 0, "rejected": True, "stamps": []}
             failed = [n for n in order if results[n]["connected"] < need[n]]
             missing = sum(need[n] - results[n]["connected"] for n in nets)
             length = sum(math.hypot(t[3] - t[1], t[4] - t[2]) for r in results.values() for t in r["tracks"])
@@ -376,21 +397,269 @@ class Router:
                 break
             order = failed + [n for n in order if n not in failed]
         score, results, best_pass = best
+        ripped = 0
+        if score[0] and int(self.o["ripups"]) > 0:
+            results, ripped = self._ripup(order, results, need, base_arrs, base_holes)
+        # copper planes: what the plane joins needs no track; only its islands are joined by tracks and vias
+        zones, plane_stats = [], {}
+        for pn in [n for n in self.net_names if n in self.planes and len(self.pins[n]) >= 2]:
+            arrs, holes = self._rebuild(base_arrs, base_holes, results)
+            groups, pst = self._plane_groups(arrs, pn, results)
+            results[pn] = self._route_net(arrs, holes, pn, groups)
+            need[pn] = len(set(groups)) - 1
+            zones.append({"net": pn, "layer": pst["layer"], "clearance_mm": self.clear})
+            plane_stats[pn] = pst
+            bad = self._verify(results)
+            for n in bad:
+                results[n] = {"tracks": [], "vias": [], "connected": 0, "rejected": True, "stamps": []}
+        missing = sum(max(0, need[n] - results[n]["connected"]) for n in need if n in results)
+        length = sum(math.hypot(t[3] - t[1], t[4] - t[2]) for r in results.values() for t in r["tracks"])
         tracks, vias = [], []
+        per_net: Dict[str, float] = {}
         for n in self.net_names:
             r = results.get(n)
             if not r:
                 continue
-            for lay, x1, y1, x2, y2, w in r["tracks"]:
+            for lay, x1, y1, x2, y2, w in [t[:6] for t in r["tracks"]]:
                 tracks.append((LAYERS[lay], x1, y1, x2, y2, w, n))
+                per_net[n] = per_net.get(n, 0.0) + math.hypot(x2 - x1, y2 - y1)
             for x, y in r["vias"]:
                 vias.append((x, y, float(self.o["via_mm"]), self.via_drill, n))
-        unrouted = [n for n in nets if results[n]["connected"] < need[n]]
-        return {"tracks": tracks, "vias": vias, "stats": {
-            "nets": len(nets), "routed_nets": len(nets) - len(unrouted), "unrouted_nets": unrouted,
-            "connections": sum(need.values()), "unrouted_connections": score[0], "length_mm": round(score[1], 1),
-            "vias": len(vias), "grid_mm": self.g, "passes": passes, "best_pass": best_pass,
+        unrouted = [n for n in need if n in results and results[n]["connected"] < need[n]]
+        reasons = {n: self._why_unrouted(n, results) for n in unrouted}
+        longest = max(per_net.items(), key=lambda kv: (kv[1], kv[0])) if per_net else (None, 0.0)
+        return {"tracks": tracks, "vias": vias, "zones": zones, "stats": {
+            "nets": len(need), "routed_nets": len(need) - len(unrouted), "unrouted_nets": unrouted,
+            "connections": sum(need.values()), "unrouted_connections": missing, "length_mm": round(length, 1),
+            "vias": len(vias), "grid_mm": self.g, "passes": passes, "best_pass": best_pass, "ripups": ripped,
+            "copied_nets": sorted(n for n, r in results.items() if r.get("copied")),
+            "longest_net": {"net": longest[0], "length_mm": round(longest[1], 1)}, "planes": plane_stats,
+            "unrouted": reasons,
             "track_mm": float(self.o["track_mm"]), "power_track_mm": float(self.o["power_track_mm"])}}
+
+    # ------------------------------------------------------------------ #
+    # Rip-up and reroute
+    # ------------------------------------------------------------------ #
+    def _corridor_nets(self, net: str, results) -> List[str]:
+        """The routed nets whose tracks run across the straight lines between this net's pins (nearest first),
+        most crossings first: what most likely stands in the way."""
+        pins = self.pins[net]
+        pts = sorted(((p.x, p.y) for p in pins), key=lambda q: (q[0], q[1]))
+        lines = list(zip(pts, pts[1:]))
+        hits: Dict[str, int] = {}
+        for n, r in results.items():
+            if n == net:
+                continue
+            for t in r["tracks"]:
+                for (a, b) in lines:
+                    if seg_seg_dist((t[1], t[2], t[3], t[4]), (a[0], a[1], b[0], b[1])) < 1.2:
+                        hits[n] = hits.get(n, 0) + 1
+                        break
+        return [n for n, _c in sorted(hits.items(), key=lambda kv: (-kv[1], self.net_id[kv[0]]))]
+
+    def _ripup(self, order, results, need, base_arrs, base_holes):
+        """Rip up the nets in the way of each unrouted net, route the unrouted net first and the ripped ones
+        after it, and keep the change when fewer connections are left unrouted. Every round makes vias dearer.
+        Deterministic: a fixed order and counts, no time limit."""
+        def missing(res):
+            return sum(need[n] - res[n]["connected"] for n in need if n in res)
+        best = missing(results)
+        via0 = float(self.o["via_cost"])
+        done = 0
+        rounds = int(self.o["ripups"])
+        for it in range(rounds):
+            failed = [n for n in order if results[n]["connected"] < need[n]]
+            if not failed:
+                break
+            moved = False
+            for f in failed[:4]:
+                blockers = self._corridor_nets(f, results)[:4]
+                if not blockers:
+                    continue
+                trial = dict(results)
+                redo = [f] + blockers
+                for b in redo:
+                    trial[b] = {"tracks": [], "vias": [], "connected": 0, "stamps": []}
+                arrs, holes = self._rebuild(base_arrs, base_holes, trial)
+                self.o["via_cost"] = via0 * float(self.o["via_cost_growth"]) ** min(it + 1, 4)
+                try:
+                    for b in redo:
+                        trial[b] = self._route_net(arrs, holes, b)
+                finally:
+                    self.o["via_cost"] = via0
+                for n in self._verify(trial):
+                    trial[n] = {"tracks": [], "vias": [], "connected": 0, "rejected": True, "stamps": []}
+                done += 1
+                m = missing(trial)
+                if m < best:
+                    best, results, moved = m, trial, True
+                    break
+            if not moved or not best:
+                break
+        return results, done
+
+    def _why_unrouted(self, net: str, results) -> Dict[str, Any]:
+        """What blocks an unrouted net: the routed nets across its way, else the pads and the board edge."""
+        bl = self._corridor_nets(net, results)[:4]
+        return {"blocked_by": bl, "reason": ("tracks of %s run across its way" % ", ".join(bl)) if bl else
+                "boxed in by pads, holes and the board edge"}
+
+    # ------------------------------------------------------------------ #
+    # One board routed, the rest copied (a batch)
+    # ------------------------------------------------------------------ #
+    def _geo_reset(self) -> None:
+        self._geo = [_Spatial(), _Spatial()]
+        self._geo_vias = _Spatial()
+        if getattr(self, "_pad_sp", None) is None:
+            self._pad_sp = [_Spatial(), _Spatial()]
+            for shape, layers, owner, _p in self.pads:
+                for l in layers:
+                    self._pad_sp[l].add(shape_bbox(shape), (shape, owner))
+            self._edge_sp = _Spatial(5.0)
+            for e in self.edges:
+                self._edge_sp.add((min(e[0], e[2]), min(e[1], e[3]), max(e[0], e[2]), max(e[1], e[3])), e)
+            self._drill_sp = _Spatial()
+            for x, y, r in self.drills:
+                self._drill_sp.add((x - r, y - r, x + r, y + r), (x, y, r))
+
+    def _geo_add(self, net: str, r: Dict[str, Any]) -> None:
+        nid = self.net_id[net]
+        for t in r["tracks"]:
+            sh = ("capsule", t[1], t[2], t[3], t[4], t[5] / 2)
+            self._geo[t[0]].add(shape_bbox(sh), (sh, nid))
+        for v in r["vias"]:
+            sh = ("circle", v[0], v[1], self.via_r)
+            for l in (0, 1):
+                self._geo[l].add(shape_bbox(sh), (sh, nid))
+            rr = self.via_drill / 2
+            self._geo_vias.add((v[0] - rr, v[1] - rr, v[0] + rr, v[1] + rr), (v[0], v[1], rr))
+
+    def _item_clear(self, nid: int, s: tuple, layers) -> bool:
+        cl = self.clear + 1e-4
+        bb = shape_bbox(s)
+        q = (bb[0] - 1.0, bb[1] - 1.0, bb[2] + 1.0, bb[3] + 1.0)
+        for l in layers:
+            for sp in (self._pad_sp[l], self._geo[l]):
+                for o, own in sp.query(q):
+                    if own != nid and shape_dist(o, s) < cl:
+                        return False
+        ec = float(self.o["edge_clearance_mm"]) + 1e-4
+        for e in self._edge_sp.query(q):
+            if shape_dist(("capsule", e[0], e[1], e[2], e[3], 0.0), s) < ec:
+                return False
+        hc = float(self.o["hole_clearance_mm"]) + 1e-4
+        for h in self.npth:
+            if shape_dist(h, s) < hc:
+                return False
+        if s[0] == "circle":
+            h2h = float(self.o["hole_to_hole_mm"]) + 1e-4
+            for sp in (self._drill_sp, self._geo_vias):
+                for x, y, rr in sp.query(q):
+                    if math.hypot(x - s[1], y - s[2]) - rr - self.via_drill / 2 < h2h:
+                        return False
+        bbx = self.board.outline_bbox()
+        return bbx.x0 <= bb[0] and bb[2] <= bbx.x1 and bbx.y0 <= bb[1] and bb[3] <= bbx.y1
+
+    def _copy(self, arrs, holes, net: str, results, need) -> Optional[Dict[str, Any]]:
+        """Board k's copy of board 1's routing of the same net, when the net lies on board k alone (its pins are
+        board 1's pins moved by the boards' offset) and the copy keeps every clearance; else None (routed)."""
+        for cp in self.copies:
+            if not net.startswith(cp["dst"]):
+                continue
+            src = cp["src"] + net[len(cp["dst"]):]
+            r = results.get(src)
+            if not r or src not in need or r["connected"] < need[src] or not r["tracks"]:
+                return None
+            dx, dy = float(cp["dx"]), float(cp["dy"])
+            a = sorted((p.x + dx, p.y + dy) for p in self.pins[src])
+            b = sorted((p.x, p.y) for p in self.pins[net])
+            if len(a) != len(b) or any(min(math.hypot(x - u, y - v) for u, v in b) > 0.01 for x, y in a):
+                return None                     # not the same net on another board (it runs to a shared part)
+            nid = self.net_id[net]
+            tracks = [(t[0], round(t[1] + dx, 4), round(t[2] + dy, 4), round(t[3] + dx, 4), round(t[4] + dy, 4), t[5])
+                      for t in r["tracks"]]
+            vias = [(round(x + dx, 4), round(y + dy, 4)) for x, y in r["vias"]]
+            for t in tracks:
+                if not self._item_clear(nid, ("capsule", t[1], t[2], t[3], t[4], t[5] / 2), (t[0],)):
+                    return None
+            for x, y in vias:
+                if not self._item_clear(nid, ("circle", x, y, self.via_r), (0, 1)):
+                    return None
+            self._stamps = []
+            for t in tracks:
+                self._stamp_item(arrs, holes, nid, ("track", ("capsule", t[1], t[2], t[3], t[4], t[5] / 2), t[0]))
+            for x, y in vias:
+                self._stamp_item(arrs, holes, nid, ("via", x, y))
+            return {"tracks": tracks, "vias": vias, "connected": need[net], "stamps": list(self._stamps),
+                    "copied": src}
+        return None
+
+    # ------------------------------------------------------------------ #
+    # Copper planes
+    # ------------------------------------------------------------------ #
+    def _plane_groups(self, arrs, net: str, results) -> Tuple[List[Any], Dict[str, Any]]:
+        """Which pins of ``net`` a plane on the emptier layer joins: the plane's free cells (clear of every other
+        net, as a track of the net would be) flood-filled into islands; pins on the same island are one group.
+        Pins that are not on the plane's layer, or on an island too small to count, are groups of their own."""
+        want = self.planes.get(net, "on")
+        if want in LAYERS:
+            L = LAYERS.index(want)
+        else:
+            used = [0.0, 0.0]
+            for r in results.values():
+                for t in r["tracks"]:
+                    used[t[0]] += math.hypot(t[3] - t[1], t[4] - t[2])
+            L = 1 if used[1] <= used[0] else 0
+        nid = self.net_id[net]
+        a = arrs[self.hw_sig][L]
+        N, nx, ny = self.N, self.nx, self.ny
+        comp = array("i", [-1]) * N
+        sizes: List[int] = []
+        free_total = 0
+        for start in range(N):
+            v = a[start]
+            if comp[start] != -1 or not (v == FREE or v == nid):
+                continue
+            cid = len(sizes)
+            stack = [start]
+            comp[start] = cid
+            n = 0
+            while stack:
+                i = stack.pop()
+                n += 1
+                x = i % nx
+                for j in ((i - 1) if x > 0 else -1, (i + 1) if x + 1 < nx else -1, i - nx, i + nx):
+                    if 0 <= j < N and comp[j] == -1:
+                        w = a[j]
+                        if w == FREE or w == nid:
+                            comp[j] = cid
+                            stack.append(j)
+            sizes.append(n)
+            free_total += n
+        mn = int(self.o["plane_min_cells"])
+        groups: List[Any] = []
+        on_plane = 0
+        for k, p in enumerate(self.pins[net]):
+            g = ("own", k)
+            if p.on_copper("top" if L == 0 else "bottom"):
+                shape = pad_shape(p)
+                ix0, ix1, iy0, iy1 = self._cell_range(shape_bbox(shape), 0.0)
+                seen: Dict[int, int] = {}
+                for iy in range(iy0, iy1 + 1):
+                    for ix in range(ix0, ix1 + 1):
+                        if point_dist(shape, self.cx(ix), self.cy(iy)) < -0.02:
+                            c = comp[iy * nx + ix]
+                            if c >= 0 and sizes[c] >= mn:
+                                seen[c] = seen.get(c, 0) + 1
+                if seen:
+                    g = ("plane", max(seen, key=lambda c: (seen[c], -c)))
+                    on_plane += 1
+            groups.append(g)
+        islands = sorted({g[1] for g in groups if g[0] == "plane"})
+        inside = sum(1 for i in range(N) if arrs[self.hw_sig][L][i] != BLOCK)
+        cover = sum(sizes[c] for c in islands)
+        return groups, {"layer": LAYERS[L], "islands": len(islands), "pins_on_plane": on_plane,
+                        "pins": len(self.pins[net]), "coverage_pct": round(100.0 * cover / max(1, inside), 1)}
 
     # ------------------------------------------------------------------ #
     def _pad_states(self, arrs, key, nid, pin) -> List[int]:
@@ -409,9 +678,12 @@ class Router:
                             out.append(l * N + i)
         return out
 
-    def _route_net(self, arrs, holes, net) -> Dict[str, Any]:
+    def _route_net(self, arrs, holes, net, groups: Optional[List[Any]] = None) -> Dict[str, Any]:
+        """Route one net as a tree, nearest pin first. ``groups`` (a copper plane): pins with the same group key are
+        already joined by the plane, so connecting one of them connects them all."""
         nid = self.net_id[net]
         pins = self.pins[net]
+        self._stamps = []
         keys = [self.hw_pwr, self.hw_sig] if (net in self.power and self.hw_pwr > self.hw_sig) else [self.hw_sig]
         nx, N = self.nx, self.N
         # cells inside this net's through-hole pads: change layer there without a via
@@ -426,6 +698,10 @@ class Router:
                             tht.add(iy * nx + ix)
         connected = [0]
         remaining = list(range(1, len(pins)))
+        if groups is not None:
+            g0 = groups[0]
+            connected += [i for i in remaining if groups[i] == g0]
+            remaining = [i for i in remaining if groups[i] != g0]
         tree: Set[int] = set()            # states on this net's tracks
         tree_xy: List[Tuple[int, int]] = []
         branches: List[Tuple[List[int], float]] = []
@@ -478,9 +754,15 @@ class Router:
                     i = s % N
                     tree_xy.append((i % nx, i // nx))
             connected.append(best_i)
+            if groups is not None:
+                gb = groups[best_i]
+                same = [i for i in remaining if groups[i] == gb]
+                connected += same
+                remaining = [i for i in remaining if groups[i] != gb]
             ok += 1
         tracks = self._tracks(branches, pins, tht)
-        return {"tracks": tracks, "vias": [(self.cx(i % nx), self.cy(i // nx)) for i in vias], "connected": ok}
+        return {"tracks": tracks, "vias": [(self.cx(i % nx), self.cy(i // nx)) for i in vias], "connected": ok,
+                "stamps": list(self._stamps)}
 
     def _free(self, arrs, key, nid, s) -> bool:
         l, i = (1, s - self.N) if s >= self.N else (0, s)
@@ -718,14 +1000,36 @@ class Router:
         for lay, a, b in runs:
             ia, ib = a % N, b % N
             shape = ("capsule", self.cx(ia % nx), self.cy(ia // nx), self.cx(ib % nx), self.cy(ib // nx), key)
-            self.stamp(arrs, shape, self.clear, (lay,), nid)
+            self._stamp_item(arrs, holes, nid, ("track", shape, lay))
         for i in vias:
-            c = ("circle", self.cx(i % nx), self.cy(i // nx), self.via_r)
-            self.stamp(arrs, c, self.clear, (0, 1), nid)
-            self.stamp_mask(holes, ("circle", self.cx(i % nx), self.cy(i // nx), self.via_drill / 2),
-                            float(self.o["hole_to_hole_mm"]) + self.via_drill / 2 + _SLACK)
+            self._stamp_item(arrs, holes, nid, ("via", self.cx(i % nx), self.cy(i // nx)))
             if i not in vias_out:
                 vias_out.append(i)
+
+    def _stamp_item(self, arrs, holes, nid, item) -> None:
+        """Stamp one routed item ("track", capsule, layer) or ("via", x, y), and remember it for a rebuild."""
+        if item[0] == "track":
+            self.stamp(arrs, item[1], self.clear, (item[2],), nid)
+        else:
+            self.stamp(arrs, ("circle", item[1], item[2], self.via_r), self.clear, (0, 1), nid)
+            self.stamp_mask(holes, ("circle", item[1], item[2], self.via_drill / 2),
+                            float(self.o["hole_to_hole_mm"]) + self.via_drill / 2 + _SLACK)
+        self._stamps.append(item)
+
+    def _rebuild(self, base_arrs, base_holes, results):
+        """The owner grids with every routed net of ``results`` stamped again (after a rip-up)."""
+        arrs = {k: [array("H", a) for a in v] for k, v in base_arrs.items()}
+        holes = bytearray(base_holes)
+        keep = self._stamps
+        for n in self.net_names:
+            r = results.get(n)
+            if not r:
+                continue
+            self._stamps = []
+            for it in r.get("stamps") or []:
+                self._stamp_item(arrs, holes, self.net_id[n], it)
+        self._stamps = keep
+        return arrs, holes
 
     def _tracks(self, branches, pins, tht) -> List[Tuple[int, float, float, float, float, float]]:
         """Segments of a net: straight runs, split where another branch joins, plus a short stub from each end
@@ -841,5 +1145,22 @@ class Router:
 
 def route_board(board, options: Optional[Dict[str, Any]] = None, power_nets: Sequence[str] = ()) -> Dict[str, Any]:
     """Route every net of a parsed two-layer board. Returns tracks (layer, x1, y1, x2, y2, width, net), vias
-    (x, y, size, drill, net) and stats; the board itself is not changed."""
-    return Router(board, options, power_nets).route()
+    (x, y, size, drill, net), zones ({net, layer, clearance_mm}: copper planes to add) and stats; the board itself
+    is not changed. ``options["effort"]``: fast | balanced | thorough (explicit search settings win).
+    ``options["planes"]``: {net: "auto"}: tracks first, and a plane for that net only when tracks alone leave
+    connections unrouted; "on" (or a layer name): always a plane."""
+    o = dict(options or {})
+    eff = EFFORTS.get(str(o.pop("effort", "") or "balanced"), {})
+    for k, v in eff.items():
+        o.setdefault(k, v)
+    planes = dict(o.get("planes") or {})
+    auto = [n for n, m in planes.items() if m == "auto"]
+    on = {n: m for n, m in planes.items() if m not in ("auto", "off", None, False)}
+    r1 = Router(board, dict(o, planes=on), power_nets).route()
+    if auto and r1["stats"]["unrouted_connections"] > 0:
+        r2 = Router(board, dict(o, planes=dict(on, **{n: "on" for n in auto})), power_nets).route()
+        if r2["stats"]["unrouted_connections"] < r1["stats"]["unrouted_connections"]:
+            r2["stats"]["plane_why"] = ("tracks alone left %d connection(s) unrouted" %
+                                        r1["stats"]["unrouted_connections"])
+            return r2
+    return r1

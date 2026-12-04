@@ -66,15 +66,22 @@ def _run(args: List[str], timeout: int = 300) -> subprocess.CompletedProcess:
     return subprocess.run(args, capture_output=True, timeout=timeout, **QUIET)
 
 
-def run_drc(cli: str, pcb_path: str, parity: bool = True) -> Optional[Dict]:
+def run_drc(cli: str, pcb_path: str, parity: bool = True, refill: bool = False) -> Optional[Dict]:
+    """KiCad's DRC as JSON. ``refill``: fill the zones first and save them into the board (KiCad 9+; a copper plane
+    the router left unfilled), falling back to a plain DRC on an older kicad-cli."""
     with tempfile.TemporaryDirectory() as td:
         out = os.path.join(td, "drc.json")
         args = [cli, "pcb", "drc", "--format", "json", "--units", "mm", "--severity-all", "-o", out]
         if parity:
             args.append("--schematic-parity")
+        if refill:
+            args += ["--refill-zones", "--save-board"]
         args.append(pcb_path)
         try:
             _run(args)
+            if not os.path.exists(out) and refill:
+                args = [a for a in args if a not in ("--refill-zones", "--save-board")]
+                _run(args)
             if not os.path.exists(out) and parity:
                 _run([a for a in args if a != "--schematic-parity"])
             with open(out, "r", encoding="utf-8") as fh:
@@ -102,9 +109,9 @@ def export_step(cli: str, pcb_path: str, out_path: str) -> bool:
         return False
 
 
-def drc_file(cli: str, pcb_path: str) -> Optional[Dict]:
-    """DRC without parity, used to validate generated fixture boards."""
-    return run_drc(cli, pcb_path, parity=False)
+def drc_file(cli: str, pcb_path: str, refill: bool = False) -> Optional[Dict]:
+    """DRC without parity, used to validate generated fixture boards (``refill``: fill their planes first)."""
+    return run_drc(cli, pcb_path, parity=False, refill=refill)
 
 
 def _group(violations: List[Dict], category: str, prefix: str):

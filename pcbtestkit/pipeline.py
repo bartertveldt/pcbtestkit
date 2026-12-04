@@ -145,8 +145,11 @@ def run_pipeline(design: Design, out_dir: Optional[str] = None, outputs: Optiona
             try:
                 from .kicad_cli import drc_file, find_kicad_cli
                 cli = find_kicad_cli()
-                if cli and (include_kicad is not False):
-                    rep = drc_file(cli, paths[key])
+                planes = bool(((fx.get("routing") or {}).get("planes")))
+                if cli and (include_kicad is not False or planes):
+                    rep = drc_file(cli, paths[key], refill=planes)
+                    if planes and rep is not None:
+                        fx.setdefault("warnings", []).append("the copper plane was filled with kicad-cli")
                     if rep is not None:
                         kinds: Dict[str, int] = {}
                         for v in rep.get("violations", []):
