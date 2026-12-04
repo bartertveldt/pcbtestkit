@@ -762,10 +762,250 @@ def _heat_geometry(fp, plan: Dict[str, Any], cells: List[Tuple[int, int]], need:
     return max(need[j * nx + i] for i, j in own)
 
 
+# =========================================================================== #
+# The matched pair (E2): one outline, a lip and pins that slot the two jigs together
+# =========================================================================== #
+def natural_extents(design: Design, mounted: Optional[set], log: Optional[List[str]] = None) -> Tuple[BBox, BBox]:
+    """The outlines (board coordinates) the holding and the placement jig of this view take on their own: the board
+    with each jig's border, grown over every part that reaches past it (as :func:`build_jig` and
+    :func:`build_placement_jig` work them out)."""
+    from .heat import room_for
+    jc = design.cfg["jig"]
+    b = design.board
+    bb = b.outline_bbox()
+    t = float(b.thickness)
+    selected = select_parts(design)[0]
+    sel = {fp.ref for fp in selected}
+    room = room_for(design, selected)
+    present = present_parts(design, selected, mounted)
+    meshes = view_meshes(design, present, log)
+    hold_clr, rel_clr = float(jc["hold_clearance_mm"]), float(jc["relief_clearance_mm"])
+    rim_h = float(jc["rim_height_mm"])
+    rim_h = min(rim_h, max(0.0, t - 0.3))
+    hb = float(jc["edge_clearance_mm"]) + float(jc["rim_mm"])
+    eh = BBox(bb.x0 - hb, bb.y0 - hb, bb.x1 + hb, bb.y1 + hb)
+    zcut = t - rim_h - 0.05
+    pb = float(jc.get("placement_border_mm", 6.0))
+    ep = BBox(bb.x0 - pb, bb.y0 - pb, bb.x1 + pb, bb.y1 + pb)
+    g2 = max(float(jc.get("bottom_part_clearance_mm", 0.8)), float(jc.get("overhang_clearance_mm", 0.5))) + 1.5
+    for fp in present:
+        pm = meshes.get(fp.ref)
+        if pm is None:
+            continue
+        sb = P3.silhouette_bbox(pm, z_min=zcut)
+        if sb:
+            g_ = (hold_clr + (_room_reach(room[fp.ref]) if fp.ref in room else 0.0) if fp.ref in sel else rel_clr) + 1.5
+            eh.merge(BBox(sb[0] - g_, sb[1] - g_, sb[2] + g_, sb[3] + g_))
+        sb = P3.silhouette_bbox(pm, z_max=t + 0.05)
+        if sb:
+            ep.merge(BBox(sb[0] - g2, sb[1] - g2, sb[2] + g2, sb[3] + g2))
+    for e, brd in ((eh, hb), (ep, pb)):
+        e.x0, e.y0 = max(e.x0, bb.x0 - brd - 40.0), max(e.y0, bb.y0 - brd - 40.0)
+        e.x1, e.y1 = min(e.x1, bb.x1 + brd + 40.0), min(e.y1, bb.y1 + brd + 40.0)
+    return eh, ep
+
+
+def registration_settings(jc: Dict[str, Any]) -> Dict[str, Any]:
+    reg = str(jc.get("registration", "lip+pins")).lower()
+    lh = jc.get("lip_height_mm", "auto")
+    return {"mode": reg, "mate": float(jc.get("mate_clearance_mm", 0.25)),
+            "engage": 2.0 if lh in (None, "auto") else max(0.5, float(lh)),
+            "lip_w": float(jc.get("lip_width_mm", 2.0)), "chamfer": float(jc.get("lip_chamfer_mm", 0.8)),
+            "pin_d": float(jc.get("pin_diameter_mm", 4.0)), "taper": float(jc.get("pin_taper_deg", 5.0)),
+            "pin_h": float(jc.get("pin_height_mm", 3.0)), "slot": float(jc.get("pin_slot_mm", 1.5)),
+            "min_frame": float(jc.get("min_frame_mm", 4.0)), "style": str(jc.get("frame_style", "ribbed")).lower(),
+            "rib_mm": 1.2, "rib_every_mm": 10.0, "wall_mm": 2.0}
+
+
+def plan_registration(design: Design, E: BBox, stops: List[Dict[str, float]], mounted: Optional[set],
+                      log: Optional[List[str]] = None) -> Dict[str, Any]:
+    """Where the lip runs and where the two pins stand (diagonal corners, clear of the board, its stops, the finger
+    notches and every part), for the matched pair with outline ``E``."""
+    jc = design.cfg["jig"]
+    r = registration_settings(jc)
+    r["E"] = E
+    bb = design.board.outline_bbox()
+    segs = outline_segments(design)
+    r["notch_band"] = (bb.cy - 7.5, bb.cy + 7.5) if jc.get("finger_notches", True) else None
+    r["pins"] = []
+    r["notes"] = []
+    if "pins" not in r["mode"]:
+        return r
+    selected = select_parts(design)[0]
+    present = present_parts(design, selected, mounted)
+    meshes = view_meshes(design, present, log)
+    boxes = [m.bbox for m in meshes.values() if m.bbox]
+    rb = r["pin_d"] / 2.0 + r["mate"] + r["slot"]
+    inset = r["lip_w"] + r["mate"] + 1.0 + rb
+    corners = {"sw": (E.x0 + inset, E.y0 + inset), "se": (E.x1 - inset, E.y0 + inset),
+               "nw": (E.x0 + inset, E.y1 - inset), "ne": (E.x1 - inset, E.y1 - inset)}
+
+    def clear(x: float, y: float) -> bool:
+        if point_inside(x, y, segs) or min(pt_seg_dist(x, y, *sg) for sg in segs) < rb + 1.5:
+            return False
+        reach = float(jc.get("stop_length_mm", 8.0)) / 2.0 + float(jc.get("stop_width_mm", 2.5)) + 1.0
+        if any(math.hypot(x - a["x"], y - a["y"]) < reach + rb for a in stops):
+            return False
+        nb = r["notch_band"]
+        if nb and nb[0] - rb - 1.0 <= y <= nb[1] + rb + 1.0 and (x < bb.x0 + 2.0 + rb or x > bb.x1 - 2.0 - rb):
+            return False
+        return not any(b_[0] - rb - 1.0 <= x <= b_[3] + rb + 1.0 and b_[1] - rb - 1.0 <= y <= b_[4] + rb + 1.0
+                       for b_ in boxes)
+    for a, b_ in (("sw", "ne"), ("nw", "se")):
+        if clear(*corners[a]) and clear(*corners[b_]):
+            (x0, y0), (x1, y1) = corners[a], corners[b_]
+            d = math.hypot(x1 - x0, y1 - y0) or 1.0
+            u = ((x1 - x0) / d, (y1 - y0) / d)
+            r["pins"] = [{"corner": a, "x": x0, "y": y0, "socket": "round"},
+                         {"corner": b_, "x": x1, "y": y1, "socket": "slot", "dir": u}]
+            break
+    if not r["pins"]:
+        r["notes"].append("no two diagonal corners of the frame are clear of the board and its parts: the jigs register "
+                          "by the lip only")
+    return r
+
+
+def apply_registration(reg: Dict[str, Any], role: str, H: List[List[int]], nx: int, ny: int, res: float,
+                       x0: float, yref: float, frame: str, natural: BBox, z: Dict[str, Any]) -> None:
+    """Cut the matched pair's frame, lip and pins into one jig's heightmap. ``role`` "hold": the holding jig (grid
+    y_down from ``yref`` = its y0) gets the skirt (the lip that slides over the placement jig) and the pin sockets;
+    "place": the placement jig (grid y_up from ``yref`` = its y1) gets the rebate the skirt slides into and the pins.
+    Where the common outline is wider than the jig's own frame by more than jig.min_frame_mm, the extra frame is a
+    shell with ribs (jig.frame_style "ribbed") so material and print time grow as little as possible."""
+    E = reg["E"]
+    lip = "lip" in reg["mode"]
+
+    def cell_xy(i: int, j: int) -> Tuple[float, float]:
+        return (x0 + (i + 0.5) * res, (yref + (j + 0.5) * res) if frame == "y_down" else (yref - (j + 0.5) * res))
+
+    def edge_dist(x: float, y: float) -> float:
+        return min(x - E.x0, E.x1 - x, y - E.y0, E.y1 - y)
+
+    def nat_dist(x: float, y: float) -> float:          # how far outside the jig's own outline (0 inside)
+        dx = max(natural.x0 - x, 0.0, x - natural.x1)
+        dy = max(natural.y0 - y, 0.0, y - natural.y1)
+        return max(dx, dy)
+    mate, lip_w, engage = reg["mate"], reg["lip_w"], reg["engage"]
+    t = float(z["t"])
+    nb = reg.get("notch_band")
+    if role == "hold":
+        R = z["R"]
+        gap = t - float(z["rim_h"])                      # the rim face's height above the board's underside
+        lip_q = _qup(gap + engage)
+        cham_q = _qup(min(reg["chamfer"], engage))
+    else:
+        REST = z["REST"]
+        reb_q = _qup(engage + mate)
+    floor_q = int(z["floor"])
+    rib_w, rib_n = reg["rib_mm"], reg["rib_every_mm"]
+    for j in range(ny):
+        row = H[j]
+        for i in range(nx):
+            x, y = cell_xy(i, j)
+            ed = edge_dist(x, y)
+            out = nat_dist(x, y)
+            # the extra frame: a shell with ribs where it is wide
+            if out > 0 and reg["style"] == "ribbed":
+                wide = out > reg["min_frame"] and ed > reg["wall_mm"] + lip_w + mate + 0.5
+                on_rib = (abs(((x - E.x0) % rib_n) - rib_n / 2.0) < rib_w / 2.0 or
+                          abs(((y - E.y0) % rib_n) - rib_n / 2.0) < rib_w / 2.0)
+                if wide and not on_rib:
+                    row[i] = min(row[i], floor_q)
+            if not lip:
+                continue
+            in_notch = nb is not None and nb[0] <= y <= nb[1] and (x < natural.x0 + 6.0 or x > natural.x1 - 6.0)
+            if role == "hold" and ed < lip_w and not in_notch:
+                h = R + lip_q - (cham_q if ed > lip_w - res * 1.01 else 0)
+                row[i] = max(row[i], h)
+            elif role == "place" and ed < lip_w + mate:
+                row[i] = min(row[i], REST - reb_q)
+    # pins on the placement jig, sockets in the holding jig
+    pd = reg["pin_d"] / 2.0
+    for k, pin in enumerate(reg.get("pins") or []):
+        px, py = pin["x"], pin["y"]
+        if role == "place":
+            h_q = _qdown(reg["pin_h"])
+            rt = max(0.6, pd - reg["pin_h"] * math.tan(math.radians(reg["taper"])))
+            for i, j in _disk_cells(px - x0, (yref - py) if frame == "y_up" else (py - yref), pd, nx, ny, res, True):
+                cx, cy = cell_xy(i, j)
+                d = math.hypot(cx - px, cy - py)
+                f = 1.0 if d <= rt else max(0.0, (pd - d) / max(1e-6, pd - rt))
+                H[j][i] = max(H[j][i], REST + int(round(h_q * f)))
+            pin["placed"] = True
+        else:
+            depth_q = _qup(reg["pin_h"] - (t - float(z["rim_h"])) + mate + 0.3)
+            rr = pd + mate
+            u = pin.get("dir") or (0.0, 0.0)
+            L = reg["slot"] if pin.get("socket") == "slot" else 0.0
+            span = int(math.ceil((rr + L) / res)) + 1
+            ci, cj = int((px - x0) / res), int(((py - yref) if frame == "y_down" else (yref - py)) / res)
+            for j in range(max(0, cj - span), min(ny, cj + span + 1)):
+                for i in range(max(0, ci - span), min(nx, ci + span + 1)):
+                    cx, cy = cell_xy(i, j)
+                    along = (cx - px) * u[0] + (cy - py) * u[1]
+                    along = max(-L, min(L, along))
+                    d = math.hypot(cx - (px + along * u[0]), cy - (py + along * u[1]))
+                    if d <= rr + _hd(res):
+                        H[j][i] = min(H[j][i], max(floor_q, R - depth_q))
+
+
+def matched_pair(design: Design, mounted: Optional[set], stops: List[Dict[str, float]],
+                 log: Optional[List[str]] = None) -> Tuple[Optional[Dict[str, Any]], str]:
+    """(registration plan, note) for the jig set of one view: the common outline and its lip and pins, or (None,
+    why not) when jig.pair is "separate" or the matched pair would not fit the printer bed."""
+    jc = design.cfg["jig"]
+    if str(jc.get("pair", "matched")).lower() != "matched" or \
+            str(jc.get("workflow", "two_jig")).lower().replace("-", "_") == "single":
+        return None, ""
+    res = float(jc["resolution_mm"])
+    eh, ep = natural_extents(design, mounted, log)
+    def snap(x0: float, y0: float, x1: float, y1: float) -> BBox:
+        """Whole cells counted from the holding jig's own corner, so its pockets are sampled exactly as on their own,
+        and the two grids (one counts from the bottom edge, one from the top) share every cell line."""
+        gx = eh.x0 - math.ceil((eh.x0 - x0) / res - 1e-9) * res
+        gy = eh.y0 - math.ceil((eh.y0 - y0) / res - 1e-9) * res
+        return BBox(gx, gy, gx + math.ceil((x1 - gx) / res - 1e-9) * res, gy + math.ceil((y1 - gy) / res - 1e-9) * res)
+    E = snap(min(eh.x0, ep.x0), min(eh.y0, ep.y0), max(eh.x1, ep.x1), max(eh.y1, ep.y1))
+    bed = (design.cfg.get("batch") or {}).get("bed_mm") or [220.0, 220.0]
+    from .batch import fit_on_bed, layout as batch_layout
+    bbx = design.board.outline_bbox()
+    blay = batch_layout(design.cfg, bbx.w, bbx.h)
+    n_all = int(blay["count"])
+    own = fit_on_bed(n_all, int(blay["cols"]), [(max(eh.w, ep.w), max(eh.h, ep.h))], (float(bed[0]), float(bed[1])))[0]
+
+    def fits(w: float, h: float) -> bool:
+        """The matched pair fits the bed with as many boards per jig as the jigs on their own."""
+        if n_all <= 1:
+            return (w <= bed[0] and h <= bed[1]) or (w <= bed[1] and h <= bed[0])
+        return fit_on_bed(n_all, int(blay["cols"]), [(w, h)], (float(bed[0]), float(bed[1])))[0] >= own
+    if not fits(E.w, E.h):
+        return None, ("matched jig pair (%.0f x %.0f mm) does not fit the %.0f x %.0f mm printer bed with as many boards: "
+                      "the jigs keep their own sizes (jig.pair separate)" % (E.w, E.h, bed[0], bed[1]))
+    reg = plan_registration(design, E, stops, mounted, log)
+    if "pins" in reg["mode"] and not reg["pins"]:
+        # grow the frame at the corners until a diagonal pair of pins fits beside the board (at most twice)
+        r = registration_settings(jc)
+        rb = r["pin_d"] / 2.0 + r["mate"] + r["slot"]
+        need = r["lip_w"] + r["mate"] + 1.0 + rb + (rb + 1.5) / math.sqrt(2.0) + 0.5
+        bb = design.board.outline_bbox()
+        for extra in (0.0, 3.0, 6.0):
+            m = need + extra
+            G = snap(min(E.x0, bb.x0 - m), min(E.y0, bb.y0 - m), max(E.x1, bb.x1 + m), max(E.y1, bb.y1 + m))
+            if not fits(G.w, G.h):
+                break
+            r2 = plan_registration(design, G, stops, mounted, log)
+            if r2["pins"]:
+                r2["notes"].append("the frame was widened to %.1f x %.1f mm so the locating pins fit beside the board"
+                                   % (G.w, G.h))
+                return r2, ""
+    return reg, ""
+
+
 def build_jig(design: Design, stl_path: Optional[str] = None, scad_path: Optional[str] = None,
               png_path: Optional[str] = None, stops: Optional[List[Dict[str, float]]] = None,
               grid_out: Optional[Dict[str, Any]] = None, mounted: Optional[set] = None,
-              log: Optional[List[str]] = None) -> Dict[str, Any]:
+              log: Optional[List[str]] = None, extent: Optional[BBox] = None,
+              registration: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """The holding jig. Its pockets are cut to every part's real 3D shape (:mod:`pcbtestkit.parts3d`): the parts
     of this pass sit in "hold" pockets whose floor is the part's own top surface (grown sideways by
     jig.hold_clearance_mm), so each touches its pocket at the moment the board's face lands on the support; every
@@ -815,12 +1055,18 @@ def build_jig(design: Design, stl_path: Optional[str] = None, scad_path: Optiona
     if ext.x0 < lim.x0 or ext.y0 < lim.y0 or ext.x1 > lim.x1 or ext.y1 > lim.y1:
         notes.append("a part reaches more than 40 mm past the board; the jig ends 40 mm out")
         ext = BBox(max(ext.x0, lim.x0), max(ext.y0, lim.y0), min(ext.x1, lim.x1), min(ext.y1, lim.y1))
+    natural = BBox(ext.x0, ext.y0, ext.x1, ext.y1)
+    if grid_out is not None:
+        grid_out["natural"] = natural
+    if extent is not None:                       # the matched pair's common outline (E2): never smaller than its own
+        ext = BBox(min(ext.x0, extent.x0), min(ext.y0, extent.y0), max(ext.x1, extent.x1), max(ext.y1, extent.y1))
     ox, oy = ext.x0, ext.y0
     W_, L_ = ext.w, ext.h
     if (W_ / res) * (L_ / res) > 6e6:                       # keep memory/time bounded on huge boards
         res = math.sqrt(W_ * L_ / 6e6)
         notes.append("jig resolution coarsened to %.2f mm for this board size" % res)
-    nx, ny = int(math.ceil(W_ / res)), int(math.ceil(L_ / res))
+    eps = 1e-6 if extent is not None else 0.0      # the matched outline is whole cells: no rounding up by a hair
+    nx, ny = int(math.ceil(W_ / res - eps)), int(math.ceil(L_ / res - eps))
 
     def jx(x):
         return x - ox
@@ -982,6 +1228,9 @@ def build_jig(design: Design, stl_path: Optional[str] = None, scad_path: Optiona
         z = S - _qup(d)
         if z < H[j][i]:
             H[j][i] = z
+    if registration:
+        apply_registration(registration, "hold", H, nx, ny, res, ox, oy, "y_down", natural,
+                           {"R": R, "S": S, "floor": _qdown(floor), "t": t, "rim_h": rim_q / float(Q)})
     for key in vents:
         j, i = divmod(key, nx)
         H[j][i] = -1
@@ -1071,7 +1320,8 @@ def build_jig(design: Design, stl_path: Optional[str] = None, scad_path: Optiona
 def build_placement_jig(design: Design, stops: List[Dict[str, float]], stl_path: Optional[str] = None,
                         png_path: Optional[str] = None, grid_out: Optional[Dict[str, Any]] = None,
                         mounted: Optional[set] = None, nest: bool = False,
-                        log: Optional[List[str]] = None) -> Dict[str, Any]:
+                        log: Optional[List[str]] = None, extent: Optional[BBox] = None,
+                        registration: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """The placement jig of the two-jig workflow: the PCB rests in it top side up while the parts are fitted.
 
     ``nest=True`` makes the paste-print nest of an SMD pass instead: the same support with pockets for the
@@ -1118,11 +1368,17 @@ def build_placement_jig(design: Design, stops: List[Dict[str, float]], stl_path:
     if ext.x0 < lim.x0 or ext.y0 < lim.y0 or ext.x1 > lim.x1 or ext.y1 > lim.y1:
         notes.append("a part reaches more than 40 mm past the board; the jig ends 40 mm out")
         ext = BBox(max(ext.x0, lim.x0), max(ext.y0, lim.y0), min(ext.x1, lim.x1), min(ext.y1, lim.y1))
+    natural = BBox(ext.x0, ext.y0, ext.x1, ext.y1)
+    if grid_out is not None:
+        grid_out["natural"] = natural
+    if extent is not None:
+        ext = BBox(min(ext.x0, extent.x0), min(ext.y0, extent.y0), max(ext.x1, extent.x1), max(ext.y1, extent.y1))
     ax0, ay1 = ext.x0, ext.y1
     W_, L_ = ext.w, ext.h
     if (W_ / res) * (L_ / res) > 6e6:
         res = math.sqrt(W_ * L_ / 6e6)
-    nx, ny = int(math.ceil(W_ / res)), int(math.ceil(L_ / res))
+    eps = 1e-6 if extent is not None else 0.0      # the matched outline is whole cells: no rounding up by a hair
+    nx, ny = int(math.ceil(W_ / res - eps)), int(math.ceil(L_ / res - eps))
 
     def jx(x):
         return x - ax0
@@ -1227,6 +1483,9 @@ def build_placement_jig(design: Design, stops: List[Dict[str, float]], stl_path:
                         H[j][i] = min(H[j][i], nd)
     if len(stops) < 3 and not nest:
         notes.append("only %d locating stop(s) fit around this outline; place the PCB carefully" % len(stops))
+    if registration:
+        apply_registration(registration, "place", H, nx, ny, res, ax0, ay1, "y_up", natural,
+                           {"REST": REST, "floor": FLOOR, "t": t, "rest": rest})
     if grid_out is not None:                     # heightmap for checks (jig X = board x - ax0, Y = ay1 - board y)
         grid_out.update({"H": H, "nx": nx, "ny": ny, "res": res, "ax0": ax0, "ay1": ay1, "rest": rest})
     up = real_side(design, "top")
@@ -1309,15 +1568,34 @@ def build_jigs(design: Design, stl_path: Optional[str] = None, scad_path: Option
                                  float(jc.get("stop_width_mm", 2.5)), float(jc.get("stop_clearance_mm", 0.15)))
         g = grids.setdefault(side, {})
         f = {"scad": files.get("scad")} if tiled else files       # tiled: the SCAD is wrapped after tiling
+        reg, why_not = matched_pair(v, mounted, stops, log) if two else (None, "")
+        E = reg["E"] if reg else None
+        g["matched_E"] = E
         jig = build_jig(v, f.get("stl"), f.get("scad"), f.get("png"), stops=stops,
-                        grid_out=g.setdefault("holding", {}), mounted=mounted, log=log)
+                        grid_out=g.setdefault("holding", {}), mounted=mounted, log=log, extent=E, registration=reg)
+        if reg:
+            jig["pair"] = {"mode": "matched", "registration": reg["mode"], "outline_mm": [round(E.w, 2), round(E.h, 2)],
+                           "pins": [{"corner": p_["corner"], "at": [round(p_["x"], 2), round(p_["y"], 2)],
+                                     "socket": p_["socket"]} for p_ in reg["pins"]],
+                           "mate_clearance_mm": reg["mate"], "lip_mm": [reg["lip_w"], reg["engage"]],
+                           "pin_diameter_mm": reg["pin_d"], "frame_style": reg["style"]}
+            jig["notes"] += reg["notes"]
+            jig["notes"].append(
+                "Matched pair: both jigs are %.1f x %.1f mm; the holding jig's lip slides over the placement jig's frame%s, "
+                "so the stack closes in one position only (jig.pair matched)." % (
+                    E.w, E.h, " and two tapered pins find their sockets (one round, one slot)" if reg["pins"] else ""))
+        elif two:
+            jig["pair"] = {"mode": "separate", "why": why_not or "jig.pair separate"}
+            if why_not:
+                jig["notes"].append(why_not)
         if tiled:
             later_files.append((jig, g["holding"], "y_down", {"stl": files.get("stl"), "png": files.get("png"),
                                                                "scad": files.get("scad")}, v))
         jig["workflow"] = "two_jig" if two else "single"
         if two:
             jig["placement"] = build_placement_jig(v, stops, f.get("place_stl"), f.get("place_png"),
-                                                   grid_out=g.setdefault("placement", {}), mounted=mounted, log=log)
+                                                   grid_out=g.setdefault("placement", {}), mounted=mounted, log=log,
+                                                   extent=E, registration=reg)
             if tiled:
                 later_files.append((jig["placement"], g["placement"], "y_up",
                                     {"stl": files.get("place_stl"), "png": files.get("place_png")}, v))
@@ -1371,8 +1649,9 @@ def build_jigs(design: Design, stl_path: Optional[str] = None, scad_path: Option
             tag = "paste-nest-%s" % p["side"]
             g = grids.setdefault("nest_%s" % p["side"], {})
             vn = view(design, p["side"])
+            nE = (grids.get(p["side"]) or {}).get("matched_E") if jc.get("paste_nest_matched") else None
             extra[key] = build_placement_jig(vn, [], None if tiled else name(tag, "stl"), None if tiled else name(tag, "png"),
-                                             grid_out=g, mounted=set(smd_done), nest=True, log=log)
+                                             grid_out=g, mounted=set(smd_done), nest=True, log=log, extent=nE)
             if check:
                 extra[key]["fit"] = fit_check(vn, {"placement": g}, extra[key], set(smd_done), nest=True)
                 extra[key]["notes"].append(extra[key]["fit"]["summary"])

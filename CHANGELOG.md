@@ -57,6 +57,21 @@ It includes the 1.2.1 fixes below (1.2.1 was never released on its own).
   sits": the top views with a legend and a sortable table.
 - A part the check finds loose all round is suggested a flexible liner (part needs).
 
+### Jigs of one size that slot together (E2)
+- **The placement and holding jigs share one outline** and slot into each other (`jig.pair: matched`, the new default):
+  the holding jig's lip slides over the placement jig's frame like a lid on a box (with a lead-in chamfer), and two
+  tapered pins on the placement jig find their sockets in the holding jig, one round and one a slot along the
+  diagonal so the pair never binds. The stack closes in one position only and the placement jig lifts straight off.
+- **No loss of function**: every pocket floor is exactly as deep as before, cell for cell (the common outline keeps
+  the holding jig's own grid); stops, posts, wells and finger notches stay. The stack check covers the lip and pins.
+- The extra frame is a shell with ribs where it is wide (`jig.frame_style`), so material and print time grow little;
+  the cost of the jigs (E6) counts it. When the pins do not fit beside the board, the frame grows at the corners; when
+  no diagonal is clear of parts, the lip registers alone.
+- **This changes the jigs of every project** (a larger, matched outline). `jig.pair: separate` gives 1.2.0's sizes,
+  and the pair falls back to separate by itself when it would put fewer boards on the printer bed. Settings:
+  `jig.registration` (`lip+pins`, `lip`, `pins`), `mate_clearance_mm`, `lip_height_mm`, `lip_chamfer_mm`,
+  `pin_diameter_mm`, `pin_taper_deg`, `min_frame_mm`, `frame_style`, `paste_nest_matched`.
+
 ### What it costs (E6 F6.1, F6.2)
 - **Every board states what its kit costs**, as a range (low, typical, high): the printed jigs, paste nests, nests,
   press plates and clamp adapters (grams and print time from their volume and the material), the fixture board (from

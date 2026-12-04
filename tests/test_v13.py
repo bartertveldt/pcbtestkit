@@ -359,6 +359,66 @@ class TestCosts(Sample):
             self.assertLessEqual(e["total"][0], e["total"][1])
 
 
+class TestMatchedPair(Sample):
+    """E2: the placement and holding jigs share one outline and slot together, without changing any pocket."""
+
+    def _build(self, **jig):
+        from pcbtestkit.jig import build_jigs
+        grids = {}
+        j = build_jigs(self.design(jig=jig), grids=grids)
+        return j, grids
+
+    def test_one_outline_same_pockets(self):
+        m, gm = self._build()
+        s_, gs = self._build(pair="separate")
+        self.assertEqual(m["pair"]["mode"], "matched")
+        self.assertEqual(s_["pair"]["mode"], "separate")
+        h, p = gm["holding"], gm["placement"]
+        self.assertEqual((h["nx"], h["ny"]), (p["nx"], p["ny"]))                 # identical outlines
+        self.assertAlmostEqual(h["ox"], p["ax0"], places=6)
+        self.assertAlmostEqual(h["oy"] + h["ny"] * h["res"], p["ay1"], places=6)
+        self.assertTrue(m["fit"]["ok"], m["fit"]["summary"])
+        self.assertEqual(m["fit"]["stack_collisions"], 0)
+        from pcbtestkit.jig import heightmap_mesh, mesh_check
+        for g in (h, p):
+            self.assertTrue(mesh_check(heightmap_mesh(g["H"], g["nx"], g["ny"], g["res"]))["watertight"])
+        # every pocket floor exactly as deep as on its own (board coordinates, below the support plane)
+        for ref in m["parts_to_place"]:
+            a = {(round(h["ox"] + i * h["res"], 3), round(h["oy"] + j * h["res"], 3)): d
+                 for (i, j), d in pocket_cells(h, ref).items()}
+            gh = gs["holding"]
+            b = {(round(gh["ox"] + i * gh["res"], 3), round(gh["oy"] + j * gh["res"], 3)): d
+                 for (i, j), d in pocket_cells(gh, ref).items()}
+            self.assertEqual(a, b, ref)
+
+    def test_pins_never_land_on_a_part_or_the_board(self):
+        from pcbtestkit.jig import outline_segments, point_inside, present_parts, select_parts, view_meshes
+        m, _g = self._build()
+        pins = m["pair"]["pins"]
+        self.assertEqual(sorted(p["socket"] for p in pins), ["round", "slot"])
+        d = self.design()
+        segs = outline_segments(d)
+        ms = view_meshes(d, present_parts(d, select_parts(d)[0], None))
+        for p in pins:
+            x, y = p["at"]
+            self.assertFalse(point_inside(x, y, segs))
+            for mm in ms.values():
+                b = mm.bbox
+                self.assertFalse(b[0] - 2 <= x <= b[3] + 2 and b[1] - 2 <= y <= b[4] + 2, (p, mm.ref))
+
+    def test_lip_only_and_separate(self):
+        lip, g = self._build(registration="lip")
+        self.assertEqual(lip["pair"]["pins"], [])
+        self.assertTrue(lip["fit"]["ok"], lip["fit"]["summary"])
+        small = self._build(pair="matched")[0]
+        self.assertIn("Matched pair", " ".join(small["notes"]))
+        tiny_bed = self.design(batch={"bed_mm": [70, 60]})
+        from pcbtestkit.jig import build_jigs
+        j = build_jigs(tiny_bed)
+        self.assertEqual(j["pair"]["mode"], "separate")
+        self.assertIn("printer bed", j["pair"]["why"])
+
+
 class TestDataFiles(unittest.TestCase):
     """Materials, printers, need rules and package tolerances are data with validators and test vectors."""
 

@@ -240,6 +240,12 @@ Solder-jig options: workflow (two jigs or one), which parts it holds, parts or 3
 | `exclude` | array of string | Refs the jig doesn't hold (still cleared). |
 | `ignore` | array of string | Left out of the jigs completely (no pocket, no 3D model, no stand-in): refs, values or footprint names, wildcards allowed, e.g. an enclosure drawn in the KiCad files. |
 | `ignore_models` | array of string | 3D model files the jigs leave out, e.g. '*case*.step' (a part whose every model is left out is ignored). |
+| `pair` | matched \| separate | matched (default): both jigs one outline, slotting together with a lip and pins. |
+| `registration` | lip+pins \| lip \| pins |  |
+| `mate_clearance_mm` | number |  |
+| `pin_diameter_mm` | number |  |
+| `frame_style` | ribbed \| solid |  |
+| `paste_nest_matched` | boolean |  |
 | `pocket_floor` | shaped \| flat | shaped (default): pockets follow each part's 3D shape; flat: one depth per part. |
 | `overhang_clearance_mm` | number | Placement jig: room around leads and overhanging parts. |
 | `heat_insert_mm` | number | Room in the holding jig for a heat-resistant insert under parts that get hot all over while soldered (0 = none). |

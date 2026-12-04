@@ -227,6 +227,20 @@ DEFAULTS: Dict[str, Any] = {
         "workflow": "two_jig",          # two_jig | single (parts into the holding jig, PCB lowered onto them)
         "placement_clearance_mm": 10.0,  # room under the PCB for the leads (trim them to fit)
         "placement_border_mm": 6.0,
+        # the matched pair (E2): both jigs one outline, slotting together; separate = 1.2.0's sizes
+        "pair": "matched",               # matched | separate (matched falls back when the bed holds fewer boards)
+        "registration": "lip+pins",      # lip+pins | lip | pins
+        "mate_clearance_mm": 0.25,       # every sliding fit of the pair (calibrate with jig coupons)
+        "lip_height_mm": "auto",         # how far the lip slides over the placement jig's frame (auto 2 mm)
+        "lip_width_mm": 2.0,
+        "lip_chamfer_mm": 0.8,           # lead-in on the lip's inside
+        "pin_diameter_mm": 4.0,
+        "pin_height_mm": 3.0,
+        "pin_taper_deg": 5.0,
+        "pin_slot_mm": 1.5,              # the second socket is a slot along the diagonal, so the pair never binds
+        "min_frame_mm": 4.0,             # extra frame narrower than this is solid; wider is a shell with ribs
+        "frame_style": "ribbed",         # ribbed | solid
+        "paste_nest_matched": False,     # the paste-print nest gets the pair's outline too
         "lead_well_margin_mm": 1.0,
         "stop_length_mm": 8.0,
         "stop_width_mm": 2.5,

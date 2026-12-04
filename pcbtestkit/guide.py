@@ -833,6 +833,14 @@ def build_guide(design, spec: Dict[str, Any], plan: Dict[str, Any], fixture: Opt
         h.append("<p class='small muted'>Print <code>%s</code> as it is (pockets face up, no supports): PLA or PETG, 0.2 mm layers, "
                  "3 walls. The pocket map is the jig as it lies on your desk.</p>" % _e(os.path.basename(paths.get("jig_stl", "jig.stl"))))
         h.append(_fit_box(jig, paths))
+        pr = jig.get("pair") or {}
+        if pr.get("mode") == "matched":
+            h.append("<p><b>One size, slotting together:</b> both jigs are %.1f x %.1f mm. The holding jig's lip slides "
+                     "over the placement jig's frame%s, so the stack closes in one position only and the placement jig "
+                     "lifts straight off. Pockets and clearances are exactly as they would be on their own.</p>" % (
+                         pr["outline_mm"][0], pr["outline_mm"][1],
+                         " and two tapered pins find their sockets (one round, one slot along the diagonal, so they "
+                         "never bind)" if pr.get("pins") else ""))
         h.append(snug_section(jig, paths))
         h.append(heat_cards(jig))
         h.append(needs_table(jig))
