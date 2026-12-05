@@ -299,6 +299,18 @@ class Planner:
         chosen: List[ProbePoint] = []
         untestable: Dict[str, str] = {}
         maxch = int(self.tp["max_channels"])
+        # A4: analog multiplexers (8:1 or 16:1 boards on the fixture) scan many nets per ADC input, one after another
+        self.mux = None
+        mx = self.tp.get("mux") or {}
+        from .facility import connectors as _fac_conn
+        if mx.get("enabled") and not _fac_conn(self.fac):
+            ratio = 16 if int(mx.get("ratio", 16)) >= 16 else 8
+            self.mux = {"ratio": ratio, "inputs": maxch, "settle_ms": float(mx.get("settle_ms", 2)),
+                        "select_gpio": list(mx.get("select_gpio") or [20, 21, 26, 27])[:4 if ratio == 16 else 3]}
+            maxch = maxch * ratio
+        elif mx.get("enabled"):
+            self.warnings.append("testplan.mux: multiplexers need the fixture's own header; the %s connector carries "
+                                 "only its own inputs" % self.fac.get("id", "facility"))
         nch = 0
         tp = self.tp
         adc_max = float(tp["adc_max_v"])
@@ -741,7 +753,26 @@ def build_testplan(design: Design, findings=None) -> Dict[str, Any]:
         "program": program,
         "firmware": fw_summary(fw, prog_parts),
         "warnings": pl.warnings + ["stacked board %s: %s" % (st["name"], pr) for st in pl.stacks for pr in st["problems"]],
+        "mux": mux_plan(getattr(pl, "mux", None), points),
     }
+
+
+def mux_plan(mux: Optional[Dict[str, Any]], points) -> Optional[Dict[str, Any]]:
+    """A4: which multiplexer board, address and ADC input every channel goes through (None: no multiplexers or
+    the channels fit the inputs without them). Mux board m takes channels (m-1)*ratio+1 .. m*ratio on its inputs
+    0..ratio-1 and puts the selected one on ADC input m; its select lines are the plan's GPIOs (bit 0 first)."""
+    if not mux:
+        return None
+    chans = sorted({p.channel for p in points if p.channel})
+    if len(chans) <= int(mux["inputs"]):
+        return None
+    r = int(mux["ratio"])
+    mp = {ch: {"mux": i // r + 1, "address": i % r, "adc": "AIN%d" % (i // r + 1)} for i, ch in enumerate(chans)}
+    boards = (len(chans) + r - 1) // r
+    return {"ratio": r, "boards": boards, "settle_ms": mux["settle_ms"], "select_gpio": mux["select_gpio"],
+            "part": "CD74HC4067 (16:1)" if r == 16 else "CD4051 (8:1)", "map": mp,
+            "wiring": [{"mux": m, "channels": [c for c in chans if mp[c]["mux"] == m], "output": "AIN%d" % m}
+                       for m in range(1, boards + 1)]}
 
 
 def fixture_side(plan: Dict[str, Any]) -> str:

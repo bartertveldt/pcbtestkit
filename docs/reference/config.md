@@ -140,6 +140,17 @@ Probe side, pogo family and mounting, signal policy, channel budget, ADC range, 
     "include_nets": [],
     "exclude_nets": [],
     "max_channels": 32,
+    "mux": {
+      "enabled": false,
+      "ratio": 16,
+      "settle_ms": 2.0,
+      "select_gpio": [
+        20,
+        21,
+        26,
+        27
+      ]
+    },
     "edge_keepout_mm": 1.5,
     "min_target_mm": null,
     "allow_vias": false,
@@ -253,6 +264,36 @@ Fixture PCB outline, margins, N x M panel, mounting holes, dividers, routing (tr
     "path": "",
     "station": "auto",
     "batch": "auto"
+  }
+}
+```
+
+## `slide`
+
+
+
+```json
+{
+  "slide": {
+    "enabled": false,
+    "parts": "auto",
+    "exclude": [],
+    "layout": "auto",
+    "decks": "auto",
+    "gate": "pull",
+    "tray": "batch",
+    "indexer": "slider",
+    "order": "auto",
+    "tray_scale": "auto",
+    "min_angle_deg": "auto",
+    "load_clearance_mm": 0.6,
+    "exit_clearance_mm": "auto",
+    "settle_mm": "auto",
+    "landing_gap_mm": 0.3,
+    "max_height_mm": 120.0,
+    "allow_small": false,
+    "max_mass_g": 10.0,
+    "print_tolerance_mm": 0.05
   }
 }
 ```
@@ -488,6 +529,8 @@ Which files a run writes by default.
     "report": true,
     "runner": true,
     "costs": true,
+    "beds": true,
+    "bed_3mf": true,
     "guide": true,
     "visuals": true,
     "video": false,

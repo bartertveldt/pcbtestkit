@@ -2,6 +2,7 @@
 """PCB TestKit production test runner (Raspberry Pi / Linux / MCU over serial).
 
     python3 pcbtest_runner.py check-hw                 read every channel once
+    python3 pcbtest_runner.py wear [--reset fixture|jig|all]   cycles of the pogo pins and jigs (A5)
     python3 pcbtest_runner.py test   [--serial SN]     run the test sequence on the board (each board of a batch)
     python3 pcbtest_runner.py test --site 2            only site 2 of a batch fixture
     python3 pcbtest_runner.py learn  --units 3         derive limits for 'learn' checks from golden units
@@ -343,6 +344,66 @@ def save_results(args, plan, runner, verdict, serial_no):
                     int(bool(args.simulate)), runner.site])
 
 
+def wear_path(args) -> str:
+    return os.path.join(args.results, ".wear.json")      # hidden: results/*.json are board records
+
+
+def load_wear(args) -> Dict[str, Any]:
+    try:
+        with open(wear_path(args)) as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {"sites": {}, "jig": 0, "since": {}}
+
+
+def count_wear(args, plan, site: int) -> List[str]:
+    """A5: one more cycle on the fixture site's pogo pins and on the jigs (every tested board went through them);
+    warnings when a part nears its rated life (plan "wear"), with its replacement price. Simulated runs do not
+    count."""
+    w = plan.get("wear") or {}
+    if not w or args.simulate:
+        return []
+    os.makedirs(args.results, exist_ok=True)
+    c = load_wear(args)
+    c.setdefault("sites", {})
+    c["sites"][str(site)] = int(c["sites"].get(str(site), 0)) + 1
+    c["jig"] = int(c.get("jig", 0)) + 1
+    with open(wear_path(args), "w") as fh:
+        json.dump(c, fh, indent=1)
+    out = []
+    at = float(w.get("warn_at", 0.9))
+    fx = w.get("fixture") or {}
+    if fx.get("rated_cycles"):
+        n = c["sites"][str(site)]
+        if n >= at * float(fx["rated_cycles"]):
+            out.append("site %d pogo pins: %d of their rated %d cycles: replace them (%s)" % (
+                site, n, fx["rated_cycles"], fx.get("replace", "see the guide")))
+    jg = w.get("jigs") or {}
+    if jg.get("rated_cycles") and c["jig"] >= at * float(jg["rated_cycles"]):
+        out.append("jigs: %d of their expected %d cycles (%s): print a new set (%s)" % (
+            c["jig"], jg["rated_cycles"], jg.get("why", "material"), jg.get("replace", "see the guide")))
+    return out
+
+
+def show_wear(args, plan, reset: Optional[str] = None) -> int:
+    c = load_wear(args)
+    if reset in ("fixture", "all"):
+        c["sites"] = {}
+    if reset in ("jig", "all"):
+        c["jig"] = 0
+    if reset:
+        os.makedirs(args.results, exist_ok=True)
+        c.setdefault("since", {})[reset] = datetime.datetime.now().strftime("%Y-%m-%d")
+        with open(wear_path(args), "w") as fh:
+            json.dump(c, fh, indent=1)
+    w = plan.get("wear") or {}
+    fx, jg = w.get("fixture") or {}, w.get("jigs") or {}
+    for k, n in sorted((c.get("sites") or {}).items(), key=lambda kv: int(kv[0])):
+        print("site %s pogo pins: %d / %s cycles" % (k, n, fx.get("rated_cycles", "?")))
+    print("jigs: %d / %s cycles" % (int(c.get("jig", 0)), jg.get("rated_cycles", "?")))
+    return 0
+
+
 def batch_sites(plan, args) -> List[int]:
     """The fixture sites to test: --site, else every board of the batch."""
     n = int((plan.get("batch") or {}).get("count") or 1)
@@ -537,7 +598,8 @@ def do_learn(args, plan, hwcfg):
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=["test", "learn", "check-hw"])
+    ap.add_argument("mode", choices=["test", "learn", "check-hw", "wear"])
+    ap.add_argument("--reset", choices=["fixture", "jig", "all"], help="wear: start counting again (new pins, new jigs)")
     ap.add_argument("--plan", default=os.path.join(HERE, "testplan.json"))
     ap.add_argument("--hardware", default=os.path.join(HERE, "hardware.json"))
     ap.add_argument("--results", default=os.path.join(HERE, "results"))
@@ -572,6 +634,8 @@ def main(argv=None) -> int:
         return 0
     if args.mode == "learn":
         return do_learn(args, plan, hwcfg)
+    if args.mode == "wear":
+        return show_wear(args, plan, args.reset)
     phased = any(st.get("phase") for st in plan.get("sequence") or []) and not args.sequential
     while True:
         verdicts = []
@@ -587,6 +651,8 @@ def main(argv=None) -> int:
                     serials[k] = input("Serial number%s: " % tag).strip() or "unknown"
             for k, (r, verdict) in sorted(run_batch(plan, hwcfg, args, sites, serials).items()):
                 save_results(args, plan, r, verdict, serials[k])
+                for msg in count_wear(args, plan, k):
+                    print("  %sWEAR%s %s" % (RED, RST, msg))
                 col = GREEN if verdict == "PASS" else RED
                 print("\n  %s==== %s ====%s  %s%s" % (col, verdict, RST, serials[k], " (site %d)" % k if many else ""))
                 verdicts.append((k, serials[k], verdict))
@@ -608,6 +674,8 @@ def main(argv=None) -> int:
             r = Runner(plan, hwcfg, args, site=k, serial=sn)
             verdict = r.run("test")
             save_results(args, plan, r, verdict, sn)
+            for msg in count_wear(args, plan, k):
+                print("  %sWEAR%s %s" % (RED, RST, msg))
             col = GREEN if verdict == "PASS" else RED
             print("\n  %s==== %s ====%s  %s%s\n" % (col, verdict, RST, sn, tag))
             verdicts.append((k, sn, verdict))

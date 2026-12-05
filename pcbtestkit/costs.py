@@ -177,6 +177,18 @@ def board_kit(design, plan: Optional[Dict[str, Any]], fixture: Optional[Dict[str
         v = (ej.get("mesh") or {}).get("volume_mm3")
         if v:
             items.append(printed(T, "Paste-print nest, %s side" % key.split("_", 1)[-1], float(v), mat))
+    mx = (plan or {}).get("mux")
+    if mx:                                       # A4: the multiplexer boards on the fixture, one per site
+        sites = int(((plan or {}).get("batch") or {}).get("count") or 1)
+        items.append(_item("Analog multiplexer boards (%s)" % mx["part"], "fixture", int(mx["boards"]) * sites,
+                           item_price(T, "mux_16" if int(mx["ratio"]) == 16 else "mux_8"),
+                           "%d channels through %d ADC inputs per board" % (len(mx["map"]), int(mx["boards"]))))
+    for pl in getattr(design, "placers", None) or []:              # E10: tray, gate, slide block per placer
+        for part, v in sorted(((pl.get("mesh") or {}) and {k: (x or {}).get("volume_mm3") for k, x in
+                                                          (pl.get("mesh") or {}).items()}).items()):
+            if v:
+                items.append(printed(T, "Drop-in placer %s, %s %s" % (part, pl.get("kind", "").upper(),
+                                                                       pl.get("side", "")), float(v), mat))
     for ph in smd or []:
         if ph.get("by") == "house":
             items.append(_item("Stencil, %s side (%.2f mm)" % (ph["side"], ph["stencil"]["thickness_mm"]), "smd", 1,

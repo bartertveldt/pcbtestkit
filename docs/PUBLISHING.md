@@ -43,6 +43,20 @@ the social preview image `docs/media/social-preview.png`.
 
 ## 4. Release
 
+**Branches.** Work happens on a branch of its own (`feature/...`); `main` is the default branch and always holds the
+latest release, because the repository page, the Claude Code plugin install and anyone who clones read `main`.
+A release is merged into `main` first and tagged there, never on the working branch:
+
+```bash
+git checkout main && git pull
+git merge --no-ff feature/<name>          # the release's branch, with CI green on it
+git push origin main                      # CI runs on main too
+git tag -a v1.3.0 -m "PCB TestKit 1.3.0" && git push origin v1.3.0
+```
+
+A tag on a commit that is not on `main` is a mistake: `main` would then lag behind the release (as it did for
+1.1.1 to 1.2.0). Fixes for a released version go on a branch from the tag and are merged into `main` the same way.
+
 1. Bump the version in `pcbtestkit/__init__.py` and `.claude-plugin/plugin.json`, and add a `## <version> (date)`
    section to `CHANGELOG.md`. The release notes are taken from that section (`tools/release_notes.py`).
 2. `python3 -m unittest discover -s tests && python3 tools/gen_docs.py --check`

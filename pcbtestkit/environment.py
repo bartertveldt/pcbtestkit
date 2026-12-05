@@ -487,6 +487,15 @@ def estimate(prof: Dict[str, Any], model: Dict[str, Any], spec: Dict[str, Any],
             plate_cache[key] = (n_plate, entry)
     by["plate"] = n_plate
     by["batch limit"] = int(spec.get("max_batch", 12))
+    # F7.6: room to route the fixture. Every probe's track runs from its site to the socket band, about half the
+    # free plate deep; two layers of 0.6 mm track pitch at a quarter utilisation (the rest is pads, vias, the
+    # divider blocks and detours) bound how many sites' tracks fit
+    probes = int(prof.get("probes") or (int(prof.get("channels") or 0) + 2))
+    fw, fh_ = (float(v) for v in (model.get("free") or model["plate"])[:2])
+    if probes > 0 and fw > 0 and fh_ > 0:
+        capacity = fw * fh_ * 2.0 / 0.6 * 0.25
+        per_site = probes * (fh_ / 2.0)
+        by["routing"] = max(1, int(capacity // max(1.0, per_site)))
     caps = spec.get("batch_caps") or {}
     cap = caps.get(prof.get("name")) or caps.get(prof.get("folder"))
     if cap:
@@ -517,6 +526,9 @@ def blocker_text(prof: Dict[str, Any], model: Dict[str, Any], by: Dict[str, int]
         bits.append("one board with its nest, clamp and divider block takes %.0f x %.0f mm; %s leaves %.0f x %.0f mm "
                     "of its %.0f x %.0f mm plate" % (small[0], small[1], model["name"], model["free"][0], model["free"][1],
                                                     model["plate"][0], model["plate"][1]))
+    if by.get("routing") == 0:
+        bits.append("its %d probes leave no room to route the fixture on %s" % (int(prof.get("probes") or 0),
+                                                                             model["name"]))
     return "; ".join(bits) or "does not fit %s" % model["name"]
 
 

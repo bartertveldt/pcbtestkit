@@ -1362,5 +1362,217 @@ class TestDowngrades(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
 
+class TestDropInPlacer(Sample):
+    """E10: the drop-in placer on the sample board (SMD top side and the hand pass), single and in a batch."""
+
+    def plan(self, kind="smd", batch=1, **slide):
+        from pcbtestkit import slides as SL
+        from pcbtestkit.assembly import phase_plan
+        from pcbtestkit.jig import build_jigs
+        from pcbtestkit.sides import view
+        d = self.design(batch={"count": batch})
+        grids = {}
+        build_jigs(d, grids=grids, check=False)
+        ph = [p for p in phase_plan(d)["phases"] if p["side"] == "top" and
+              p["kind"] == ("smd" if kind == "smd" else "hand")][0]
+        base = grids["nest_top"] if kind == "smd" else grids["top"]["placement"]
+        st = SL.settings({"slide": dict({"enabled": True}, **slide)})
+        return SL.plan_pass(view(d, "top"), "top", kind, ph["parts"], base, st, mounted=set(), paste_mm=0.15), ph
+
+    def test_data_validates(self):
+        from pcbtestkit import slides as SL
+        r = SL.validate()
+        self.assertTrue(r["ok"], r["errors"])
+        self.assertEqual(r["tests"]["run"], r["tests"]["passed"])
+
+    def test_every_part_slides_or_has_a_reason(self):
+        for kind in ("smd", "tht"):
+            pl, ph = self.plan(kind)
+            slid = {p.ref for p in pl["parts"]}
+            left = {x["ref"]: x["why"] for x in pl["left"]}
+            self.assertEqual(slid | set(left), set(ph["parts"]), kind)
+            self.assertTrue(all(left.values()), left)
+            self.assertTrue(pl["checks"]["ok"], pl["checks"])
+            self.assertEqual(pl["gate"]["steps"], 1)                     # one pull releases everything
+        pl, _ph = self.plan("smd")
+        self.assertIn("U3", {x["ref"] for x in pl["left"]})            # the QFN is placed by hand
+        self.assertIn("leadless", [x["why"] for x in pl["left"] if x["ref"] == "U3"][0])
+
+    def test_slots_reject_bigger_parts_and_keyed_parts_turned_round(self):
+        from pcbtestkit import slides as SL
+        pl, _ph = self.plan("smd")
+        ps = pl["parts"]
+        for a in ps:
+            for b in ps:
+                if a is b:
+                    continue
+                bw = max(i for i, _j in b.exit) - min(i for i, _j in b.exit)
+                bh = max(j for _i, j in b.exit) - min(j for _i, j in b.exit)
+                aw = max(i for i, _j in a.load) - min(i for i, _j in a.load)
+                ah = max(j for _i, j in a.load) - min(j for _i, j in a.load)
+                if min(bw, bh) > min(aw, ah) or max(bw, bh) > max(aw, ah):     # b is bigger than a's slot
+                    for deg in (0, 90, 180, 270):
+                        self.assertFalse(SL.fits_in(b.exit, a.load, b.ci, b.cj, deg, int(round(a.ci - b.ci)),
+                                                    int(round(a.cj - b.cj))), (b.ref, a.ref, deg))
+        keyed = [p for p in ps if p.keyed]
+        u2 = next((p for p in ps if p.ref == "U2"), None)
+        if u2 is not None and u2.exact:                                 # with KiCad's real 3D shape of the SOT-223
+            self.assertTrue(u2.keyed)                                   # it only goes in one way
+        for p in keyed:
+            self.assertTrue(SL.fits_in(p.exit, p.load, p.ci, p.cj, 0))
+            self.assertFalse(SL.fits_in(p.exit, p.load, p.ci, p.cj, 180))
+
+    @slow
+    def test_batch_sequential_and_per_board(self):
+        pl, _ph = self.plan("smd", batch=4, gate="sequential")
+        self.assertTrue(pl["checks"]["gate"]["ok"], pl["checks"])
+        n = len(pl["parts"])
+        self.assertEqual(pl["gate"]["steps"], n)
+        for st in pl["gate"]["release"]:                                # one part, on every board, per step
+            refs = {x.split("/")[0] for x in st["opens"]}
+            boards = {x.split("/")[1] for x in st["opens"]}
+            self.assertEqual(len(refs), 1, st)
+            self.assertEqual(len(boards), 4, st)
+        pb, _ph = self.plan("smd", batch=4, tray="per_board")
+        self.assertTrue(pb["checks"]["gate"]["ok"])
+        for st in pb["gate"]["release"]:                                # one board per step
+            self.assertEqual(len({x.split("/")[1] for x in st["opens"]}), 1, st)
+
+    def test_written_parts_are_watertight_and_off_by_default(self):
+        from pcbtestkit import slides as SL
+        pl, _ph = self.plan("smd")
+        tmp = tempfile.mkdtemp()
+        try:
+            w = SL.write(pl, os.path.join(tmp, "p"), "test")
+            self.assertEqual(set(w["files"]), {"slides", "tray", "gate"})
+            self.assertTrue(all(m["watertight"] for m in w["mesh"].values()), w["mesh"])
+            self.assertIn("<svg", SL.loading_map_svg(pl, lambda x: x))
+            self.assertEqual(SL.build_placers(self.design(), {"phases": []}, {}, lambda t, e: os.path.join(tmp, t)), [])
+            c = SL.slide_coupon(os.path.join(tmp, "coupon.stl"))
+            self.assertTrue(c["mesh"]["watertight"])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+class TestBedPacking(unittest.TestCase):
+    """A2: every printed part on as few beds as possible, per material, one 3MF per bed."""
+
+    def test_pack_and_write(self):
+        from pcbtestkit.beds import pack, write_bed_3mf
+        from pcbtestkit.jig import heightmap_mesh, mesh_check, write_stl
+        from pcbtestkit.multimat import read_3mf
+        tmp = tempfile.mkdtemp()
+        try:
+            def part(name, w, h, mat="pla", qty=1):
+                nx, ny = int(w / 0.5), int(h / 0.5)
+                H = [[300] * nx for _ in range(ny)]
+                f = os.path.join(tmp, name + ".stl")
+                write_stl(f, heightmap_mesh(H, nx, ny, 0.5))
+                return {"label": name, "bodies": [(f, mat)], "qty": qty, "w": w, "h": h}
+            its = [part("big", 200, 150), part("mid", 90, 60, qty=2), part("small", 40, 30, qty=3),
+                   part("soft", 20, 20, "tpu-95a"), part("long", 300, 20)]
+            beds = pack(its, [220, 220])
+            self.assertTrue(any(b["too_big"] and b["parts"][0]["item"]["label"] == "long" for b in beds))
+            self.assertEqual({tuple(b["materials"]) for b in beds}, {("pla",), ("tpu-95a",)})
+            n = sum(len(b["parts"]) for b in beds)
+            self.assertEqual(n, 1 + 2 + 3 + 1 + 1)
+            for b in beds:
+                if b["too_big"]:
+                    continue
+                boxes = []
+                for p in b["parts"]:
+                    w, h = p["item"]["w"], p["item"]["h"]
+                    if p["turned"]:
+                        w, h = h, w
+                    self.assertLessEqual(p["x"] + w, 220 + 1e-6)
+                    self.assertLessEqual(p["y"] + h, 220 + 1e-6)
+                    for (x, y, a, c) in boxes:                               # no two parts overlap
+                        self.assertTrue(p["x"] >= x + a or x >= p["x"] + w or p["y"] >= y + c or y >= p["y"] + h)
+                    boxes.append((p["x"], p["y"], w, h))
+            b = next(x for x in beds if x["materials"] == ["pla"] and not x["too_big"])
+            from pcbtestkit.visuals import read_stl
+            for p in b["parts"]:
+                it = p["item"]
+                tr = read_stl(it["bodies"][0][0])
+                it["_tris"] = {it["bodies"][0][0]: tr}
+                xs = [v[0] for t in tr for v in t]
+                ys = [v[1] for t in tr for v in t]
+                zs = [v[2] for t in tr for v in t]
+                it["_bbox"] = (min(xs), min(ys), min(zs), max(xs), max(ys), max(zs))
+            f = os.path.join(tmp, "bed.3mf")
+            write_bed_3mf(f, b, {}, "test bed")
+            objs = read_3mf(f)
+            self.assertTrue(objs and all(mesh_check(t)["watertight"] for t in objs.values()))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+class TestMultiplexers(Sample):
+    """A4: analog multiplexers scan many nets per ADC input; plan, runner, timing and cost include them."""
+
+    def plan(self, **tp):
+        from pcbtestkit.pipeline import analyze
+        d = self.design(testplan=tp)
+        _f, p = analyze(d)
+        return d, p
+
+    def test_more_nets_through_fewer_inputs(self):
+        from pcbtestkit.runner.hw import Hardware
+        from pcbtestkit.timing import settings, test_times
+        d0, p0 = self.plan(max_channels=4)
+        d1, p1 = self.plan(max_channels=4, mux={"enabled": True, "ratio": 8})
+        self.assertIsNone(p0.get("mux"))
+        mx = p1["mux"]
+        self.assertGreater(len(mx["map"]), 4)                           # more channels than ADC inputs
+        self.assertGreater(p1["coverage"]["percent"], p0["coverage"]["percent"])
+        self.assertEqual(mx["boards"], -(-len(mx["map"]) // 8))
+        for ch, e in mx["map"].items():
+            self.assertTrue(0 <= e["address"] < 8 and 1 <= e["mux"] <= mx["boards"], (ch, e))
+        hw = Hardware({"adc": {"type": "simulated"}}, p1, simulate=True)
+        self.assertTrue(all(hw.read_v(ch) >= 0 for ch in mx["map"]))
+        self.assertGreater(test_times(p1, 1, settings(d1.cfg))["phases_s"].get("powered", 0) +
+                           test_times(p1, 1, settings(d1.cfg))["one_board_s"], 0)
+        from pcbtestkit import costs as K
+        kit = K.board_kit(d1, p1, None, None)
+        self.assertTrue(any("multiplexer" in i["item"].lower() for i in kit["items"]))
+
+
+class TestWearCounters(Sample):
+    """A5: the runner counts pogo-pin and jig cycles and warns near their rated life, with the price."""
+
+    def test_plan_and_runner(self):
+        from pcbtestkit.jig import build_jigs
+        from pcbtestkit.pipeline import analyze
+        from pcbtestkit.wear import plan_wear
+        d = self.design()
+        _f, plan = analyze(d)
+        w = plan_wear(d, plan, build_jigs(d, check=False))
+        self.assertGreater(w["fixture"]["rated_cycles"], 1000)
+        self.assertIn("pins", w["fixture"]["replace"])
+        self.assertLessEqual(w["jigs"]["rated_cycles"], 8000)
+        sys.path.insert(0, os.path.join(ROOT, "pcbtestkit", "runner"))
+        import importlib
+        R = importlib.import_module("pcbtest_runner")
+        tmp = tempfile.mkdtemp()
+        try:
+            class A:
+                results, simulate = tmp, False
+            plan2 = dict(plan, wear={"warn_at": 0.9, "fixture": {"rated_cycles": 10, "replace": "about EUR 5"},
+                                     "jigs": {"rated_cycles": 20, "why": "PLA", "replace": "about EUR 3"}})
+            msgs = []
+            for _ in range(9):
+                msgs = R.count_wear(A, plan2, 1)
+            self.assertTrue(any("pogo pins" in m and "EUR 5" in m for m in msgs), msgs)
+            self.assertFalse(any("jigs" in m for m in msgs))
+            R.show_wear(A, plan2, "fixture")
+            self.assertEqual(R.load_wear(A)["sites"], {})
+            self.assertEqual(R.load_wear(A)["jig"], 9)
+            class S(A):
+                simulate = True
+            self.assertEqual(R.count_wear(S, plan2, 1), [])                 # simulated runs do not count
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
 if __name__ == "__main__":
     unittest.main()

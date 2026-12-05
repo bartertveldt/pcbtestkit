@@ -554,6 +554,16 @@ def _decisions(ws: Workspace) -> List[Dict[str, Any]]:
                             for r in sug[:20]], "set_jig_needs",
                 {"updates": [{"ref": sug[0]["ref"], "need": sug[0]["need"], "value": N.value_of(sug[0])}],
                  "rationale": sug[0]["reason"]})
+    try:
+        from .slides import suggest as slide_suggest
+        sg = slide_suggest(d, int((d.cfg.get("batch") or {}).get("count") or 1))
+    except Exception:  # noqa: BLE001 - a suggestion never costs the list
+        sg = None
+    if sg:
+        add("drop_in_placer", "low", "A drop-in placer could place %d parts of every board of the batch of %d at once "
+            "(load a printed tray, pull a gate; parts slide onto their pads). Off until you switch it on."
+            % (sg["parts"], sg["boards"]), [sg], "set_slide_options",
+            {"enabled": True, "rationale": "a batch of %d with %d parts that slide" % (sg["boards"], sg["parts"])})
     if not isinstance(d.cfg["jig"].get("parts"), list):
         add("jig_parts", "low", "Parts the solder jig holds for hand soldering (auto = all through-hole parts).",
             [{"ref": f.ref, "value": f.value} for f in sel], "set_jig_options", {"parts": [f.ref for f in sel]})
@@ -1219,6 +1229,44 @@ def t_set_assembly_options(ws: Workspace, smd: Optional[str] = None, placement: 
             w.append("SnBi joints are more brittle: fine for most boards, not for parts that see shock or heat")
         return w
     return ws.apply(mutate, rationale, dry_run, confirm, what="set assembly options")
+
+
+@tool("set_slide_options", "The drop-in placer (E10): enabled, the gate (pull, lever, sequential: one part at a time, "
+      "none), tray (batch or per_board), layout, parts or exclude (refs), order, allow_small and the clearances.",
+      {"properties": dict({"enabled": {"type": "boolean"},
+                           "gate": {"type": "string", "enum": ["pull", "lever", "sequential", "none"]},
+                           "tray": {"type": "string", "enum": ["batch", "per_board"]},
+                           "layout": {"type": "string", "enum": ["auto", "vertical", "radial"]},
+                           "parts": {"type": ["array", "string"], "items": {"type": "string"}},
+                           "exclude": {"type": "array", "items": {"type": "string"}},
+                           "order": {"type": ["array", "string"], "items": {"type": "string"}},
+                           "allow_small": {"type": "boolean"}, "min_angle_deg": {"type": ["number", "string"]},
+                           "load_clearance_mm": {"type": "number"}, "exit_clearance_mm": {"type": ["number", "string"]},
+                           "landing_gap_mm": {"type": "number"}, "max_height_mm": {"type": "number"}}, **WRITE_COMMON)},
+      read_only=False, writes=True)
+def t_set_slide_options(ws: Workspace, rationale: str = "", dry_run: bool = False, confirm: bool = False, **kw):
+    sl: Dict[str, Any] = {}
+    for k, v in kw.items():
+        if v is None:
+            continue
+        if k in ("parts", "order") and isinstance(v, str) and v != "auto":
+            raise ToolError("BAD_VALUE", "%s: 'auto' or a list of references" % k)
+        if k == "min_angle_deg" and v != "auto":
+            v = _num(v, k, 30, 89)
+        elif k == "exit_clearance_mm" and v != "auto":
+            v = _num(v, k, 0.02, 1.0)
+        elif k in ("load_clearance_mm", "landing_gap_mm"):
+            v = _num(v, k, 0.0, 3.0)
+        elif k == "max_height_mm":
+            v = _num(v, k, 20, 300)
+        sl[k] = v
+    if not sl:
+        raise ToolError("NOTHING_TO_DO", "no options given")
+
+    def mutate(cfg):
+        cfg["slide"] = dict(cfg.get("slide") or {}, **sl)
+        return []
+    return ws.apply(mutate, rationale, dry_run, confirm, what="set drop-in placer options")
 
 
 @tool("get_costs", "What this board's kit costs (jigs, fixture, pins, nest, tester) as ranges, and per tested board at a "

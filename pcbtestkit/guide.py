@@ -633,6 +633,65 @@ def materials_section(jig: Dict[str, Any]) -> str:
     return "".join(h)
 
 
+def placer_section(design, kind: str, side: str, n_boards: int, im: Optional[Dict[str, str]] = None) -> str:
+    """E10 F10.6: "Load and drop" for one pass: the loading map, the steps, the parts left to place by hand and why,
+    the lead forming for through-hole parts, the time it saves, the files."""
+    pl = next((x for x in getattr(design, "placers", None) or [] if x.get("kind") == kind and x.get("side") == side),
+              None)
+    if not pl:
+        return ""
+    if not pl.get("slid"):
+        why = pl.get("note") or "no part of this pass can slide"
+        return "<h3>Drop-in placer (%s side)</h3><p class='small'>%s.</p>" % (_e(side), _e(why[:1].upper() + why[1:]))
+    from .slides import timing as ST
+    g = pl.get("gate") or {}
+    n = len(pl["slid"])
+    steps = int(g.get("steps") or 1)
+    h = ["<h3>Load and drop (%s side)</h3>" % _e(side)]
+    h.append("<p>The drop-in placer places <b>%d part%s</b> of every board%s at once: load every slot of the tray, then "
+             "%s. Each part slides down its own chute and lands on its %s.</p>" % (
+                 n, "" if n == 1 else "s", (" (%d boards)" % pl["boards"]) if pl.get("boards", 1) > 1 else "",
+                 "pull the gate" if g.get("kind") in ("pull", "lever") else (
+                     "pull the gate one detent at a time (%d steps: one part of every board per step, in the "
+                     "order of the numbers on the map)" % steps if g.get("kind") == "sequential" else
+                     "drop the parts one by one"), "pads" if kind == "smd" else "holes"))
+    if pl.get("per_board"):
+        h.append("<p class='small'>One board at a time: each detent of the gate releases the parts of one board, so a "
+                 "single board can be loaded and dropped again without touching the others.</p>")
+    if pl.get("map_html"):
+        h.append("<div class='grid2'><div class='svgbox'>%s<div class='cap'>Loading map: the tray seen from above; one "
+                 "colour per value (one reel or bag fills a colour); &#9650; marks a polarised part whose slot does not "
+                 "key it: check its mark.</div></div><div>%s</div></div>" % (
+                     pl["map_html"], _img((im or {}).get("placer_%s_%s" % (kind, side)), "Drop-in placer")))
+    rows = "".join("<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td class='r'>%s</td></tr>" % (
+        _e(x["ref"]), _e(x["value"]), _e(x["package"]), _e(x["layout"]), x["step"]) for x in pl["slid"])
+    h.append("<table class='sortable'><tr><th>Part</th><th>Value</th><th>Package</th><th>Chute</th>"
+             "<th class='r' data-num>Step</th></tr>%s</table>" % rows)
+    prep = [x for x in pl["slid"] if x.get("prep")]
+    if prep:
+        t = float(design.board.thickness)
+        h.append("<p class='small'><b>Before loading:</b> %s.</p>" % _e("; ".join(
+            "%s: %s (leads %.1f mm below the body, the board's %.1f mm plus 1.5 mm)" % (
+                x["ref"], x["prep"], t + 1.5, t) for x in prep)))
+    if pl.get("left"):
+        h.append("<p class='small'><b>Placed by hand</b> (as before): %s.</p>" % _e("; ".join(
+            "%s (%s)" % (x["ref"], x["why"]) for x in pl["left"][:24])))
+    tm = ST(getattr(design, "placers", None) and [pl] or [], max(1, n_boards))
+    ck = pl.get("checks") or {}
+    files = pl.get("files") or {}
+    h.append("<p class='small'>A batch of %d: about %.0f s to load and drop instead of %.0f s placing by hand. Checked: "
+             "chutes apart, every slide at least its minimum angle (flattest %s), every exit on its spot within its "
+             "allowance, %.2f mm above the paste, the gate opens each step's slots only, it fits the printer bed%s. "
+             "Print <code>%s</code>, <code>%s</code>%s in %s (about %d g).</p>" % (
+                 max(1, n_boards), tm["with_placer_s"], tm["by_hand_s"],
+                 ("%s at %.0f&deg;" % (_e(ck["angle"]["flattest"][0]), ck["angle"]["flattest"][1]))
+                 if (ck.get("angle") or {}).get("flattest") else "-", (ck.get("clearance") or {}).get("gap_mm", 0),
+                 "" if ck.get("ok") else " (<b>a check failed: see the jig JSON</b>)", _e(files.get("slides", "")),
+                 _e(files.get("tray", "")), (", <code>%s</code>" % _e(files["gate"])) if files.get("gate") else "",
+                 _e(pl.get("material", "PETG")), int(pl.get("grams") or 0)))
+    return "".join(h)
+
+
 def build_guide(design, spec: Dict[str, Any], plan: Dict[str, Any], fixture: Optional[Dict[str, Any]],
                 jig: Optional[Dict[str, Any]], visuals: Dict[str, Any], paths: Dict[str, str]) -> str:
     b = spec["board"]
@@ -749,6 +808,17 @@ def build_guide(design, spec: Dict[str, Any], plan: Dict[str, Any], fixture: Opt
         h.append("<div class='grid2'><div>%s<div class='cap'>Fixture PCB with pogo pins (render of the generated .kicad_pcb)</div></div>"
                  "<div class='svgbox'>%s%s</div></div>" % (_img(im.get("fixture_iso"), "Fixture"), board_svg(design, [], plan, 700), points_cap))
         nsite = len((fixture or {}).get("sites") or []) or int((plan.get("batch") or {}).get("count") or 1)
+        mx = plan.get("mux")
+        if mx:                                   # A4: the multiplexer boards between the header and the ADC
+            rows = "".join("<tr><td>MUX%d</td><td>%s</td><td>%s</td></tr>" % (
+                w["mux"], _e("%s .. %s (%d)" % (w["channels"][0], w["channels"][-1], len(w["channels"]))),
+                _e(w["output"])) for w in mx["wiring"])
+            h.append("<h3>Multiplexers</h3><p>%d channels go through %d %s board%s per fixture site: each board takes "
+                     "%d header channels on its inputs (in order) and puts the selected one on one ADC input. The "
+                     "runner selects each channel on GPIO %s (bit 0 first) and waits %.0f ms before it reads.</p>"
+                     "<table><tr><th>Board</th><th>Channels on its inputs 0..%d</th><th>Output to</th></tr>%s</table>" % (
+                         len(mx["map"]), mx["boards"], _e(mx["part"]), "" if mx["boards"] == 1 else "s", mx["ratio"],
+                         _e(", ".join(str(g) for g in mx["select_gpio"])), mx["settle_ms"], mx["ratio"] - 1, rows))
         pogo = plan["pogo"]
         holes_g = [] if not fixture else None
         fams = Counter((p.get("pogo") or {}).get("family") or pogo["family"] for p in plan["probes"])
@@ -943,6 +1013,8 @@ def build_guide(design, spec: Dict[str, Any], plan: Dict[str, Any], fixture: Opt
         h.append("<section id='smd'><h2>%d &middot; %s</h2>" % (num, "Solder the SMD parts" if house else "SMD parts"))
         for info in smd_info:
             h.append(smd_html(design, info, _e))
+            if info["by"] == "house":
+                h.append(placer_section(design, "smd", info["side"], nb, im))
             nest = (getattr(design, "nests", None) or {}).get("extra") or (jig or {}).get("extra") or {}
             ej = nest.get("nest_%s" % info["side"])
             if info["by"] == "house" and ej and info["print_with"] == "paste-print nest":
@@ -993,6 +1065,7 @@ def build_guide(design, spec: Dict[str, Any], plan: Dict[str, Any], fixture: Opt
         h.append(heat_cards(jig))
         h.append(needs_table(jig))
         h.append(materials_section(jig))
+        h.append(placer_section(design, "tht", side0, nb, im))
         h.append(_hand_steps(design, jig, side0, paths.get("jig_stl", "jig.stl"), paths.get("jig_place_stl", "jig-placement.stl"), im))
         if not jig.get("placement"):        # single-jig workflow: parts in the pockets, PCB lowered onto them
             h.append("<div class='grid2'><div>%s<div class='cap'>Parts in their pockets, PCB coming down (top side facing the jig)</div></div>"
@@ -1005,6 +1078,7 @@ def build_guide(design, spec: Dict[str, Any], plan: Dict[str, Any], fixture: Opt
             key = p["jig"]
             if key.startswith("hand_"):
                 h.append("<h3>%s-side parts (pass %d)</h3>" % (_e(p["side"].capitalize()), p["pass"]))
+                h.append(placer_section(design, "tht", p["side"], nb, im))
                 h.append("<div class='grid2'><div class='svgbox'>%s<div class='cap'>Holding jig for the %s-side parts (%s x %s x %s mm), "
                          "as it lies on your desk. Small circles: reliefs for the soldered leads of pass %s.</div></div></div>" % (
                              pocket_map_svg(ej), _e(p["side"]), ej["jig_size_mm"][0], ej["jig_size_mm"][1], ej["jig_size_mm"][2],
@@ -1017,6 +1091,9 @@ def build_guide(design, spec: Dict[str, Any], plan: Dict[str, Any], fixture: Opt
         from .costs import card_html
         h.append("<section id='costs'>%s</section>" % card_html(kit, _e).replace("<h3>What it costs</h3>",
                                                                                  "<h2>What it costs</h2>", 1))
+    if getattr(design, "beds", None):
+        from .beds import guide_html
+        h.append(guide_html(design.beds, _e))
     h.append("<section id='files'><h2>Files</h2><ul>%s</ul></section>" % "".join(
         "<li>%s: <code>%s</code></li>" % (_e(k), _e(os.path.basename(v))) for k, v in paths.items()))
     h.append(K.footer(spec["generator"]))

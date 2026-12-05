@@ -364,6 +364,62 @@ def model_dirs(version: str = "10.0") -> Dict[str, str]:
     return out
 
 
+RENDER_REV = 1          # A8: bumped when a picture of the same scene should look different (the cache is then stale)
+HASHES = ".render-hashes.json"
+
+
+def render_hashes(folder: str) -> Dict[str, str]:
+    try:
+        with open(os.path.join(folder, HASHES), encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {}
+
+
+def remember_render(folder: str, name: str, key: str) -> None:
+    d = render_hashes(folder)
+    d[name] = key
+    tmp = os.path.join(folder, HASHES + ".tmp")
+    try:
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(d, fh, indent=0, sort_keys=True)
+        os.replace(tmp, os.path.join(folder, HASHES))
+    except OSError:
+        pass
+
+
+def strip_png_times(path: str) -> bool:
+    """A8: drop the time and text chunks a PNG writer adds (tIME, tEXt, zTXt, iTXt), so the same picture is the
+    same bytes on every run. Returns whether the file changed."""
+    try:
+        with open(path, "rb") as fh:
+            data = fh.read()
+    except OSError:
+        return False
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        return False
+    out = [data[:8]]
+    i, changed = 8, False
+    while i + 8 <= len(data):
+        n = struct.unpack(">I", data[i:i + 4])[0]
+        typ = data[i + 4:i + 8]
+        chunk = data[i:i + 12 + n]
+        if typ in (b"tIME", b"tEXt", b"zTXt", b"iTXt"):
+            changed = True
+        else:
+            out.append(chunk)
+        i += 12 + n
+        if typ == b"IEND":
+            break
+    if changed:
+        try:
+            with open(path, "wb") as fh:
+                fh.write(b"".join(out))
+        except OSError:
+            return False
+    return changed
+
+
 class Renderer:
     def __init__(self, out_dir: str, width: int = 1600, height: int = 1000, quality: str = "high"):
         self.cli = find_kicad_cli()
@@ -430,6 +486,53 @@ class Renderer:
         if not self.cli:
             return False
         q = quality or self.quality
+        key = self.scene_key(board, [side, rotate, zoom, w or self.w, h or self.h, floor, q, perspective, pan,
+                                     stackup_colors, RAYTRACE_PRESETS.get(q)])
+        if key and not getattr(self, "no_reuse", False) and os.path.exists(png) and \
+                render_hashes(os.path.dirname(png)).get(os.path.basename(png)) == key:
+            self.log.append("reused %s (its scene did not change)" % os.path.basename(png))      # A8
+            return True
+        ok = self._render(board, png, side, rotate, zoom, w, h, floor, q, perspective, pan, stackup_colors)
+        if ok:
+            strip_png_times(png)
+            if key:
+                remember_render(os.path.dirname(png), os.path.basename(png), key)
+        return ok
+
+    def scene_key(self, board: str, args: Sequence[Any]) -> str:
+        """A8: what a picture depends on: the board file, every 3D model it names (scene meshes by content, library
+        models by path, size and time), the render arguments, the preset and kicad-cli's version. "" when it cannot
+        be worked out (then the picture is always rendered)."""
+        import hashlib
+        try:
+            from .kicad_cli import kicad_version
+            if not hasattr(self, "_ver"):
+                self._ver = kicad_version(self.cli) or ""
+            hsh = hashlib.sha256()
+            hsh.update(json.dumps([RENDER_REV, self._ver, list(args)], default=str).encode())
+            with open(board, "rb") as fh:
+                text = fh.read()
+            hsh.update(text)
+            for m in sorted(set(re.findall(rb'\(model\s+"([^"]+)"', text))):
+                path = os.path.expandvars(m.decode("utf-8", "replace"))
+                for k, v in self.env.items():
+                    path = path.replace("${%s}" % k, v)
+                if not os.path.isabs(path):
+                    path = os.path.join(os.path.dirname(board), path)
+                if os.path.exists(path):
+                    if path.startswith(self.scene_dir) or os.path.getsize(path) < 200000:
+                        with open(path, "rb") as fh:
+                            hsh.update(hashlib.sha256(fh.read()).digest())
+                    else:
+                        st = os.stat(path)
+                        hsh.update(("%s|%d|%d" % (path, st.st_size, int(st.st_mtime))).encode())
+                else:
+                    hsh.update(b"missing:" + m)
+            return hsh.hexdigest()
+        except (OSError, ValueError):
+            return ""
+
+    def _render(self, board, png, side, rotate, zoom, w, h, floor, q, perspective, pan, stackup_colors) -> bool:
         args = [self.cli, "pcb", "render", "-o", png, "-w", str(w or self.w), "-h", str(h or self.h), "--side", side,
                 "--quality", "user" if q in RAYTRACE_PRESETS else q, "--background", "opaque", "--zoom", "%g" % zoom]
         if rotate:
@@ -458,6 +561,7 @@ class Renderer:
     def fresh_cache(self) -> None:
         """Forget every cached 3D model (a picture missing its jig is rendered again from scratch)."""
         shutil.rmtree(self.env["KICAD_CACHE_HOME"], ignore_errors=True)
+        self.no_reuse = True                     # and no picture is taken from the render cache either (A8)
 
     def write_log(self, path: str, missing: Sequence[str] = ()) -> None:
         """visuals/render.log: every renderer message, always written (B7)."""
@@ -572,6 +676,34 @@ def build_visuals(design, plan: Dict[str, Any], fixture: Optional[Dict[str, Any]
         with open(plate_path, "w", encoding="utf-8") as fh:
             fh.write(W.board([], plate, thickness=0.2))
         later("jig_iso", plate_path, P("jig_iso"), rotate=ISO_TOP, zoom=0.85)
+    # ---- drop-in placers (E10): each slide block alone on a plate, in the board's own frame ----------------------
+    for pl_ in getattr(design, "placers", None) or []:
+        stl_ = paths.get("placer_%s_%s_slides" % (pl_.get("kind"), pl_.get("side")))
+        gr_ = pl_.get("grid") or {}
+        if not stl_ or not os.path.exists(stl_) or not gr_:
+            continue
+        idx_: Dict[Tuple[float, float, float], int] = {}
+        vs_: List[Tuple[float, float, float]] = []
+        fs_: List[Tuple[int, ...]] = []
+        for tri in read_stl(stl_):
+            f_ = []
+            for (x_, y_, z_) in tri:
+                q_ = (round(x_, 4), round(y_, 4), round(z_, 4))
+                if q_ not in idx_:
+                    idx_[q_] = len(vs_)
+                    vs_.append(q_)
+                f_.append(idx_[q_])
+            fs_.append(tuple(f_))
+        wrl_ = scene_model(sd, "placer_%s_%s" % (pl_["kind"], pl_["side"]), [(vs_, fs_, (0.95, 0.55, 0.12))])
+        ax0_, ay1_ = float(gr_["ax0"]), float(gr_["ay1"])
+        w_, h_ = gr_["nx"] * gr_["res"], gr_["ny"] * gr_["res"]
+        plate_ = [W.gr_rect(ax0_ - 2, ay1_ - h_ - 2, ax0_ + w_ + 2, ay1_ + 2),
+                  model_footprint("PLACER", ax0_, ay1_, wrl_, offset=(0.0, 0.0, 0.0), rotate=(0.0, 0.0, 0.0))]
+        pp_ = os.path.join(sd, "placer_%s_%s.kicad_pcb" % (pl_["kind"], pl_["side"]))
+        with open(pp_, "w", encoding="utf-8") as fh:
+            fh.write(W.board([], plate_, thickness=0.2))
+        nm_ = "placer_%s_%s" % (pl_["kind"], pl_["side"])
+        later(nm_, pp_, P(nm_), rotate=ISO_TOP, zoom=0.85)
         with open(b.path, "r", encoding="utf-8") as fh:
             dut_text = fh.read()
         parts = jig.get("parts_to_place", [])

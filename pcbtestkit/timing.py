@@ -40,7 +40,8 @@ def _step_s(st: Dict[str, Any], t: Dict[str, float]) -> float:
     if typ == "power":
         return 0.3 + float(st.get("settle_ms", 500)) / 1000.0 if st.get("action") != "off" else 0.2
     if typ == "voltage":
-        return t["read_s"] * len(st.get("checks") or []) + float(st.get("settle_ms", 0) or 0) / 1000.0
+        return (t["read_s"] + t.get("_mux_s", 0.0)) * len(st.get("checks") or []) + \
+            float(st.get("settle_ms", 0) or 0) / 1000.0
     if typ == "bus":
         return t["bus_s"]
     if typ == "wait":
@@ -54,6 +55,8 @@ def test_times(plan: Dict[str, Any], n: int, t: Dict[str, float]) -> Dict[str, A
     """Seconds to test a batch of ``n`` boards: one after the other (each programmed in turn) and with the runner's
     batch flow (all programmed at once, checks meanwhile). With a timeline per board for the batch flow."""
     seq = plan.get("sequence") or []
+    if plan.get("mux"):                          # A4: every read through a multiplexer waits for it to settle
+        t = dict(t, _mux_s=float(plan["mux"].get("settle_ms", 2.0)) / 1000.0 + 0.002)
     by = {}
     for st in seq:
         by.setdefault(st.get("phase", "powered"), []).append(st)
@@ -131,11 +134,19 @@ def production_timing(design: Any, plan: Dict[str, Any], jig: Optional[Dict[str,
                    hand_per_board_s=asm["per_board_s"], hand_batch_s=asm["batch_s"],
                    per_board_s=round(asm["per_board_s"] + sm["per_board_s"], 1),
                    batch_s=round(asm["batch_s"] + sm["batch_s"], 1))
+    placers = [p for p in getattr(design, "placers", None) or [] if p.get("slid")]
+    if placers:                                 # E10: the slid parts are loaded and dropped, not placed one by one
+        from .slides import timing as slide_timing
+        st_ = slide_timing(placers, n, t["place_part_s"])
+        asm = dict(asm, placer=st_, per_board_s=round(max(0.0, asm["per_board_s"] - st_["saved_s"] / max(1, n)), 1),
+                   batch_s=round(max(0.0, asm["batch_s"] - st_["saved_s"]), 1))
     sizes = []
     for k in range(1, max(n, max_batch) + 1):
         tt = test_times(plan, k, t)
         aa = assembly_times(design, jig, k, t) if jig else {"per_board_s": 0.0}
         ap = aa["per_board_s"] + (smd_times(smd, k)["per_board_s"] if smd else 0.0)
+        if placers:
+            ap = max(0.0, ap - slide_timing(placers, k, t["place_part_s"])["saved_s"] / k)
         sizes.append({"boards": k, "test_per_board_s": tt["per_board_s"], "assembly_per_board_s": round(ap, 1),
                       "per_board_s": round(tt["per_board_s"] + ap, 1)})
     best = min(sizes, key=lambda r: (r["per_board_s"], r["boards"]))

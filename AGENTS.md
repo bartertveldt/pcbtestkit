@@ -52,6 +52,11 @@ Never read generated files whole (`*-spec.json`, `*.html`, `*.kicad_pcb`, `*.stl
 | `pcbtestkit/parts3d.py`, `jigfit.py`, `heat.py` | Every part's real 3D shape (KiCad's own 3D export, cached; VRML; a box) and exact envelopes the jigs are cut to; the independent fit check of every jig against those shapes; parts that get hot while soldered (room for an insert). |
 | `pcbtestkit/facility.py`, `facilities/` | Test facilities (the tester a fixture plugs into: connector, plate, buses, runner driver). Data, not code; see `docs/FACILITIES.md`. Also stations (a shared connector) and `facility_from_pcb`. |
 | `pcbtestkit/station.py`, `station_video.py` | Several board types on one station: batch per board type (`station plan/run`), `station.html`, the station video. |
+| `pcbtestkit/layered.py`, `interlock.py`, `multimat.py` | Multi-material jigs (E5): the layered heightmap and its mesher, woodpile interlocks with their checks, the part needs as geometry and materials, strategies, 3MF. |
+| `pcbtestkit/needs/`, `materials/`, `printers/`, `pricing/`, `interfaces/` | Data with validators and test vectors: part-need rules and tolerances, materials, printer profiles, price tables, interface checks (`pcbtestkit data validate`). |
+| `pcbtestkit/slides/` | The drop-in placer (E10): which packages slide (data), chutes, tray, gate, checks, the loading map. |
+| `pcbtestkit/downgrade.py`, `costs.py`, `registry.py` | Downgrading an environment to a budget (E6), what everything costs, the registry of test environments (E1). |
+| `pcbtestkit/beds.py`, `wear.py` | Every printed part packed on printer beds, a 3MF each (A2); rated lives of the pogo pins and jigs the runner counts against (A5). |
 | `pcbtestkit/nest.py` | Every board's nest (rails, sprung standoffs) and toggle clamp: geometry, printable heightmaps, 3D models. |
 | `pcbtestkit/environment.py`, `station_board.py`, `environment_job.py` | Test environments for 100+ boards: profiling, layouts by worth and cost, the station designer, station KiCad boards (pin-stable upgrades), add / upgrade, the background job. See `docs/ENVIRONMENTS.md`. |
 | `pcbtestkit/upgrades.py` | What limits every board on its environment, upgrade options and paths, goals at the lowest cost, the cost model. |
@@ -110,6 +115,6 @@ Never read generated files whole (`*-spec.json`, `*.html`, `*.kicad_pcb`, `*.stl
 
 - `python3 -m pcbtestkit tools --brief` (one line per tool) and `tools --name X` (one schema) instead of
   `docs/reference/tools.md` (18 KB) unless you need everything.
-- MCP: `--profile core` exposes 16 tools (about 3k tokens of tool definitions) instead of 40 (about 9k).
+- MCP: `--profile core` exposes 16 tools (about 3k tokens of tool definitions) instead of 49 (about 11k).
 - Large files to avoid reading whole: `pcbtestkit/agent.py`, `pcbtestkit/analysis.py`, `pcbtestkit/pcb.py`,
   everything under `docs/examples/`, any `.kicad_pcb`, `.stl`, `.mp4`, `.html`.

@@ -266,6 +266,79 @@ It includes the 1.2.1 fixes below (1.2.1 was never released on its own).
   report. `pcbtestkit costs BOARD|ENVIRONMENT [--volume N]` and the MCP tool `get_costs` work out a board's kit
   without writing anything, or a whole test environment (stations, programmers, fixtures and every board's jigs).
 
+### Drop-in placer: load a whole batch, release every part at once (E10)
+- `slide.enabled` (or `run --slide`, the KiCad dialog's "Drop-in placer" box, MCP `set_slide_options`) makes a
+  printed placer for every pass with parts that can slide: a **slide block** that sits on the paste-print nest (or
+  a base adapter made for the first SMD side) or on the placement jig, with a chute per part that ends in a
+  settling funnel just above the paste; a **tray** with a slot per part per board (the part's outline plus 0.6 mm,
+  its reference engraved beside it); and a **gate** in rails between them. Chutes drop straight down where the slot
+  fits above its part, else along a ray from a scaled-up tray (`slide.layout`).
+- **Gates:** `pull` (one pull releases every part of every board), `lever`, `sequential` (each detent releases the
+  next part of every board, low and small parts first, close neighbours apart; the loading map numbers every slot)
+  and `none`; `slide.tray: per_board` releases one board at a time. Detent positions are searched so that at every
+  step exactly that step's slots open and no hole ever opens another slot.
+- **Which parts slide is data** (`pcbtestkit/slides/packages.json`, with test vectors; `pcbtestkit data validate`):
+  chips 0805 and up (0603 with `slide.allow_small`), SOD/SOT/DPAK, SOIC and SSOP at 0.65 mm pitch or more, SMD cans,
+  radial, axial and DIP/header/TO-220 through-hole parts; QFN/DFN/BGA, 0402 and smaller, heavy or tall parts are
+  placed by hand, each with its reason.
+- **Checks** before anything is written: chutes keep a wall to each other, every slide at least its minimum angle,
+  every exit centred on its spot with the predicted offset within the part's allowance (a quarter of the pad, the
+  pitch or the hole), the underside 0.3 mm above the paste and clear of every other part, the gate's steps, and the
+  bed. A slot never takes a part bigger than its own, and a part whose outline is not symmetric (a SOT-223) does
+  not go in turned round; a smaller part does go into a bigger slot, so the loading map colours every value.
+  Chutes that would meet are not stacked on a second deck yet: those parts are placed by hand, with the reason.
+- **Guide:** "Load and drop" per pass, with the loading map (an SVG top view), the steps, the lead forming for
+  through-hole parts, the parts left for the hand and the time a batch saves. A render of the slide block, a "drop"
+  shot in the video (the loaded tray, then every part falling onto its pads, step by step for a sequential gate),
+  the placer's prints in the costs and its time in the production timing. Outputs:
+  `<board>-placer-<smd|tht>-<side>-slides.stl`, `-tray.stl`, `-gate.stl`, `-map.svg` (and `-base.stl` where one is
+  made). `pcbtestkit jig coupons` gains a slide-and-funnel coupon (45 to 65 degrees). Off by default: nothing
+  changes until you switch it on; the open decisions suggest it for a batch of 4 or more with 10 or more parts that
+  slide.
+
+### Every printed part on as few beds as possible (A2)
+- Every run packs every printed part (the jigs of every pass with multi-material bodies kept together, paste-print
+  nests, the fixture's nests, press plates and clamp adapters one per site, liners printed apart, casting cores, the
+  hinge's lever and pin, the drop-in placers) on the printer's bed, grouped by material, largest first and turned a
+  quarter where that fits better. Each bed is a 3MF (`<board>-bed-<n>.3mf`, the parts placed by transforms, their
+  materials named) with its grams and print time; `<board>-beds.json` lists them and the guide gets a **Printing**
+  section. A part bigger than the bed gets a bed of its own and says so. `outputs.beds`, `outputs.bed_3mf`.
+
+### Renders reused when nothing changed (A8)
+- A picture is rendered again only when its scene changed: every render is keyed by the board file, every 3D model
+  it names (scene meshes by content, library models by path, size and date), its arguments, the preset and
+  kicad-cli's version (`visuals/.render-hashes.json`). PNG time and text chunks are stripped, so a picture of the
+  same scene is the same bytes. Regenerating the examples rewrites only what really changed. A picture that missed
+  its jig (B8) is always rendered again.
+
+### Multiplexers for big boards (A4)
+- `testplan.mux` (`{"enabled": true, "ratio": 16}` or 8): analog multiplexer boards (CD74HC4067 16:1, CD4051 8:1)
+  between the fixture's header and the ADC scan many nets per input, one after another, so a big board on a tester
+  with few inputs gets far more coverage. The test plan maps every channel to its board, address and ADC input
+  (`plan["mux"]`), the runner sets the address on its select GPIOs (20, 21, 26, 27 by default: clear of the batch
+  power switches) and waits `settle_ms` before it reads, the timing adds the scan time, the costs the boards, and
+  the guide has the wiring table. Off by default; with a station connector (which carries only its own inputs) it
+  says so instead.
+
+### Wear counters (A5)
+- The test plan carries the rated life of the fixture's pogo pins (by family; `testplan.pogo_life_cycles`) and of the
+  jigs (by material, lower next to a hot part; `jig.life_cycles`) with what replacing them costs. The runner counts
+  every tested board per fixture site and for the jigs (`results/.wear.json`, simulated runs do not count), warns at
+  90 % with the price, and `pcbtest_runner.py wear [--reset fixture|jig|all]` shows and resets the counters.
+
+### Routability in the environment designer (F7.6)
+- A station's batch for a board is also bounded by the room to route its fixture: every probe's track runs to the
+  socket band, and two layers at a quarter utilisation take only so many. It binds for boards with many probes,
+  shows as "room to route the fixture's tracks" in the constraints, and keeps the designer from promising batches
+  whose fixtures cannot be routed. (Every unrouted connection already names what blocks it and the cheapest fix.)
+
+### Maintenance (B3, B5, B6)
+- **Branches (B3):** `docs/PUBLISHING.md` says how a release reaches `main`: merged first, tagged there.
+- **Example size and time (B5, B6):** `tools/regen_examples.py` keeps a board whose files and the toolkit did not
+  change (`.regen-stamp`), makes the others two at a time (`--jobs`, `--force`), keeps every picture whose scene did
+  not change (A8) and writes the examples without the bed 3MFs (`run --no-bed-files`). CONTRIBUTING.md has the
+  numbers and what to do if the examples grow anyway.
+
 ### Downgrading to a budget (E6 F6.3)
 - `pcbtestkit environment downgrade DIR` lists every change that saves money (fewer analog inputs, supplies or bus
   instances, a smaller plate, a station removed with its boards moved where they fit, a lower `max_batch`, a capped

@@ -344,6 +344,14 @@ def storyboard(design, spec, plan, fixture, jig, visuals, out_dir, work,
         scenes.append(_anim(shots["paste"], step=1, title="Print the paste",
                             caption="A %.2f mm stencil, %s" % (top_smd["stencil"]["thickness_mm"], top_smd["paste"]),
                             sub="One stroke of the squeegee: a deposit on every SMD pad."))
+    if shots.get("drop") and (shots["drop"].get("meta") or {}).get("parts"):
+        meta = shots["drop"].get("meta") or {}
+        k = int(meta.get("steps") or 1)
+        scenes.append(_anim(shots["drop"], step=1, title="Load and drop",
+                            caption="%d parts slide onto their pads%s" % (
+                                len(meta.get("parts") or []), (" in %d steps" % k) if meta.get("gate") == "sequential"
+                                else " at once"),
+                            sub="The drop-in placer: load every slot of the tray, then pull the gate."))
     if shots.get("place"):
         meta = shots["place"].get("meta") or {}
         refs = meta.get("parts", [])

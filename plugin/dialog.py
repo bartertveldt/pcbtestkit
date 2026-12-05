@@ -485,6 +485,7 @@ class MainDialog(wx.Dialog):
         row.Add(b8, 0)
         s.Add(row, 0, wx.ALL, 8)
         s.Add(self._materials_box(p, cfg), 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+        s.Add(self._placer_box(p, cfg), 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         mrow = wx.BoxSizer(wx.HORIZONTAL)
         mrow.Add(wx.StaticText(p, label="3D model files to leave out (e.g. *enclosure*, case.step):"), 0,
                  wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
@@ -640,6 +641,47 @@ class MainDialog(wx.Dialog):
                 box.Add(wx.StaticText(sb, label=lab), 0, wx.ALIGN_CENTER_VERTICAL | wx.LEFT | wx.RIGHT, 4)
             box.Add(ctl, 0, wx.ALL, 4)
         return box
+
+    def _placer_box(self, p, cfg):
+        """E10 F10.7: the drop-in placer: on or off, the gate, a tray for the batch or per board, the layout, and
+        which parts slide (with the reason for the others)."""
+        box = wx.StaticBoxSizer(wx.HORIZONTAL, p, "Drop-in placer")
+        sb = box.GetStaticBox()
+        sl = dict(cfg.get("slide") or {})
+        self.slide_on = wx.CheckBox(sb, label="Make one (load a tray, pull a gate, parts slide onto the board)")
+        self.slide_on.SetValue(bool(sl.get("enabled")))
+        self.slide_opts = {"gate": ["pull", "lever", "sequential", "none"], "tray": ["batch", "per_board"],
+                           "layout": ["auto", "vertical", "radial"]}
+        self.slide_ctl = {}
+        box.Add(self.slide_on, 0, wx.ALL | wx.ALIGN_CENTER_VERTICAL, 4)
+        for key, opts in self.slide_opts.items():
+            c = wx.Choice(sb, choices=["%s: %s" % (key, o) for o in opts])
+            cur = str(sl.get(key, opts[0]))
+            c.SetSelection(opts.index(cur) if cur in opts else 0)
+            self.slide_ctl[key] = c
+            box.Add(c, 0, wx.ALL, 4)
+        b = wx.Button(sb, label="Which parts slide...")
+        b.Bind(wx.EVT_BUTTON, self.on_slide_parts)
+        box.Add(b, 0, wx.ALL, 4)
+        return box
+
+    def on_slide_parts(self, _evt):
+        from ..pcbtestkit import slides as SL
+        from ..pcbtestkit.jig import view_meshes
+        from ..pcbtestkit.sides import view
+        st = SL.settings(dict(self.design.cfg, slide=dict(self.design.cfg.get("slide") or {}, enabled=True)))
+        lines = []
+        with wx.BusyCursor():
+            for side in ("top", "bottom"):
+                v = view(self.design, side)
+                fps = [fp for fp in v.components() if fp.side == "top"]
+                ms = view_meshes(v, fps)
+                t = float(v.board.thickness)
+                for fp in sorted(fps, key=lambda f: C.natural_key(f.ref)):
+                    ok, why, pkg = SL.eligible(fp, st, ms.get(fp.ref), t)
+                    lines.append("%-6s %-6s %-14s %s" % (fp.ref, side, (pkg or {}).get("id", "-"),
+                                                         "slides" if ok else why))
+        wx.MessageBox("\n".join(lines) or "No parts.", "Drop-in placer: which parts slide", wx.OK)
 
     def _on_printer(self, _evt=None):
         """A printer chosen: its own materials on hand fill the field (edit them after)."""
@@ -1059,6 +1101,8 @@ class MainDialog(wx.Dialog):
             u["printer"]["inventory"] = inv
         jg["multi_material"] = dict(jg.get("multi_material") or {}, allow=self.mm_allow.GetValue(),
                                     strategy=self.mm_strats[max(0, self.mm_strat.GetSelection())])
+        u["slide"] = dict(u.get("slide") or {}, enabled=self.slide_on.GetValue(),
+                          **{k: self.slide_opts[k][max(0, c.GetSelection())] for k, c in self.slide_ctl.items()})
         try:
             jg["heat_insert_mm"] = max(0.0, min(5.0, float(self.jig_heat.GetValue().replace(",", "."))))
         except ValueError:
