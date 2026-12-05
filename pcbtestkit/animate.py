@@ -34,7 +34,7 @@ import os
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
 
 from . import kicad_writer as W
 from .kicad_cli import sexpr_path
@@ -232,7 +232,8 @@ class Template:
 # VRML meshes written per frame
 # --------------------------------------------------------------------------- #
 _S = 1.0 / 2.54             # KiCad reads VRML models in 0.1 inch units
-CLAY_FILM = 0.12            # the thinnest clay drawn (mm): a snug fit's colour shows even where it is squeezed out
+FOIL_T = 0.25               # the pressed fit foil: tinted by the fit, the part still seen through it
+FOIL_CLEAR, FOIL_CLEAR_T = (0.92, 0.94, 0.97), 0.6     # the foil before it is pressed: clear
 
 
 def _shape_wrl(verts, faces_txt: str, col, shininess=0.3) -> str:
@@ -1351,33 +1352,47 @@ class Stage:
         return FM.placement_field(v, g["placement"], meshes, JQ), g["placement"], v
 
     def _clay_wrl(self, prefix: str, cells: List[Tuple[float, float, float, float, int]], bands: Sequence[float]) -> str:
-        """Clay boxes (x, y, z0, z1 in D, band) as one shape per colour band (KiCad's VRML reader keeps materials per
-        shape, not per vertex)."""
+        """The fit foil (x, y, z0, z1 in D, band; band None: still clear, not pressed yet) as one see-through shape
+        per colour (KiCad's VRML reader keeps materials per shape, not per vertex)."""
         from . import fitmap as FM
         cols = [FM._rgb(c) for c in FM.band_colors(bands)] + [FM._rgb(FM.INTERFERENCE)]
         res = self._clay_res
         out = ["#VRML V2.0 utf8\n"]
-        for b in sorted({c[4] for c in cells}):
+        from .layered import _rects
+        for b in sorted({c[4] for c in cells}, key=lambda v: -9 if v is None else v):
             verts: List[Tuple[float, float, float]] = []
             faces: List[Tuple[int, ...]] = []
+            # cells of one colour at one height merged into rectangles: a see-through foil must not show a wall
+            # between every pair of cells
+            groups: Dict[Tuple[float, float], Set[Tuple[int, int]]] = {}
             for x, y, z0, z1, bb in cells:
-                if bb != b:
-                    continue
-                z1 = max(z1, z0 + CLAY_FILM)          # squeezed to nothing: still a film in its colour
-                v, f = _box(x - res / 2, y - res / 2, z0, x + res / 2, y + res / 2, z1)
-                k = len(verts)
-                verts += v
-                faces += [tuple(i + k for i in face) for face in f]
+                if bb == b:
+                    groups.setdefault((round(z0, 1), round(max(z1, z0 + 0.05) - z0, 2)), set()).add(
+                        (int(round(x / res - 0.5)), int(round(y / res - 0.5))))
+            for (z0, th), cs in groups.items():
+                for i0, j0, i1, j1 in _rects(cs):
+                    # a foil: its top and bottom surface only (side walls between neighbours at a slightly other
+                    # height would show as streaks through it)
+                    xa, ya, xb, yb = i0 * res, j0 * res, i1 * res, j1 * res
+                    k = len(verts)
+                    verts += [(xa, ya, z0 + th), (xb, ya, z0 + th), (xb, yb, z0 + th), (xa, yb, z0 + th),
+                              (xa, ya, z0), (xb, ya, z0), (xb, yb, z0), (xa, yb, z0)]
+                    faces += [(k, k + 1, k + 2, k + 3), (k + 7, k + 6, k + 5, k + 4)]
             if faces:
-                c = cols[b if b >= 0 else -1]
-                out.append(_shape_wrl(verts, _faces_txt(faces), (c[0] / 255.0, c[1] / 255.0, c[2] / 255.0), 0.15))
+                if b is None:
+                    rgb, tr = FOIL_CLEAR, FOIL_CLEAR_T
+                else:
+                    c = cols[b if b >= 0 else -1]
+                    rgb, tr = (c[0] / 255.0, c[1] / 255.0, c[2] / 255.0), FOIL_T
+                out.append(_shape_wrl(verts, _faces_txt(faces), rgb, 0.4).replace(
+                    "shininess 0.40 }", "shininess 0.40 transparency %.2f }" % tr))
         path = prefix + "_clay.wrl"
         return path, "".join(out)
 
     def shot_clay_hold(self, seconds: float = 6.0) -> Optional[Shot]:
-        """A blanket of modelling clay settles over the parts in the placement jig, the holding jig comes down and
-        squeezes it, holds, lifts: the imprint stays on the parts, coloured by how snug each sits (E3). The holding
-        jig is see-through, so the clay shows while it is squeezed."""
+        """A thin clear fit foil is laid over the parts in the placement jig, the see-through holding jig comes down
+        and presses it: like a pressure-indicating film the foil takes the colour of each part's fit (dark blue snug,
+        orange to red loose), the jig lifts away and the coloured foil stays on the parts (E3)."""
         if not self.two_ok() or not self.clay_on():
             return None
         from . import fitmap as FM
@@ -1387,8 +1402,7 @@ class Stage:
         fld, g, v = got
         tw = self.two()
         bands = FM.bands(self.design.cfg)
-        t0 = float((self.design.cfg.get("video") or {}).get("clay_mm", 2.0))
-        sq = FM.squeeze(fld, t0)
+        foil = self.foil_mm()
         self._clay_res = g["res"]
         base = self.t + g["support"]
         cx, cy = self.vbb.cx, self.vbb.cy
@@ -1397,21 +1411,17 @@ class Stage:
             j, i = divmod(key, g["nx"])
             x, y = g["ox"] + (i + 0.5) * g["res"], g["oy"] + (j + 0.5) * g["res"]
             hi = base - g["H"][j][i] / 100.0 - gap
-            cells.append((x - cx, -(y - cy), hi - self.t, gap, key))
+            cells.append((x - cx, -(y - cy), hi - self.t, FM.band_of(gap, bands)))
         s = Shot("clay_hold", self.fps, hold=0.6)
-        s.meta = {"cells": len(cells), "excess_mm3": sq["excess_mm3"]}
+        s.meta = {"cells": len(cells), "foil_mm": foil}
         n = self.n(seconds)
         h0 = max(35.0, 0.25 * self.big)
         for i in range(n):
             t = i / float(n - 1)
-            drop = 12.0 * (1.0 - smooth(phase(t, 0.0, 0.2)))                  # the clay settles
-            h = h0 * (1.0 - smooth(phase(t, 0.2, 0.55))) + 4.0 * h0 * smooth(phase(t, 0.72, 0.92))  # up, out of view
-            squeezed = t > 0.55
-            boxes = []
-            for x, y, z, gap, key in cells:
-                th = sq["thick"].get(key, t0) if squeezed else min(t0, max(0.0, gap) + h)
-                b = FM.band_of(gap, bands)
-                boxes.append((x, y, z + drop, z + drop + th, b))
+            drop = 12.0 * (1.0 - smooth(phase(t, 0.0, 0.2)))                  # the foil is laid over the parts
+            h = h0 * (1.0 - smooth(phase(t, 0.2, 0.5))) + 4.0 * h0 * smooth(phase(t, 0.72, 0.92))  # up, out of view
+            pressed = t >= 0.5
+            boxes = [(x, y, z + drop, z + drop + foil, b if pressed else None) for x, y, z, b in cells]
             jig_b = Xf.T(0, 0, h) if t >= 0.2 else None
             s.add(self.png("clay_hold", i), self.cam(32 + 24 * smooth(phase(t, 0.6, 1.0)), zoom=0.8,
                                                      rise=0.3 * min(h, h0) + 6.0),
@@ -1419,9 +1429,16 @@ class Stage:
                                                                          ghost=True))
         return s
 
+    def foil_mm(self) -> float:
+        """The fit foil's thickness (``video.foil_mm``): thin, like a sheet of paper or plastic."""
+        try:
+            return max(0.05, min(1.0, float((self.design.cfg.get("video") or {}).get("foil_mm", 0.3))))
+        except (TypeError, ValueError):
+            return 0.3
+
     def shot_clay_place(self, seconds: float = 5.0) -> Optional[Shot]:
-        """Clay on the placement jig; the PCB with its parts comes down and squeezes it, then lifts to show the
-        imprint under the board (E3)."""
+        """The fit foil on the placement jig; the PCB with its parts comes down and presses it, then lifts: the foil
+        shows where the board rests and how much room is left under it (E3)."""
         if not self.two_ok() or not self.clay_on():
             return None
         from . import fitmap as FM
@@ -1431,8 +1448,7 @@ class Stage:
         fld, g, v = got
         tw = self.two()
         bands = FM.bands(self.design.cfg)
-        t0 = float((self.design.cfg.get("video") or {}).get("clay_mm", 2.0))
-        sq = FM.squeeze(fld, t0)
+        foil = self.foil_mm()
         self._clay_res = g["res"]
         cx, cy = self.vbb.cx, self.vbb.cy
         cells = []
@@ -1442,18 +1458,16 @@ class Stage:
             j, i = divmod(key, g["nx"])
             x, y = g["ax0"] + (i + 0.5) * g["res"], g["ay1"] - (j + 0.5) * g["res"]
             top = g["H"][j][i] / 100.0 - g["rest"]
-            cells.append((x - cx, -(y - cy), top - self.t, gap, key))
+            cells.append((x - cx, -(y - cy), top - self.t, FM.band_of(gap, bands)))
         s = Shot("clay_place", self.fps, hold=0.6)
+        s.meta = {"cells": len(cells), "foil_mm": foil}
         n = self.n(seconds)
         h0 = max(25.0, 0.2 * self.big)
         for i in range(n):
             t = i / float(n - 1)
             h = h0 * (1.0 - smooth(phase(t, 0.1, 0.5))) + 1.6 * h0 * smooth(phase(t, 0.7, 0.95))
-            squeezed = t > 0.5
-            boxes = []
-            for x, y, z, gap, key in cells:
-                th = sq["thick"].get(key, t0) if squeezed else min(t0, max(0.0, gap) + h)
-                boxes.append((x, y, z, z + th, FM.band_of(gap, bands)))
+            pressed = t >= 0.5
+            boxes = [(x, y, z, z + foil, b if pressed else None) for x, y, z, b in cells]
             s.add(self.png("clay_place", i), self.cam(28 + 20 * smooth(phase(t, 0.6, 1.0)), zoom=0.8,
                                                       rise=0.3 * min(h, h0) + 4.0),
                   make=lambda prefix, bx=boxes, h=h: self._clay_scene(prefix, bx, bands, tw["up"], None, hold_jig=False,
@@ -1951,7 +1965,7 @@ class Stage:
         return s
 
 
-ANIM_REV = 8               # bumped when the shots change: frames kept from an older run are rendered again
+ANIM_REV = 9               # bumped when the shots change: frames kept from an older run are rendered again
 SHOTS = ("orbit", "paste", "drop", "place", "reflow", "print", "load", "slide", "lift", "pogo", "press", "test")      # single jig
 SHOTS_TWO_JIG = ("orbit", "paste", "drop", "place", "reflow", "print2", "place2", "cover", "flip", "unload", "solder", "lift2",
                  "pogo", "press", "test")

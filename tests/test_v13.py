@@ -287,8 +287,8 @@ class TestSnugness(Sample):
             self.assertEqual(st.clay_on(), want, clay)     # the sample has no loose part: auto leaves the video as it was
 
     def test_clay_is_seen_through_the_holding_jig(self):
-        """E3: the holding jig is see-through (neutral grey) in the clay shots, and a clay squeezed to nothing is
-        still drawn as a film in its colour (the imprint of a snug part)."""
+        """E3: the holding jig is see-through (neutral grey) in the fit-foil shots, and the foil is a thin,
+        see-through sheet: clear before it is pressed, in the fit's colour after."""
         from pcbtestkit import animate as A
         from pcbtestkit import visuals as V
         tmp = tempfile.mkdtemp()
@@ -304,10 +304,16 @@ class TestSnugness(Sample):
         self.assertIn("diffuseColor 0.860 0.870 0.900", text)
         self.assertEqual(st.ghost(src), g)                                    # written once
         st._clay_res = 0.5
-        _p, wrl = st._clay_wrl(os.path.join(tmp, "f"), [(0.0, 0.0, 1.0, 1.0, 0)], (0.2, 0.5, 1.0))
+        st.design = self.design()
+        foil = st.foil_mm()
+        self.assertAlmostEqual(foil, 0.3)                                       # paper thin
+        _p, wrl = st._clay_wrl(os.path.join(tmp, "f"), [(0.0, 0.0, 1.0, 1.0 + foil, 0)], (0.2, 0.5, 1.0))
         pts = wrl.split("point [")[1].split("]")[0]
         zs = [float(v.split()[2]) * 2.54 for v in pts.split(",")]
-        self.assertAlmostEqual(max(zs) - min(zs), A.CLAY_FILM, places=3)       # squeezed to nothing: a film
+        self.assertAlmostEqual(max(zs) - min(zs), foil, places=3)
+        self.assertIn("transparency %.2f" % A.FOIL_T, wrl)                     # the part shows through it
+        _p, clear = st._clay_wrl(os.path.join(tmp, "g"), [(0.0, 0.0, 1.0, 1.0 + foil, None)], (0.2, 0.5, 1.0))
+        self.assertIn("transparency %.2f" % A.FOIL_CLEAR_T, clear)             # not pressed yet: clear
         for q in ("standard", "best"):                                        # see-through needs refractions
             self.assertTrue(V.RAYTRACE_PRESETS[q].get("raytrace_refractions"))
 

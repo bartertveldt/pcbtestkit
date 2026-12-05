@@ -323,12 +323,15 @@ It includes the 1.2.1 fixes below (1.2.1 was never released on its own).
   The paste layer also goes out as `<board>-paste-<side>.gbr` (KiCad's own, to order a steel stencil, better below
   0.65 mm pitch) and a 1:1 SVG. The board parser now reads the paste margins.
 
-### The clay shots show the clay (E3)
-- The holding jig is **see-through** (a neutral grey, so the clay's colours are not mistaken for the jig's orange)
-  in the `clay_hold` shot: the clay can be watched while it is squeezed. At the end the jig lifts right out of view
-  and the camera stays on the board, so the imprint on the parts is seen in full.
-- Clay squeezed to nothing (a snug part) is still drawn as a thin film in its colour: before, the imprint vanished
-  exactly where a part sits tightest, in both clay shots.
+### The fit is shown by a see-through foil (E3)
+- The clay shots now show a **fit foil** instead of a 2 mm clay blanket: a thin (`video.foil_mm`, 0.3 mm), clear,
+  see-through sheet laid over the parts (and under the board in the placement jig). Like a pressure-indicating film
+  it takes each part's fit colour when the jig presses it (dark blue snug, orange to red loose; colour-blind safe),
+  and stays on the parts after the jig lifts away, the parts still seen through it. `video.clay_mm` is gone.
+- The holding jig is **see-through** (a neutral grey, so the foil's colours are not mistaken for the jig's orange)
+  in the `clay_hold` shot: the foil can be watched while it is pressed. At the end the jig lifts right out of view
+  and the camera stays on the board.
+- The foil is drawn as merged sheets (no wall between every 0.25 mm cell showing through it).
 - Fixed: the `standard` and `best` ray-tracing presets turned refractions off, so KiCad drew every see-through
   material (the press plate under test, the clay shots' jig) solid. Refractions are on (one sample); they cost time
   only where something is see-through.

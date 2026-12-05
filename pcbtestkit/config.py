@@ -304,8 +304,8 @@ DEFAULTS: Dict[str, Any] = {
     },
     "video": {
         "animate": True,            # real 3D motion shots rendered with kicad-cli; false = quick stills-only video
-        "clay": "auto",             # E3 clay shots: auto (when a part sits loose or touches) | on | off
-        "clay_mm": 2.0,             # the clay blanket's thickness before it is squeezed
+        "clay": "auto",             # E3 fit-foil shots: auto (when a part sits loose or touches) | on | off
+        "foil_mm": 0.3,             # the fit foil's thickness: a clear sheet that takes each part's fit colour
         "fps": 24,
         "width": 1280,
         "height": 720,
