@@ -66,6 +66,7 @@ Never read generated files whole (`*-spec.json`, `*.html`, `*.kicad_pcb`, `*.stl
 | `pcbtestkit/spec.py`, `report.py`, `guide.py`, `visuals.py` | Spec JSON, HTML report, visual guide, KiCad 3D renders. |
 | `pcbtestkit/htmlkit.py` | The one design every page shares (guide, report, station page, environment catalog): stylesheet, hero, video blocks, cards, sortable tables, the Content-Security-Policy and its one hashed script, breadcrumbs (`set_context`). |
 | `pcbtestkit/animate.py`, `video.py`, `video_frames.py`, `video_job.py` | 3D-animated explainer (kicad-cli per frame, ray-tracing presets), storyboard, wx captions, the background job with its progress window. |
+| `pcbtestkit/placer_video.py` | The drop-in placer's video (`<board>-placer.mp4`): its printed parts as meshes from the plan, cut-aways, shuttle, spring and part motion. |
 | `pcbtestkit/phases.py`, `timing.py` | What needs the firmware (test phases, batch programmed at once); production timing per batch size. |
 | `pcbtestkit/agent.py` | The tool registry (`@tool`), `Workspace`, guardrails, profiles. 2,000 lines: grep, don't read whole. |
 | `pcbtestkit/mcp_server.py`, `cli.py`, `quickref.py` | MCP server, CLI, the agent quick reference. |

@@ -11,16 +11,20 @@ Printed parts:
   other part, and holds a chute per part (as the batch placer's); on top, a raised **rail** under each magazine's
   pocket path (the part rides on it until it reaches its chute), side rails, a stop wall and a channel for the
   return spring;
-- the **shuttle**: a plate between the side rails with a thin groove over each rail and a through pocket, one part
-  thick (the part's height plus 0.25 mm: a second part cannot follow), a tongue that compresses the spring, and a
-  push button at its end;
+- the **shuttle**: a plate between the side rails with a thin groove over each rail and a through pocket, a tongue
+  that compresses the spring, and a push button at its end. The pocket follows the coin-dispenser rule: it is a
+  whole number of layers (``slide.layer_mm``) *shallower* than the part, so the bottom part sticks out a little above
+  the shuttle and the next part of the stack rests above the shuttle's top, never in the pocket: the pocket's wall
+  pushes only the bottom part, and nothing can wedge between the shuttle and the tube;
 - the **magazine plate**: a tube per part position (the part's outline plus a stacking clearance below half its
   thickness, so a part cannot turn over in the stack), as tall as the batch's stack, with a flared mouth and a slit
-  along one side to see how many are left and to push them out.
+  along one side to see how many are left and to push them out. Its underside rests a layer above the shuttle and
+  has a shallow relief along every pocket's path, so the bottom part (sticking out) passes under the tube's exit
+  wall while the part above it, lying on the shuttle, is held back by that wall.
 
 The checks of the batch placer run here too (chutes apart, angles, landing allowance, clearance, bed), plus: every
-pocket takes exactly one part, rails and magazines never meet, the board has the two mounting holes the placer sits
-on.
+pocket takes exactly one part (at least 60 % of it in the pocket, the exit gap above the shuttle at most 60 % of
+its height), rails and magazines never meet, the board has the two mounting holes the placer sits on.
 """
 from __future__ import annotations
 
@@ -49,6 +53,8 @@ def plan_magazine(view, side: str, kind: str, refs: Sequence[str], st: Dict[str,
     t = float(view.board.thickness)
     res = float((view.cfg.get("jig") or {}).get("resolution_mm", 0.25))
     bb = view.board.outline_bbox()
+    lh = max(0.05, float(st.get("layer_mm", 0.1) or 0.1))   # the placer's print layer: heights the pocket needs
+    lh_q = _qup(lh)
     left_m, right_m, side_m = 30.0, 40.0, 12.0            # room for the magazines (left), the stop and spring (right)
     X0, Y1 = bb.x0 - left_m, bb.y1 + side_m
     NX = int(math.ceil((bb.w + left_m + right_m) / res))
@@ -86,6 +92,15 @@ def plan_magazine(view, side: str, kind: str, refs: Sequence[str], st: Dict[str,
                          % h})
             continue
         stack_clr = round(min(0.25, 0.45 * h), 3)        # less than half its thickness: it cannot turn over
+        # the coin-dispenser rule: the pocket a whole number of layers shallower than the part; the part sticks out
+        # ``pr`` above the shuttle, the tube's exit wall clears it by 0.1 mm and still holds the part above it
+        pt = math.floor((h - 0.04) / lh + 1e-9) * lh
+        pr = h - pt
+        exit_gap = lh + max(0, int(math.ceil((pr + 0.1 - lh) / lh - 1e-9))) * lh
+        if pt < 0.6 * h - 1e-9 or pt - lh < lh - 1e-9 or exit_gap > 0.6 * h + 1e-9:
+            left.append({"ref": fp.ref, "value": fp.value, "why": "%.2f mm thin: with %.2f mm layers a pocket cannot "
+                         "take exactly one (print the placer with finer layers, slide.layer_mm)" % (h, lh)})
+            continue
         p = Part(fp, pkg, pm, dict(st, load_clearance_mm=stack_clr), res, X0, Y1, NX, NY, t)
         p.stack_clr = stack_clr
         allow, awhy = _allowance(fp, pkg)
@@ -96,7 +111,7 @@ def plan_magazine(view, side: str, kind: str, refs: Sequence[str], st: Dict[str,
             left.append({"ref": fp.ref, "value": fp.value, "why": "predicted offset %.2f mm is more than %s (%.2f mm)"
                          % (p.pred, awhy, allow)})
             continue
-        p.t_pocket = h + 0.25
+        p.t_pocket, p.protrude, p.exit_gap = round(pt, 3), round(pr, 3), round(exit_gap, 3)
         parts.append(p)
     wall_c = max(1, int(math.ceil(WALL_MM / res)))
     # ---- layout: the magazine straight above its chute where it fits, else along a ray ----------------------------
@@ -172,9 +187,10 @@ def plan_magazine(view, side: str, kind: str, refs: Sequence[str], st: Dict[str,
             left.append({"ref": ref, "value": p.fp.value, "why": "its chute meets another one"})
     # ---- the slide block -------------------------------------------------------------------------------------
     zt_q, zb_q, ztop_q = _qup(zt), _qup(zb), _qup(ztop)
-    zsb = ztop_q + 10                                    # the shuttle's underside, 0.1 mm over the block
+    zsb = ztop_q + lh_q                                  # the shuttle's underside, a layer over the block
     T_q = _qup(SHUTTLE_T)
     z_st = zsb + T_q                                     # the shuttle's top: the stacks stand on it
+    g0_q = lh_q                                          # the magazine plate rests a layer above the shuttle
     rail_c = max(2, int(math.ceil(4.0 / res)))
     segs = outline_segments(view)
     gsegs = [((a_ - X0), (Y1 - b_), (c_ - X0), (Y1 - d_)) for a_, b_, c_, d_ in segs]
@@ -202,7 +218,7 @@ def plan_magazine(view, side: str, kind: str, refs: Sequence[str], st: Dict[str,
     i_stop = NX - int(math.ceil(STOP_MM / res)) - int(math.ceil(8.0 / res))     # the stop wall's face
     rails_top: Dict[Tuple[int, int], int] = {}
     for p in parts:
-        top = z_st - _qup(p.t_pocket) - 5
+        top = z_st - _qup(p.t_pocket)                    # the part on the rail, its top ``protrude`` over the shuttle
         for c in rail(p):
             rails_top[c] = max(rails_top.get(c, 0), top)
     # the spring: a channel under the shuttle's tongue, through the stop wall's lower part
@@ -218,7 +234,7 @@ def plan_magazine(view, side: str, kind: str, refs: Sequence[str], st: Dict[str,
             lo = max(lo, relief.get((i, j), 0), avoid.get((i, j), 0))
             top = ztop_q
             if j < rail_c or j >= NY - rail_c or i >= i_stop:
-                top = z_st + 10                           # side rails and stop wall: the magazine plate rests here
+                top = z_st + g0_q                         # side rails and stop wall: the magazine plate rests here
             if (i, j) in rails_top:
                 top = max(top, rails_top[(i, j)])
             if ch_i0 <= i < ch_i1 and jc0 <= j < jc1:
@@ -253,7 +269,7 @@ def plan_magazine(view, side: str, kind: str, refs: Sequence[str], st: Dict[str,
                 if di * di + dj * dj <= pin_c * pin_c and 0 <= pi_ + di < NX and 0 <= pj_ + dj < NY and \
                         cols[pj_ + dj][pi_ + di]:
                     c = cols[pj_ + dj][pi_ + di]
-                    cols[pj_ + dj][pi_ + di] = [(c[0][0], z_st + 10 + _qup(2.0), 0)]
+                    cols[pj_ + dj][pi_ + di] = [(c[0][0], z_st + g0_q + _qup(2.0), 0)]
     L = Layered(NX, NY, res, ["placer"])
     L.cols = cols
     for ref, vv in voids.items():
@@ -275,7 +291,7 @@ def plan_magazine(view, side: str, kind: str, refs: Sequence[str], st: Dict[str,
         for i in range(SW):
             thick[j][i] = T_q
     for p in parts:
-        tq = _qup(p.t_pocket)
+        tq = _qup(p.t_pocket) - lh_q                     # the skin over the rail, a layer above it
         groove = set()
         for k in range(0, 2 * d + 1):
             groove |= _shift(tube(p), -k, 0)
@@ -290,12 +306,13 @@ def plan_magazine(view, side: str, kind: str, refs: Sequence[str], st: Dict[str,
     for j in range(jc0 + 1, jc1 - 1):                     # the tongue that pushes the spring
         for i in range(SW - tongue_c, SW):
             thick[j][i] = T_q + _qup(4.0)
-    shuttle = {"H": thick[::-1], "nx": SW, "ny": NY}
+    shuttle = {"H": thick[::-1], "nx": SW, "ny": NY, "x0_cells": xs0, "top_q": z_st, "under_q": zsb}
     # ---- the magazine plate ------------------------------------------------------------------------------------
     n = max(1, int(n_boards))
     cap = float(st.get("max_height_mm", 120.0))
     plate_q = _qup(PLATE_T)
     Hm = [[plate_q] * NX for _ in range(NY)]
+    relief_m: Dict[Tuple[int, int], int] = {}
     mags = []
     for p in parts:
         depth = n
@@ -319,16 +336,28 @@ def plan_magazine(view, side: str, kind: str, refs: Sequence[str], st: Dict[str,
         for (i, j) in hole:
             if 0 <= i < NX and 0 <= j < NY:
                 Hm[j][i] = 0
+        rq = _qup(p.exit_gap) - g0_q                      # the relief along the pocket's path, under the plate
+        if rq > 0:
+            for (i, j) in (rail(p) | tube(p)) - hole:
+                if 0 <= i < NX and 0 <= j < NY:
+                    relief_m[(i, j)] = max(relief_m.get((i, j), 0), rq)
         mags.append({"ref": p.ref, "value": p.fp.value, "depth": depth, "height_mm": round(top_q / float(Q), 1),
                      "cells": sorted(hole), "at_cells": [ci, sum(j for _i, j in hole) / float(len(hole))],
-                     "pocket_mm": round(p.t_pocket, 2), "part_mm": round(p.h, 2), "clearance_mm": p.stack_clr})
+                     "pocket_mm": round(p.t_pocket, 2), "part_mm": round(p.h, 2), "clearance_mm": p.stack_clr,
+                     "exit_mm": round(p.exit_gap, 2)})
     r_ = pin_c + max(1, int(math.ceil(0.2 / res)))
     for pi_, pj_ in lpins:
         for dj in range(-r_, r_ + 1):
             for di in range(-r_, r_ + 1):
                 if di * di + dj * dj <= r_ * r_ and 0 <= pi_ + di < NX and 0 <= pj_ + dj < NY:
                     Hm[pj_ + dj][pi_ + di] = 0
-    plate = {"H": Hm, "nx": NX, "ny": NY}
+    PL = Layered(NX, NY, res, ["placer"])
+    for j in range(NY):
+        for i in range(NX):
+            lo = relief_m.get((i, j), 0)
+            if Hm[j][i] > lo:
+                PL.cols[j][i] = [(lo, Hm[j][i], 0)]
+    plate = {"H": Hm, "nx": NX, "ny": NY, "layered": PL, "z0_q": z_st + g0_q}
     # ---- checks ----------------------------------------------------------------------------------------------
     from ..printer import resolve as PRres
     bed = st.get("_bed_mm") or PRres({}).get("bed_mm") or [220, 220]
@@ -340,8 +369,9 @@ def plan_magazine(view, side: str, kind: str, refs: Sequence[str], st: Dict[str,
     angles = [(p.ref, round(p.slope, 1), p.angle) for p in parts]
     land = [{"ref": p.ref, "predicted_mm": round(p.pred, 3), "allowance_mm": round(p.allow, 3),
              "ok": p.pred <= p.allow + 1e-9} for p in parts]
-    one = [{"ref": p.ref, "part_mm": round(p.h, 2), "pocket_mm": round(p.t_pocket, 2),
-            "ok": p.h + 0.15 <= p.t_pocket < 2 * p.h - 0.1 and p.stack_clr < p.h / 2.0} for p in parts]
+    one = [{"ref": p.ref, "part_mm": round(p.h, 2), "pocket_mm": round(p.t_pocket, 2), "exit_mm": round(p.exit_gap, 2),
+            "ok": 0.6 * p.h - 1e-6 <= p.t_pocket <= p.h - 0.04 + 1e-6 and p.exit_gap >= p.protrude + 0.1 - 1e-6 and
+            p.exit_gap <= 0.6 * p.h + 1e-6 and p.stack_clr < p.h / 2.0} for p in parts]
     checks = {
         "sweep": {"ok": not bad, "excluded": bad},
         "angle": {"ok": all(a >= m - 0.05 for _r, a, m in angles),
@@ -367,11 +397,14 @@ def plan_magazine(view, side: str, kind: str, refs: Sequence[str], st: Dict[str,
                                                         for m in mags]},
             "gate": {"kind": "magazine", "ok": True, "steps": 1, "travel_mm": round(d * res, 2)},
             "shuttle": shuttle, "plate": plate, "parts": parts, "left": left, "scale": round(scale, 2),
-            "ztop_mm": round(ztop - zt, 2), "zb_mm": round(zb - zt, 3), "checks": checks, "shifts": [(0, 0)],
+            "ztop_mm": round(ztop - zt, 2), "zb_mm": round(zb - zt, 3), "zt_mm": zt, "checks": checks, "shifts": [(0, 0)],
+            "travel_cells": d, "layer_mm": lh,
+            "spring_box": {"i0": ch_i0, "i1": ch_i1, "j0": jc0, "j1": jc1, "z0_q": ztop_q - _qup(5.0), "stop_i": i_stop,
+                           "tongue_c": tongue_c},
             "board_offsets": [(0.0, 0.0)], "per_board": True, "gate_kind": "magazine",
             "magazine": {"boards": n, "travel_mm": round(d * res, 2), "magazines": mags,
                          "spring": "a compression spring about 5 mm wide and %.0f mm long (or none: push and pull it "
-                                   "by hand)" % spring, "pins": pins_used,
+                                   "by hand)" % spring, "pins": pins_used, "layer_mm": lh,
                          "actuator": str(st.get("actuator", "button"))}}
 
 
@@ -386,8 +419,9 @@ def write(plan: Dict[str, Any], stem: str, title: str) -> Dict[str, Any]:
     files["slides"], meshes["slides"] = os.path.basename(stem + "-slides.stl"), mesh_check(tris)
     vol["slides"] = sum(b - a for row in plan["layered"].cols for c in row for a, b, _m in c) / float(Q) * res * res
     for key, g in (("shuttle", plan["shuttle"]), ("magazines", plan["plate"])):
-        tr = heightmap_mesh(g["H"], g["nx"], g["ny"], res)
+        tr = g["layered"].mesh(0) if g.get("layered") is not None else heightmap_mesh(g["H"], g["nx"], g["ny"], res)
         write_stl("%s-%s.stl" % (stem, key), tr, "PCB TestKit magazine placer %s %s" % (key, title))
         files[key], meshes[key] = os.path.basename("%s-%s.stl" % (stem, key)), mesh_check(tr)
-        vol[key] = sum(sum(r) for r in g["H"]) / float(Q) * res * res
+        vol[key] = (sum(b - a for row in g["layered"].cols for c in row for a, b, _m in c) if g.get("layered") is not None
+                    else sum(sum(r) for r in g["H"])) / float(Q) * res * res
     return {"files": files, "mesh": meshes, "volume_mm3": {k: round(v, 0) for k, v in vol.items()}}

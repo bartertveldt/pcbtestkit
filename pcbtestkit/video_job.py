@@ -78,8 +78,8 @@ class Tracker:
         if m:
             done, total = int(m.group(1)), int(m.group(2))
             now = time.time()
-            if self.first is None:
-                self.first = (now, done)
+            if self.first is None or total != self.st.get("total"):     # a new video (the placer's after the
+                self.first = (now, done)                                  # explainer): its own speed
             dt, dn = now - self.first[0], done - self.first[1]
             rate = dn / dt if dt > 1.0 and dn > 0 else None
             self.st.update(done=done, total=total, fps=round(rate, 2) if rate else None,

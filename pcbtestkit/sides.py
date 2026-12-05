@@ -84,6 +84,8 @@ class FlippedDesign:
         self.up_side = "bottom"          # the real side that faces up in this view
 
     def __getattr__(self, name: str) -> Any:
+        if name == "_d" or name.startswith("__"):     # copy and pickle look these up before _d is set
+            raise AttributeError(name)
         return getattr(self._d, name)
 
     def components(self, include_virtual: bool = False) -> List[FlippedFootprint]:

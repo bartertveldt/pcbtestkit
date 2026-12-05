@@ -192,12 +192,13 @@ def run_pipeline(design: Design, out_dir: Optional[str] = None, outputs: Optiona
                     paths["nest_%s_%s" % (key.split("_", 1)[1], pk)] = ej[k]
     design.nests = nests
     design.placers = []
+    design.placer_plans = []                      # the full plans, for the placer video (not written anywhere)
     if nests is not None:                          # SMD only: the placer of every SMD pass sits on its nest
         try:
             from .slides import build_placers
             design.placers = build_placers(design, aplan, jig_grids,
                                            lambda tag, ext: os.path.join(out_dir, "%s-%s.%s" % (name, tag, ext)),
-                                           design.smd_info, design.warnings)
+                                           design.smd_info, design.warnings, plans=design.placer_plans)
         except Exception as e:  # noqa: BLE001 - a placer never stops a run
             design.warnings.append("drop-in placer not made: %r" % e)
         for x in design.placers:
@@ -244,9 +245,10 @@ def run_pipeline(design: Design, out_dir: Optional[str] = None, outputs: Optiona
         # the drop-in placer (E10): one per pass with parts that slide, when slide.enabled
         try:
             from .slides import build_placers
+            design.placer_plans = []
             pl = build_placers(design, aplan, jig_grids,
                                lambda tag, ext: os.path.join(out_dir, "%s-%s.%s" % (name, tag, ext)),
-                               design.smd_info, design.warnings)
+                               design.smd_info, design.warnings, plans=design.placer_plans)
         except Exception as e:  # noqa: BLE001 - a placer never stops a run
             pl = []
             design.warnings.append("drop-in placer not made: %r" % e)
@@ -416,6 +418,30 @@ def run_pipeline(design: Design, out_dir: Optional[str] = None, outputs: Optiona
                              "frames are reused (only changed or missing ones are made again), so the next try is quick. "
                              "The folder is removed once the video is made.\n\n%s\n" % (why, log))
                 video = {"ok": False, "reason": why, "error_file": paths["video_error"]}
+        # the placer video (E10): how the drop-in placer works, from renders of its own parts; with the explainer
+        # (outputs.placer_video "auto") or on its own (true)
+        pv = want.get("placer_video", "auto")
+        if (pv is True or (pv == "auto" and want.get("video"))) and getattr(design, "placer_plans", None) and \
+                want.get("visuals", True):
+            step("Rendering the placer video with KiCad", 0.94)
+            from .placer_video import build_placer_video
+
+            def placer_progress(done: int, total: int) -> None:
+                if done == total or done % max(1, total // 50) == 0:
+                    step("Rendering placer video frame %d of %d" % (done, total), 0.94 + 0.01 * done / max(1, total))
+            try:
+                pres = build_placer_video(design, paths, out_dir, vdir, progress=placer_progress, cancel=cancel)
+            except Exception as exc:  # noqa: BLE001 - the placer video never stops a run
+                pres = {"ok": False, "reason": repr(exc)}
+            if pres.get("ok"):
+                paths["placer_video"] = pres["path"]
+                first = sorted((x for x in design.placers if x.get("side") == "top" and x.get("slid")),
+                               key=lambda x: x.get("kind") != "smd")
+                if first:                                  # shown once, with the first placer it explains
+                    first[0]["video"] = os.path.basename(pres["path"])
+            else:
+                design.warnings.append("placer video not made: %s" % (pres.get("reason") or "unknown error"))
+                keep_frames = keep_frames or bool(pres.get("build_notes"))
         from .guide import build_guide
         if want.get("report", True):            # the guide links to the report, which is written below
             paths["report"] = os.path.join(out_dir, "%s-report.html" % name)

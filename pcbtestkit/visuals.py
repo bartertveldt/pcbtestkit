@@ -482,17 +482,20 @@ class Renderer:
 
     def render(self, board: str, png: str, side: str = "top", rotate: Optional[str] = None, zoom: float = 1.0,
                w: Optional[int] = None, h: Optional[int] = None, floor: bool = False, quality: Optional[str] = None,
-               perspective: bool = False, pan: Optional[str] = None, stackup_colors: bool = False) -> bool:
+               perspective: bool = False, pan: Optional[str] = None, stackup_colors: bool = False,
+               pivot: Optional[str] = None) -> bool:
+        """``pan`` moves the view in units of the board's size (useless for a close-up of a small scene board);
+        ``pivot`` (cm from the board's centre, X, Y, Z) is the point the camera turns about and looks at."""
         if not self.cli:
             return False
         q = quality or self.quality
         key = self.scene_key(board, [side, rotate, zoom, w or self.w, h or self.h, floor, q, perspective, pan,
-                                     stackup_colors, RAYTRACE_PRESETS.get(q)])
+                                     stackup_colors, RAYTRACE_PRESETS.get(q)] + ([pivot] if pivot else []))
         if key and not getattr(self, "no_reuse", False) and os.path.exists(png) and \
                 render_hashes(os.path.dirname(png)).get(os.path.basename(png)) == key:
             self.log.append("reused %s (its scene did not change)" % os.path.basename(png))      # A8
             return True
-        ok = self._render(board, png, side, rotate, zoom, w, h, floor, q, perspective, pan, stackup_colors)
+        ok = self._render(board, png, side, rotate, zoom, w, h, floor, q, perspective, pan, stackup_colors, pivot)
         if ok:
             strip_png_times(png)
             if key:
@@ -532,7 +535,8 @@ class Renderer:
         except (OSError, ValueError):
             return ""
 
-    def _render(self, board, png, side, rotate, zoom, w, h, floor, q, perspective, pan, stackup_colors) -> bool:
+    def _render(self, board, png, side, rotate, zoom, w, h, floor, q, perspective, pan, stackup_colors,
+                pivot=None) -> bool:
         args = [self.cli, "pcb", "render", "-o", png, "-w", str(w or self.w), "-h", str(h or self.h), "--side", side,
                 "--quality", "user" if q in RAYTRACE_PRESETS else q, "--background", "opaque", "--zoom", "%g" % zoom]
         if rotate:
@@ -543,6 +547,8 @@ class Renderer:
             args.append("--perspective")
         if pan:
             args += ["--pan", pan]
+        if pivot:
+            args += ["--pivot", pivot]
         if stackup_colors:                  # the board's own solder-mask / silkscreen colours (its stackup)
             args.append("--use-board-stackup-colors")
         args.append(board)
