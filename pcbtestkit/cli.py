@@ -103,6 +103,8 @@ def cmd_run(args) -> int:
     outputs = {"fixture": not args.no_fixture, "jig": not args.no_jig, "runner": not args.no_runner}
     if getattr(args, "no_jig_fit_files", False):
         outputs["jig_fit_check"] = False
+    if getattr(args, "no_bed_files", False):
+        outputs["bed_3mf"] = False
     if args.no_visuals:
         outputs["visuals"] = False
     if args.video:
@@ -970,6 +972,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--no-fixture", action="store_true")
     p.add_argument("--no-route", action="store_true", help="leave the fixture board unrouted (ratsnest only)")
     p.add_argument("--no-jig", action="store_true")
+    p.add_argument("--no-bed-files", action="store_true",
+                   help="list the printer beds (beds.json, the guide) without writing a 3MF per bed")
     p.add_argument("--no-jig-fit-files", action="store_true",
                    help="leave out jig-fit-check/ (the board and its jigs in place, in KiCad's 3D coordinates; the fit "
                         "check itself always runs)")

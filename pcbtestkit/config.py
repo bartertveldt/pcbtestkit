@@ -85,6 +85,8 @@ DEFAULTS: Dict[str, Any] = {
         "include_nets": [],
         "exclude_nets": [],
         "max_channels": 32,
+        # A4: analog multiplexer boards on the fixture (8:1 or 16:1) scan many nets per ADC input; off by default
+        "mux": {"enabled": False, "ratio": 16, "settle_ms": 2.0, "select_gpio": [20, 21, 26, 27]},
         "edge_keepout_mm": 1.5,
         "min_target_mm": None,
         "allow_vias": False,
@@ -164,6 +166,12 @@ DEFAULTS: Dict[str, Any] = {
     # the assembly phases (E9): smd auto (soldered in house) | fab (the fab assembles them) | none; placement hand |
     # machine (KiCad's position file); reflow process auto (hot plate for one SMD side, oven for two) | oven |
     # hot_plate | hot_air | vapour_phase; paste sac305 | sn63pb37 | snbi; stencil_mm auto | mm; peak_c auto | C
+    # the drop-in placer (E10): a printed tray, gate and chutes that place a whole batch's parts at once; off by
+    # default. gate pull | lever | sequential | none; tray batch | per_board; layout auto | vertical | radial
+    "slide": {"enabled": False, "parts": "auto", "exclude": [], "layout": "auto", "decks": "auto", "gate": "pull",
+              "tray": "batch", "indexer": "slider", "order": "auto", "tray_scale": "auto", "min_angle_deg": "auto",
+              "load_clearance_mm": 0.6, "exit_clearance_mm": "auto", "settle_mm": "auto", "landing_gap_mm": 0.3,
+              "max_height_mm": 120.0, "allow_small": False, "max_mass_g": 10.0, "print_tolerance_mm": 0.05},
     "assembly": {"smd": "auto", "placement": "hand",
                  "reflow": {"process": "auto", "paste": "sac305", "stencil_mm": "auto", "peak_c": "auto",
                             "flux": "no_clean"}},
@@ -299,6 +307,7 @@ DEFAULTS: Dict[str, Any] = {
     },
     "outputs": {"spec": True, "testplan": True, "fixture": True, "jig": True, "report": True, "runner": True,
                 "costs": True,
+                "beds": True, "bed_3mf": True,   # every printed part packed on printer beds (A2): beds.json, a 3MF each
                 "guide": True, "visuals": True, "video": False, "keep_scenes": False,
                 "jig_fit_check": True},     # jig-fit-check/: the jigs in place on the board, in KiCad's 3D coordinates
     # the guide's 3D stills: basic | standard (shadows) | best (+ anti-aliasing: the default) | high (KiCad's own soft

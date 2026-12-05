@@ -775,8 +775,54 @@ class Stage:
         """The SMD parts are soldered here (not by the fab, not left out): the paste, place and reflow shots."""
         return bool(self._aplan().get("smd", True))
 
+    def placer_top(self) -> Optional[Dict[str, Any]]:
+        """The drop-in placer of the top side's SMD pass (E10), when one was made."""
+        return next((p for p in getattr(self.design, "placers", None) or [] if p.get("kind") == "smd" and
+                     p.get("side") == "top" and p.get("slid")), None)
+
+    def shot_drop(self) -> Optional[Shot]:
+        """The drop-in placer's release (E10): the tray hangs over the board with every slot loaded, the gate
+        opens (step by step for a sequential gate) and every slid part falls onto its pads."""
+        pl = self.placer_top()
+        if not pl or not self.smd_house():
+            return None
+        slid = [x["ref"] for x in pl["slid"]]
+        steps = {x["ref"]: int(x.get("step") or 1) for x in pl["slid"]}
+        K = max(steps.values())
+        others = [fp.ref for fp in self.machine_parts()]
+        hidden = {r: (0.0, True) for r in list(self.jig_parts) + list(self.later) + others}
+        tpl = Template(self.dut_text, slid + list(hidden))
+        items = []
+        tray = self.paths.get("placer_smd_top_tray")
+        h = float(pl.get("height_mm") or 15.0) + 2.4
+        gr = pl.get("grid") or {}
+        if tray and os.path.exists(tray) and gr and int(pl.get("boards", 1)) == 1:
+            wrl = os.path.join(self.rd.scene_dir, "anim_placer_tray.wrl")
+            if not os.path.exists(wrl):
+                with open(wrl, "w", encoding="utf-8") as fh:
+                    fh.write(JigMesh(tray).wrl())
+            items.append(model_footprint("TRAY", float(gr["ax0"]), float(gr["ay1"]), wrl, offset=(0.0, 0.0, h)))
+        s = Shot("drop", self.fps, hold=0.8)
+        s.meta = {"parts": slid, "steps": K, "gate": (pl.get("gate") or {}).get("kind", "pull")}
+        n = self.n(min(5.0, 2.5 + 0.5 * K))
+        t0 = 0.25 if items else 0.05                 # first the loaded tray (its labels), then it goes and they fall
+        for i in range(n):
+            t = i / float(n - 1)
+            edits = dict(hidden)
+            for r in slid:
+                k = steps[r]
+                p_ = phase(t, t0 + (0.95 - t0) * (k - 1) / K, t0 + (0.95 - t0) * k / K)
+                edits[r] = (h * (1.0 - smooth(p_)), False)
+            it = items if t < t0 else []
+            s.add(self.png("drop", i), self.cam(10 + 14 * smooth(t), zoom=0.78 if t < t0 else 0.9),
+                  make=lambda prefix, e=edits, it=it: (tpl.text(e, it), {}))
+        return s
+
     def machine_parts(self) -> List[Any]:
         jp = set(self.jig_parts) | set(self.later)
+        pl = self.placer_top()
+        if pl:                                     # the placer drops these (shot "drop")
+            jp |= {x["ref"] for x in pl["slid"]}
         smd_ok = self.smd_house()
         fps = [fp for fp in self.b.footprints if fp.ref and fp.side == "top" and fp.ref not in jp and self._models(fp)
                and (smd_ok or not fp.is_smd)]
@@ -1863,9 +1909,9 @@ class Stage:
         return s
 
 
-ANIM_REV = 4               # bumped when the shots change: frames kept from an older run are rendered again
-SHOTS = ("orbit", "paste", "place", "reflow", "print", "load", "slide", "lift", "pogo", "press", "test")      # single jig
-SHOTS_TWO_JIG = ("orbit", "paste", "place", "reflow", "print2", "place2", "cover", "flip", "unload", "solder", "lift2",
+ANIM_REV = 5               # bumped when the shots change: frames kept from an older run are rendered again
+SHOTS = ("orbit", "paste", "drop", "place", "reflow", "print", "load", "slide", "lift", "pogo", "press", "test")      # single jig
+SHOTS_TWO_JIG = ("orbit", "paste", "drop", "place", "reflow", "print2", "place2", "cover", "flip", "unload", "solder", "lift2",
                  "pogo", "press", "test")
 JIG_SHOTS = ("print", "load", "slide", "lift")                    # a later jig set (named <shot>_<side>)
 JIG_SHOTS_TWO_JIG = ("print2", "place2", "cover", "flip", "unload", "solder", "lift2")

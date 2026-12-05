@@ -49,7 +49,16 @@ boards). Regenerate them only when outputs change visibly:
 python3 tools/regen_examples.py              # about four hours, needs KiCad 9+ and ffmpeg
 python3 tools/regen_examples.py --no-video   # under an hour
 python3 tools/regen_examples.py --only environment --environment-from DIR   # publish an earlier catalog build
+python3 tools/regen_examples.py --jobs 3 --force   # three boards at a time, every board even when unchanged
 ```
+
+**Time and size (B5, B6).** A board whose files and the toolkit's code and data did not change since its last
+regeneration is kept as it is (`.regen-stamp` in its folder); the others are made two at a time (`--jobs`). A
+picture whose scene did not change is not rendered again and keeps its bytes (`visuals/.render-hashes.json`, A8), so
+a regeneration only rewrites what really changed. `docs/examples` is about 660 MB on disk: the catalog boards
+(`environment/`, 280 MB, kept to the `.gitignore` list), the station (150 MB) and four boards; the videos are 170 MB
+of it. The examples list their printer beds without the 3MFs (`--no-bed-files`). If it grows per release anyway,
+move the videos to Git LFS or to release assets and link them from the pages.
 
 The catalog's outputs for every board come to about 3 GB, so the repository keeps only its environment and station
 level and the boards that `docs/examples/environment/.gitignore` lists (its `!` lines). The script reads that list:

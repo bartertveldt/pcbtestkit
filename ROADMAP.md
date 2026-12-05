@@ -2,7 +2,7 @@
 
 What is planned, in order. Released versions are in [CHANGELOG.md](CHANGELOG.md).
 
-## 1.3.0 (planned)
+## 1.3.0 (built, not yet released)
 
 The full specification, with every feature, setting, check and acceptance test, is
 [docs/roadmap/v1.3.0.md](docs/roadmap/v1.3.0.md).

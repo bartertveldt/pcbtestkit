@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Regenerate the published examples in docs/examples (slow: about 35 minutes with the video).
+"""Regenerate the published examples in docs/examples (slow: about 35 minutes with the video; boards whose files
+and the toolkit did not change are kept, and the others are made two at a time, --jobs).
 
     python3 tools/regen_examples.py                 all three, with the 3D-animated video
     python3 tools/regen_examples.py --no-video      minutes instead of half an hour
@@ -19,6 +20,7 @@ Needs KiCad 9+ (renders) and ffmpeg (video).
 """
 import argparse
 import glob
+import hashlib
 import json
 import os
 import re
@@ -26,6 +28,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -69,6 +72,10 @@ def main() -> int:
     ap.add_argument("--only", action="append")
     ap.add_argument("--environment-from", help="environment: publish an existing build of the catalog (its folder) "
                                                 "instead of building it again")
+    ap.add_argument("--jobs", type=int, default=2, help="boards made at the same time (default 2; each one renders "
+                                                       "with several workers too)")
+    ap.add_argument("--force", action="store_true", help="make every board again, even when nothing it depends on "
+                                                         "changed")
     a = ap.parse_args()
     demos = demos_dir(a.demos)
     boards = {"sample_sensor": os.path.join(ROOT, "examples", "sample_sensor", "sample_sensor.kicad_pcb")}
@@ -84,11 +91,48 @@ def main() -> int:
         station(demos, a.no_video)
     if demos and (not a.only or "environment" in a.only):
         environment(demos, a.no_video, a.environment_from)
-    for name, board in boards.items():
-        if a.only and name not in a.only:
-            continue
-        out = os.path.join(ROOT, "docs", "examples", name)
+    todo = [(name, board) for name, board in boards.items() if not a.only or name in a.only]
+    with ThreadPoolExecutor(max_workers=max(1, a.jobs)) as pool:       # B6: independent boards at the same time
+        for line in pool.map(lambda nb: one_board(nb[0], nb[1], a), todo):
+            print(line, flush=True)
+    return 0
+
+
+def stamp_of(board: str, name: str, a) -> str:
+    """B6: what an example depends on: the board's files, its showcase settings, the toolkit's code and data, and
+    the options. Unchanged: the example is kept as it is."""
+    h = hashlib.sha256()
+    src = board if os.path.isdir(board) else os.path.dirname(board)
+    for root in (src, os.path.join(ROOT, "pcbtestkit")):
+        for dp, dn, fn in sorted(os.walk(root)):
+            dn[:] = sorted(d for d in dn if d not in ("__pycache__", "production_test", ".pcbtestkit"))
+            for f in sorted(fn):
+                if f.endswith((".kicad_pcb", ".kicad_sch", ".kicad_pro", ".py", ".json")):
+                    with open(os.path.join(dp, f), "rb") as fh:
+                        h.update(f.encode() + fh.read())
+    h.update(json.dumps([SHOWCASE.get(name), bool(a.no_video)], sort_keys=True).encode())
+    return h.hexdigest()
+
+
+def one_board(name: str, board: str, a) -> str:
+    out = os.path.join(ROOT, "docs", "examples", name)
+    stamp = stamp_of(board, name, a)
+    sfile = os.path.join(out, ".regen-stamp")
+    try:
+        with open(sfile, encoding="utf-8") as fh:
+            if fh.read().strip() == stamp and not a.force:
+                return "== %s unchanged (kept)" % name
+    except OSError:
+        pass
+    if True:
+        # keep the renders and their hashes (A8): a picture whose scene did not change is not rendered again
+        keep = os.path.join(tempfile.mkdtemp(prefix="pcbtk_keep_"), "visuals")
+        if os.path.isdir(os.path.join(out, "visuals")):
+            shutil.copytree(os.path.join(out, "visuals"), keep)
         shutil.rmtree(out, ignore_errors=True)
+        if os.path.isdir(keep):
+            shutil.copytree(keep, os.path.join(out, "visuals"))
+            shutil.rmtree(os.path.dirname(keep), ignore_errors=True)
         if name in SHOWCASE:                    # a copy of the demo with the showcase settings
             tmp = tempfile.mkdtemp(prefix="pcbtk_%s_" % name)
             src = board if os.path.isdir(board) else os.path.dirname(board)
@@ -96,19 +140,23 @@ def main() -> int:
             with open(os.path.join(tmp, name, "pcbtestkit.json"), "w", encoding="utf-8") as fh:
                 json.dump(SHOWCASE[name], fh, indent=1)
             board = os.path.join(tmp, name)
-        cmd = [sys.executable, "-m", "pcbtestkit", "run", board, "-q", "--no-kicad", "--out", out]
+        cmd = [sys.executable, "-m", "pcbtestkit", "run", board, "-q", "--no-kicad", "--out", out,
+               "--no-bed-files"]            # B5: the examples list their beds; the 3MFs would double their size
         if name != "sample_sensor":             # the fit-check STLs of a big board are large: one example has them
             cmd.append("--no-jig-fit-files")
         if not a.no_video:
             cmd.append("--video")
         print("==", name, "...", flush=True)
-        r = subprocess.run(cmd, cwd=ROOT)
+        r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
         for junk in ("runner/results", "runner/__pycache__", ".pcbtestkit"):
             shutil.rmtree(os.path.join(out, junk), ignore_errors=True)
         for prl in glob.glob(os.path.join(out, "*.kicad_prl")):
             os.remove(prl)
-        print("==", name, "OK" if r.returncode == 0 else "FAILED (exit %d)" % r.returncode)
-    return 0
+        if r.returncode == 0:
+            with open(sfile, "w", encoding="utf-8") as fh:
+                fh.write(stamp)
+        return "== %s %s" % (name, "OK" if r.returncode == 0 else "FAILED (exit %d): %s" % (
+            r.returncode, (r.stderr or r.stdout)[-400:]))
 
 
 # the boards on the example station: four board types, each with the batch the station takes

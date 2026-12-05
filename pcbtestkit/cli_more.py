@@ -53,6 +53,13 @@ def needs_overrides(args, overrides: Dict[str, Any]) -> None:
         overrides.setdefault("assembly", {})["smd"] = args.smd
     if getattr(args, "placement", None):
         overrides.setdefault("assembly", {})["placement"] = args.placement
+    if getattr(args, "slide", None):
+        sl = overrides.setdefault("slide", {})
+        sl["enabled"] = True
+        if args.slide in ("pull", "lever", "sequential", "none"):
+            sl["gate"] = args.slide
+        elif args.slide == "per_board":
+            sl["tray"] = "per_board"
 
 
 def add_run_options(p) -> None:
@@ -68,6 +75,9 @@ def add_run_options(p) -> None:
                                                                     "position file")
     p.add_argument("--needs-auto", choices=["suggest", "apply", "off"],
                    help="part needs the toolkit suggests: suggest (default: shown only), apply, off")
+    p.add_argument("--slide", nargs="?", const="on", choices=["on", "pull", "lever", "sequential", "none", "per_board"],
+                   help="make the drop-in placer (E10): on (a pull gate), or the gate (sequential: one part at a "
+                        "time), or per_board (one board at a time)")
 
 
 def cmd_jig(args) -> int:

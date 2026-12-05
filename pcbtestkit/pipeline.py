@@ -181,15 +181,28 @@ def run_pipeline(design: Design, out_dir: Optional[str] = None, outputs: Optiona
         paths.update(export_positions(design, out_dir, name))
     jig = None
     nests = None
+    jig_grids: Dict[str, Any] = {}
     if want.get("jig", True) and not aplan["hand"] and any(ph.get("nest") for ph in aplan["phases"]):
         step("Generating the paste-print nest", 0.65)
         nests = build_jigs(design, file_for=lambda tag, ext: os.path.join(out_dir, "%s-%s.%s" % (name, tag, ext)),
-                           hand_jigs=False)
+                           hand_jigs=False, grids=jig_grids)
         for key, ej in sorted((nests.get("extra") or {}).items()):
             for k, pk in (("stl", "stl"), ("preview_png", "preview")):
                 if ej.get(k):
                     paths["nest_%s_%s" % (key.split("_", 1)[1], pk)] = ej[k]
     design.nests = nests
+    design.placers = []
+    if nests is not None:                          # SMD only: the placer of every SMD pass sits on its nest
+        try:
+            from .slides import build_placers
+            design.placers = build_placers(design, aplan, jig_grids,
+                                           lambda tag, ext: os.path.join(out_dir, "%s-%s.%s" % (name, tag, ext)),
+                                           design.smd_info, design.warnings)
+        except Exception as e:  # noqa: BLE001 - a placer never stops a run
+            design.warnings.append("drop-in placer not made: %r" % e)
+        for x in design.placers:
+            for k, f in (x.get("files") or {}).items():
+                paths["placer_%s_%s_%s" % (x["kind"], x["side"], k)] = os.path.join(out_dir, f)
     if want.get("jig", True) and aplan["hand"]:
         step("Generating solder jig", 0.65)
         paths["jig_stl"] = os.path.join(out_dir, "%s-jig.stl" % name)
@@ -200,7 +213,8 @@ def run_pipeline(design: Design, out_dir: Optional[str] = None, outputs: Optiona
         fit_dir = os.path.join(out_dir, "jig-fit-check") if want.get("jig_fit_check", True) else None
         jig = build_jigs(design, paths["jig_stl"], paths["jig_scad"], paths["jig_preview"],
                          paths["jig_place_stl"], paths["jig_place_preview"],
-                         file_for=lambda tag, ext: os.path.join(out_dir, "%s-%s.%s" % (name, tag, ext)), fit_dir=fit_dir)
+                         file_for=lambda tag, ext: os.path.join(out_dir, "%s-%s.%s" % (name, tag, ext)), fit_dir=fit_dir,
+                         grids=jig_grids)
         if fit_dir and os.path.isdir(fit_dir):
             paths["jig_fit_check"] = fit_dir
         if "placement" not in jig:                       # single-jig workflow
@@ -227,6 +241,21 @@ def run_pipeline(design: Design, out_dir: Optional[str] = None, outputs: Optiona
             for k in ("cores", "templates"):
                 for n, f in enumerate(mf.get(k) or []):
                     paths["jig_%s_%s_%d" % (key, k[:-1], n + 1)] = os.path.join(out_dir, f)
+        # the drop-in placer (E10): one per pass with parts that slide, when slide.enabled
+        try:
+            from .slides import build_placers
+            pl = build_placers(design, aplan, jig_grids,
+                               lambda tag, ext: os.path.join(out_dir, "%s-%s.%s" % (name, tag, ext)),
+                               design.smd_info, design.warnings)
+        except Exception as e:  # noqa: BLE001 - a placer never stops a run
+            pl = []
+            design.warnings.append("drop-in placer not made: %r" % e)
+        design.placers = pl
+        if pl:
+            jig["placers"] = [{k: v for k, v in x.items() if k != "map_html"} for x in pl]
+            for x in pl:
+                for k, f in (x.get("files") or {}).items():
+                    paths["placer_%s_%s_%s" % (x["kind"], x["side"], k)] = os.path.join(out_dir, f)
         paths["jig_meta"] = os.path.join(out_dir, "%s-jig.json" % name)
         # how snug every part sits (A7, E3): per jig set, per part, in bands; top views of the gap field
         fitd: Dict[str, Any] = {}
@@ -256,6 +285,11 @@ def run_pipeline(design: Design, out_dir: Optional[str] = None, outputs: Optiona
     plan["assembly"] = {"phases": [dict({k: ph[k] for k in ("kind", "side", "pass", "by") if k in ph},
                                         parts=len(ph["parts"])) for ph in aplan["phases"]],
                         "smd": aplan["smd"], "hand": aplan["hand"], "smd_by": aplan["smd_by"]}
+    try:                                         # A5: rated lives the runner counts against
+        from .wear import plan_wear
+        plan["wear"] = plan_wear(design, plan, jig)
+    except Exception as e:  # noqa: BLE001 - never stops a run
+        design.warnings.append("wear ratings not worked out: %r" % e)
     if "testplan" in paths:
         _write_json(paths["testplan"], plan)
     # what it costs (E6): the kit, per tested board, the purchase list
@@ -270,6 +304,19 @@ def run_pipeline(design: Design, out_dir: Optional[str] = None, outputs: Optiona
             design.warnings.append("costs not worked out: %s" % e)
             kit = None
     design.kit_costs = kit
+    # every printed part on as few printer beds as possible (A2)
+    design.beds = None
+    if want.get("beds", True) and (jig or getattr(design, "placers", None) or nests):
+        try:
+            from .beds import plan_and_write
+            design.beds = plan_and_write(design, paths, jig or nests, getattr(design, "placers", None) or [], fixture,
+                                         out_dir, name, write_3mf=bool(want.get("bed_3mf", True)))
+            paths["beds"] = os.path.join(out_dir, "%s-beds.json" % name)
+            for b in design.beds["beds"]:
+                if b.get("file"):
+                    paths["bed_%d" % b["bed"]] = os.path.join(out_dir, b["file"])
+        except Exception as e:  # noqa: BLE001 - packing never stops a run
+            design.warnings.append("printer beds not packed: %r" % e)
 
     if want.get("runner", True) and mode != "none":
         step("Bundling test runner", 0.85)

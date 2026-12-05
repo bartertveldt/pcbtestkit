@@ -1,0 +1,262 @@
+{
+ "schema": "pcbtestkit-slide-packages/1",
+ "records": [
+  {
+   "id": "chip-tiny",
+   "rank": 10,
+   "name": "0402 and smaller chips",
+   "match": [
+    "*_0402_*",
+    "*_0201_*",
+    "*_01005_*",
+    "*_0402",
+    "*_0201"
+   ],
+   "slides": false,
+   "reason": "0402 and smaller: too light, they stick by static and bounce; placed by hand or by machine"
+  },
+  {
+   "id": "leadless",
+   "rank": 20,
+   "name": "QFN, DFN, LGA, BGA",
+   "match": [
+    "*qfn*",
+    "*dfn*",
+    "*lga*",
+    "*bga*",
+    "*wson*",
+    "*vson*",
+    "*tdfn*",
+    "*udfn*",
+    "*son-*"
+   ],
+   "slides": false,
+   "reason": "leadless or fine-pitch package: a slide cannot place it within its allowance; placed by hand (or E9's position file)"
+  },
+  {
+   "id": "chip-0603",
+   "rank": 30,
+   "name": "0603 chips",
+   "match": [
+    "*_0603_*",
+    "*_0603"
+   ],
+   "slides": true,
+   "small": true,
+   "travel": "lying",
+   "keying": "none",
+   "body": "ceramic",
+   "min_angle_deg": 55,
+   "exit_clearance_mm": 0.12,
+   "notes": "only with slide.allow_small: light parts stick by static (an ESD-safe slide material helps)"
+  },
+  {
+   "id": "chip",
+   "rank": 40,
+   "name": "chips 0805 and larger",
+   "match": [
+    "*_0805_*",
+    "*_1206_*",
+    "*_1210_*",
+    "*_1812_*",
+    "*_2010_*",
+    "*_2512_*",
+    "*_0805",
+    "*_1206"
+   ],
+   "slides": true,
+   "travel": "lying",
+   "keying": "none",
+   "body": "ceramic",
+   "min_angle_deg": 55,
+   "exit_clearance_mm": 0.12
+  },
+  {
+   "id": "sod-sot",
+   "rank": 50,
+   "name": "SOD, SOT-23, SOT-89, SOT-223, DPAK, D2PAK",
+   "match": [
+    "*sod-*",
+    "*sod1*",
+    "*sod3*",
+    "*sod5*",
+    "*sot-23*",
+    "*sot-89*",
+    "*sot-223*",
+    "*to-252*",
+    "*to-263*",
+    "*dpak*"
+   ],
+   "slides": true,
+   "travel": "lying",
+   "keying": "leads",
+   "body": "plastic",
+   "min_angle_deg": 55,
+   "exit_clearance_mm": 0.1
+  },
+  {
+   "id": "soic",
+   "rank": 60,
+   "name": "SOIC, SSOP, TSSOP, MSOP",
+   "match": [
+    "*soic*",
+    "*ssop*",
+    "*tssop*",
+    "*msop*",
+    "*so-8*",
+    "*so-14*",
+    "*so-16*"
+   ],
+   "slides": true,
+   "travel": "lying",
+   "keying": "mark",
+   "body": "plastic",
+   "min_angle_deg": 55,
+   "exit_clearance_mm": 0.15,
+   "min_pitch_mm": 0.65,
+   "notes": "only when the predicted offset stays within a quarter of the pitch"
+  },
+  {
+   "id": "smd-can",
+   "rank": 70,
+   "name": "SMD aluminium electrolytics, tantalum, SMD crystals",
+   "match": [
+    "*cp_elec*",
+    "*c_elec*",
+    "*tantal*",
+    "*crystal_smd*",
+    "*hc49*smd*"
+   ],
+   "slides": true,
+   "travel": "lying",
+   "keying": "mark",
+   "body": "metal",
+   "min_angle_deg": 50,
+   "exit_clearance_mm": 0.15,
+   "notes": "polarity is only visual for tantalum: an engraved mark and a check in the loading map"
+  },
+  {
+   "id": "radial",
+   "rank": 80,
+   "name": "radial through-hole parts",
+   "match": [
+    "*cp_radial*",
+    "*c_radial*",
+    "*led_d*",
+    "*to-92*",
+    "*c_disc*",
+    "*c_rect*",
+    "*l_radial*"
+   ],
+   "slides": true,
+   "travel": "upright",
+   "keying": "mark",
+   "body": "plastic",
+   "min_angle_deg": 60,
+   "exit_clearance_mm": 0.15,
+   "prep": "leads straight and cut to length"
+  },
+  {
+   "id": "axial",
+   "rank": 90,
+   "name": "axial through-hole parts",
+   "match": [
+    "*_axial*",
+    "*do-35*",
+    "*do-41*",
+    "*sod27*",
+    "*do-204*",
+    "*do-201*"
+   ],
+   "slides": true,
+   "travel": "trough",
+   "keying": "mark",
+   "body": "plastic",
+   "min_angle_deg": 60,
+   "exit_clearance_mm": 0.15,
+   "prep": "leads bent to the footprint's pitch"
+  },
+  {
+   "id": "dip-headers",
+   "rank": 100,
+   "name": "DIP, pin headers, TO-220",
+   "match": [
+    "*dip-*",
+    "*pinheader*",
+    "*pin_header*",
+    "*to-220*",
+    "*pinsocket*",
+    "*pin_socket*"
+   ],
+   "slides": true,
+   "travel": "upright",
+   "keying": "shape",
+   "body": "plastic",
+   "min_angle_deg": 60,
+   "exit_clearance_mm": 0.15,
+   "prep": "DIP leads straightened first"
+  }
+ ],
+ "tests": [
+  {
+   "name": "an 0805 resistor slides",
+   "part": "resistor_smd:r_0805_2012metric",
+   "expect": "chip",
+   "slides": true
+  },
+  {
+   "name": "an 0402 capacitor does not",
+   "part": "capacitor_smd:c_0402_1005metric",
+   "expect": "chip-tiny",
+   "slides": false
+  },
+  {
+   "name": "an 0603 needs allow_small",
+   "part": "led_smd:led_0603_1608metric",
+   "expect": "chip-0603",
+   "slides": true
+  },
+  {
+   "name": "a QFN does not slide",
+   "part": "package_dfn_qfn:qfn-32-1ep_5x5mm_p0.5mm",
+   "expect": "leadless",
+   "slides": false
+  },
+  {
+   "name": "SOT-23",
+   "part": "package_to_sot_smd:sot-23",
+   "expect": "sod-sot",
+   "slides": true
+  },
+  {
+   "name": "SOIC-8",
+   "part": "package_so:soic-8_3.9x4.9mm_p1.27mm",
+   "expect": "soic",
+   "slides": true
+  },
+  {
+   "name": "radial electrolytic upright",
+   "part": "capacitor_tht:cp_radial_d8.0mm_p3.50mm",
+   "expect": "radial",
+   "slides": true
+  },
+  {
+   "name": "glass diode in a trough",
+   "part": "diode_tht:d_do-35_sod27_p7.62mm_horizontal",
+   "expect": "axial",
+   "slides": true
+  },
+  {
+   "name": "TO-220 upright",
+   "part": "package_to_sot_tht:to-220-3_vertical",
+   "expect": "dip-headers",
+   "slides": true
+  },
+  {
+   "name": "a USB connector is not in the table",
+   "part": "connector_usb:usb_micro-b_molex-105017-0001",
+   "expect": null,
+   "slides": false
+  }
+ ]
+}

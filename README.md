@@ -399,6 +399,15 @@ and you get a **3MF** with every body in place. A one-tool printer gets the line
 with a printed core, or sheet pads cut from 1:1 templates; with one material the pocket simply fits the largest part.
 The guide's **Materials** section lists the bodies, grams, the print steps and why it holds together.
 
+### Drop-in placer
+
+For a batch, placing parts one by one is the slow step. With `slide.enabled` (`run --slide`) the toolkit prints a
+**drop-in placer** for every pass: a tray with a shaped slot per part per board, a gate, and a block with a chute
+per part that ends in a funnel just above its pads. Load every slot, pull the gate, and every part slides onto its
+pads (or with its leads in their holes) on every board at once; with `slide.gate: "sequential"` one part of every
+board per detent. Parts a slide cannot place reliably (QFN, 0402, tall or heavy parts) are listed with the reason.
+The guide's "Load and drop" section has the loading map and the steps.
+
 ### Parts on both sides
 
 The board is built in passes, and each pass that needs one gets its own jig:
