@@ -167,12 +167,17 @@ DEFAULTS: Dict[str, Any] = {
     # machine (KiCad's position file); reflow process auto (hot plate for one SMD side, oven for two) | oven |
     # hot_plate | hot_air | vapour_phase; paste sac305 | sn63pb37 | snbi; stencil_mm auto | mm; peak_c auto | C
     # the drop-in placer (E10): a printed tray, gate and chutes that place a whole batch's parts at once; off by
-    # default. gate pull | lever | sequential | none; tray batch | per_board; layout auto | vertical | radial
+    # default. gate pull | lever | sequential | none; tray batch | per_board | magazine (one stack per part position,
+    # one press per board: actuator button (spring return) | slider); layout auto | vertical | radial
     "slide": {"enabled": False, "parts": "auto", "exclude": [], "layout": "auto", "decks": "auto", "gate": "pull",
               "tray": "batch", "indexer": "slider", "order": "auto", "tray_scale": "auto", "min_angle_deg": "auto",
               "load_clearance_mm": 0.6, "exit_clearance_mm": "auto", "settle_mm": "auto", "landing_gap_mm": 0.3,
-              "max_height_mm": 120.0, "allow_small": False, "max_mass_g": 10.0, "print_tolerance_mm": 0.05},
-    "assembly": {"smd": "auto", "placement": "hand",
+              "max_height_mm": 120.0, "allow_small": False, "max_mass_g": 10.0, "print_tolerance_mm": 0.05,
+              "actuator": "button"},
+    # printed_stencil: a printed paste stencil from the board's paste layer, on pins on the paste-print nest (and the
+    # paste layer as Gerber and SVG to order a steel one); stencil_print_mm its thickness, stencil_shrink_mm per side
+    "assembly": {"smd": "auto", "placement": "hand", "printed_stencil": False, "stencil_print_mm": 0.2,
+                 "stencil_shrink_mm": 0.02,
                  "reflow": {"process": "auto", "paste": "sac305", "stencil_mm": "auto", "peak_c": "auto",
                             "flux": "no_clean"}},
     "printer": "",                  # printer profile id (pcbtestkit printers list) or {"id": ..., "inventory": [...]}

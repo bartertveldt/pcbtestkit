@@ -1574,5 +1574,67 @@ class TestWearCounters(Sample):
             shutil.rmtree(tmp, ignore_errors=True)
 
 
+class TestMagazineAndStencil(Sample):
+    """E10 with the fifth request: a magazine per part position, one press per board; THT in slots one board at a
+    time; a printed paste stencil from the paste layer on pins on the nest."""
+
+    def test_magazines(self):
+        from pcbtestkit import slides as SL
+        from pcbtestkit.assembly import phase_plan
+        from pcbtestkit.sides import view
+        from pcbtestkit.slides.magazine import plan_magazine, write
+        d = self.design()
+        ph = [p for p in phase_plan(d)["phases"] if p["kind"] == "smd" and p["side"] == "top"][0]
+        st = SL.settings({"slide": {"enabled": True, "tray": "magazine"}})
+        pl = plan_magazine(view(d, "top"), "top", "smd", ph["parts"], st, 4, mounted=set(), paste_mm=0.15)
+        self.assertTrue(pl["parts"])
+        self.assertTrue(pl["checks"]["ok"], pl["checks"])
+        self.assertEqual(set(p.ref for p in pl["parts"]) | {x["ref"] for x in pl["left"]}, set(ph["parts"]))
+        for x in pl["checks"]["one_at_a_time"]["parts"]:                 # one part per pocket, never two
+            self.assertLess(x["pocket_mm"], 2 * x["part_mm"])
+            self.assertGreater(x["pocket_mm"], x["part_mm"])
+        self.assertTrue(all(m["depth"] == 4 for m in pl["magazine"]["magazines"]))   # one per board
+        self.assertEqual(len(pl["magazine"]["pins"]), 2)
+        tmp = tempfile.mkdtemp()
+        try:
+            w = write(pl, os.path.join(tmp, "m"), "t")
+            self.assertEqual(set(w["files"]), {"slides", "shuttle", "magazines"})
+            self.assertTrue(all(m["watertight"] for m in w["mesh"].values()), w["mesh"])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_stencil_from_the_paste_layer(self):
+        from pcbtestkit import stencil as STN
+        from pcbtestkit.jig import build_jigs
+        from pcbtestkit.sides import view
+        d0, d1 = self.design(), self.design(assembly={"printed_stencil": True})
+        g0, g1 = {}, {}
+        build_jigs(d0, grids=g0, check=False)
+        build_jigs(d1, grids=g1, check=False)
+        self.assertNotIn("stencil_pins", g0["nest_top"])                  # off: the nest as before
+        self.assertEqual(len(g1["nest_top"]["stencil_pins"]), 2)
+        self.assertIn("nest_bottom", g1)                                  # a nest on every SMD side
+        v = view(d1, "top")
+        ops = STN.openings(v)
+        pads = [pd for fp in v.components() if fp.side == "top" for pd in fp.pads
+                if not pd.is_tht and "F.Paste" in pd.layers]
+        self.assertEqual(len(ops), len(pads))
+        st = STN.build(v, g1["nest_top"], None, d1.cfg)
+        res = st["res"]
+        for o in ops[:10]:                                                # an opening at every pad's centre
+            i, j = int((o["x"] - st["ax0"]) / res), int((st["ay1"] - o["y"]) / res)
+            self.assertEqual(st["H"][j][i], 0, o)
+        for px, py in g1["nest_top"]["stencil_pins"]:                     # a hole over every pin
+            i, j = int((px - st["ax0"]) / res), int((st["ay1"] - py) / res)
+            self.assertEqual(st["H"][j][i], 0)
+        tmp = tempfile.mkdtemp()
+        try:
+            w = STN.write(v, st, ops, tmp, "s", "top", "")
+            self.assertTrue(w["mesh"].get("watertight", True))
+            self.assertTrue(os.path.exists(os.path.join(tmp, w["files"]["svg"])))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
 if __name__ == "__main__":
     unittest.main()

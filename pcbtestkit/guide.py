@@ -502,7 +502,7 @@ def where_card(env: Optional[Dict[str, Any]]) -> str:
         head = ("<div class='cards'><div class='card'><span class='muted'>Test environment</span><b>%s</b><span class='muted'>"
                 "station %s</span></div><div class='card'><span class='muted'>Boards per load</span><b>%s</b><span "
                 "class='muted'>limited by %s</span></div></div>" % (
-                    _e(env.get("environment") or ""), _e(env.get("station") or ""), _e(env.get("batch")),
+                    _e(env.get("environment") or ""), _e(env.get("station") or ""), _e(str(env.get("batch"))),
                     _e(env.get("limit") or "-")))
     elif env.get("reason"):
         head = "<div class='callout warn'><p>%s</p></div>" % _e(env["reason"])
@@ -655,7 +655,25 @@ def placer_section(design, kind: str, side: str, n_boards: int, im: Optional[Dic
                      "pull the gate one detent at a time (%d steps: one part of every board per step, in the "
                      "order of the numbers on the map)" % steps if g.get("kind") == "sequential" else
                      "drop the parts one by one"), "pads" if kind == "smd" else "holes"))
-    if pl.get("per_board"):
+    mg = pl.get("magazine")
+    if mg:
+        h[-1] = ("<p>The magazine placer places <b>%d part%s</b> on one board per press: every part position has a "
+                 "magazine holding a stack of that part (%d, one for every board of the batch), and one press of the "
+                 "%s moves a shuttle that carries the bottom part of every stack over its chute; the whole board's set "
+                 "drops into place together. Let go and %s.</p>" % (
+                     n, "" if n == 1 else "s", mg["boards"], "button" if mg.get("actuator") == "button" else "slider",
+                     "the spring brings the shuttle back: the next part of every stack drops into its pocket"
+                     if mg.get("actuator") == "button" else "pull the slider back"))
+        h.append("<ol><li>Load: drop the parts of each value into their magazine (the map), flat side down; the slit "
+                 "along each magazine shows how many are left.</li><li>Put the placer on the first board: its two pins "
+                 "go into the board's mounting holes (%s).</li><li>Press once, let go. Every part slides onto its "
+                 "pads.</li><li>Lift the placer straight up, put it on the next board, press again.</li><li>Unload: "
+                 "lift off the magazine plate and tip out what is left, or push the parts out through the slit."
+                 "</li></ol><p class='small'>Each shuttle pocket is one part thick (the part plus 0.25 mm), so a second "
+                 "part cannot follow it; the magazines are the part's outline plus less than half its thickness, so a "
+                 "part cannot turn over in the stack. Shuttle travel %.1f mm; %s.</p>" % (
+                     _e(", ".join(mg.get("pins") or [])), mg["travel_mm"], _e(mg["spring"])))
+    elif pl.get("per_board"):
         h.append("<p class='small'>One board at a time: each detent of the gate releases the parts of one board, so a "
                  "single board can be loaded and dropped again without touching the others.</p>")
     if pl.get("map_html"):
@@ -1013,6 +1031,16 @@ def build_guide(design, spec: Dict[str, Any], plan: Dict[str, Any], fixture: Opt
         h.append("<section id='smd'><h2>%d &middot; %s</h2>" % (num, "Solder the SMD parts" if house else "SMD parts"))
         for info in smd_info:
             h.append(smd_html(design, info, _e))
+            stn = next((x for x in getattr(design, "stencils", None) or [] if x.get("side") == info["side"]), None)
+            if stn:
+                f_ = stn["files"]
+                h.append("<p><b>Printed paste stencil:</b> <code>%s</code>, %.2f mm, %d openings from the board's own "
+                         "paste layer (on %d board%s). Put it over the nest's two pins, lay a bead of paste along one "
+                         "edge, pull it across once with a card held at 45 degrees and lift the stencil straight up. "
+                         "Below 0.65 mm pitch a steel stencil prints better: order one from <code>%s</code>%s.</p>" % (
+                             _e(f_.get("stl", "")), stn["thickness_mm"], stn["openings"], stn["boards"],
+                             "" if stn["boards"] == 1 else "s", _e(f_.get("gerber") or f_.get("svg", "")),
+                             (" (the openings 1:1: <code>%s</code>)" % _e(f_["svg"])) if f_.get("gerber") else ""))
             if info["by"] == "house":
                 h.append(placer_section(design, "smd", info["side"], nb, im))
             nest = (getattr(design, "nests", None) or {}).get("extra") or (jig or {}).get("extra") or {}

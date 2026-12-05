@@ -80,7 +80,7 @@ def collect(design, paths: Dict[str, str], jig: Optional[Dict[str, Any]], placer
         if paths.get(k):
             add(lab, [(paths[k], rigid)], sites)
     for pl in placers or []:
-        for part in ("slides", "tray", "gate", "base"):
+        for part in ("slides", "tray", "gate", "base", "shuttle", "magazines"):
             f = (pl.get("files") or {}).get(part)
             if f:
                 add("Drop-in placer %s (%s %s)" % (part, pl.get("kind", "").upper(), pl.get("side", "")),

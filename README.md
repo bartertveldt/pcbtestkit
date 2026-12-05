@@ -408,6 +408,12 @@ pads (or with its leads in their holes) on every board at once; with `slide.gate
 board per detent. Parts a slide cannot place reliably (QFN, 0402, tall or heavy parts) are listed with the reason.
 The guide's "Load and drop" section has the loading map and the steps.
 
+With `slide.tray: "magazine"` every part position gets a magazine holding a stack of that part, one per board of the
+batch: put the placer on a board (two pins in its mounting holes), press the button once and the whole board's set
+slides into place; move to the next board and press again. With `assembly.printed_stencil` (`run --stencil`) the
+toolkit also prints the paste stencil from the board's paste layer, on the same pins of the paste-print nest as the
+placer, and writes the paste layer as Gerber to order a steel one.
+
 ### Parts on both sides
 
 The board is built in passes, and each pass that needs one gets its own jig:

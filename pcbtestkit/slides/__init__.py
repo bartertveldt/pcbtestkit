@@ -35,6 +35,7 @@ DEFAULTS: Dict[str, Any] = {
     "tray": "batch", "indexer": "slider", "order": "auto", "tray_scale": "auto", "min_angle_deg": "auto",
     "load_clearance_mm": 0.6, "exit_clearance_mm": "auto", "settle_mm": "auto", "landing_gap_mm": 0.3,
     "max_height_mm": 120.0, "allow_small": False, "max_mass_g": 10.0, "print_tolerance_mm": 0.05,
+    "actuator": "button",
 }
 GATES = ("pull", "lever", "sequential", "none")
 SCHEMA: DL.Schema = {
@@ -44,6 +45,7 @@ SCHEMA: DL.Schema = {
     "keying": ("str", False, ("none", "leads", "shape", "mark")), "body": ("str", False, ("plastic", "ceramic", "metal")),
     "min_angle_deg": ("num", False, (20, 89)), "exit_clearance_mm": ("num", False, (0.02, 2)),
     "min_pitch_mm": ("num", False, (0.1, 10)), "prep": ("str", False, None), "notes": ("str", False, None),
+    "stacks": ("bool", False, None),
 }
 WALL_MM = 1.2
 GATE_T = 2.0
@@ -816,7 +818,8 @@ def loading_map_svg(plan: Dict[str, Any], esc) -> str:
             out.append("<rect x='%.2f' y='%.2f' width='%.2f' height='%.2f' fill='%s' fill-opacity='.55'/>" % (
                 a * res, b * res, (c - a) * res, (d - b) * res, col[s["value"]]))
         ci, cj = s["at_cells"]
-        lab = s["ref"] + ((" #%d" % s["step"]) if plan["gate_kind"] == "sequential" else "")
+        lab = s["ref"] + ((" #%d" % s["step"]) if plan["gate_kind"] == "sequential" else
+                          (" x%d" % s["depth"]) if plan["gate_kind"] == "magazine" and s.get("depth") else "")
         out.append("<text x='%.2f' y='%.2f' font-size='%.1f' text-anchor='middle' fill='currentColor'>%s%s</text>" % (
             (ci + 0.5) * res, (cj + 0.5) * res - 0.6, max(1.2, min(3.0, 2.0)), esc(lab),
             " &#9650;" if s["polarised"] and not s["keyed"] else ""))
@@ -879,6 +882,10 @@ def build_placers(design, aplan: Dict[str, Any], grids: Dict[str, Any], file_for
                       (prof.get("inventory") or ["petg"])[0])) or M.get("petg") or {}
     out: List[Dict[str, Any]] = []
     done: Set[str] = set()
+    mag = str(st.get("tray", "batch")) == "magazine"
+    from ..batch import layout as batch_layout
+    bbx = design.board.outline_bbox()
+    n_boards = int(batch_layout(design.cfg, bbx.w, bbx.h)["count"])
     for ph in aplan.get("phases") or []:
         side = ph["side"]
         v = view(design, side)
@@ -886,6 +893,8 @@ def build_placers(design, aplan: Dict[str, Any], grids: Dict[str, Any], file_for
         if ph["kind"] == "smd" and ph.get("by") == "house":
             kind = "smd"
             base = grids.get("nest_%s" % side)
+            if mag:
+                base = {"H": [[0]]}                   # the magazine placer sits on the board itself
             if not base or not base.get("H"):
                 g: Dict[str, Any] = {}
                 path = file_for("placer-smd-%s-base" % side, "stl")
@@ -906,7 +915,21 @@ def build_placers(design, aplan: Dict[str, Any], grids: Dict[str, Any], file_for
             done |= set(ph.get("parts") or [])
             continue
         try:
-            pl = plan_pass(v, side, kind, ph["parts"], base, st, mounted=set(done), paste_mm=paste, log=log)
+            if mag and kind == "tht":
+                # through-hole parts stand on their leads and do not stack: a slot per part per board instead,
+                # released one board at a time
+                pl = plan_pass(v, side, kind, ph["parts"], base, dict(st, tray="per_board"), mounted=set(done),
+                               paste_mm=paste, log=log)
+            elif mag:
+                from .magazine import plan_magazine
+                # the nest's stencil pins of this board and its neighbours: the placer's underside pockets over them
+                ng = grids.get("nest_%s" % side) or {}
+                bo = ng.get("boards") or [(0.0, 0.0)]
+                st["_avoid"] = [(px + bx - ax, py + by_ - ay) for px, py in (ng.get("stencil_pins") or [])
+                                for ax, ay in bo for bx, by_ in bo]
+                pl = plan_magazine(v, side, kind, ph["parts"], st, n_boards, mounted=set(done), paste_mm=paste, log=log)
+            else:
+                pl = plan_pass(v, side, kind, ph["parts"], base, st, mounted=set(done), paste_mm=paste, log=log)
         except Exception as e:  # noqa: BLE001 - a placer never costs the run
             out.append({"kind": kind, "side": side, "slid": [], "left": [], "note": "placer not made: %r" % e})
             done |= set(ph["parts"])
@@ -921,8 +944,15 @@ def build_placers(design, aplan: Dict[str, Any], grids: Dict[str, Any], file_for
             base_file = None
         if pl["parts"]:
             stem = file_for(tag, "stl")[:-4]
-            written = write(pl, stem, "%s %s side" % (design.board.name, side))
+            if pl.get("magazine"):
+                from .magazine import write as mag_write
+                written = mag_write(pl, stem, "%s %s side" % (design.board.name, side))
+            else:
+                written = write(pl, stem, "%s %s side" % (design.board.name, side))
         sm = summary(pl, written, float(rigid.get("density_g_cm3") or 1.24), float(rigid.get("price_per_kg") or 20))
+        if pl.get("magazine"):
+            sm["magazine"] = {k: ([{a: b for a, b in m.items() if a != "cells"} for m in x] if k == "magazines" else x)
+                              for k, x in pl["magazine"].items()}
         if base_file:
             sm["files"]["base"] = os.path.basename(base_file)
         if pl["parts"]:
@@ -948,6 +978,9 @@ def timing(placers: Sequence[Dict[str, Any]], n: int, place_part_s: float = 6.0,
     used = sum(1 for p in placers if p.get("slid"))
     by_hand = n * slid * place_part_s
     placer = n * slid * load_part_s + used * setup_s + steps * step_s
+    mags = [p for p in placers if p.get("slid") and (p.get("gate") or {}).get("kind") == "magazine"]
+    if mags:                                     # a magazine placer: put on every board in turn, one press each
+        placer = n * slid * load_part_s + len(mags) * n * (5.0 + step_s)
     return {"parts_per_board": slid, "boards": n, "by_hand_s": round(by_hand, 1), "with_placer_s": round(placer, 1),
             "saved_s": round(by_hand - placer, 1)}
 

@@ -53,13 +53,15 @@ def needs_overrides(args, overrides: Dict[str, Any]) -> None:
         overrides.setdefault("assembly", {})["smd"] = args.smd
     if getattr(args, "placement", None):
         overrides.setdefault("assembly", {})["placement"] = args.placement
+    if getattr(args, "stencil", False):
+        overrides.setdefault("assembly", {})["printed_stencil"] = True
     if getattr(args, "slide", None):
         sl = overrides.setdefault("slide", {})
         sl["enabled"] = True
         if args.slide in ("pull", "lever", "sequential", "none"):
             sl["gate"] = args.slide
-        elif args.slide == "per_board":
-            sl["tray"] = "per_board"
+        elif args.slide in ("per_board", "magazine"):
+            sl["tray"] = args.slide
 
 
 def add_run_options(p) -> None:
@@ -75,9 +77,14 @@ def add_run_options(p) -> None:
                                                                     "position file")
     p.add_argument("--needs-auto", choices=["suggest", "apply", "off"],
                    help="part needs the toolkit suggests: suggest (default: shown only), apply, off")
-    p.add_argument("--slide", nargs="?", const="on", choices=["on", "pull", "lever", "sequential", "none", "per_board"],
+    p.add_argument("--stencil", action="store_true",
+                   help="a printed paste stencil per SMD side from the board's paste layer, on pins on the paste-print "
+                        "nest (and the paste layer as Gerber and SVG to order a steel one)")
+    p.add_argument("--slide", nargs="?", const="on",
+                   choices=["on", "pull", "lever", "sequential", "none", "per_board", "magazine"],
                    help="make the drop-in placer (E10): on (a pull gate), or the gate (sequential: one part at a "
-                        "time), or per_board (one board at a time)")
+                        "time), per_board (one board at a time), or magazine (a stack of every part, one press of a "
+                        "button per board)")
 
 
 def cmd_jig(args) -> int:

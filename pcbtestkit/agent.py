@@ -1198,19 +1198,22 @@ def t_set_jig_needs(ws: Workspace, updates: Optional[List[Dict[str, Any]]] = Non
 
 
 @tool("set_assembly_options", "The assembly phases: smd (auto = soldered in house, fab = the fab assembles them, none), "
-      "placement (hand or machine), and the reflow (process, paste, stencil_mm, peak_c, flux).",
+      "placement (hand or machine), the reflow (process, paste, stencil_mm, peak_c, flux), and printed_stencil.",
       {"properties": dict({"smd": {"type": "string", "enum": ["auto", "fab", "none"]},
                            "placement": {"type": "string", "enum": ["hand", "machine"]},
                            "process": {"type": "string", "enum": ["auto", "oven", "hot_plate", "hot_air", "vapour_phase"]},
                            "paste": {"type": "string", "enum": ["sac305", "sn63pb37", "snbi"]},
                            "stencil_mm": {"type": ["number", "string"]}, "peak_c": {"type": ["number", "string"]},
-                           "flux": {"type": "string", "enum": ["no_clean", "water_soluble", "rosin"]}}, **WRITE_COMMON)},
+                           "flux": {"type": "string", "enum": ["no_clean", "water_soluble", "rosin"]},
+                           "printed_stencil": {"type": "boolean"}}, **WRITE_COMMON)},
       read_only=False, writes=True)
 def t_set_assembly_options(ws: Workspace, smd: Optional[str] = None, placement: Optional[str] = None,
                            process: Optional[str] = None, paste: Optional[str] = None, stencil_mm: Any = None,
-                           peak_c: Any = None, flux: Optional[str] = None, rationale: str = "", dry_run: bool = False,
-                           confirm: bool = False):
+                           peak_c: Any = None, flux: Optional[str] = None, printed_stencil: Optional[bool] = None,
+                           rationale: str = "", dry_run: bool = False, confirm: bool = False):
     top = {k: v for k, v in (("smd", smd), ("placement", placement)) if v is not None}
+    if printed_stencil is not None:
+        top["printed_stencil"] = bool(printed_stencil)
     rf: Dict[str, Any] = {k: v for k, v in (("process", process), ("paste", paste), ("flux", flux)) if v is not None}
     if stencil_mm is not None:
         rf["stencil_mm"] = "auto" if str(stencil_mm) == "auto" else _num(stencil_mm, "stencil_mm", 0.05, 0.3)
@@ -1232,10 +1235,11 @@ def t_set_assembly_options(ws: Workspace, smd: Optional[str] = None, placement: 
 
 
 @tool("set_slide_options", "The drop-in placer (E10): enabled, the gate (pull, lever, sequential: one part at a time, "
-      "none), tray (batch or per_board), layout, parts or exclude (refs), order, allow_small and the clearances.",
+      "none), tray (batch, per_board, or magazine: a stack per part, one press per board), actuator, layout, parts or exclude (refs), order, allow_small and the clearances.",
       {"properties": dict({"enabled": {"type": "boolean"},
                            "gate": {"type": "string", "enum": ["pull", "lever", "sequential", "none"]},
-                           "tray": {"type": "string", "enum": ["batch", "per_board"]},
+                           "tray": {"type": "string", "enum": ["batch", "per_board", "magazine"]},
+                           "actuator": {"type": "string", "enum": ["button", "slider"]},
                            "layout": {"type": "string", "enum": ["auto", "vertical", "radial"]},
                            "parts": {"type": ["array", "string"], "items": {"type": "string"}},
                            "exclude": {"type": "array", "items": {"type": "string"}},
