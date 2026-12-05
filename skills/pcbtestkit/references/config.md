@@ -515,7 +515,8 @@ Explainer video: real 3D animation on/off, frame rate, size, parallel renders, r
     "width": 1280,
     "height": 720,
     "workers": 0,
-    "quality": "standard"
+    "quality": "standard",
+    "placer_quality": "basic"
   }
 }
 ```

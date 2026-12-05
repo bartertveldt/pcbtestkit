@@ -1074,7 +1074,9 @@ def build_placer_video(design, paths: Dict[str, str], out_dir: str, visuals_dir:
     vs = video_settings(design.cfg)
     size, fps = tuple(vs["size"]), vs["fps"]
     vdir = visuals_dir or os.path.join(out_dir, "visuals")
-    r = build_shots(design, paths, vdir, fps=fps, size=size, quality=vs["quality"], workers=vs["workers"],
+    # flat light: shadows of the plate and tubes fall across the cut faces and hide the chutes
+    quality = str(((design.cfg.get("video") or {}).get("placer_quality")) or "basic")
+    r = build_shots(design, paths, vdir, fps=fps, size=size, quality=quality, workers=vs["workers"],
                     progress=progress, cancel=cancel)
     if not r["shots"]:
         return {"ok": False, "reason": "; ".join(r["log"][-3:]) or "no placer to show", "log": r["log"]}
