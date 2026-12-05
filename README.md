@@ -59,6 +59,7 @@ the placement jig comes off and every lead is soldered.*
 | **`<board>-guide.html`** | Start here: a step-by-step visual guide with KiCad 3D renders and the explainer video. It covers what to fix, how to build the fixture, how to test and how to use the jigs. |
 | **`<board>-report.html`** | Everything above on one page, with a board map. |
 | **`<board>-explainer.mp4`** | Optional ~50 s video with real 3D animation rendered by KiCad: assembly, jig, fixture, test. |
+| **`datasheets/`, `MANIFEST.json`** | A datasheet for every output: every printed part (size, mass, material, print settings, fits, checks, life, cost), stencil and printer bed, and the fixture board in depth (stack-up, fab class and which fabs make it, drills, holes, every pogo pin, the connector pinout, channels, bill of materials, ordering, assembly). As pages and JSON; the manifest lists every file with its size and SHA-256. |
 | **`station.html`, `index.html`** | For a test station: every board type on it, with its videos. For a whole catalog: every board with its batch size, station and a short explanation, linked to its guide. See [The pages](#the-pages-one-board-a-station-a-catalog). |
 | **AI interface** | 35 validated tools via CLI, MCP server and Python, an agent skill, `AGENTS.md` and `llms.txt`, designed for low token use. |
 
@@ -410,7 +411,10 @@ The guide's "Load and drop" section has the loading map and the steps.
 
 With `slide.tray: "magazine"` every part position gets a magazine holding a stack of that part, one per board of the
 batch: put the placer on a board (two pins in its mounting holes), press the button once and the whole board's set
-slides into place; move to the next board and press again. Each pocket is a little shallower than its part, so the
+slides into place; move to the next board and press again. `slide.kinds` chooses the placers: `smd`, `tht` or
+`both` (the default); the printed paste stencil comes with the SMD one. If a part sticks, lift the placer off the board
+and push the printed clearing strip up the chute from below: the part drops out (the guide has the steps, chute by
+chute). Each pocket is a little shallower than its part, so the
 part above it waits on the shuttle and nothing can wedge. `run --placer-video` (or any run with `--video`) renders
 `<board>-placer.mp4`: cut-aways of the placer's own printed parts showing the shuttle, the spring, the chutes and the
 parts landing. With `assembly.printed_stencil` (`run --stencil`) the

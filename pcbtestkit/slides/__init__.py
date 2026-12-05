@@ -35,8 +35,9 @@ DEFAULTS: Dict[str, Any] = {
     "tray": "batch", "indexer": "slider", "order": "auto", "tray_scale": "auto", "min_angle_deg": "auto",
     "load_clearance_mm": 0.6, "exit_clearance_mm": "auto", "settle_mm": "auto", "landing_gap_mm": 0.3,
     "max_height_mm": 120.0, "allow_small": False, "max_mass_g": 10.0, "print_tolerance_mm": 0.05,
-    "actuator": "button", "layer_mm": 0.1,
+    "actuator": "button", "layer_mm": 0.1, "kinds": "both",
 }
+KINDS = ("both", "smd", "tht")
 GATES = ("pull", "lever", "sequential", "none")
 SCHEMA: DL.Schema = {
     "id": ("str", True, None), "name": ("str", True, None), "rank": ("num", True, (0, 10000)),
@@ -444,6 +445,8 @@ def plan_pass(view, side: str, kind: str, refs: Sequence[str], base: Dict[str, A
                 if 0 <= ii < NX and 0 <= jj < NY:
                     for a_, b_ in ivs:
                         L.set_range(ii, jj, a_, b_, None)
+    # A10: how every chute is cleared (rod holes for the angled ones)
+    clear = clean_out(parts, voids, L, res, ztop_q, wall_c, _qup(WALL_MM), rod_size(parts, res), shifts)
     zmin = min([c[0][0] for row in L.cols for c in row if c] + [0])
     if zmin:
         L.cols = [[[(a_ - zmin, b_ - zmin, m_) for a_, b_, m_ in c] for c in row] for row in L.cols]
@@ -451,12 +454,14 @@ def plan_pass(view, side: str, kind: str, refs: Sequence[str], base: Dict[str, A
     tray = _tray(parts, shifts, NX, NY, res, pins, pin_c, per_board)
     # ---- checks -------------------------------------------------------------------------------------------------
     checks = _checks(parts, voids, bad, gt, L, st, res, zt, zb, paste_mm, gap, base, NX, NY)
+    checks["clean_out"] = {"ok": clear["ok"], "parts": clear["parts"]}
+    checks["ok"] = checks["ok"] and clear["ok"]
     plan = {"kind": kind, "side": side, "grid": {"nx": NX, "ny": NY, "res": res, "ax0": X0, "ay1": Y1, "e": e,
                                                  "zmin_q": zmin},
             "layered": L, "tray": tray, "gate": gt, "parts": parts, "left": left, "scale": round(scale, 2),
             "ztop_mm": round(ztop - zt, 2), "zb_mm": round(zb - zt, 3), "zt_mm": zt, "checks": checks, "shifts": shifts,
             "board_offsets": offs, "per_board": per_board, "gate_kind": gate, "base": base,
-            "rail_top_q": rail_top_q, "ztop_q": ztop_q}
+            "rail_top_q": rail_top_q, "ztop_q": ztop_q, "clean_out": clear}
     return plan
 
 
@@ -547,6 +552,76 @@ def _void_clashes(parts, voids, wall_c: int, wall_q: int) -> List[str]:
         if hit:
             bad.append(max(p.ref, hit))
     return sorted(set(bad))
+
+
+# --------------------------------------------------------------------------------------------------------------- #
+# clearing a jam (A10)
+# --------------------------------------------------------------------------------------------------------------- #
+STRIP_T = 0.8               # the clearing strip's thickness: stiff enough to push, flexible enough to follow a slide
+STRIP_BEND = 50.0           # the largest bend (deg) it follows: where a slide leaves the vertical drop and the funnel
+
+
+def rod_size(parts: Sequence[Part], res: float) -> float:
+    """The clearing strip's width (mm): through the narrowest funnel exit with room to spare, 1.0 to 2.2 mm."""
+    dims = []
+    for p in parts:
+        ii = [i for i, _j in p.exit]
+        jj = [j for _i, j in p.exit]
+        if ii:
+            dims.append(min(max(ii) - min(ii) + 1, max(jj) - min(jj) + 1) * res)
+    return round(max(1.0, min(2.2, min(dims + [2.6]) - 0.4)), 2)
+
+
+def clean_out(parts: Sequence[Part], voids: Dict[str, Dict[Tuple[int, int], List[Tuple[int, int]]]], L, res: float,
+              ztop_q: int, wall_c: int, wall_q: int, rod_w: float, shifts: Sequence[Tuple[int, int]] = ((0, 0),)
+              ) -> Dict[str, Any]:
+    """How a part that sticks in its chute is got out (A10), chute by chute. Lift the placer straight off the
+    board: it comes off as one (the magazines, the shuttle or gate and the tray stay in it, nothing spills) and
+    every funnel's exit is open underneath. Push the printed clearing strip (``STRIP_T`` thick: stiff enough to
+    push, flexible enough to follow a bend of up to ``STRIP_BEND`` degrees) up the chute from its exit: straight up
+    a vertical chute; up the funnel and, bending, up an angled slide. The part comes free and drops out of the exit
+    into your hand. Nothing is cut into the block for it (a hole beside a chute is a place a part could catch).
+    ``L``, ``voids``, ``wall_*`` and ``shifts`` are kept for the checks of a later deck."""
+    out = []
+    paths = []
+    for p in parts:
+        if p.layout == "vertical" or (p.slot_di == 0 and p.slot_dj == 0):
+            out.append({"ref": p.ref, "access": "straight", "ok": True, "bend_deg": 0.0,
+                        "how": "the strip straight up from the funnel's exit"})
+            paths.append(ztop_q / float(Q))
+            continue
+        Lc = math.hypot(p.slot_di, p.slot_dj)
+        z_end = ztop_q / float(Q) - p.h - 1.0
+        bend = round(90.0 - float(getattr(p, "slope", 90.0)), 1)
+        paths.append(p.zf + math.hypot(Lc * res, z_end - p.zf))
+        ok = bend <= STRIP_BEND
+        out.append({"ref": p.ref, "access": "bend" if ok else "none", "ok": ok, "bend_deg": bend,
+                    "how": ("the strip up the funnel from its exit, bending %.0f degrees up the slide" % bend) if ok
+                    else "its slide bends %.0f degrees from the funnel: more than the strip follows (%.0f)" % (
+                        bend, STRIP_BEND)})
+    longest = max(paths + [10.0])
+    return {"ok": all(x["ok"] for x in out), "parts": out, "rod_mm": [rod_w, STRIP_T, round(longest + 25.0, 0)],
+            "how": "lift the placer straight off the board, push the clearing strip up the chute from below, and the "
+                   "part drops out into your hand"}
+
+
+def rod_heightmap(rod: Sequence[float], res: float = 0.1) -> Dict[str, Any]:
+    """The clearing strip (A10), printed flat: a strip ``rod`` = [width, thickness, length] mm with a paddle to
+    hold."""
+    w, h, length = float(rod[0]), float(rod[1]), float(rod[2])
+    pw, pl, ph = 12.0, 22.0, 3.0
+    nx = int(math.ceil(length / res))
+    ny = int(math.ceil(pw / res))
+    H = [[0] * nx for _ in range(ny)]
+    j0, j1 = int((pw - w) / 2.0 / res), int(math.ceil((pw + w) / 2.0 / res))
+    for j in range(ny):
+        for i in range(nx):
+            x = (i + 0.5) * res
+            if x <= pl:
+                H[j][i] = _qup(ph)
+            elif j0 <= j < j1:
+                H[j][i] = _qup(h)
+    return {"H": H, "nx": nx, "ny": ny, "res": res}
 
 
 def _order(parts: Sequence[Part], st: Dict[str, Any]) -> List[Part]:
@@ -776,7 +851,23 @@ def write(plan: Dict[str, Any], stem: str, title: str) -> Dict[str, Any]:
         files[key] = os.path.basename("%s-%s.stl" % (stem, key))
         meshes[key] = mesh_check(tr)
         vol[key] = sum(sum(r) for r in g["H"]) / float(Q) * plan["grid"]["res"] ** 2
+    write_rod(plan, stem, title, files, meshes, vol)
     return {"files": files, "mesh": meshes, "volume_mm3": {k: round(v, 0) for k, v in vol.items()}}
+
+
+def write_rod(plan: Dict[str, Any], stem: str, title: str, files: Dict[str, str], meshes: Dict[str, Any],
+              vol: Dict[str, float]) -> None:
+    """The clearing strip (A10): ``<stem>-rod.stl``."""
+    from ..jig import heightmap_mesh, mesh_check, write_stl
+    co = plan.get("clean_out") or {}
+    if not co.get("rod_mm"):
+        return
+    g = rod_heightmap(co["rod_mm"])
+    tr = heightmap_mesh(g["H"], g["nx"], g["ny"], g["res"])
+    write_stl(stem + "-rod.stl", tr, "PCB TestKit drop-in placer clearing strip %s" % title)
+    files["rod"] = os.path.basename(stem + "-rod.stl")
+    meshes["rod"] = mesh_check(tr)
+    vol["rod"] = sum(sum(r) for r in g["H"]) / float(Q) * g["res"] ** 2
 
 
 def summary(plan: Dict[str, Any], written: Optional[Dict[str, Any]] = None, density: float = 1.24,
@@ -794,6 +885,7 @@ def summary(plan: Dict[str, Any], written: Optional[Dict[str, Any]] = None, dens
             k: v for k, v in plan["gate"].items() if k not in ("H",)}, "checks": plan["checks"],
         "tray_slots": [{k: v for k, v in s.items() if k != "cells"} for s in plan["tray"]["slots"]],
         "boards": len(plan["shifts"]), "per_board": plan["per_board"],
+        "clean_out": {k: (plan.get("clean_out") or {}).get(k) for k in ("ok", "rod_mm", "parts", "how")},
         "files": (written or {}).get("files", {}), "mesh": (written or {}).get("mesh", {}),
         "grams": round(grams, 0), "cost": round(grams / 1000.0 * price_kg, 2),
         "grid": {k: plan["grid"][k] for k in ("ax0", "ay1", "nx", "ny", "res")}}
@@ -889,8 +981,13 @@ def build_placers(design, aplan: Dict[str, Any], grids: Dict[str, Any], file_for
     from ..batch import layout as batch_layout
     bbx = design.board.outline_bbox()
     n_boards = int(batch_layout(design.cfg, bbx.w, bbx.h)["count"])
+    kinds = str(st.get("kinds", "both")).lower()
+    kinds = {"smd", "tht"} if kinds not in ("smd", "tht") else {kinds}
     for ph in aplan.get("phases") or []:
         side = ph["side"]
+        if {"smd": "smd", "hand": "tht"}.get(ph["kind"]) not in kinds:
+            done |= set(ph.get("parts") or [])          # not chosen (slide.kinds): placed as before
+            continue
         v = view(design, side)
         base_file = None
         if ph["kind"] == "smd" and ph.get("by") == "house":
@@ -974,9 +1071,13 @@ def build_placers(design, aplan: Dict[str, Any], grids: Dict[str, Any], file_for
             bo = pl.get("board_offsets") or [(0.0, 0.0)]
             if pl.get("magazine"):
                 bo = (grids.get("nest_%s" % side) or {}).get("boards") or bo
+            from ..stencil import wanted as _stencil
+            nest_g = grids.get("nest_%s" % side) if kind == "smd" else None
             plans.append({"plan": pl, "summary": sm, "boards": [list(map(float, b)) for b in bo],
                           "without": sorted(fp.ref for fp in design.board.footprints if fp.ref and
-                                            (fp.ref not in on or fp.ref in slid))})
+                                            (fp.ref not in on or fp.ref in slid)),
+                          "pass_parts": sorted(ph["parts"]), "nest": nest_g if nest_g and nest_g.get("H") else None,
+                          "paste": kind == "smd" and _stencil(design.cfg) and bool((nest_g or {}).get("stencil_pins"))})
         done |= set(ph["parts"])
     return out
 

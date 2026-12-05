@@ -1205,15 +1205,22 @@ def t_set_jig_needs(ws: Workspace, updates: Optional[List[Dict[str, Any]]] = Non
                            "paste": {"type": "string", "enum": ["sac305", "sn63pb37", "snbi"]},
                            "stencil_mm": {"type": ["number", "string"]}, "peak_c": {"type": ["number", "string"]},
                            "flux": {"type": "string", "enum": ["no_clean", "water_soluble", "rosin"]},
-                           "printed_stencil": {"type": "boolean"}}, **WRITE_COMMON)},
+                           "printed_stencil": {"type": ["boolean", "string"],
+                                               "description": "true, false or auto (with an SMD drop-in placer)"}},
+                          **WRITE_COMMON)},
       read_only=False, writes=True)
 def t_set_assembly_options(ws: Workspace, smd: Optional[str] = None, placement: Optional[str] = None,
                            process: Optional[str] = None, paste: Optional[str] = None, stencil_mm: Any = None,
-                           peak_c: Any = None, flux: Optional[str] = None, printed_stencil: Optional[bool] = None,
+                           peak_c: Any = None, flux: Optional[str] = None, printed_stencil: Any = None,
                            rationale: str = "", dry_run: bool = False, confirm: bool = False):
     top = {k: v for k, v in (("smd", smd), ("placement", placement)) if v is not None}
     if printed_stencil is not None:
-        top["printed_stencil"] = bool(printed_stencil)
+        if isinstance(printed_stencil, str):
+            if printed_stencil.lower() not in ("auto", "true", "false"):
+                raise ToolError("BAD_VALUE", "printed_stencil: true, false or auto")
+            top["printed_stencil"] = "auto" if printed_stencil.lower() == "auto" else printed_stencil.lower() == "true"
+        else:
+            top["printed_stencil"] = bool(printed_stencil)
     rf: Dict[str, Any] = {k: v for k, v in (("process", process), ("paste", paste), ("flux", flux)) if v is not None}
     if stencil_mm is not None:
         rf["stencil_mm"] = "auto" if str(stencil_mm) == "auto" else _num(stencil_mm, "stencil_mm", 0.05, 0.3)
@@ -1234,9 +1241,11 @@ def t_set_assembly_options(ws: Workspace, smd: Optional[str] = None, placement: 
     return ws.apply(mutate, rationale, dry_run, confirm, what="set assembly options")
 
 
-@tool("set_slide_options", "The drop-in placer (E10): enabled, the gate (pull, lever, sequential: one part at a time, "
-      "none), tray (batch, per_board, or magazine: a stack per part, one press per board), actuator, layout, parts or exclude (refs), order, allow_small and the clearances.",
+@tool("set_slide_options", "The drop-in placer (E10): enabled, kinds (both, smd, tht: which passes get one), the gate "
+      "(pull, lever, sequential, none), tray (batch, per_board, magazine), actuator, layout, parts or exclude (refs), "
+      "order, allow_small and the clearances.",
       {"properties": dict({"enabled": {"type": "boolean"},
+                           "kinds": {"type": "string", "enum": ["both", "smd", "tht"]},
                            "gate": {"type": "string", "enum": ["pull", "lever", "sequential", "none"]},
                            "tray": {"type": "string", "enum": ["batch", "per_board", "magazine"]},
                            "actuator": {"type": "string", "enum": ["button", "slider"]},
@@ -2329,6 +2338,51 @@ def t_generate(ws: Workspace, out_dir: Optional[str] = None, outputs: Optional[D
     res = run_pipeline(d, out_dir=out_dir, outputs=outputs, include_kicad=run_kicad_checks)
     res["validation"] = {"valid": v["valid"], "errors": v["errors"]}
     return res
+
+
+@tool("get_datasheet", "The datasheet of an output (a printed part, stencil, bed or KiCad project): without file, the "
+      "list [file, kind, title]; with file (its name in the output folder), the datasheet, or part of it via pointer.",
+      {"properties": {"file": {"type": "string", "description": "e.g. myboard-fixture.kicad_pcb or myboard-jig.stl"},
+                      "pointer": {"type": "string", "description": "e.g. /facts or /sections/0"},
+                      "out_dir": {"type": "string"}, "max_chars": {"type": "integer"}}})
+def t_get_datasheet(ws: Workspace, file: Optional[str] = None, pointer: str = "", out_dir: Optional[str] = None,
+                    max_chars: int = 4000):
+    import re as _re
+    d = ws._d()
+    od = out_dir or os.path.join(d.project_dir, "production_test")
+    ddir = os.path.join(od, "datasheets")
+    if not os.path.isdir(ddir):
+        raise ToolError("NOT_GENERATED", "no datasheets in %s" % od, hint="call generate_outputs first")
+    if not file:
+        rows = []
+        for f in sorted(os.listdir(ddir)):
+            if f.endswith(".json"):
+                with open(os.path.join(ddir, f), encoding="utf-8") as fh:
+                    it = json.load(fh)
+                rows.append([it.get("file"), it.get("kind"), it.get("title")])
+        return {"datasheets": rows}
+    base = os.path.basename(file)
+    path = os.path.join(ddir, _re.sub(r"[^A-Za-z0-9._-]+", "_", base) + ".json")
+    if not os.path.exists(path):
+        raise ToolError("NOT_FOUND", "no datasheet for %s" % base, hint="call get_datasheet without file for the list")
+    with open(path, encoding="utf-8") as fh:
+        data = json.load(fh)
+    for part in [p for p in pointer.split("/") if p]:
+        part = part.replace("~1", "/").replace("~0", "~")
+        if isinstance(data, list):
+            try:
+                data = data[int(part)]
+            except (ValueError, IndexError):
+                raise ToolError("BAD_POINTER", "index %r invalid (list of %d)" % (part, len(data)))
+        elif isinstance(data, dict):
+            if part not in data:
+                raise ToolError("BAD_POINTER", "key %r not found" % part, keys=sorted(data)[:40])
+            data = data[part]
+        else:
+            raise ToolError("BAD_POINTER", "cannot descend into a scalar")
+    text = json.dumps(data, separators=(",", ":"), default=str)
+    lim = max(200, min(100000, int(max_chars or 4000)))
+    return {"value": json.loads(text)} if len(text) <= lim else {"value": None, "truncated_text": text[:lim]}
 
 
 @tool("read_output", "Read part of a generated JSON file (spec|testplan|fixture|jig) via a JSON pointer, truncated to max_chars.",

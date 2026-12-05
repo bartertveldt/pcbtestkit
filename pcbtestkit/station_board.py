@@ -307,6 +307,8 @@ def write_station(station: Dict[str, Any], out_dir: str) -> str:
         with open(pro, "w", encoding="utf-8") as fh:
             json.dump({"board": {"design_settings": {}}, "meta": {"filename": station["name"] + ".kicad_pro", "version": 1}},
                       fh, indent=2)
+    from .datasheets import station_sheet          # A9: the station board's datasheet, next to it
+    station_sheet(path, station)
     return path
 
 

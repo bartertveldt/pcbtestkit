@@ -2,7 +2,7 @@
 
 # Tool reference (agent API and MCP)
 
-The same 49 tools are available through `pcbtestkit api <tool> --args '<json>' --compact`, the MCP server (`pcbtestkit mcp`) and Python (`pcbtestkit.agent.Workspace.call`). Every call returns one JSON object with `"ok": true|false`; errors carry `code`, `message` and often `hint` or `did_you_mean`.
+The same 50 tools are available through `pcbtestkit api <tool> --args '<json>' --compact`, the MCP server (`pcbtestkit mcp`) and Python (`pcbtestkit.agent.Workspace.call`). Every call returns one JSON object with `"ok": true|false`; errors carry `code`, `message` and often `hint` or `did_you_mean`.
 
 R = read-only, W = write (stored in `pcbtestkit.json` with an audit entry; `undo_last` reverts up to 20 writes). Every write accepts `rationale` (one sentence), `dry_run` (preview the effects) and `confirm` (needed after a `CONFIRM_REQUIRED` answer). Core = included in the MCP `core` profile (tool profiles: full, core, readonly).
 
@@ -28,7 +28,7 @@ R = read-only, W = write (stored in `pcbtestkit.json` with an audit entry; `undo
 | [`get_jig_needs`](#get_jig_needs) | R |  | Part needs of the held parts (flexible liner, heat, cushion, ...) as rows [ref, need, state (suggested\|accepted\|off), preset, confidence, reason] |
 | [`set_jig_needs`](#set_jig_needs) | W |  | Set, switch off or clear part needs (batch up to 200): value is a preset, true, 'off', an object of parameters, or null to clear |
 | [`set_assembly_options`](#set_assembly_options) | W |  | The assembly phases: smd (auto = soldered in house, fab = the fab assembles them, none), placement (hand or machine), the reflow (process, paste, stencil_mm, peak_c, flux), and printed_stencil |
-| [`set_slide_options`](#set_slide_options) | W |  | The drop-in placer (E10): enabled, the gate (pull, lever, sequential: one part at a time, none), tray (batch, per_board, or magazine: a stack per part, one press per board), actuator, layout, parts or exclude (refs), order, allow_small and the clearances |
+| [`set_slide_options`](#set_slide_options) | W |  | The drop-in placer (E10): enabled, kinds (both, smd, tht: which passes get one), the gate (pull, lever, sequential, none), tray (batch, per_board, magazine), actuator, layout, parts or exclude (refs), order, allow_small and the clearances |
 | [`get_costs`](#get_costs) | R |  | What this board's kit costs (jigs, fixture, pins, nest, tester) as ranges, and per tested board at a volume; or a whole test environment with path |
 | [`list_materials`](#list_materials) | R |  | Materials a jig can be made of, as rows [id, name, kind, shore, hdt_c, price_per_kg, printed], and the printer profile in use with the materials on hand |
 | [`set_printer`](#set_printer) | W |  | The printer this board's jigs are printed on: a profile id (list_materials lists them) and/or fields that override it (inventory of material ids, bed_mm), and whether and how jigs combine materials |
@@ -56,6 +56,7 @@ R = read-only, W = write (stored in `pcbtestkit.json` with an audit entry; `undo
 | [`undo_last`](#undo_last) | W | yes | Revert the previous write (up to 20 steps; kept across CLI calls and sessions) |
 | [`validate`](#validate) | R | yes | Check that decisions are complete and consistent |
 | [`generate_outputs`](#generate_outputs) | W | yes | Write spec JSON, test plan, fixture .kicad_pcb (+probes CSV), solder jig STL/SCAD, HTML report and the Pi runner bundle |
+| [`get_datasheet`](#get_datasheet) | R |  | The datasheet of an output (a printed part, stencil, bed or KiCad project): without file, the list [file, kind, title]; with file (its name in the output folder), the datasheet, or part of it via pointer |
 | [`read_output`](#read_output) | R | yes | Read part of a generated JSON file (spec\|testplan\|fixture\|jig) via a JSON pointer, truncated to max_chars |
 
 ### open_project
@@ -322,15 +323,16 @@ The assembly phases: smd (auto = soldered in house, fab = the fab assembles them
 | `stencil_mm` | number \| string |  |
 | `peak_c` | number \| string |  |
 | `flux` | no_clean \| water_soluble \| rosin |  |
-| `printed_stencil` | boolean |  |
+| `printed_stencil` | boolean \| string | true, false or auto (with an SMD drop-in placer) |
 
 ### set_slide_options
 
-The drop-in placer (E10): enabled, the gate (pull, lever, sequential: one part at a time, none), tray (batch, per_board, or magazine: a stack per part, one press per board), actuator, layout, parts or exclude (refs), order, allow_small and the clearances.
+The drop-in placer (E10): enabled, kinds (both, smd, tht: which passes get one), the gate (pull, lever, sequential, none), tray (batch, per_board, magazine), actuator, layout, parts or exclude (refs), order, allow_small and the clearances.
 
 | Argument | Type | Description |
 |---|---|---|
 | `enabled` | boolean |  |
+| `kinds` | both \| smd \| tht |  |
 | `gate` | pull \| lever \| sequential \| none |  |
 | `tray` | batch \| per_board \| magazine |  |
 | `actuator` | button \| slider |  |
@@ -653,6 +655,17 @@ Write spec JSON, test plan, fixture .kicad_pcb (+probes CSV), solder jig STL/SCA
 | `out_dir` | string |  |
 | `outputs` | object | {spec, testplan, fixture, jig, report, runner, guide, visuals, video: bool}; video renders a 3D-animated explainer with KiCad and takes several minutes |
 | `run_kicad_checks` | boolean | Run KiCad DRC/ERC via kicad-cli (slower). |
+
+### get_datasheet
+
+The datasheet of an output (a printed part, stencil, bed or KiCad project): without file, the list [file, kind, title]; with file (its name in the output folder), the datasheet, or part of it via pointer.
+
+| Argument | Type | Description |
+|---|---|---|
+| `file` | string | e.g. myboard-fixture.kicad_pcb or myboard-jig.stl |
+| `pointer` | string | e.g. /facts or /sections/0 |
+| `out_dir` | string |  |
+| `max_chars` | integer |  |
 
 ### read_output
 

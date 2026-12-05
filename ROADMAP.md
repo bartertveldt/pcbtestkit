@@ -27,12 +27,9 @@ missing from pictures (B8), and extra room that also makes a pocket deeper (B9).
 Additions (calibration coupons, bed packing, engraving, analog multiplexers for big boards, wear counters, an
 environment doctor, deterministic renders) and maintenance items are in the same document.
 
-Still to build for 1.3.0: **A9, a datasheet for every output** (every jig, printed part, stencil, placer, fixture
-and station board): what it is, its dimensions, materials, print settings or fab rules, tolerances, interfaces,
-rated life, checks passed and cost, as a printable page and as JSON in a `datasheets/` folder, with the output
-folder given a predictable layout and a manifest. And **A10, clearing a jam in the drop-in placer**: the shuttle
-and gate slide out of their rails, every chute and funnel opens through a clean-out door or is reached by a
-printed clearing rod, the placer lifts off without dropping anything, and the guide and placer video show how.
+Also built for 1.3.0: **A9, a datasheet for every output** (every printed part, stencil, bed, the fixture and station
+boards in depth) with a manifest, and **A10, clearing a jam in the drop-in placer** (lift it off, push the printed
+clearing strip up the chute).
 
 ## Ideas and requests
 

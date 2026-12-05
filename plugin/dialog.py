@@ -533,10 +533,15 @@ class MainDialog(wx.Dialog):
             c.SetSelection(vals.index(cur[key]) if cur[key] in vals else 0)
             self.asm_ctl[key] = c
             abox.Add(c, 0, wx.ALL, 4)
-        self.asm_stencil = wx.CheckBox(ab, label="Printed paste stencil")
+        self.asm_stencil = wx.CheckBox(ab, label="Printed paste stencil",
+                                       style=wx.CHK_3STATE | wx.CHK_ALLOW_3RD_STATE_FOR_USER)
         self.asm_stencil.SetToolTip("A printed stencil per SMD side from the board's paste layer, on pins on the "
-                                    "paste-print nest (and the paste layer as Gerber and SVG to order a steel one)")
-        self.asm_stencil.SetValue(bool(ac.get("printed_stencil")))
+                                    "paste-print nest (and the paste layer as Gerber and SVG to order a steel one). "
+                                    "Half-ticked (auto): made with an SMD drop-in placer.")
+        ps = ac.get("printed_stencil", "auto")
+        self.asm_stencil.Set3StateValue(wx.CHK_UNDETERMINED if isinstance(ps, str) and ps.lower() == "auto" else
+                                        (wx.CHK_CHECKED if ps is True or str(ps).lower() == "true" else
+                                         wx.CHK_UNCHECKED))
         abox.Add(self.asm_stencil, 0, wx.ALL | wx.ALIGN_CENTER_VERTICAL, 4)
         s.Add(abox, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         s.Add(wx.StaticText(p, label="Heights come from the 3D models; set the datasheet body height where a model is generic. "
@@ -655,12 +660,14 @@ class MainDialog(wx.Dialog):
         sl = dict(cfg.get("slide") or {})
         self.slide_on = wx.CheckBox(sb, label="Make one (load a tray, pull a gate, parts slide onto the board)")
         self.slide_on.SetValue(bool(sl.get("enabled")))
-        self.slide_opts = {"gate": ["pull", "lever", "sequential", "none"], "tray": ["batch", "per_board", "magazine"],
-                           "layout": ["auto", "vertical", "radial"]}
+        self.slide_opts = {"kinds": ["both", "smd", "tht"], "gate": ["pull", "lever", "sequential", "none"],
+                           "tray": ["batch", "per_board", "magazine"], "layout": ["auto", "vertical", "radial"]}
+        shown = {"kinds": {"both": "for SMD and THT", "smd": "for SMD only (with the paste stencil)",
+                           "tht": "for THT only"}}
         self.slide_ctl = {}
         box.Add(self.slide_on, 0, wx.ALL | wx.ALIGN_CENTER_VERTICAL, 4)
         for key, opts in self.slide_opts.items():
-            c = wx.Choice(sb, choices=["%s: %s" % (key, o) for o in opts])
+            c = wx.Choice(sb, choices=[shown.get(key, {}).get(o) or "%s: %s" % (key, o) for o in opts])
             cur = str(sl.get(key, opts[0]))
             c.SetSelection(opts.index(cur) if cur in opts else 0)
             self.slide_ctl[key] = c
@@ -1114,7 +1121,9 @@ class MainDialog(wx.Dialog):
             self.problems.append("jig: heat insert %r is not a number" % self.jig_heat.GetValue())
         a = u.setdefault("assembly", {})
         sel = {k: self.asm_opts[k][max(0, c.GetSelection())][0] for k, c in self.asm_ctl.items()}
-        a.update({"smd": sel["smd"], "placement": sel["placement"], "printed_stencil": self.asm_stencil.GetValue()})
+        st3 = self.asm_stencil.Get3StateValue()
+        a.update({"smd": sel["smd"], "placement": sel["placement"],
+                  "printed_stencil": "auto" if st3 == wx.CHK_UNDETERMINED else st3 == wx.CHK_CHECKED})
         a["reflow"] = dict(a.get("reflow") or {}, process=sel["process"], paste=sel["paste"])
         jg["sides"] = self.jig_side_opts[max(0, self.jig_sides.GetSelection())][0]
         jg["paste_nest"] = self.nest_opts[max(0, self.nest.GetSelection())][0]

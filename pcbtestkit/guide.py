@@ -706,15 +706,50 @@ def placer_section(design, kind: str, side: str, n_boards: int, im: Optional[Dic
     files = pl.get("files") or {}
     h.append("<p class='small'>A batch of %d: about %.0f s to load and drop instead of %.0f s placing by hand. Checked: "
              "chutes apart, every slide at least its minimum angle (flattest %s), every exit on its spot within its "
-             "allowance, %.2f mm above the paste, the gate opens each step's slots only, it fits the printer bed%s. "
-             "Print <code>%s</code>, <code>%s</code>%s in %s (about %d g).</p>" % (
+             "allowance, %.2f mm above the paste, the gate opens each step's slots only, every chute can be cleared, "
+             "it fits the printer bed%s. Print %s in %s (about %d g).</p>" % (
                  max(1, n_boards), tm["with_placer_s"], tm["by_hand_s"],
                  ("%s at %.0f&deg;" % (_e(ck["angle"]["flattest"][0]), ck["angle"]["flattest"][1]))
                  if (ck.get("angle") or {}).get("flattest") else "-", (ck.get("clearance") or {}).get("gap_mm", 0),
-                 "" if ck.get("ok") else " (<b>a check failed: see the jig JSON</b>)", _e(files.get("slides", "")),
-                 _e(files.get("tray", "")), (", <code>%s</code>" % _e(files["gate"])) if files.get("gate") else "",
+                 "" if ck.get("ok") else " (<b>a check failed: see the jig JSON</b>)",
+                 ", ".join("<code>%s</code>" % _e(files[k]) for k in ("slides", "tray", "gate", "shuttle", "magazines",
+                                                                       "rod") if files.get(k)),
                  _e(pl.get("material", "PETG")), int(pl.get("grams") or 0)))
+    h.append(stuck_card(pl))
     return "".join(h)
+
+
+def stuck_card(pl: Dict[str, Any]) -> str:
+    """A10: what to do when a part sticks in the placer, chute by chute."""
+    co = pl.get("clean_out") or {}
+    if not co.get("parts"):
+        return ""
+    mg = bool(pl.get("magazine"))
+    rod = co.get("rod_mm") or [1.6, 0.8, 50]
+    files = pl.get("files") or {}
+    where = "pads" if pl.get("kind") == "smd" else "holes"
+    steps = ["Lift the placer straight off the board. It comes off as one: the %s stay in it, nothing spills." % (
+                 "magazines and the shuttle" if mg else "tray, its parts and the gate"),
+             "Hold it over your hand and push the clearing strip (<code>%s</code>, %.1f &times; %.1f mm, printed flat) "
+             "up the chute from the funnel's exit underneath: straight up a straight chute; up an angled one it "
+             "bends onto the slide. The part comes free and drops out of the exit." % (
+                 _e(files.get("rod", "the clearing strip")), float(rod[0]), float(rod[1])),
+             "Put the placer back on the board and put that part on its %s by hand (%s)." % (
+                 where, "a second press on this board would drop the next part of every magazine" if mg else
+                 "its slot is empty now")]
+    if mg:
+        steps.append("A part caught at the shuttle (the button does not come back): push the stacks up out of their "
+                     "magazines through the slit, lift off the magazine plate, lift out the shuttle and its spring, "
+                     "take the part out, and load the magazines again.")
+    rows = "".join("<tr><td>%s</td><td>%s</td><td>%s</td></tr>" % (
+        _e(x["ref"]), _e({"straight": "straight", "bend": "angled (%.0f&deg; bend)" % float(x.get("bend_deg") or 0)}
+                         .get(x.get("access"), x.get("access", ""))).replace("&amp;deg;", "&deg;"),
+        _e(x.get("how", ""))) for x in co["parts"])
+    return ("<div class='callout'><h4>If a part gets stuck</h4><ol>%s</ol>%s<table class='sortable'><tr><th>Part</th>"
+            "<th>Chute</th><th>How to clear it</th></tr>%s</table></div>" % (
+                "".join("<li>%s</li>" % st for st in steps),
+                "" if co.get("ok", True) else "<p class='small'><b>Some chutes bend more than the strip follows:</b> "
+                                              "see the table; tap the placer upside down over your hand.</p>", rows))
 
 
 def build_guide(design, spec: Dict[str, Any], plan: Dict[str, Any], fixture: Optional[Dict[str, Any]],
@@ -754,6 +789,8 @@ def build_guide(design, spec: Dict[str, Any], plan: Dict[str, Any], fixture: Opt
     have_video = bool(paths.get("video") and os.path.exists(paths["video"]))
     actions = [("#video" if have_video else "", "Watch the explainer", True),
                (os.path.basename(paths["report"]) if paths.get("report") else "", "Full findings report", False),
+               ("datasheets/index.html" if (getattr(design, "datasheets", None) or {}).get("items") else "",
+                "Datasheets", False),
                ("#files", "Files", False)]
     show_jig = bool(jig) and ap0.get("hand", True)
     smd_nav = bool(getattr(design, "smd_info", None))
@@ -1129,7 +1166,17 @@ def build_guide(design, spec: Dict[str, Any], plan: Dict[str, Any], fixture: Opt
     if getattr(design, "beds", None):
         from .beds import guide_html
         h.append(guide_html(design.beds, _e))
-    h.append("<section id='files'><h2>Files</h2><ul>%s</ul></section>" % "".join(
-        "<li>%s: <code>%s</code></li>" % (_e(k), _e(os.path.basename(v))) for k, v in paths.items()))
+    ds = (getattr(design, "datasheets", None) or {}).get("by_file") or {}
+
+    def _file(k: str, v: str) -> str:
+        b = os.path.basename(v)
+        sheet = ds.get(b)
+        return "<li>%s: <code>%s</code>%s</li>" % (_e(k), _e(b), (" &middot; <a href='%s'>datasheet</a>" % _e(sheet))
+                                                   if sheet else "")
+    h.append("<section id='files'><h2>Files</h2>%s<ul>%s</ul></section>" % (
+        ("<p>Every board and printed part has a datasheet (its specifications, how it is made and checked): "
+         "<a href='datasheets/index.html'>all datasheets</a>; every file with its size and SHA-256: "
+         "<code>MANIFEST.json</code>.</p>") if ds else "", "".join(_file(k, v) for k, v in paths.items()
+                                                                  if isinstance(v, str))))
     h.append(K.footer(spec["generator"]))
     return "\n".join(h)

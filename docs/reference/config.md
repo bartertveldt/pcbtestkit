@@ -295,7 +295,8 @@ Fixture PCB outline, margins, N x M panel, mounting holes, dividers, routing (tr
     "max_mass_g": 10.0,
     "print_tolerance_mm": 0.05,
     "actuator": "button",
-    "layer_mm": 0.1
+    "layer_mm": 0.1,
+    "kinds": "both"
   }
 }
 ```
@@ -309,7 +310,7 @@ Fixture PCB outline, margins, N x M panel, mounting holes, dividers, routing (tr
   "assembly": {
     "smd": "auto",
     "placement": "hand",
-    "printed_stencil": false,
+    "printed_stencil": "auto",
     "stencil_print_mm": 0.2,
     "stencil_shrink_mm": 0.02,
     "reflow": {
@@ -542,6 +543,7 @@ Which files a run writes by default.
     "video": false,
     "keep_scenes": false,
     "placer_video": "auto",
+    "datasheets": true,
     "jig_fit_check": true
   }
 }

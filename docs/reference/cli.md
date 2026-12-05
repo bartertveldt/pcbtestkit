@@ -42,11 +42,12 @@ pcbtestkit run [-h] [--config CONFIG] [--probe-side {auto,bottom,top}]
                       [--jig-heat-insert MM] [--hot HOT] [--not-hot NOT_HOT] [--printer PRINTER]
                       [--router-effort {fast,balanced,thorough}]
                       [--gnd-plane {auto,on,F.Cu,B.Cu,off}] [--smd {auto,fab,none}]
-                      [--placement {hand,machine}] [--needs-auto {suggest,apply,off}] [--stencil]
+                      [--placement {hand,machine}] [--needs-auto {suggest,apply,off}]
+                      [--stencil [{on,off,auto}]]
                       [--slide [{on,pull,lever,sequential,none,per_board,magazine}]]
-                      [--no-fixture] [--no-route] [--no-jig] [--no-bed-files] [--no-jig-fit-files]
-                      [--no-runner] [--no-visuals] [--video] [--placer-video [{on,off}]]
-                      [--video-fps VIDEO_FPS] [--video-stills]
+                      [--slide-kinds {both,smd,tht}] [--no-fixture] [--no-route] [--no-jig]
+                      [--no-bed-files] [--no-jig-fit-files] [--no-runner] [--no-visuals] [--video]
+                      [--placer-video [{on,off}]] [--video-fps VIDEO_FPS] [--video-stills]
                       [--video-quality {basic,standard,best,high}]
                       [--image-quality {basic,standard,best,high}] [--background] [-q]
                       project
@@ -86,8 +87,9 @@ pcbtestkit run [-h] [--config CONFIG] [--probe-side {auto,bottom,top}]
 | `--smd` | SMD parts: auto (soldered in house: paste, place, reflow), fab (the fab assembles them), none (one of: auto, fab, none) |
 | `--placement` | SMD placement by hand, or by machine from KiCad's position file (one of: hand, machine) |
 | `--needs-auto` | part needs the toolkit suggests: suggest (default: shown only), apply, off (one of: suggest, apply, off) |
-| `--stencil` | a printed paste stencil per SMD side from the board's paste layer, on pins on the paste-print nest (and the paste layer as Gerber and SVG to order a steel one) |
+| `--stencil` | a printed paste stencil per SMD side from the board's paste layer, on pins on the paste-print nest (and the paste layer as Gerber and SVG to order a steel one); auto (the default): with an SMD drop-in placer (one of: on, off, auto) |
 | `--slide` | make the drop-in placer (E10): on (a pull gate), or the gate (sequential: one part at a time), per_board (one board at a time), or magazine (a stack of every part, one press of a button per board) (one of: on, pull, lever, sequential, none, per_board, magazine) |
+| `--slide-kinds` | which passes get a drop-in placer: both (default), smd (the SMD parts, on their paste: the printed stencil comes with it) or tht (the through-hole parts, in their holes) (one of: both, smd, tht) |
 | `--no-fixture` |  |
 | `--no-route` | leave the fixture board unrouted (ratsnest only) |
 | `--no-jig` |  |
