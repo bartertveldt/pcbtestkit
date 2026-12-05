@@ -232,6 +232,7 @@ class Template:
 # VRML meshes written per frame
 # --------------------------------------------------------------------------- #
 _S = 1.0 / 2.54             # KiCad reads VRML models in 0.1 inch units
+CLAY_FILM = 0.12            # the thinnest clay drawn (mm): a snug fit's colour shows even where it is squeezed out
 
 
 def _shape_wrl(verts, faces_txt: str, col, shininess=0.3) -> str:
@@ -1161,8 +1162,26 @@ class Stage:
             ((j.get("placement") or {}).get("batch") or {}).get("board_offsets_mm") or [[0.0, 0.0]]
         return [Xf.T(float(o[0]), -float(o[1]), 0.0) for o in offs]
 
+    def ghost(self, wrl: str, transparency: float = 0.62, colour: Tuple[float, float, float] = (0.86, 0.87, 0.9)) -> str:
+        """A see-through copy of a scene model in a neutral grey (every material made ``transparency`` clear),
+        written once: the clay shots look through the holding jig at the clay it squeezes, and the clay's colours
+        (blue to orange) must not be mistaken for the jig's orange."""
+        cache = self.__dict__.setdefault("_ghosts", {})
+        if wrl not in cache:
+            with open(wrl, "r", encoding="latin-1") as fh:
+                text = fh.read()
+            text = re.sub(r"diffuseColor\s+%s\s+%s\s+%s" % (_NUM, _NUM, _NUM),
+                          "diffuseColor %.3f %.3f %.3f" % colour, text)
+            text = re.sub(r"(shininess\s+%s)(\s*})" % _NUM, r"\1 transparency %.2f\2" % transparency, text)
+            out = os.path.splitext(wrl)[0] + "_ghost.wrl"
+            with open(out, "w", encoding="latin-1") as fh:
+                fh.write(text)
+            cache[wrl] = out
+        return cache[wrl]
+
     def stack_items(self, pose: Xf, a: Optional[Xf] = None, b: Optional[Xf] = None, parts_lift: Optional[Dict[str, float]] = None,
-                    pcb_lift: float = 0.0, pcb: bool = True, parts: bool = True, seated: bool = False) -> List[list]:
+                    pcb_lift: float = 0.0, pcb: bool = True, parts: bool = True, seated: bool = False,
+                    ghost_b: bool = False) -> List[list]:
         """Everything that rides with the PCB(s) at pose (world <- D of the first board); a/b = extra world motion of
         each jig (None = jig not shown). seated=True: the parts sit on the PCB, so the whole assembled board is one
         exported model (one file for KiCad to load instead of the bare board plus every part model). Every board
@@ -1172,7 +1191,7 @@ class Stage:
         if a is not None:
             items.append(place("JIG_A", tw["wa"], a * pose * tw["A_D"].inv()))
         if b is not None:
-            items.append(place("JIG_B", tw["wb"], b * pose * tw["B_D"].inv()))
+            items.append(place("JIG_B", self.ghost(tw["wb"]) if ghost_b else tw["wb"], b * pose * tw["B_D"].inv()))
         for k, off in enumerate(self.boards()):
             sfx = "" if k == 0 else "_%d" % (k + 1)
             pk = pose * off
@@ -1342,8 +1361,9 @@ class Stage:
             verts: List[Tuple[float, float, float]] = []
             faces: List[Tuple[int, ...]] = []
             for x, y, z0, z1, bb in cells:
-                if bb != b or z1 - z0 < 0.01:
+                if bb != b:
                     continue
+                z1 = max(z1, z0 + CLAY_FILM)          # squeezed to nothing: still a film in its colour
                 v, f = _box(x - res / 2, y - res / 2, z0, x + res / 2, y + res / 2, z1)
                 k = len(verts)
                 verts += v
@@ -1356,7 +1376,8 @@ class Stage:
 
     def shot_clay_hold(self, seconds: float = 6.0) -> Optional[Shot]:
         """A blanket of modelling clay settles over the parts in the placement jig, the holding jig comes down and
-        squeezes it, holds, lifts: the imprint stays on the parts, coloured by how snug each sits (E3)."""
+        squeezes it, holds, lifts: the imprint stays on the parts, coloured by how snug each sits (E3). The holding
+        jig is see-through, so the clay shows while it is squeezed."""
         if not self.two_ok() or not self.clay_on():
             return None
         from . import fitmap as FM
@@ -1384,7 +1405,7 @@ class Stage:
         for i in range(n):
             t = i / float(n - 1)
             drop = 12.0 * (1.0 - smooth(phase(t, 0.0, 0.2)))                  # the clay settles
-            h = h0 * (1.0 - smooth(phase(t, 0.2, 0.55))) + h0 * smooth(phase(t, 0.75, 0.95))
+            h = h0 * (1.0 - smooth(phase(t, 0.2, 0.55))) + 4.0 * h0 * smooth(phase(t, 0.72, 0.92))  # up, out of view
             squeezed = t > 0.55
             boxes = []
             for x, y, z, gap, key in cells:
@@ -1392,8 +1413,10 @@ class Stage:
                 b = FM.band_of(gap, bands)
                 boxes.append((x, y, z + drop, z + drop + th, b))
             jig_b = Xf.T(0, 0, h) if t >= 0.2 else None
-            s.add(self.png("clay_hold", i), self.cam(32 + 40 * smooth(phase(t, 0.6, 1.0)), zoom=0.8, rise=0.3 * h + 6.0),
-                  make=lambda prefix, bx=boxes, jb=jig_b: self._clay_scene(prefix, bx, bands, tw["up"], jb, hold_jig=True))
+            s.add(self.png("clay_hold", i), self.cam(32 + 24 * smooth(phase(t, 0.6, 1.0)), zoom=0.8,
+                                                     rise=0.3 * min(h, h0) + 6.0),
+                  make=lambda prefix, bx=boxes, jb=jig_b: self._clay_scene(prefix, bx, bands, tw["up"], jb, hold_jig=True,
+                                                                         ghost=True))
         return s
 
     def shot_clay_place(self, seconds: float = 5.0) -> Optional[Shot]:
@@ -1425,21 +1448,24 @@ class Stage:
         h0 = max(25.0, 0.2 * self.big)
         for i in range(n):
             t = i / float(n - 1)
-            h = h0 * (1.0 - smooth(phase(t, 0.1, 0.5))) + h0 * smooth(phase(t, 0.7, 0.95))
+            h = h0 * (1.0 - smooth(phase(t, 0.1, 0.5))) + 1.6 * h0 * smooth(phase(t, 0.7, 0.95))
             squeezed = t > 0.5
             boxes = []
             for x, y, z, gap, key in cells:
                 th = sq["thick"].get(key, t0) if squeezed else min(t0, max(0.0, gap) + h)
                 boxes.append((x, y, z, z + th, FM.band_of(gap, bands)))
-            s.add(self.png("clay_place", i), self.cam(28 + 20 * smooth(phase(t, 0.6, 1.0)), zoom=0.8, rise=0.3 * h + 4.0),
+            s.add(self.png("clay_place", i), self.cam(28 + 20 * smooth(phase(t, 0.6, 1.0)), zoom=0.8,
+                                                      rise=0.3 * min(h, h0) + 4.0),
                   make=lambda prefix, bx=boxes, h=h: self._clay_scene(prefix, bx, bands, tw["up"], None, hold_jig=False,
                                                                        pcb_lift=h))
         return s
 
-    def _clay_scene(self, prefix, boxes, bands, pose, jig_b, hold_jig: bool, pcb_lift: float = 0.0):
+    def _clay_scene(self, prefix, boxes, bands, pose, jig_b, hold_jig: bool, pcb_lift: float = 0.0,
+                    ghost: bool = False):
         path, text = self._clay_wrl(prefix, boxes, bands)
         items = self.stack_items(pose, a=Xf(), b=jig_b, seated=hold_jig and pcb_lift == 0.0, pcb_lift=pcb_lift,
-                                 parts_lift={r: pcb_lift for r in self.jig_parts} if pcb_lift else None)
+                                 parts_lift={r: pcb_lift for r in self.jig_parts} if pcb_lift else None,
+                                 ghost_b=ghost)
         items.append(place("CLAY", path, pose))
         return self.scene2(items), {path: text}
 
@@ -1925,7 +1951,7 @@ class Stage:
         return s
 
 
-ANIM_REV = 7               # bumped when the shots change: frames kept from an older run are rendered again
+ANIM_REV = 8               # bumped when the shots change: frames kept from an older run are rendered again
 SHOTS = ("orbit", "paste", "drop", "place", "reflow", "print", "load", "slide", "lift", "pogo", "press", "test")      # single jig
 SHOTS_TWO_JIG = ("orbit", "paste", "drop", "place", "reflow", "print2", "place2", "cover", "flip", "unload", "solder", "lift2",
                  "pogo", "press", "test")

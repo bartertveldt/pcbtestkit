@@ -1,6 +1,7 @@
 """Tests of the 1.3.0 backlog (docs/roadmap/v1.3.0.md): every test names the item it checks."""
 import json
 import math
+import re
 import os
 import shutil
 import subprocess
@@ -284,6 +285,31 @@ class TestSnugness(Sample):
             st = Stage.__new__(Stage)
             st.design, st.jig = d, build_jigs(d, grids={})
             self.assertEqual(st.clay_on(), want, clay)     # the sample has no loose part: auto leaves the video as it was
+
+    def test_clay_is_seen_through_the_holding_jig(self):
+        """E3: the holding jig is see-through (neutral grey) in the clay shots, and a clay squeezed to nothing is
+        still drawn as a film in its colour (the imprint of a snug part)."""
+        from pcbtestkit import animate as A
+        from pcbtestkit import visuals as V
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp, True)
+        src = os.path.join(tmp, "jig.wrl")
+        with open(src, "w", encoding="latin-1") as fh:
+            fh.write("#VRML V2.0 utf8\n" + A._shape_wrl([(0, 0, 0), (1, 0, 0), (0, 1, 0)], "0,1,2,-1", (0.95, 0.55, 0.12)))
+        st = A.Stage.__new__(A.Stage)
+        g = st.ghost(src)
+        with open(g, encoding="latin-1") as fh:
+            text = fh.read()
+        self.assertIn("transparency 0.62", text)
+        self.assertIn("diffuseColor 0.860 0.870 0.900", text)
+        self.assertEqual(st.ghost(src), g)                                    # written once
+        st._clay_res = 0.5
+        _p, wrl = st._clay_wrl(os.path.join(tmp, "f"), [(0.0, 0.0, 1.0, 1.0, 0)], (0.2, 0.5, 1.0))
+        pts = wrl.split("point [")[1].split("]")[0]
+        zs = [float(v.split()[2]) * 2.54 for v in pts.split(",")]
+        self.assertAlmostEqual(max(zs) - min(zs), A.CLAY_FILM, places=3)       # squeezed to nothing: a film
+        for q in ("standard", "best"):                                        # see-through needs refractions
+            self.assertTrue(V.RAYTRACE_PRESETS[q].get("raytrace_refractions"))
 
     def test_outputs(self):
         from pcbtestkit import pipeline
