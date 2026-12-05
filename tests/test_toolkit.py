@@ -1550,7 +1550,7 @@ class TestStackedAndTwoSided(unittest.TestCase):
                     self.assertEqual(fa.read(), fb.read(), f)
         with open(runs[0]["paths"]["guide"], encoding="utf-8") as fh:
             g = fh.read()
-        for txt in ("Two plates (clamshell)", "Stacked boards", "Bottom-side parts (pass 4)", "Paste-print nest for the top side"):
+        for txt in ("Two plates (clamshell)", "Stacked boards", "Bottom-side parts (pass 4)", "The paste-print nest:"):
             self.assertIn(txt, g)
         with open(runs[0]["paths"]["fixture_meta"], encoding="utf-8") as fh:
             self.assertEqual(sorted(json.load(fh)["plates"]), ["bottom", "top"])

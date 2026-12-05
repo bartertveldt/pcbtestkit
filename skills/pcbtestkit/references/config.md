@@ -293,7 +293,8 @@ Fixture PCB outline, margins, N x M panel, mounting holes, dividers, routing (tr
     "max_height_mm": 120.0,
     "allow_small": false,
     "max_mass_g": 10.0,
-    "print_tolerance_mm": 0.05
+    "print_tolerance_mm": 0.05,
+    "actuator": "button"
   }
 }
 ```
@@ -307,6 +308,9 @@ Fixture PCB outline, margins, N x M panel, mounting holes, dividers, routing (tr
   "assembly": {
     "smd": "auto",
     "placement": "hand",
+    "printed_stencil": false,
+    "stencil_print_mm": 0.2,
+    "stencil_shrink_mm": 0.02,
     "reflow": {
       "process": "auto",
       "paste": "sac305",

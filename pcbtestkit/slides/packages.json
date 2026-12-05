@@ -48,7 +48,8 @@
    "body": "ceramic",
    "min_angle_deg": 55,
    "exit_clearance_mm": 0.12,
-   "notes": "only with slide.allow_small: light parts stick by static (an ESD-safe slide material helps)"
+   "notes": "only with slide.allow_small: light parts stick by static (an ESD-safe slide material helps)",
+   "stacks": true
   },
   {
    "id": "chip",
@@ -69,7 +70,8 @@
    "keying": "none",
    "body": "ceramic",
    "min_angle_deg": 55,
-   "exit_clearance_mm": 0.12
+   "exit_clearance_mm": 0.12,
+   "stacks": true
   },
   {
    "id": "sod-sot",
@@ -92,7 +94,8 @@
    "keying": "leads",
    "body": "plastic",
    "min_angle_deg": 55,
-   "exit_clearance_mm": 0.1
+   "exit_clearance_mm": 0.1,
+   "stacks": true
   },
   {
    "id": "soic",
@@ -114,7 +117,8 @@
    "min_angle_deg": 55,
    "exit_clearance_mm": 0.15,
    "min_pitch_mm": 0.65,
-   "notes": "only when the predicted offset stays within a quarter of the pitch"
+   "notes": "only when the predicted offset stays within a quarter of the pitch",
+   "stacks": true
   },
   {
    "id": "smd-can",
@@ -133,7 +137,8 @@
    "body": "metal",
    "min_angle_deg": 50,
    "exit_clearance_mm": 0.15,
-   "notes": "polarity is only visual for tantalum: an engraved mark and a check in the loading map"
+   "notes": "polarity is only visual for tantalum: an engraved mark and a check in the loading map",
+   "stacks": false
   },
   {
    "id": "radial",
@@ -154,7 +159,8 @@
    "body": "plastic",
    "min_angle_deg": 60,
    "exit_clearance_mm": 0.15,
-   "prep": "leads straight and cut to length"
+   "prep": "leads straight and cut to length",
+   "stacks": false
   },
   {
    "id": "axial",
@@ -174,7 +180,8 @@
    "body": "plastic",
    "min_angle_deg": 60,
    "exit_clearance_mm": 0.15,
-   "prep": "leads bent to the footprint's pitch"
+   "prep": "leads bent to the footprint's pitch",
+   "stacks": false
   },
   {
    "id": "dip-headers",
@@ -194,7 +201,8 @@
    "body": "plastic",
    "min_angle_deg": 60,
    "exit_clearance_mm": 0.15,
-   "prep": "DIP leads straightened first"
+   "prep": "DIP leads straightened first",
+   "stacks": false
   }
  ],
  "tests": [

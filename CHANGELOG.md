@@ -296,6 +296,28 @@ It includes the 1.2.1 fixes below (1.2.1 was never released on its own).
   changes until you switch it on; the open decisions suggest it for a batch of 4 or more with 10 or more parts that
   slide.
 
+### Magazines, one press per board, and a printed paste stencil (E10, the fifth request)
+- **Magazine placer** (`slide.tray: "magazine"`, `run --slide magazine`): every part position of the board has a
+  magazine holding a stack of that part, one for every board of the batch. One press of a spring-returned button
+  (`slide.actuator: "button"`, or a plain `slider`) moves a shuttle under all magazines at once: each shuttle pocket,
+  one part thick (the part plus 0.25 mm, so a second part cannot follow), carries the bottom part of its stack over
+  that part's chute, and the whole board's set slides into place together; letting go brings the next part of every
+  stack down. The placer sits on one board at a time on two pins with shoulders in its mounting holes: press once,
+  move to the next board. Magazines are the part's outline plus less than half its thickness (a part cannot turn
+  over), with a flared mouth and a slit to see and push out what is left; the magazine plate lifts off to unload.
+  Every part rides on a rail until its chute, rails and magazines never meet (they fan out where a board is dense),
+  and the shuttle stops at both ends of its travel. Outputs: `-slides.stl`, `-shuttle.stl`, `-magazines.stl`.
+- **SMD together, then THT together:** in magazine mode the SMD pass gets the magazines; through-hole parts stand on
+  their leads and do not stack, so the THT pass gets a slot per part per board, released one board at a time, and
+  every THT part that can slide still does.
+- **Printed paste stencil** (`assembly.printed_stencil`, `run --stencil`, the dialog's Assembly box, MCP
+  `set_assembly_options`): from the board's own paste layer (F.Paste / B.Paste, with the pad's, footprint's or
+  board's paste margin and ratio as KiCad applies them), 0.2 mm thick with a stiff frame, an opening per pad on every
+  board of the batch, and two holes that drop over two pins on the paste-print nest; every SMD side soldered in house
+  then gets a nest. The drop-in placers pocket over the same pins, so the stencil, the paste and the parts line up.
+  The paste layer also goes out as `<board>-paste-<side>.gbr` (KiCad's own, to order a steel stencil, better below
+  0.65 mm pitch) and a 1:1 SVG. The board parser now reads the paste margins.
+
 ### Every printed part on as few beds as possible (A2)
 - Every run packs every printed part (the jigs of every pass with multi-material bodies kept together, paste-print
   nests, the fixture's nests, press plates and clamp adapters one per site, liners printed apart, casting cores, the

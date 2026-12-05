@@ -279,6 +279,28 @@ def run_pipeline(design: Design, out_dir: Optional[str] = None, outputs: Optiona
                         else rel(v) if isinstance(v, dict) else v) for k, v in d.items()}
         _write_json(paths["jig_meta"], rel(jig))
 
+    # the printed paste stencil per SMD side soldered in house, from the board's paste layer, on the nest's pins
+    design.stencils = []
+    if (design.cfg.get("assembly") or {}).get("printed_stencil"):
+        from .sides import view as _view
+        from . import stencil as STN
+        for ph in aplan["phases"]:
+            if ph["kind"] != "smd" or ph.get("by") != "house":
+                continue
+            g = jig_grids.get("nest_%s" % ph["side"])
+            if not g or not g.get("H"):
+                design.warnings.append("no paste-print nest on the %s side: no printed stencil" % ph["side"])
+                continue
+            try:
+                v = _view(design, ph["side"])
+                st_ = STN.build(v, g, ph["parts"], design.cfg)
+                w_ = STN.write(v, st_, STN.openings(v, ph["parts"]), out_dir, name, ph["side"], design.board.path)
+                w_["side"] = ph["side"]
+                design.stencils.append(w_)
+                for k, f in w_["files"].items():
+                    paths["stencil_%s_%s" % (ph["side"], k)] = os.path.join(out_dir, f)
+            except Exception as e:  # noqa: BLE001 - never stops a run
+                design.warnings.append("printed stencil (%s side) not made: %r" % (ph["side"], e))
     # how long a batch takes to assemble, program and test (pcbtestkit.timing); kept in the test plan
     from .timing import production_timing
     plan["timing"] = production_timing(design, plan, jig, smd=[x for x in design.smd_info if x["by"] == "house"])

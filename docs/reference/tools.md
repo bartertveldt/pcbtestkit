@@ -27,8 +27,8 @@ R = read-only, W = write (stored in `pcbtestkit.json` with an audit entry; `undo
 | [`set_jig_options`](#set_jig_options) | W |  | Solder-jig options: workflow (two jigs or one), which parts it holds, parts or 3D models it leaves out, part heights, clearances |
 | [`get_jig_needs`](#get_jig_needs) | R |  | Part needs of the held parts (flexible liner, heat, cushion, ...) as rows [ref, need, state (suggested\|accepted\|off), preset, confidence, reason] |
 | [`set_jig_needs`](#set_jig_needs) | W |  | Set, switch off or clear part needs (batch up to 200): value is a preset, true, 'off', an object of parameters, or null to clear |
-| [`set_assembly_options`](#set_assembly_options) | W |  | The assembly phases: smd (auto = soldered in house, fab = the fab assembles them, none), placement (hand or machine), and the reflow (process, paste, stencil_mm, peak_c, flux) |
-| [`set_slide_options`](#set_slide_options) | W |  | The drop-in placer (E10): enabled, the gate (pull, lever, sequential: one part at a time, none), tray (batch or per_board), layout, parts or exclude (refs), order, allow_small and the clearances |
+| [`set_assembly_options`](#set_assembly_options) | W |  | The assembly phases: smd (auto = soldered in house, fab = the fab assembles them, none), placement (hand or machine), the reflow (process, paste, stencil_mm, peak_c, flux), and printed_stencil |
+| [`set_slide_options`](#set_slide_options) | W |  | The drop-in placer (E10): enabled, the gate (pull, lever, sequential: one part at a time, none), tray (batch, per_board, or magazine: a stack per part, one press per board), actuator, layout, parts or exclude (refs), order, allow_small and the clearances |
 | [`get_costs`](#get_costs) | R |  | What this board's kit costs (jigs, fixture, pins, nest, tester) as ranges, and per tested board at a volume; or a whole test environment with path |
 | [`list_materials`](#list_materials) | R |  | Materials a jig can be made of, as rows [id, name, kind, shore, hdt_c, price_per_kg, printed], and the printer profile in use with the materials on hand |
 | [`set_printer`](#set_printer) | W |  | The printer this board's jigs are printed on: a profile id (list_materials lists them) and/or fields that override it (inventory of material ids, bed_mm), and whether and how jigs combine materials |
@@ -311,7 +311,7 @@ Set, switch off or clear part needs (batch up to 200): value is a preset, true, 
 
 ### set_assembly_options
 
-The assembly phases: smd (auto = soldered in house, fab = the fab assembles them, none), placement (hand or machine), and the reflow (process, paste, stencil_mm, peak_c, flux).
+The assembly phases: smd (auto = soldered in house, fab = the fab assembles them, none), placement (hand or machine), the reflow (process, paste, stencil_mm, peak_c, flux), and printed_stencil.
 
 | Argument | Type | Description |
 |---|---|---|
@@ -322,16 +322,18 @@ The assembly phases: smd (auto = soldered in house, fab = the fab assembles them
 | `stencil_mm` | number \| string |  |
 | `peak_c` | number \| string |  |
 | `flux` | no_clean \| water_soluble \| rosin |  |
+| `printed_stencil` | boolean |  |
 
 ### set_slide_options
 
-The drop-in placer (E10): enabled, the gate (pull, lever, sequential: one part at a time, none), tray (batch or per_board), layout, parts or exclude (refs), order, allow_small and the clearances.
+The drop-in placer (E10): enabled, the gate (pull, lever, sequential: one part at a time, none), tray (batch, per_board, or magazine: a stack per part, one press per board), actuator, layout, parts or exclude (refs), order, allow_small and the clearances.
 
 | Argument | Type | Description |
 |---|---|---|
 | `enabled` | boolean |  |
 | `gate` | pull \| lever \| sequential \| none |  |
-| `tray` | batch \| per_board |  |
+| `tray` | batch \| per_board \| magazine |  |
+| `actuator` | button \| slider |  |
 | `layout` | auto \| vertical \| radial |  |
 | `parts` | array \| string |  |
 | `exclude` | array of string |  |
