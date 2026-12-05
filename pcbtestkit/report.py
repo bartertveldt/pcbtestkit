@@ -106,7 +106,8 @@ def build_report(design: Design, spec: Dict[str, Any], plan: Optional[Dict[str, 
             m, sec = divmod(int(round(tm["per_board_s"])), 60)
             stats.append(("%d:%02d" % (m, sec), "per board, batch of %d" % tm["batch"], ""))
     actions = [(os.path.basename(outputs["guide"]) if outputs.get("guide") else "", "Open the production guide", True),
-               (os.path.basename(outputs["video"]) if outputs.get("video") else "", "Watch the explainer", False)]
+               (os.path.basename(outputs["video"]) if outputs.get("video") else "", "Watch the explainer", False),
+               ("datasheets/index.html" if outputs.get("datasheets") else "", "Datasheets", False)]
     h: List[str] = [K.head("%s - production test report" % (b["title"] or b["name"]),
                            "Weak points, fab class, test scheme, fixture and jigs of %s" % (b["title"] or b["name"]), css=REPORT_CSS),
                     K.hero("Production test report", b["title"] or b["name"], lead, pills, stats, actions),

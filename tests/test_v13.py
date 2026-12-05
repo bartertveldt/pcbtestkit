@@ -1444,7 +1444,7 @@ class TestDropInPlacer(Sample):
         tmp = tempfile.mkdtemp()
         try:
             w = SL.write(pl, os.path.join(tmp, "p"), "test")
-            self.assertEqual(set(w["files"]), {"slides", "tray", "gate"})
+            self.assertEqual(set(w["files"]), {"slides", "tray", "gate", "rod"})        # A10: the clearing strip
             self.assertTrue(all(m["watertight"] for m in w["mesh"].values()), w["mesh"])
             self.assertIn("<svg", SL.loading_map_svg(pl, lambda x: x))
             self.assertEqual(SL.build_placers(self.design(), {"phases": []}, {}, lambda t, e: os.path.join(tmp, t)), [])
@@ -1600,7 +1600,7 @@ class TestMagazineAndStencil(Sample):
         tmp = tempfile.mkdtemp()
         try:
             w = write(pl, os.path.join(tmp, "m"), "t")
-            self.assertEqual(set(w["files"]), {"slides", "shuttle", "magazines"})
+            self.assertEqual(set(w["files"]), {"slides", "shuttle", "magazines", "rod"})
             self.assertTrue(all(m["watertight"] for m in w["mesh"].values()), w["mesh"])
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
@@ -1665,7 +1665,7 @@ class TestPlacerVideo(Sample):
             r = PV.build_shots(d, {}, tmp, fps=6, size=(320, 180), render=False)
             names = [s.name for s in r["built"]]
             self.assertEqual(names, ["p0_parts", "p0_section_press", "p0_section_spring", "p0_section_release",
-                                     "p0_press", "p0_next"])
+                                     "p0_press", "p0_next", "p0_clear"])
             self.assertTrue(all(s.jobs for s in r["built"]))
             sec = r["built"][1]
             ref = sec.meta["part"]
@@ -1685,7 +1685,7 @@ class TestPlacerVideo(Sample):
             self.assertTrue(any("block" in f for f in wrls) and any("shuttle" in f for f in wrls), wrls)
             scenes = PV.captions(e, {s.name: {"images": ["x.png"], "fps": 6, "hold": 0.5, "meta": s.meta}
                                      for s in r["built"]}, "p0")
-            self.assertEqual(len(scenes), 6)                               # one caption per shot
+            self.assertEqual(len(scenes), 7)                               # one caption per shot
             self.assertIn("pocket", scenes[1]["caption"])
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
@@ -1798,8 +1798,8 @@ class TestPlacerVideo(Sample):
         tmp = tempfile.mkdtemp()
         try:
             r = PV.build_shots(d, {}, tmp, fps=6, size=(320, 180), render=False)
-            self.assertEqual([s.name for s in r["built"]], ["p0_parts", "p0_section_press", "p0_press"])
-            press = r["built"][-1]
+            self.assertEqual([s.name for s in r["built"]], ["p0_parts", "p0_section_press", "p0_press", "p0_clear"])
+            press = r["built"][-2]
             self.assertEqual(press.meta["steps"], pl["gate"]["steps"])
             text, _f = press.jobs[-1]["make"](os.path.join(tmp, "f"))
             for body in ("BLOCK", "GATE", "TRAY", "NEST"):
@@ -1809,6 +1809,161 @@ class TestPlacerVideo(Sample):
                     self.assertTrue("Pb%d_%s_" % (b, p.ref) in text, (b, p.ref))
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
+
+
+class TestPlacerKindsClearingDatasheets(Sample):
+    """The eleventh request: choose the placers (SMD and/or THT) with the paste stencil coming with the SMD one; a
+    stuck part can be got out (A10); a datasheet for every output, the KiCad projects in depth (A9)."""
+
+    def placers(self, **slide):
+        from pcbtestkit import slides as SL
+        from pcbtestkit.assembly import phase_plan
+        from pcbtestkit.jig import build_jigs
+        d = self.design(slide=dict({"enabled": True}, **slide))
+        grids = {}
+        build_jigs(d, grids=grids, check=False)
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp, True)
+        plans = []
+        out = SL.build_placers(d, phase_plan(d), grids, lambda t, e: os.path.join(tmp, "%s.%s" % (t, e)),
+                               plans=plans)
+        return d, [x for x in out if x.get("slid")], plans, tmp
+
+    def test_choose_the_placers(self):
+        from pcbtestkit import stencil as STN
+        _d, both, _p, _t = self.placers()
+        self.assertEqual({x["kind"] for x in both}, {"smd", "tht"})
+        _d, smd, _p, _t = self.placers(kinds="smd")
+        self.assertEqual({x["kind"] for x in smd}, {"smd"})
+        _d, tht, _p, _t = self.placers(kinds="tht")
+        self.assertEqual({x["kind"] for x in tht}, {"tht"})
+        # the paste stencil comes with an SMD placer ("auto"), never with a THT-only one; true and false win
+        self.assertTrue(STN.wanted({"slide": {"enabled": True}}))
+        self.assertTrue(STN.wanted({"slide": {"enabled": True, "kinds": "smd"}}))
+        self.assertFalse(STN.wanted({"slide": {"enabled": True, "kinds": "tht"}}))
+        self.assertFalse(STN.wanted({}))                                    # no placer: as before, no stencil
+        self.assertTrue(STN.wanted({"assembly": {"printed_stencil": True}}))
+        self.assertFalse(STN.wanted({"assembly": {"printed_stencil": False}, "slide": {"enabled": True}}))
+
+    def test_every_chute_can_be_cleared(self):
+        from pcbtestkit import slides as SL
+        for slide in ({"tray": "magazine"}, {"layout": "radial"}):
+            _d, out, plans, tmp = self.placers(**slide)
+            for x in out:
+                co = x["clean_out"]
+                self.assertTrue(co["ok"], co)
+                self.assertEqual({c["ref"] for c in co["parts"]}, {s["ref"] for s in x["slid"]})
+                for c in co["parts"]:                                       # straight, or a bend the strip follows
+                    self.assertIn(c["access"], ("straight", "bend"))
+                    self.assertLessEqual(c["bend_deg"], SL.STRIP_BEND)
+                w, t, length = co["rod_mm"]
+                self.assertLessEqual(t, 1.0)                                # thin enough to bend
+                self.assertIn("rod", x["files"])                            # the clearing strip is printed with it
+                self.assertTrue(x["mesh"]["rod"]["watertight"])
+                self.assertTrue(x["checks"]["clean_out"]["ok"])
+            for e in plans:                                                 # it fits through every funnel's exit
+                rod_w = e["plan"]["clean_out"]["rod_mm"][0]
+                for p in e["plan"]["parts"]:
+                    ii = [i for i, _j in p.exit]
+                    jj = [j for _i, j in p.exit]
+                    res = e["plan"]["grid"]["res"]
+                    self.assertLess(rod_w, min(max(ii) - min(ii) + 1, max(jj) - min(jj) + 1) * res)
+
+    def test_guide_says_how_to_clear_a_jam(self):
+        from pcbtestkit.guide import stuck_card
+        _d, out, _p, _t = self.placers(tray="magazine")
+        html = stuck_card(next(x for x in out if x["kind"] == "smd"))
+        self.assertIn("If a part gets stuck", html)
+        self.assertIn("Lift the placer straight off the board", html)
+        self.assertIn("-rod.stl", html)
+
+    def test_datasheets_for_printed_parts_and_kicad_projects(self):
+        from pcbtestkit import datasheets as DS
+        from pcbtestkit.jig import heightmap_mesh, write_stl
+        d = self.design()
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp, True)
+        name = d.board.name
+        H = [[200] * 40 for _ in range(30)]                                  # a 10 x 7.5 x 2 mm block
+        write_stl(os.path.join(tmp, name + "-placer-smd-top-rod.stl"), heightmap_mesh(H, 40, 30, 0.25), "t")
+        shutil.copy(self.pcb, os.path.join(tmp, name + "-fixture.kicad_pcb"))   # any KiCad board stands in
+        with open(os.path.join(tmp, name + "-notes.txt"), "w") as fh:
+            fh.write("x")
+        r = DS.build(d, {}, {"probes": [{"id": "PP01", "net": "GND", "role": "ground", "x": 1, "y": 2}],
+                             "pogo": {"family": "P75"}}, {"sites": [{}]}, None, {}, tmp)
+        self.assertEqual(r["errors"], [])
+        kinds = {it["file"]: it["kind"] for it in r["items"]}
+        self.assertEqual(kinds, {name + "-placer-smd-top-rod.stl": "printed", name + "-fixture.kicad_pcb": "pcb"})
+        rod = _load(os.path.join(tmp, "datasheets", name + "-placer-smd-top-rod.stl.json"))
+        self.assertEqual(rod["facts"]["size_mm"], [10.0, 7.5, 2.0])          # the numbers are the file's
+        self.assertAlmostEqual(rod["facts"]["volume_mm3"], 150.0, delta=1.0)
+        pcb = _load(os.path.join(tmp, "datasheets", name + "-fixture.kicad_pcb.json"))
+        bb = d.board.outline_bbox()
+        self.assertEqual(pcb["facts"]["outline_mm"], [round(bb.w, 2), round(bb.h, 2)])
+        self.assertEqual(pcb["facts"]["layers"], len(d.board.copper_layers))
+        titles = [s["title"] for s in pcb["sections"]]
+        for want in ("Board", "Copper and drills", "Drill table", "Fabs that make it", "Test fixture",
+                     "Bill of materials (on the board)", "Ordering", "Assembly"):
+            self.assertIn(want, titles)
+        with open(os.path.join(tmp, "datasheets", name + "-fixture.kicad_pcb.html")) as fh:
+            html = fh.read()
+        self.assertNotIn(tmp, html)                                           # no absolute paths
+        self.assertIn("kicad-cli pcb export gerbers", html)
+        man = _load(DS.write_manifest(tmp, r["by_file"]))
+        rows = {f["path"]: f for f in man["files"]}
+        self.assertEqual(rows[name + "-fixture.kicad_pcb"]["datasheet"], "datasheets/%s-fixture.kicad_pcb.html" % name)
+        self.assertEqual(rows[name + "-notes.txt"]["kind"], "text")
+        self.assertEqual(len(rows[name + "-notes.txt"]["sha256"]), 64)
+        self.assertNotIn("datasheet", rows[name + "-notes.txt"])
+
+    def test_station_board_datasheet(self):
+        from pcbtestkit import station_board as SB
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp, True)
+        st = {"name": "st1", "title": "Station 1", "plate_mm": [160, 120], "gnd_every": 6,
+              "resources": {"ain": 8, "vout": 2, "buses": {"can": 1}, "dio": 2}}
+        SB.write_station(st, tmp)
+        it = _load(os.path.join(tmp, "datasheets", "st1.kicad_pcb.json"))
+        sec = {s["title"]: s for s in it["sections"]}
+        self.assertIn("Socket pinout (every fixture plugs in here)", sec)
+        nets = {r[2] for r in sec["Socket pinout (every fixture plugs in here)"]["table"]["rows"]}
+        self.assertTrue({"CAN1_H", "CAN1_L", "GND"} <= nets, nets)
+
+    def test_get_datasheet_tool(self):
+        from pcbtestkit import datasheets as DS
+        from pcbtestkit.agent import Workspace
+        from pcbtestkit.jig import heightmap_mesh, write_stl
+        d = self.design()
+        od = os.path.join(self.proj, "production_test")
+        os.makedirs(od, exist_ok=True)
+        write_stl(os.path.join(od, d.board.name + "-jig.stl"), heightmap_mesh([[100] * 8] * 8, 8, 8, 0.5), "t")
+        DS.build(d, {}, {}, None, None, {}, od)
+        ws = Workspace(self.pcb)
+        r = ws.call("get_datasheet", {})
+        self.assertTrue(r["ok"], r)
+        self.assertIn([d.board.name + "-jig.stl", "printed", "Holding (soldering) jig"], r["datasheets"])
+        r = ws.call("get_datasheet", {"file": d.board.name + "-jig.stl", "pointer": "/facts/size_mm"})
+        self.assertEqual(r["value"], [4.0, 4.0, 1.0])
+        self.assertFalse(ws.call("get_datasheet", {"file": "nope.stl"})["ok"])
+
+    def test_video_shows_the_paste_and_the_clearing(self):
+        from pcbtestkit import placer_video as PV
+        from pcbtestkit.jig import build_jigs
+        d, _out, plans, _tmp = self.placers(tray="magazine")
+        d.placer_plans = [e for e in plans if e["plan"]["kind"] == "smd"]
+        self.assertTrue(d.placer_plans[0]["paste"])                          # the stencil came with the SMD placer
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp, True)
+        r = PV.build_shots(d, {}, tmp, fps=4, size=(320, 180), render=False)
+        names = [s.name for s in r["built"]]
+        self.assertEqual(names[0], "p0_paste")
+        self.assertEqual(names[-1], "p0_clear")
+        paste = r["built"][0]
+        text, _f = paste.jobs[len(paste.jobs) // 2]["make"](os.path.join(tmp, "a"))
+        self.assertTrue('"STENCIL"' in text and '"CARD"' in text and '"NEST"' in text)
+        clear = r["built"][-1]
+        text, files = clear.jobs[len(clear.jobs) // 2]["make"](os.path.join(tmp, "b"))
+        self.assertTrue('"STRIP"' in text and any(f.endswith("_strip.wrl") for f in files))
 
 
 if __name__ == "__main__":

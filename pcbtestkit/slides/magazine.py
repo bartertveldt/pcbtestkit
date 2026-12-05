@@ -31,7 +31,8 @@ from __future__ import annotations
 import math
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
-from . import (Q, WALL_MM, Part, _allowance, _dilate, _qup, _shift, _void_clashes, _voids, eligible, settings)
+from . import (Q, WALL_MM, Part, _allowance, _dilate, _qup, _shift, _void_clashes, _voids, clean_out, eligible,
+               rod_size, settings)
 
 SHUTTLE_T = 3.0
 PLATE_T = 2.0
@@ -277,6 +278,8 @@ def plan_magazine(view, side: str, kind: str, refs: Sequence[str], st: Dict[str,
             if 0 <= i < NX and 0 <= j < NY:
                 for a_, b_ in ivs:
                     L.set_range(i, j, a_, b_ + T_q, None)           # the chute's mouth through its rail too
+    # A10: how every chute is cleared (rod holes for the angled ones, opening under the shuttle)
+    clear = clean_out(parts, voids, L, res, ztop_q, wall_c, _qup(WALL_MM), rod_size(parts, res))
     zmin = min([c[0][0] for row in L.cols for c in row if c] + [0])
     if zmin:
         L.cols = [[[(a_ - zmin, b_ - zmin, m_) for a_, b_, m_ in c] for c in row] for row in L.cols]
@@ -383,6 +386,7 @@ def plan_magazine(view, side: str, kind: str, refs: Sequence[str], st: Dict[str,
                          "why": "" if len(pins_used) == 2 else "the placer sits on two mounting holes; this board has %d"
                          % len(holes)},
         "gate": {"ok": True, "steps": 1},
+        "clean_out": {"ok": clear["ok"], "parts": clear["parts"]},
         "bed": {"ok": fit(NX * res, NY * res) and fit(SW * res, NY * res), "size_mm": [round(NX * res, 1),
                                                                                         round(NY * res, 1)],
                 "shuttle_mm": [round(SW * res, 1), round(NY * res, 1)], "bed_mm": [bx, by_]},
@@ -398,7 +402,7 @@ def plan_magazine(view, side: str, kind: str, refs: Sequence[str], st: Dict[str,
             "gate": {"kind": "magazine", "ok": True, "steps": 1, "travel_mm": round(d * res, 2)},
             "shuttle": shuttle, "plate": plate, "parts": parts, "left": left, "scale": round(scale, 2),
             "ztop_mm": round(ztop - zt, 2), "zb_mm": round(zb - zt, 3), "zt_mm": zt, "checks": checks, "shifts": [(0, 0)],
-            "travel_cells": d, "layer_mm": lh,
+            "travel_cells": d, "layer_mm": lh, "clean_out": clear,
             "spring_box": {"i0": ch_i0, "i1": ch_i1, "j0": jc0, "j1": jc1, "z0_q": ztop_q - _qup(5.0), "stop_i": i_stop,
                            "tongue_c": tongue_c},
             "board_offsets": [(0.0, 0.0)], "per_board": True, "gate_kind": "magazine",
@@ -409,7 +413,8 @@ def plan_magazine(view, side: str, kind: str, refs: Sequence[str], st: Dict[str,
 
 
 def write(plan: Dict[str, Any], stem: str, title: str) -> Dict[str, Any]:
-    """The magazine placer's STLs: ``-slides.stl``, ``-shuttle.stl``, ``-magazines.stl``."""
+    """The magazine placer's STLs: ``-slides.stl``, ``-shuttle.stl``, ``-magazines.stl`` and the clearing rod
+    ``-rod.stl``."""
     import os
     from ..jig import heightmap_mesh, mesh_check, write_stl
     res = plan["grid"]["res"]
@@ -424,4 +429,6 @@ def write(plan: Dict[str, Any], stem: str, title: str) -> Dict[str, Any]:
         files[key], meshes[key] = os.path.basename("%s-%s.stl" % (stem, key)), mesh_check(tr)
         vol[key] = (sum(b - a for row in g["layered"].cols for c in row for a, b, _m in c) if g.get("layered") is not None
                     else sum(sum(r) for r in g["H"])) / float(Q) * res * res
+    from . import write_rod
+    write_rod(plan, stem, title, files, meshes, vol)
     return {"files": files, "mesh": meshes, "volume_mm3": {k: round(v, 0) for k, v in vol.items()}}

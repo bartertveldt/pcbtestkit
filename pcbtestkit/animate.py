@@ -1925,7 +1925,7 @@ class Stage:
         return s
 
 
-ANIM_REV = 6               # bumped when the shots change: frames kept from an older run are rendered again
+ANIM_REV = 7               # bumped when the shots change: frames kept from an older run are rendered again
 SHOTS = ("orbit", "paste", "drop", "place", "reflow", "print", "load", "slide", "lift", "pogo", "press", "test")      # single jig
 SHOTS_TWO_JIG = ("orbit", "paste", "drop", "place", "reflow", "print2", "place2", "cover", "flip", "unload", "solder", "lift2",
                  "pogo", "press", "test")

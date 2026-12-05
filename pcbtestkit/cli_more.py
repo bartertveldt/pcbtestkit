@@ -53,8 +53,10 @@ def needs_overrides(args, overrides: Dict[str, Any]) -> None:
         overrides.setdefault("assembly", {})["smd"] = args.smd
     if getattr(args, "placement", None):
         overrides.setdefault("assembly", {})["placement"] = args.placement
-    if getattr(args, "stencil", False):
-        overrides.setdefault("assembly", {})["printed_stencil"] = True
+    if getattr(args, "stencil", None):
+        overrides.setdefault("assembly", {})["printed_stencil"] = {"on": True, "off": False}.get(args.stencil, "auto")
+    if getattr(args, "slide_kinds", None):
+        overrides.setdefault("slide", {})["kinds"] = args.slide_kinds
     if getattr(args, "slide", None):
         sl = overrides.setdefault("slide", {})
         sl["enabled"] = True
@@ -77,14 +79,18 @@ def add_run_options(p) -> None:
                                                                     "position file")
     p.add_argument("--needs-auto", choices=["suggest", "apply", "off"],
                    help="part needs the toolkit suggests: suggest (default: shown only), apply, off")
-    p.add_argument("--stencil", action="store_true",
+    p.add_argument("--stencil", nargs="?", const="on", choices=["on", "off", "auto"],
                    help="a printed paste stencil per SMD side from the board's paste layer, on pins on the paste-print "
-                        "nest (and the paste layer as Gerber and SVG to order a steel one)")
+                        "nest (and the paste layer as Gerber and SVG to order a steel one); auto (the default): with an "
+                        "SMD drop-in placer")
     p.add_argument("--slide", nargs="?", const="on",
                    choices=["on", "pull", "lever", "sequential", "none", "per_board", "magazine"],
                    help="make the drop-in placer (E10): on (a pull gate), or the gate (sequential: one part at a "
                         "time), per_board (one board at a time), or magazine (a stack of every part, one press of a "
                         "button per board)")
+    p.add_argument("--slide-kinds", choices=["both", "smd", "tht"],
+                   help="which passes get a drop-in placer: both (default), smd (the SMD parts, on their paste: the "
+                        "printed stencil comes with it) or tht (the through-hole parts, in their holes)")
 
 
 def cmd_jig(args) -> int:

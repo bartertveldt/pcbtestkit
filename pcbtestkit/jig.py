@@ -115,7 +115,8 @@ def assembly_passes(design: Design) -> Tuple[List[Dict[str, Any]], List[str]]:
             first = "bottom" if len(smd["bottom"]) <= len(smd["top"]) else "top"
         smt_sides = [first, other(first)]
     nest = str(jc.get("paste_nest", "auto"))
-    if nest == "auto" and (design.cfg.get("assembly") or {}).get("printed_stencil"):
+    from .stencil import wanted as _stencil_wanted
+    if nest == "auto" and _stencil_wanted(design.cfg):
         nest = "both"                    # the printed stencil registers on a nest on every SMD side
     if str((design.cfg.get("assembly") or {}).get("smd", "auto")).lower() in ("none", "fab"):
         nest = "none"                    # nobody prints paste here (E9): no paste-print nest
@@ -1692,7 +1693,8 @@ def build_placement_jig(design: Design, stops: List[Dict[str, float]], stl_path:
     engraved = _engrave(design, H, nx, ny, res, ax0, ay1, "y_up", "N" if nest else "P",
                         [STOP if nest else REST, FLOOR], None, None, None, [])
     stencil_pins = None
-    if nest and ((design.cfg.get("assembly") or {}).get("printed_stencil")):
+    from .stencil import wanted as _stencil_wanted
+    if nest and _stencil_wanted(design.cfg):
         # two pins on the flush frame: the printed stencil drops over them, the placer pockets over them
         from .stencil import add_pins, pins_for
         gp = {"H": H, "nx": nx, "ny": ny, "res": res, "ax0": ax0, "ay1": ay1}

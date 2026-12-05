@@ -168,16 +168,19 @@ DEFAULTS: Dict[str, Any] = {
     # hot_plate | hot_air | vapour_phase; paste sac305 | sn63pb37 | snbi; stencil_mm auto | mm; peak_c auto | C
     # the drop-in placer (E10): a printed tray, gate and chutes that place a whole batch's parts at once; off by
     # default. gate pull | lever | sequential | none; tray batch | per_board | magazine (one stack per part position,
-    # one press per board: actuator button (spring return) | slider); layout auto | vertical | radial; layer_mm the
+    # one press per board: actuator button (spring return) | slider); kinds both | smd | tht (which passes get a
+    # placer: the SMD parts on their paste, the through-hole parts in their holes); layout auto | vertical | radial;
+    # layer_mm the
     # layer height the magazine placer is printed with (its pockets are whole layers shallower than the part)
     "slide": {"enabled": False, "parts": "auto", "exclude": [], "layout": "auto", "decks": "auto", "gate": "pull",
               "tray": "batch", "indexer": "slider", "order": "auto", "tray_scale": "auto", "min_angle_deg": "auto",
               "load_clearance_mm": 0.6, "exit_clearance_mm": "auto", "settle_mm": "auto", "landing_gap_mm": 0.3,
               "max_height_mm": 120.0, "allow_small": False, "max_mass_g": 10.0, "print_tolerance_mm": 0.05,
-              "actuator": "button", "layer_mm": 0.1},
+              "actuator": "button", "layer_mm": 0.1, "kinds": "both"},
     # printed_stencil: a printed paste stencil from the board's paste layer, on pins on the paste-print nest (and the
-    # paste layer as Gerber and SVG to order a steel one); stencil_print_mm its thickness, stencil_shrink_mm per side
-    "assembly": {"smd": "auto", "placement": "hand", "printed_stencil": False, "stencil_print_mm": 0.2,
+    # paste layer as Gerber and SVG to order a steel one): true | false | auto (with an SMD drop-in placer);
+    # stencil_print_mm its thickness, stencil_shrink_mm per side
+    "assembly": {"smd": "auto", "placement": "hand", "printed_stencil": "auto", "stencil_print_mm": 0.2,
                  "stencil_shrink_mm": 0.02,
                  "reflow": {"process": "auto", "paste": "sac305", "stencil_mm": "auto", "peak_c": "auto",
                             "flux": "no_clean"}},
@@ -319,6 +322,9 @@ DEFAULTS: Dict[str, Any] = {
                 "guide": True, "visuals": True, "video": False, "keep_scenes": False,
                 # the drop-in placer's own video (<board>-placer.mp4): auto = with the explainer video; true / false
                 "placer_video": "auto",
+                # a datasheet for every output (datasheets/: every printed part, stencil, bed and KiCad project, as a
+                # page and as JSON) and MANIFEST.json (every file with its size, SHA-256 and datasheet)
+                "datasheets": True,
                 "jig_fit_check": True},     # jig-fit-check/: the jigs in place on the board, in KiCad's 3D coordinates
     # the guide's 3D stills: basic | standard (shadows) | best (+ anti-aliasing: the default) | high (KiCad's own soft
     # shadows and reflections: hardly different, about 6x slower than best)

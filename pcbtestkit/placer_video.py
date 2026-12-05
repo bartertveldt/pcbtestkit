@@ -38,7 +38,7 @@ from .sexpr import dumps
 from .visuals import Renderer, model_footprint, scene_model
 
 Q = 100
-PLACER_REV = 4            # bumped when the shots change: kept frames are rendered again
+PLACER_REV = 5            # bumped when the shots change: kept frames are rendered again
 BLOCK = (0.95, 0.55, 0.12)
 SHUTTLE = (0.16, 0.50, 0.88)
 PLATE = (0.80, 0.82, 0.86)
@@ -47,6 +47,10 @@ GATE = (0.16, 0.50, 0.88)
 NEST = (0.32, 0.33, 0.36)
 SPRING = (0.78, 0.78, 0.80)
 ARROW = (0.86, 0.16, 0.12)
+PASTE = (0.40, 0.41, 0.44)     # matte grey: darker than the silver pads
+STENCIL = (0.45, 0.66, 0.86)
+CARD = (0.20, 0.21, 0.24)
+STRIP = (0.95, 0.80, 0.10)
 GHOST = 0.62              # transparency of the see-through block and plate
 CUT_TINT = 0.55           # cut faces are this much lighter: chutes and pockets show as openings in them
 K_ZOOM = 1.23             # kicad-cli shows about K_ZOOM * plate / zoom millimetres across (measured)
@@ -145,6 +149,37 @@ def _helix(x0: float, x1: float, y: float, z: float, r: float, turns: int = 9, w
     return vs, fs
 
 
+def _bar(a: Tuple[float, float, float], b: Tuple[float, float, float], w: float, t: float) -> Tuple[list, list]:
+    """A bar of cross-section w x t from point a to point b (the clearing strip, segment by segment)."""
+    d = [b[k] - a[k] for k in range(3)]
+    n = math.sqrt(sum(x * x for x in d)) or 1e-9
+    d = [x / n for x in d]
+    ref = (0.0, 1.0, 0.0) if abs(d[1]) < 0.9 else (1.0, 0.0, 0.0)
+    u = [d[1] * ref[2] - d[2] * ref[1], d[2] * ref[0] - d[0] * ref[2], d[0] * ref[1] - d[1] * ref[0]]
+    un = math.sqrt(sum(x * x for x in u)) or 1e-9
+    u = [x / un for x in u]
+    v = [d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0]]
+    vs = []
+    for P in (a, b):
+        for su, sv in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+            vs.append(tuple(P[k] + su * u[k] * w / 2.0 + sv * v[k] * t / 2.0 for k in range(3)))
+    fs = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    return vs, fs
+
+
+def _boxes(boxes: Sequence[Tuple[float, ...]]) -> Tuple[list, list]:
+    """Axis-aligned boxes (x0, y0, z0, x1, y1, z1) as one mesh."""
+    vs: List[Tuple[float, float, float]] = []
+    fs: List[Tuple[int, ...]] = []
+    for x0, y0, z0, x1, y1, z1 in boxes:
+        b = len(vs)
+        vs += [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z1), (x1, y0, z1), (x1, y1, z1),
+               (x0, y1, z1)]
+        fs += [tuple(i + b for i in f) for f in ((0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6),
+                                                 (3, 0, 4, 7))]
+    return vs, fs
+
+
 def _arrow(axis: str = "x", L: float = 26.0, r: float = 1.6, R: float = 4.2, hl: float = 8.0,
            n: int = 18) -> Tuple[list, list]:
     """A red arrow with its tip at the origin, pointing along +X (or +Y): the hand that presses or pulls."""
@@ -239,13 +274,75 @@ class Rig:
                                        angle=fp.angle, scale=m.scale))
         return out
 
-    def dut_items(self, zc: float, boards: Sequence[int] = (0,)) -> List[list]:
-        wrl = self.st.dut_wrl(self.info.get("without") or [])
-        if not wrl:
-            return []
+    def without(self) -> List[str]:
+        """The parts not on the board while this placer is used: the slid ones and those of later passes; with the
+        paste printed here, the pass's hand-placed parts too (they go on after the paste, by hand)."""
+        out = set(self.info.get("without") or [])
+        if self.info.get("paste"):
+            out |= set(self.info.get("pass_parts") or [])
+        return sorted(out)
+
+    def dut_items(self, zc: float, boards: Sequence[int] = (0,), paste: float = 1.0) -> List[list]:
+        """The boards (without this pass's parts), the paste on their pads (``paste`` 0..1: the share printed so
+        far, from the near edge back) and the nest they lie in."""
+        out = self.ground_items(zc)
+        wrl = self.st.dut_wrl(self.without())
         bb = self.st.bb
-        return [model_footprint("DUT%d" % b, bb.cx + self.offsets[b][0], bb.cy + self.offsets[b][1], wrl,
-                                offset=(0.0, 0.0, -self.st.t / 2 - zc)) for b in boards if b < len(self.offsets)]
+        boards = [b for b in boards if b < len(self.offsets)]
+        if wrl:
+            out += [model_footprint("DUT%d" % b, bb.cx + self.offsets[b][0], bb.cy + self.offsets[b][1], wrl,
+                                    offset=(0.0, 0.0, -self.st.t / 2 - zc)) for b in boards]
+        if self.info.get("paste") and paste > 0:
+            pw = self.paste_wrl(paste)
+            if pw:
+                out += [model_footprint("PASTE%d" % b, bb.cx + self.offsets[b][0], bb.cy + self.offsets[b][1], pw,
+                                        offset=(0.0, 0.0, -zc)) for b in boards]
+        return out
+
+    def ground_items(self, zc: float) -> List[list]:
+        """The nest the boards lie in (it stays): the paste-print nest under a magazine placer."""
+        ng = self.info.get("nest")
+        if not ng or not ng.get("H") or len(ng["H"]) < 2:
+            return []
+        wrl = self.body("nest_ground", lambda: _hm_shapes(ng["H"], float(ng["res"]), 0, NEST))
+        return [model_footprint("NEST", float(ng["ax0"]), float(ng["ay1"]), wrl,
+                                offset=(0.0, 0.0, -(float(ng.get("rest") or 0.0) + self.st.t) - zc))]
+
+    def openings(self) -> List[Dict[str, Any]]:
+        """The paste openings of this pass on board 0, near edge (largest y) first."""
+        if "_open" not in self.__dict__:
+            from . import stencil as STN
+            from .sides import view
+            ops = STN.openings(view(self.st.design, self.side), self.info.get("pass_parts") or None)
+            self._open = sorted(ops, key=lambda o: -o["y"])
+        return self._open
+
+    def paste_wrl(self, share: float) -> Optional[str]:
+        """The paste deposits (the stencil's thickness, the opening's shape) on the first ``share`` of the pads."""
+        ops = self.openings()
+        k = int(math.ceil(len(ops) * min(1.0, share)))
+        if not k:
+            return None
+        bb = self.st.bb
+        hgt = float((self.st.design.cfg.get("assembly") or {}).get("stencil_print_mm", 0.2) or 0.2) * 0.75
+
+        def make():
+            vs: List[Tuple[float, float, float]] = []
+            fs: List[Tuple[int, ...]] = []
+            for o in ops[:k]:
+                a = math.radians(float(o["angle"] or 0.0))
+                cs, sn = math.cos(a), math.sin(a)
+                corners = []
+                for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                    du, dv = u * o["w"] / 2.0, v * o["h"] / 2.0
+                    x, y = o["x"] + du * cs - dv * sn, o["y"] + du * sn + dv * cs
+                    corners.append((x - bb.cx, -(y - bb.cy)))
+                b = len(vs)
+                vs += [(x, y, 0.0) for x, y in corners] + [(x, y, hgt) for x, y in corners]
+                fs += [tuple(i + b for i in f) for f in ((0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5),
+                                                         (2, 3, 7, 6), (3, 0, 4, 7))]
+            return [(vs, fs, PASTE)]
+        return self.body("paste_%d" % k, make)
 
     # -- framing -----------------------------------------------------------------------------------------------
     def scene(self, target: Tuple[float, float], plate: float, items: Sequence[list]) -> str:
@@ -314,6 +411,61 @@ class Rig:
                 return tuple(a[k] + (b[k] - a[k]) * f for k in range(3))
             s -= L
         return pts[-1]
+
+    def path(self, p, z0: float) -> List[Tuple[float, float, float]]:
+        """The part's way down (dx, dy board mm from its spot, z): from its mouth to its pads."""
+        sx, sy = p.slot_di * self.res, -p.slot_dj * self.res
+        if p.layout == "vertical" or (abs(sx) < 1e-9 and abs(sy) < 1e-9):
+            return [(sx, sy, z0), (0.0, 0.0, 0.0)]
+        z_end = min(z0, float(self.plan["ztop_mm"]) - p.h - 1.0)
+        return [(sx, sy, z0), (sx, sy, z_end), (0.0, 0.0, float(p.zf) - self.zt), (0.0, 0.0, 0.0)]
+
+    @staticmethod
+    def along(pts: Sequence[Tuple[float, float, float]], f: float) -> Tuple[Tuple[float, float, float], int]:
+        """The point a share f of the way along a polyline, and the segment it is on."""
+        segs = [math.dist(a, b) for a, b in zip(pts, pts[1:])]
+        s_ = sum(segs) * clamp(f)
+        for k, L in enumerate(segs):
+            if s_ <= L or k == len(segs) - 1:
+                g = min(1.0, s_ / L) if L > 0 else 1.0
+                a, b = pts[k], pts[k + 1]
+                return tuple(a[q] + (b[q] - a[q]) * g for q in range(3)), k
+            s_ -= L
+        return pts[-1], len(segs) - 1
+
+    def strip_items(self, p, z0: float, up: float, zc: float, prefix: str, files: Dict[str, str], lift: float = 0.0,
+                    out_mm: float = 22.0) -> List[list]:
+        """The clearing strip pushed up part p's chute from its funnel's exit: ``up`` 0..1 the share of the way up
+        to its mouth; below 0, still ``-up`` x out_mm under the exit. The placer is lifted by ``lift``."""
+        co = self.plan.get("clean_out") or {}
+        w, t = (co.get("rod_mm") or [1.6, 0.8])[:2]
+        rp = [(x, y, z + lift) for x, y, z in reversed(self.path(p, z0))]
+        ex = rp[0]
+        if up <= 0:
+            tip = (ex[0], ex[1], ex[2] + up * out_mm)
+            chain = [tip, (ex[0], ex[1], tip[2] - out_mm)]
+        else:
+            q, k = self.along(rp, up)
+            chain = [q] + list(reversed(rp[:k + 1])) + [(ex[0], ex[1], ex[2] - out_mm)]
+        vs: List[Tuple[float, float, float]] = []
+        fs: List[Tuple[int, ...]] = []
+        for a_, b_ in zip(chain, chain[1:]):
+            av, bv = (a_[0], -a_[1], a_[2]), (b_[0], -b_[1], b_[2])     # board mm -> model (y up)
+            if math.dist(av, bv) < 1e-6:
+                continue
+            v_, f_ = _bar(av, bv, float(w), float(t))
+            base = len(vs)
+            vs += v_
+            fs += [tuple(i + base for i in f) for f in f_]
+        bot = chain[-1]
+        pv, pf = _boxes([(bot[0] - 6.0, -bot[1] - 1.5, bot[2] - 14.0, bot[0] + 6.0, -bot[1] + 1.5, bot[2])])
+        base = len(vs)
+        vs += pv
+        fs += [tuple(i + base for i in f) for f in pf]
+        from .visuals import wrl_text
+        path = "%s_strip.wrl" % prefix
+        files[path] = wrl_text([(vs, fs, STRIP)])
+        return [model_footprint("STRIP", p.cx, p.cy, path, offset=(0.0, 0.0, -zc))]
 
     def pick(self) -> Any:
         """The part the cut-away shows: one whose path runs along X in one row (the cut plane holds all of it),
@@ -384,18 +536,19 @@ class MagazineRig(Rig):
     def rig_items(self, zc: float, s: float, j_cut: Optional[int] = None, ghost: bool = False, lift: float = 0.0,
                   dx: float = 0.0, dy: float = 0.0, shuttle_in: float = 0.0, plate_lift: float = 0.0,
                   block_lift: float = 0.0, prefix: str = "", files: Optional[Dict[str, str]] = None,
-                  show_plate: bool = True, show_shuttle: bool = True) -> List[list]:
-        """The block, the shuttle pressed by ``s`` mm (``shuttle_in`` mm still to slide in from the left), the plate
-        lifted by ``plate_lift``; everything lifted by ``lift`` and moved by (dx, dy) board mm."""
+                  show_plate: bool = True, show_shuttle: bool = True, shuttle_lift: float = 0.0) -> List[list]:
+        """The block, the shuttle pressed by ``s`` mm (``shuttle_in`` mm still to slide in from the left, lifted by
+        ``shuttle_lift``), the plate lifted by ``plate_lift``; everything lifted by ``lift`` and moved by (dx, dy)
+        board mm."""
         out = self.block_items(zc, j_cut, ghost, lift + block_lift, dx, dy)
         if show_shuttle:
             out.append(self.item("SHUTTLE", self.shuttle_wrl(j_cut, ghost), self.x0c * self.res + s - shuttle_in + dx,
-                                 -dy, -self.zt + lift + block_lift, zc))
+                                 -dy, -self.zt + lift + block_lift + shuttle_lift, zc))
         if show_plate:
             out.append(self.item("PLATE", self.plate_wrl(j_cut, ghost), dx, -dy,
                                  self.plan["plate"]["z0_q"] / float(Q) - self.zt + lift + plate_lift + block_lift, zc))
         if files is not None and show_shuttle and not shuttle_in:
-            out += self.spring_item(s, zc, j_cut, lift + block_lift, dx, dy, prefix, files)
+            out += self.spring_item(s, zc, j_cut, lift + block_lift + shuttle_lift, dx, dy, prefix, files)
         return out
 
     def stack_items(self, p, zc: float, s: float, phase_: str, n_left: int, lift: float = 0.0, dx: float = 0.0,
@@ -480,6 +633,9 @@ class TrayRig(Rig):
     def end_width(self) -> float:
         xs = [o[0] for o in self.offsets]
         return (max(xs) - min(xs) + self.st.bb.w) * 1.35
+
+    def ground_items(self, zc: float) -> List[list]:
+        return []                                         # the nest is the plan's base: see nest_items
 
     def nest_items(self, zc: float, j_cut: Optional[int] = None) -> List[list]:
         """The nest (or placement jig) the boards lie in: it stays where it is."""
@@ -783,9 +939,7 @@ class PlacerShots:
 
             def make(prefix, mv=mv, lift=lift, back=back, sv=sv, fw=fw, ret=ret, gap=gap, t=t):
                 files: Dict[str, str] = {}
-                items = []
-                for b in boards:
-                    items += rig.dut_items(zc, [b])
+                items = rig.dut_items(zc, boards)
                 dx, dy = o[0] * mv, o[1] * mv - back
                 items += rig.rig_items(zc, sv, lift=lift, dx=dx, dy=dy, prefix=prefix, files=files)
                 if 0.4 <= t < 0.8:
@@ -835,7 +989,7 @@ class PlacerShots:
         s.meta = {"slots": len(slots)}
         return s
 
-    def tray_section(self, seconds: float = 4.5) -> Shot:
+    def _tray_frame(self):
         rig: TrayRig = self.rig  # type: ignore[assignment]
         p = rig.pick()
         j_cut = int(math.floor(p.cj + p.slot_dj))
@@ -846,7 +1000,11 @@ class PlacerShots:
         if spot is None:
             spot, plate, zc0 = (p.cx, p.cy), 0.6, -(self.st.t + 0.3)
             rise, zc = zc - zc0, zc0
-        zoom = rig.zoom_for(plate, width)
+        return p, j_cut, spot, plate, zc, rig.zoom_for(plate, width), rise
+
+    def tray_section(self, seconds: float = 4.5) -> Shot:
+        rig: TrayRig = self.rig  # type: ignore[assignment]
+        p, j_cut, spot, plate, zc, zoom, rise = self._tray_frame()
         g_open = rig.detents[min(len(rig.detents) - 1, rig.step_of(p, 0))]
         s = Shot("section_press", self.fps, hold=0.6)
         n = self.n(seconds)
@@ -895,12 +1053,115 @@ class PlacerShots:
         s.meta = {"parts": [p.ref for p in rig.parts], "steps": K, "gate": rig.gt.get("kind")}
         return s
 
+    def paste_shot(self, seconds: float = 6.0) -> Optional[Shot]:
+        """The paste first (E9 with the printed stencil): the boards in their nest, the stencil goes down over the
+        nest's two pins, a card pulls the paste across, the stencil lifts: paste on every pad."""
+        rig = self.rig
+        ng = rig.info.get("nest")
+        if not rig.info.get("paste") or not ng or not rig.openings():
+            return None
+        from . import stencil as STN
+        from .sides import view
+        v = view(self.st.design, rig.side)
+        bb = v.board.outline_bbox()
+        m = 10.0
+        res = float(ng["res"])
+        crop = {"nx": int(math.ceil((bb.w + 2 * m) / res)), "ny": int(math.ceil((bb.h + 2 * m) / res)), "res": res,
+                "ax0": bb.x0 - m, "ay1": bb.y1 + m, "boards": [(0.0, 0.0)],
+                "stencil_pins": [p_ for p_ in ng.get("stencil_pins") or []]}
+
+        def make_stencil():
+            st = STN.build(v, crop, rig.info.get("pass_parts") or None, self.st.design.cfg)
+            k = max(1, int(round(0.1 / st["res"])))           # 0.1 mm is plenty for a picture
+            H = [row[::k] for row in st["H"][::k]]
+            return _hm_shapes(H, st["res"] * k, 0, STENCIL)
+        swrl = rig.body("stencil_board0", make_stencil)
+        cw = rig.body("card", lambda: [_boxes([(-bb.w / 2 - 6, -0.75, 0.25, bb.w / 2 + 6, 0.75, 24.0)]) + (CARD,)])
+        bead = rig.body("bead", lambda: [_boxes([(-bb.w / 2 - 4, -1.2, 0.25, bb.w / 2 + 4, 1.2, 2.2)]) + (PASTE,)])
+        target, plate, zc = Rig.whole_view(rig)            # board 0, the plate hidden under it
+        zoom = rig.zoom_for(plate, bb.w * 1.7)
+        ops = rig.openings()
+        nest = rig.nest_items(zc) if isinstance(rig, TrayRig) else []    # a tray placer's nest is its base
+        s_ = Shot("paste", self.fps, hold=0.6)
+        n = self.n(seconds)
+        for i in range(n):
+            t = i / float(n - 1)
+            down = 30.0 * (1.0 - ease_out(phase(t, 0.1, 0.28)))
+            sw = phase(t, 0.32, 0.7)
+            y = bb.y1 + 7.0 - (bb.h + 14.0) * smooth(sw)        # the card, from the near edge back
+            share = sum(1 for o in ops if o["y"] >= y) / float(len(ops)) if sw > 0 else 0.0
+            up = 30.0 * smooth(phase(t, 0.74, 0.9))
+
+            def make(prefix, t=t, down=down, y=y, share=share, up=up):
+                items = list(nest) + rig.dut_items(zc, range(len(rig.offsets)), paste=share)
+                if 0.1 <= t < 0.92:
+                    items.append(model_footprint("STENCIL", crop["ax0"], crop["ay1"], swrl,
+                                                 offset=(0.0, 0.0, down + up - zc)))
+                if 0.3 <= t < 0.74:
+                    items.append(model_footprint("CARD", bb.cx, y, cw, offset=(0.0, 0.0, 0.2 - zc)))
+                    items.append(model_footprint("BEAD", bb.cx, y - 2.2, bead, offset=(0.0, 0.0, 0.2 - zc)))
+                return rig.scene(target, plate, items), {}
+            s_.add(self.png("paste", i), self.cam(12 + 16 * smooth(t), zoom=zoom, up=self.st.t + 2.0), make=make)
+        s_.meta = {"pads": len(ops), "boards": len(rig.offsets),
+                   "thickness_mm": float((self.st.design.cfg.get("assembly") or {}).get("stencil_print_mm", 0.2))}
+        return s_
+
+    def clear_shot(self, seconds: float = 6.0) -> Shot:
+        """If a part sticks (A10): a part caught half-way down its chute (cut-away); the placer is lifted off the
+        board as one, the clearing strip goes up the chute from the funnel's exit, the part drops out, the placer
+        goes back."""
+        rig = self.rig
+        mag = isinstance(rig, MagazineRig)
+        if mag:
+            p, j_cut, spot, plate, zc, zoom, (r0, r_top, r_low) = self._section_frame()
+            z0 = rig.rail(p)  # type: ignore[attr-defined]
+        else:
+            p, j_cut, spot, plate, zc, zoom, r0 = self._tray_frame()
+            z0 = rig.z_slot  # type: ignore[attr-defined]
+            r_top = r_low = 0.0
+        stuck = 0.45
+        pts = rig.path(p, z0)
+        s_ = Shot("clear", self.fps, hold=0.6)
+        n = self.n(seconds)
+        for i in range(n):
+            t = i / float(n - 1)
+            lift = 46.0 * (smooth(phase(t, 0.1, 0.28)) - smooth(phase(t, 0.88, 1.0)))
+            up = -1.0 + smooth(phase(t, 0.3, 0.42))
+            if t >= 0.42:
+                up = (1.0 - stuck + 0.04) * smooth(phase(t, 0.42, 0.58))
+            if t >= 0.6:
+                up = (1.0 - stuck + 0.04) * (1.0 - smooth(phase(t, 0.6, 0.7))) - smooth(phase(t, 0.7, 0.74))
+            frac = stuck - 0.04 * smooth(phase(t, 0.52, 0.58)) if t < 0.72 else \
+                stuck - 0.04 + (1.0 - stuck + 0.04) * phase(t, 0.72, 0.82) ** 1.6
+            drop = 30.0 * phase(t, 0.82, 0.88) ** 2         # out of the exit, into your hand
+            look = r_low + (r_top - r_low) * 0.35 + lift * 0.85
+
+            def make(prefix, lift=lift, up=up, frac=frac, drop=drop, t=t):
+                files: Dict[str, str] = {}
+                items = rig.dut_items(zc)
+                if mag:
+                    items += rig.rig_items(zc, 0.0, j_cut=j_cut, lift=lift, prefix=prefix, files=files)
+                    items += rig.stack_items(p, zc, 0.0, "load", rig.depth[p.ref] - 1, lift=lift)  # type: ignore
+                else:
+                    items += rig.rig_items(zc, 0.0, j_cut=j_cut, lift=lift)
+                if t < 0.88:
+                    q, _k = rig.along(pts, min(1.0, frac))
+                    items += rig.part_items(p.ref, q[0], q[1], q[2] + lift - drop, zc, "b0")
+                items += rig.strip_items(p, z0, up, zc, prefix, files, lift=lift, out_mm=16.0)
+                return rig.scene(spot, plate, items), files
+            s_.add(self.png("clear", i), self.cam(10 + 6 * t, zoom=zoom * 0.85, tilt=-62.0, up=r0 + look), make=make)
+        s_.meta = {"part": p.ref, "strip_mm": (rig.plan.get("clean_out") or {}).get("rod_mm")}
+        return s_
+
     def press_shot(self) -> Shot:
         """The whole placer pressed (or its gate pulled) and lifted off: the explainer's "Load and drop" scene."""
         return self.mag_press() if isinstance(self.rig, MagazineRig) else self.tray_press()
 
     def all(self) -> List[Shot]:
         out: List[Shot] = []
+        paste = self.paste_shot()
+        if paste is not None:
+            out.append(paste)
         if isinstance(self.rig, MagazineRig):
             out.append(self.mag_parts())
             sec = self.mag_section()
@@ -917,6 +1178,7 @@ class PlacerShots:
             out.append(self.tray_parts())
             out.append(self.tray_section())
             out.append(self.tray_press())
+        out.append(self.clear_shot())
         for sh in out:
             sh.name = "%s_%s" % (self.tag, sh.name)
         return out
@@ -952,6 +1214,10 @@ def captions(entry: Dict[str, Any], shots: Dict[str, Dict[str, Any]], tag: str) 
     def add(name: str, title: str, caption: str, sub: str) -> None:
         if get(tag + "_" + name):
             out.append(_anim(get(tag + "_" + name), step="", title=title, caption=caption, sub=sub))
+    pm = (get(tag + "_paste") or {}).get("meta") or {}
+    add("paste", "First the paste", "The printed stencil drops over the nest's two pins: one pull of the card",
+        "Paste on all %d pads of every board, %.2f mm thick, from KiCad's paste layer." % (
+            int(pm.get("pads") or 0), float(pm.get("thickness_mm") or 0.2)))
     if plan.get("magazine"):
         mg = plan["magazine"]
         nb = int(mg.get("boards") or 1)
@@ -995,6 +1261,11 @@ def captions(entry: Dict[str, Any], shots: Dict[str, Dict[str, Any]], tag: str) 
             cap = "%d steps: each detent releases the next part of every board" % K
         add("press", "Every part at once" if K == 1 else "One step at a time", cap,
             "Lift the placer off: every part is in place.")
+    cm = (get(tag + "_clear") or {}).get("meta") or {}
+    rod = cm.get("strip_mm") or [1.6, 0.8]
+    add("clear", "If a part gets stuck", "Lift the placer off; push the clearing strip up from below",
+        "The part drops out into your hand (strip %.1f x %.1f mm, printed with the placer)." % (
+            float(rod[0]), float(rod[1])))
     return out
 
 

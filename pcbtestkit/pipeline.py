@@ -283,7 +283,8 @@ def run_pipeline(design: Design, out_dir: Optional[str] = None, outputs: Optiona
 
     # the printed paste stencil per SMD side soldered in house, from the board's paste layer, on the nest's pins
     design.stencils = []
-    if (design.cfg.get("assembly") or {}).get("printed_stencil"):
+    from .stencil import wanted as _stencil_wanted
+    if _stencil_wanted(design.cfg):
         from .sides import view as _view
         from . import stencil as STN
         for ph in aplan["phases"]:
@@ -365,6 +366,23 @@ def run_pipeline(design: Design, out_dir: Optional[str] = None, outputs: Optiona
     visuals: Dict[str, Any] = {}
     video: Optional[Dict[str, Any]] = None
     keep_frames = False
+    design.datasheets = None
+
+    def make_datasheets() -> None:
+        """A9: a datasheet for every product (printed part, stencil, bed, KiCad project), once they all exist."""
+        if not want.get("datasheets", True) or design.datasheets is not None:
+            return
+        step("Writing a datasheet for every output", 0.955)
+        try:
+            from .datasheets import build as build_datasheets
+            design.datasheets = build_datasheets(design, spec, plan, fixture, jig, paths, out_dir)
+            paths["datasheets"] = design.datasheets["index"]
+            for e in design.datasheets.get("errors") or []:
+                design.warnings.append("datasheet not made: %s" % e)
+        except Exception as e:  # noqa: BLE001 - datasheets never stop a run
+            design.datasheets = {}
+            design.warnings.append("datasheets not made: %r" % e)
+
     if want.get("guide", True):
         vdir = os.path.join(out_dir, "visuals")
         kept_imgs = sorted(glob.glob(os.path.join(vdir, "*.png"))) if want.get("visuals") == "reuse" else []
@@ -442,6 +460,7 @@ def run_pipeline(design: Design, out_dir: Optional[str] = None, outputs: Optiona
             else:
                 design.warnings.append("placer video not made: %s" % (pres.get("reason") or "unknown error"))
                 keep_frames = keep_frames or bool(pres.get("build_notes"))
+        make_datasheets()
         from .guide import build_guide
         if want.get("report", True):            # the guide links to the report, which is written below
             paths["report"] = os.path.join(out_dir, "%s-report.html" % name)
@@ -454,11 +473,18 @@ def run_pipeline(design: Design, out_dir: Optional[str] = None, outputs: Optiona
         for w in (visuals.get("log") or []):
             design.warnings.append(w)
 
+    make_datasheets()
     if want.get("report", True):
         step("Writing report", 0.95)
         paths["report"] = os.path.join(out_dir, "%s-report.html" % name)
         with open(paths["report"], "w", encoding="utf-8") as fh:
             fh.write(build_report(design, spec, plan, jig, fixture, paths))
+    if want.get("datasheets", True):            # every file of the folder, with its size, hash and datasheet
+        try:
+            from .datasheets import write_manifest
+            paths["manifest"] = write_manifest(out_dir, (design.datasheets or {}).get("by_file"))
+        except Exception as e:  # noqa: BLE001
+            design.warnings.append("manifest not written: %r" % e)
     step("Done", 1.0)
     return {"out_dir": out_dir, "paths": paths, "summary": spec["summary"], "coverage": plan["coverage"],
             "fixture_warnings": fixture["warnings"] if fixture else [],

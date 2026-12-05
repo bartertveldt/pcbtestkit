@@ -323,6 +323,36 @@ It includes the 1.2.1 fixes below (1.2.1 was never released on its own).
   The paste layer also goes out as `<board>-paste-<side>.gbr` (KiCad's own, to order a steel stencil, better below
   0.65 mm pitch) and a 1:1 SVG. The board parser now reads the paste margins.
 
+### Choose the placers, paste included; clear a jam; a datasheet for every output (the eleventh request, A9, A10)
+- **Which placers** (`slide.kinds`: `both`, `smd` or `tht`; `run --slide-kinds`, the KiCad dialog's placer box, MCP
+  `set_slide_options`): a drop-in placer for the SMD parts (on their paste), the through-hole parts (in their holes)
+  or both. **The paste stencil comes with the SMD placer**: `assembly.printed_stencil` is now `"auto"` by default
+  (made with an SMD placer, as before without one; `true` / `false` as before; `run --stencil [on|off|auto]`, a
+  three-state box in the dialog), and the placer video starts with the paste: the boards in their nest, the printed
+  stencil dropping over the nest's pins, a card pulling the paste across, paste on every pad.
+- **Clearing a jam** (A10): lift the placer straight off the board (it comes off as one: the magazines, shuttle or
+  gate and tray stay in it, nothing spills), push the printed **clearing strip** (`<board>-placer-<kind>-<side>-rod.stl`,
+  0.8 mm thick, printed flat, with a paddle) up the chute from the funnel's exit (straight up, or bending up an angled
+  slide) and the part drops out into your hand. Every chute is checked to be reachable (`checks.clean_out`: a bend
+  the strip follows, at most 50 degrees), the strip is sized through the narrowest funnel exit, packed on a bed and
+  costed; nothing is cut into the block for it (a hole beside a chute is a place a part could catch). The guide's
+  placer section has an "If a part gets stuck" card, chute by chute (and for a magazine placer what to do when a part
+  is caught at the shuttle); the placer video shows a part stuck half-way, the placer lifted, the strip pushing it out.
+- **A datasheet for every output** (A9): `datasheets/` holds a page and the same content as JSON for every product
+  of a run: every printed part (what it is and where it is used, size, volume, mass, material, print settings,
+  supports, fits and tolerances, the checks it passed, pockets, rated life, cost, its files and picture), every
+  stencil (thickness, openings, the paste layer it came from), every printer bed (its parts, grams, hours) and the
+  **fixture board** in depth: outline, thickness, stack-up, copper layers and weight, the fab class it needs and the
+  12 fab systems that do or do not make it (with why not), copper and drill statistics, the drill table, every
+  mounting and locating hole, the fixture's sites, every pogo pin with its net, target, tip, channel and expected
+  voltage, the connector pinout, the measurement channels and dividers, supplies, nest and clamp parts, the bill of
+  materials, ordering (the kicad-cli commands, a rough board price) and assembly. Station boards of an environment
+  build get theirs next to them (what the station offers and the socket's pinout, read from the board). An index
+  page, links from the guide (every file to its datasheet), the report and `MANIFEST.json` (every file of the folder
+  with its kind, size, SHA-256 and datasheet); MCP `get_datasheet` lists them or returns one (with a JSON pointer).
+  `outputs.datasheets` (default on). The numbers come from the files themselves and the run's results; no absolute
+  path or time stamp is written.
+
 ### The placer video: how the mechanism works (E10, the seventh request)
 - **`<board>-placer.mp4`**, made with the explainer video (`outputs.placer_video: "auto"`) or on its own
   (`run --placer-video`): the drop-in placer rendered by KiCad from the same plan its STLs are written from, so it

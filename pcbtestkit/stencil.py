@@ -2,7 +2,8 @@
 
 Every SMD pad on the paste layer of the side (F.Paste or B.Paste) gets its opening as KiCad computes it: the pad's
 shape grown by the solder-paste margin and ratio (the pad's own, else its footprint's, else the board's setup).
-Three outputs per SMD side soldered in house (``assembly.printed_stencil``):
+Three outputs per SMD side soldered in house (``assembly.printed_stencil``: true, or "auto", the default: with an
+SMD drop-in placer):
 
 - ``<board>-stencil-<side>.stl``: a printed stencil (``assembly.stencil_print_mm``, 0.2 mm by default: printed
   stencils are thicker than steel ones, so the openings are shrunk by ``assembly.stencil_shrink_mm``) with a stiff
@@ -23,6 +24,19 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 Q = 100
 PIN_D = 3.0
+
+
+def wanted(cfg) -> bool:
+    """Whether the printed stencil is made: ``assembly.printed_stencil`` true, or "auto" (the default) and an SMD
+    drop-in placer is made (``slide.enabled`` with ``slide.kinds`` both or smd): the paste goes on before the parts
+    land on it, on the same nest pins."""
+    v = ((cfg or {}).get("assembly") or {}).get("printed_stencil", "auto")
+    if isinstance(v, str):
+        if v.lower() != "auto":
+            return v.lower() in ("true", "on", "yes", "1")
+        sl = (cfg or {}).get("slide") or {}
+        return bool(sl.get("enabled")) and str(sl.get("kinds", "both")).lower() in ("both", "smd")
+    return bool(v)
 PIN_H = 2.0
 FRAME_T = 1.2
 
