@@ -310,6 +310,8 @@ DEFAULTS: Dict[str, Any] = {
         "quality": "standard",      # ray tracing of the motion shots: basic (flat, fastest) | standard (shadows and
                                     # ambient occlusion) | best (+ anti-aliasing, textures; 2x slower) | high (KiCad's
                                     # own: soft shadows, reflections; about 6x slower than standard)
+        "placer_quality": "basic",  # the placer video's: flat light, no shadows (they fall across the cut-aways and
+                                    # hide the chutes); any of the above
     },
     "outputs": {"spec": True, "testplan": True, "fixture": True, "jig": True, "report": True, "runner": True,
                 "costs": True,

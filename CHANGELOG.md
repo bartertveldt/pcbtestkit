@@ -335,7 +335,8 @@ It includes the 1.2.1 fixes below (1.2.1 was never released on its own).
   pass): the nest with its boards, block, gate and tray going on and the slots loaded, a cut-away of a part falling
   through the opened gate and down its chute, every part released (an arrow pulling the gate, step by step with a
   sequential or per-board gate). Cut faces are drawn lighter, so chutes, pockets and the spring channel show as
-  openings. Captions per scene; frames are kept and reused while the
+  openings. Rendered in flat light (`video.placer_quality: "basic"`: shadows of the plate and tubes would fall across
+  the cut faces and hide the chutes). Captions per scene; frames are kept and reused while the
   board, the placers and the video settings are unchanged; without ffmpeg or wxPython the frames and a recipe are
   kept as for the explainer. The guide's placer section plays it.
 - The explainer's "Load and drop" scene now shows the placer itself (pressed or pulled, then lifted off) instead of
