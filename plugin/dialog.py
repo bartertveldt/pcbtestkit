@@ -447,6 +447,9 @@ class MainDialog(wx.Dialog):
         self.jig_hot_only = wx.CheckBox(p, label="Show the hot parts only")
         self.jig_hot_only.Bind(wx.EVT_CHECKBOX, lambda e: self._jig_refill())
         frow.Add(self.jig_hot_only, 0, wx.RIGHT, 12)
+        self.jig_sug_only = wx.CheckBox(p, label="Suggested needs only")
+        self.jig_sug_only.Bind(wx.EVT_CHECKBOX, lambda e: self._jig_refill())
+        frow.Add(self.jig_sug_only, 0, wx.RIGHT, 12)
         frow.Add(wx.StaticText(p, label="HOT (auto) = found by the toolkit; untick it with \"Hot part...\" if it "
                                         "isn't."), 0, wx.ALIGN_CENTER_VERTICAL)
         s.Add(frow, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
@@ -464,6 +467,12 @@ class MainDialog(wx.Dialog):
         b6 = wx.Button(p, label="Hot part...")
         b6.SetToolTip("Mark this part hot (or not), with a preset and every heat parameter under Advanced")
         b6.Bind(wx.EVT_BUTTON, self.on_heat)
+        b7 = wx.Button(p, label="Part needs...")
+        b7.SetToolTip("What this part asks of the jig (a flexible liner, a cushion, ESD, a keep-out, ...): the "
+                      "toolkit's suggestions, accepted or switched off, a preset per need and every parameter")
+        b7.Bind(wx.EVT_BUTTON, self.on_needs)
+        b8 = wx.Button(p, label="Accept all suggestions")
+        b8.Bind(wx.EVT_BUTTON, self.on_accept_all)
         b1.Bind(wx.EVT_BUTTON, lambda e: [self.jig_list.Check(i, fp.is_tht) for i, fp in enumerate(self.jig_view)])
         b2.Bind(wx.EVT_BUTTON, lambda e: [self.jig_list.Check(i, False) for i in range(len(self.jig_view))])
         row.Add(b1, 0, wx.RIGHT, 6)
@@ -471,8 +480,11 @@ class MainDialog(wx.Dialog):
         row.Add(b3, 0, wx.RIGHT, 6)
         row.Add(b4, 0, wx.RIGHT, 6)
         row.Add(b5, 0, wx.RIGHT, 6)
-        row.Add(b6, 0)
+        row.Add(b6, 0, wx.RIGHT, 6)
+        row.Add(b7, 0, wx.RIGHT, 6)
+        row.Add(b8, 0)
         s.Add(row, 0, wx.ALL, 8)
+        s.Add(self._materials_box(p, cfg), 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         mrow = wx.BoxSizer(wx.HORIZONTAL)
         mrow.Add(wx.StaticText(p, label="3D model files to leave out (e.g. *enclosure*, case.step):"), 0,
                  wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
@@ -545,6 +557,9 @@ class MainDialog(wx.Dialog):
                 extra += ": %s" % hs["why"][0][:36]
         elif hs["how"] == "off":
             extra += "  not hot (set)"
+        ch = self._needs_chips(fp)
+        if ch:
+            extra += "  needs: " + ch
         return "%s%-6s %-6s %-18s %-34s %s  h=%.1f mm (%s)%s" % (mark, fp.ref, fp.side, fp.value[:18], fp.name[:34],
                                                              fp.mount.upper(), h, src[:28], extra)
 
@@ -563,7 +578,9 @@ class MainDialog(wx.Dialog):
     def _jig_refill(self):
         self._jig_sync()
         hot_only = self.jig_hot_only.GetValue()
-        self.jig_view = [fp for fp in self.jig_parts if not hot_only or self._heat_state(fp)["hot"]]
+        sug_only = self.jig_sug_only.GetValue()
+        self.jig_view = [fp for fp in self.jig_parts if (not hot_only or self._heat_state(fp)["hot"]) and
+                         (not sug_only or "?" in self._needs_chips(fp))]
         self.jig_list.Set([self._jig_label(fp) for fp in self.jig_view])
         for i, fp in enumerate(self.jig_view):
             self.jig_list.Check(i, self.jig_checked.get(fp.ref, False))
@@ -579,6 +596,172 @@ class MainDialog(wx.Dialog):
         checked = self.jig_list.IsChecked(i)
         self.jig_list.SetString(i, self._jig_label(fp))
         self.jig_list.Check(i, checked)
+
+    def _needs_rows(self, fp):
+        try:
+            from ..pcbtestkit import needs as N
+            if fp.ref not in {x.ref for x in N.held_parts(self.design)}:
+                return {}
+            return N.dialog_rows(self.design, fp, self.jig_needs, self.jig_hot.get(fp.ref))
+        except Exception:  # noqa: BLE001 - the list still works without it
+            return {}
+
+    def _needs_chips(self, fp):
+        from ..pcbtestkit import needs as N
+        rows = {n: r for n, r in self._needs_rows(fp).items() if n != "heat"}     # heat shows as HOT
+        return N.chips(rows) if rows else ""
+
+    def _materials_box(self, p, cfg):
+        """E5 F5.10: the printer, the materials on hand, and whether jigs may combine several materials."""
+        from ..pcbtestkit import printer as PR
+        box = wx.StaticBoxSizer(wx.HORIZONTAL, p, "Materials and part needs")
+        sb = box.GetStaticBox()
+        lib, _w = PR.load(getattr(self.design, "project_dir", "") or "")
+        self.pr_ids = sorted(lib)
+        want = cfg.get("printer") or ""
+        cur_id = want if isinstance(want, str) else (want or {}).get("id", "")
+        self.printer_ch = wx.Choice(sb, choices=["(default)"] + ["%s: %s" % (k, lib[k].get("name", k)) for k in self.pr_ids])
+        self.printer_ch.SetSelection(1 + self.pr_ids.index(cur_id) if cur_id in self.pr_ids else 0)
+        prof = PR.resolve(cfg, getattr(self.design, "project_dir", "") or "", self.design.user_config)
+        self.inventory = wx.TextCtrl(sb, value=", ".join(prof.get("inventory") or []), size=(220, -1))
+        self.inventory.SetToolTip("Materials on hand (ids from 'pcbtestkit materials list'), comma separated")
+        self.printer_lib = lib
+        self.printer_ch.Bind(wx.EVT_CHOICE, self._on_printer)
+        mmc = cfg["jig"].get("multi_material") or {}
+        self.mm_allow = wx.CheckBox(sb, label="Jigs may combine materials")
+        self.mm_allow.SetValue(bool(mmc.get("allow")))
+        self.mm_strats = ["auto", "multi_tool", "inserts", "cast", "cut", "single"]
+        self.mm_strat = wx.Choice(sb, choices=self.mm_strats)
+        st = str(mmc.get("strategy", "auto"))
+        self.mm_strat.SetSelection(self.mm_strats.index(st) if st in self.mm_strats else 0)
+        for lab, ctl in (("Printer", self.printer_ch), ("on hand", self.inventory), (None, self.mm_allow),
+                         ("how", self.mm_strat)):
+            if lab:
+                box.Add(wx.StaticText(sb, label=lab), 0, wx.ALIGN_CENTER_VERTICAL | wx.LEFT | wx.RIGHT, 4)
+            box.Add(ctl, 0, wx.ALL, 4)
+        return box
+
+    def _on_printer(self, _evt=None):
+        """A printer chosen: its own materials on hand fill the field (edit them after)."""
+        k = self.printer_ch.GetSelection()
+        if k > 0:
+            inv = self.printer_lib.get(self.pr_ids[k - 1], {}).get("inventory") or []
+            self.inventory.SetValue(", ".join(str(x) for x in inv))
+
+    def on_accept_all(self, _evt):
+        from ..pcbtestkit import needs as N
+        self.jig_needs, n = N.accept_all(self.design, self.jig_needs, self.jig_hot)
+        self._jig_refill()
+        wx.MessageBox("%d suggestion(s) accepted." % n if n else "No suggestions to accept.", "PCB TestKit")
+
+    def _params_dialog(self, parent, need, preset, params):
+        """Every parameter of a need, defaults greyed; returns the parameters set (None: cancelled)."""
+        from ..pcbtestkit import needs as N
+        ad = wx.Dialog(parent, title="%s parameters" % N.CATALOGUE[need]["title"], size=(640, 560),
+                       style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+        sw = wx.ScrolledWindow(ad)
+        sw.SetScrollRate(0, 10)
+        gs = wx.FlexGridSizer(0, 3, 4, 8)
+        boxes = {}
+        base = N.resolved(need, {"preset": preset, "params": {}})
+        for key, spec in N.CATALOGUE[need]["params"].items():
+            gs.Add(wx.StaticText(sw, label=key), 0, wx.ALIGN_CENTER_VERTICAL)
+            tc = wx.TextCtrl(sw, value="" if key not in params else json.dumps(params[key]).strip('"'), size=(110, -1))
+            tc.SetHint(json.dumps(base.get(key)).strip('"'))
+            boxes[key] = tc
+            gs.Add(tc)
+            st = wx.StaticText(sw, label=spec["desc"])
+            st.Wrap(360)
+            gs.Add(st, 0, wx.ALIGN_CENTER_VERTICAL)
+        sw.SetSizer(gs)
+        outer = wx.BoxSizer(wx.VERTICAL)
+        outer.Add(wx.StaticText(ad, label="Leave a field empty for its default (shown greyed)."), 0, wx.ALL, 8)
+        outer.Add(sw, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        outer.Add(ad.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.ALL | wx.ALIGN_RIGHT, 8)
+        ad.SetSizer(outer)
+        out = None
+        if ad.ShowModal() == wx.ID_OK:
+            new, errs = {}, []
+            for key, tc in boxes.items():
+                v, err = N.parse_param(need, key, tc.GetValue())
+                if err:
+                    errs.append(err)
+                elif v is not None:
+                    new[key] = v
+            if errs:
+                wx.MessageBox("Not taken:\n" + "\n".join(errs), "PCB TestKit", wx.ICON_WARNING)
+            else:
+                out = new
+        ad.Destroy()
+        return out
+
+    def on_needs(self, _evt):
+        """One row per need: used / off / as suggested, a preset, and Advanced for every parameter."""
+        from ..pcbtestkit import needs as N
+        i, fp = self._jig_selected()
+        if fp is None:
+            return
+        rows = self._needs_rows(fp)
+        dlg = wx.Dialog(self, title="Part needs: %s" % fp.ref, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+        sz = wx.BoxSizer(wx.VERTICAL)
+        sz.Add(wx.StaticText(dlg, label="What %s asks of the jig. 'as suggested' keeps the toolkit's suggestion (shown "
+                                        "with its reason) unused until you choose 'use'." % fp.ref), 0, wx.ALL, 10)
+        g = wx.FlexGridSizer(0, 5, 4, 8)
+        ctl = {}
+        states = ["as suggested", "use", "off"]
+        for n in N.ORDER:
+            spec = N.CATALOGUE[n]
+            r = rows.get(n) or {}
+            st_ = r.get("state")
+            stated = n in (self.jig_needs.get(fp.ref) or {})
+            g.Add(wx.StaticText(dlg, label=spec["title"]), 0, wx.ALIGN_CENTER_VERTICAL)
+            c = wx.Choice(dlg, choices=states)
+            c.SetSelection(0 if not stated else (2 if st_ == "off" else 1))
+            g.Add(c)
+            presets = list(spec["presets"])
+            pc = wx.Choice(dlg, choices=presets)
+            pr_ = r.get("preset") or spec["default_preset"]
+            pc.SetSelection(presets.index(pr_) if pr_ in presets else 0)
+            g.Add(pc)
+            params = {k: (r.get("params") or {}).get(k) for k in (r.get("set") or [])}
+            b = wx.Button(dlg, label="Advanced...")
+            g.Add(b)
+            why = r.get("reason") or ""
+            lab = ("suggested: " + why) if st_ == "suggested" else (("in use" + (": " + why if why else ""))
+                                                                    if st_ == "accepted" else ("switched off" if st_ == "off"
+                                                                                               else ""))
+            t = wx.StaticText(dlg, label=lab[:90])
+            g.Add(t, 0, wx.ALIGN_CENTER_VERTICAL)
+            ctl[n] = [c, pc, params]
+
+            def adv(_e, n=n):
+                c_, pc_, prm = ctl[n]
+                new = self._params_dialog(dlg, n, N.CATALOGUE[n]["presets"] and list(N.CATALOGUE[n]["presets"])[
+                    max(0, pc_.GetSelection())], prm)
+                if new is not None:
+                    ctl[n][2] = new
+                    c_.SetSelection(1)
+            b.Bind(wx.EVT_BUTTON, adv)
+        sz.Add(g, 0, wx.LEFT | wx.RIGHT, 10)
+        sz.Add(dlg.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.ALL | wx.ALIGN_RIGHT, 10)
+        dlg.SetSizerAndFit(sz)
+        if dlg.ShowModal() == wx.ID_OK:
+            ups = []
+            for n, (c, pc, params) in ctl.items():
+                stv = states[max(0, c.GetSelection())]
+                preset = list(N.CATALOGUE[n]["presets"])[max(0, pc.GetSelection())]
+                if stv == "as suggested":
+                    ups.append({"ref": fp.ref, "need": n, "value": None})
+                elif stv == "off":
+                    ups.append({"ref": fp.ref, "need": n, "value": "off"})
+                else:
+                    ups.append({"ref": fp.ref, "need": n,
+                                "value": dict(params, preset=preset) if params else preset})
+            self.jig_needs, errs = N.apply_updates(self.jig_needs, ups)
+            if errs:
+                wx.MessageBox("Not taken:\n" + "\n".join(errs), "PCB TestKit", wx.ICON_WARNING)
+            self._jig_relabel(i, fp)
+        dlg.Destroy()
 
     def on_room(self, _evt):
         from ..pcbtestkit import needs as N
@@ -863,6 +1046,19 @@ class MainDialog(wx.Dialog):
             jg["needs"] = self.jig_needs
         else:
             jg.pop("needs", None)
+        # E5: the printer, its materials on hand and multi-material jigs
+        k = self.printer_ch.GetSelection()
+        inv = [x.strip().lower() for x in self.inventory.GetValue().replace(";", ",").split(",") if x.strip()]
+        if k > 0:
+            from ..pcbtestkit import printer as PR
+            pid = self.pr_ids[k - 1]
+            base = PR.load(getattr(self.design, "project_dir", "") or "")[0].get(pid) or {}
+            u["printer"] = pid if inv == [str(x).lower() for x in base.get("inventory") or []] else \
+                {"id": pid, "inventory": inv}
+        elif inv and isinstance(u.get("printer"), dict):
+            u["printer"]["inventory"] = inv
+        jg["multi_material"] = dict(jg.get("multi_material") or {}, allow=self.mm_allow.GetValue(),
+                                    strategy=self.mm_strats[max(0, self.mm_strat.GetSelection())])
         try:
             jg["heat_insert_mm"] = max(0.0, min(5.0, float(self.jig_heat.GetValue().replace(",", "."))))
         except ValueError:

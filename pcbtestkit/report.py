@@ -234,9 +234,10 @@ def build_report(design: Design, spec: Dict[str, Any], plan: Optional[Dict[str, 
         h.append("</table></div>")
         if jig.get("mesh"):
             h.append("<div class='small muted'>Mesh: %s triangles, watertight: %s</div>" % (jig["mesh"].get("triangles"), jig["mesh"].get("watertight")))
-        from .guide import heat_cards, needs_table
+        from .guide import heat_cards, materials_section, needs_table
         h.append(heat_cards(jig))
         h.append(needs_table(jig))
+        h.append(materials_section(jig))
         pj = jig.get("placement")
         if pj:
             h.append("<h3>Placement jig (two-jig workflow)</h3><div class='muted small'>%s x %s x %s mm. The PCB rests top side up "

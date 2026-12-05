@@ -1256,16 +1256,18 @@ def t_list_materials(ws: Workspace, kind: Optional[str] = None):
 
 
 @tool("set_printer", "The printer this board's jigs are printed on: a profile id (list_materials lists them) and/or "
-      "fields that override it (inventory of material ids, bed_mm, tools), and whether multi-material jigs are allowed.",
+      "fields that override it (inventory of material ids, bed_mm), and whether and how jigs combine materials.",
       {"properties": dict({"printer": {"type": "string"}, "inventory": {"type": "array", "items": {"type": "string"}},
                            "bed_mm": {"type": "array", "items": {"type": "number"}},
                            "materials": {"type": "object", "description": "{rigid, flexible, heat, esd}: material ids."},
-                           "allow_multi_material": {"type": "boolean"}}, **WRITE_COMMON)},
+                           "allow_multi_material": {"type": "boolean"},
+                           "strategy": {"type": "string", "enum": ["auto", "multi_tool", "inserts", "cast", "cut",
+                                                                   "single"]}}, **WRITE_COMMON)},
       read_only=False, writes=True)
 def t_set_printer(ws: Workspace, printer: Optional[str] = None, inventory: Optional[List[str]] = None,
                   bed_mm: Optional[List[float]] = None, materials: Optional[Dict[str, str]] = None,
-                  allow_multi_material: Optional[bool] = None, rationale: str = "", dry_run: bool = False,
-                  confirm: bool = False):
+                  allow_multi_material: Optional[bool] = None, strategy: Optional[str] = None, rationale: str = "",
+                  dry_run: bool = False, confirm: bool = False):
     from . import material as M
     from . import printer as PR
     d = ws._d()
@@ -1276,11 +1278,14 @@ def t_set_printer(ws: Workspace, printer: Optional[str] = None, inventory: Optio
         if str(mid).lower() not in lib:
             raise ToolError("UNKNOWN_MATERIAL", "no material %r" % mid, hint="list_materials lists them")
     for k in (materials or {}):
-        if k not in ("rigid", "flexible", "heat", "esd", "sturdy", "cushion"):
-            raise ToolError("BAD_VALUE", "materials keys: rigid, flexible, heat, esd, sturdy, cushion")
+        if k not in ("rigid", "flexible", "heat", "esd", "sturdy", "cushion", "label", "clear", "chemical"):
+            raise ToolError("BAD_VALUE", "materials keys: rigid, flexible, heat, esd, sturdy, cushion, label, clear, "
+                                         "chemical")
+    if strategy is not None and strategy not in ("auto", "multi_tool", "inserts", "cast", "cut", "single"):
+        raise ToolError("BAD_VALUE", "strategy: auto, multi_tool, inserts, cast, cut or single")
     if bed_mm is not None and not (2 <= len(bed_mm) <= 3 and all(40 <= float(x) <= 2000 for x in bed_mm)):
         raise ToolError("OUT_OF_RANGE", "bed_mm must be [x, y] or [x, y, z], 40..2000 mm")
-    if all(v is None for v in (printer, inventory, bed_mm, materials, allow_multi_material)):
+    if all(v is None for v in (printer, inventory, bed_mm, materials, allow_multi_material, strategy)):
         raise ToolError("NOTHING_TO_DO", "nothing given")
 
     def mutate(cfg):
@@ -1299,6 +1304,8 @@ def t_set_printer(ws: Workspace, printer: Optional[str] = None, inventory: Optio
             jg["materials"] = dict(jg.get("materials") or {}, **{k: str(v).lower() for k, v in materials.items()})
         if allow_multi_material is not None:
             jg["multi_material"] = dict(jg.get("multi_material") or {}, allow=bool(allow_multi_material))
+        if strategy is not None:
+            jg["multi_material"] = dict(jg.get("multi_material") or {}, strategy=strategy)
         return []
     return ws.apply(mutate, rationale, dry_run, confirm, what="set printer")
 
@@ -1562,13 +1569,30 @@ UPGRADE_ARGS = {
     "fit": {"type": "array", "items": {"type": "string"}, "description": "Boards that must fit."},
     "batch": {"type": "object", "description": "Board -> the batch it must have, e.g. {\"sensor_04\": 8}."},
     "budget": {"type": "number", "description": "At most this much (the spec's currency)."},
+    "direction": {"type": "string", "enum": ["up", "down"], "description": "down: changes that save money (fewer "
+                  "resources, stations or boards), ranked by saving minus lost worth; with budget, keep or "
+                  "drop_unprofitable a plan."},
+    "keep": {"type": "array", "items": {"type": "string"}, "description": "down: boards that must stay (['all']: "
+             "every board that fits now)."},
+    "drop_unprofitable": {"type": "boolean", "description": "down: leave out boards that cost more than they are worth."},
 }
 
 
 def _upgrade_goal(env: Dict[str, Any], options: Optional[List[str]] = None, path_name: Optional[str] = None,
                   steps: Optional[int] = None, changes: Optional[str] = None, fit: Optional[List[str]] = None,
-                  batch: Optional[Dict[str, Any]] = None, budget: Optional[float] = None) -> Dict[str, Any]:
+                  batch: Optional[Dict[str, Any]] = None, budget: Optional[float] = None, direction: str = "up",
+                  keep: Optional[List[str]] = None, drop_unprofitable: bool = False) -> Dict[str, Any]:
     from . import upgrades as U
+    if str(direction or "up") == "down":
+        from . import downgrade as D
+        if budget is not None:
+            _num(budget, "budget", 0, 1e9)
+        if budget is None and not keep and not drop_unprofitable:
+            opt = D.options(env)
+            return dict(opt, direction="down", changes=[], note="give budget, keep or drop_unprofitable for a plan")
+        k = "all" if keep and [str(x).lower() for x in keep] == ["all"] else keep
+        p = D.plan(env, budget=budget, keep=k, drop_unprofitable=bool(drop_unprofitable))
+        return dict(p, direction="down")
     chs: List[Dict[str, Any]] = []
     if options or path_name:
         opt = U.options(env)
@@ -1629,7 +1653,8 @@ def t_get_environment(ws: Workspace, path: str, board: Optional[str] = None, top
 
 
 @tool("plan_environment_upgrade", "What changing a test environment gains and costs, without changing it: option ids, "
-      "a path, changes of your own, or goals (boards that must fit, batches, a budget) solved at the lowest cost.",
+      "a path, changes of your own, or goals (boards that must fit, batches, a budget) solved at the lowest cost; "
+      "direction=down for savings (fit to a budget, keep boards, drop unprofitable ones).",
       {"properties": dict({"path": {"type": "string"}}, **UPGRADE_ARGS), "required": ["path"]})
 def t_plan_environment_upgrade(ws: Workspace, path: str, **kw):
     _d, env = _env_load(ws, path)
@@ -1649,6 +1674,18 @@ def t_upgrade_environment(ws: Workspace, path: str, dry_run: bool = False, confi
     goal = _upgrade_goal(env, **kw)
     if not goal["changes"]:
         return dict(goal, started=False, note="nothing to change")
+    if goal.get("direction") == "down":
+        from .downgrade import next_folder
+        out = next_folder(d)
+        if dry_run or not confirm:
+            return dict(goal, started=False, out=out, note="CONFIRM: call again with confirm=true to build the "
+                                                           "downgraded environment into %s (this one stays)" % out)
+        from .environment_job import launch
+        res = launch({"action": "downgrade", "env_dir": d, "out": out, "boards": [], "changes": goal["changes"],
+                      "power": {"after": when_done}}, window=False)
+        if not res.get("ok"):
+            raise ToolError("NOT_STARTED", res.get("reason") or "the job did not start")
+        return dict(goal, started=True, out=out, pid=res["pid"], log=res["log"], status_tool="get_environment_job")
     if dry_run or not confirm:
         return dict(goal, started=False, note="CONFIRM: call again with confirm=true to make these changes and rebuild "
                                                "the environment in the background")

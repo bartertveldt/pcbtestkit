@@ -217,6 +217,34 @@ and the back with the old holes kept. A board whose station and batch stay keeps
 batch grows gets a new one. A station that is your own board (or edited in KiCad) is not changed: the upgrade says
 what to change in it.
 
+## Downgrading to a budget
+
+The other way round: what an environment could do without, and what that loses.
+
+```bash
+pcbtestkit environment downgrade ~/test-environment                         # every saving, ranked (D1, D2, ...)
+pcbtestkit environment downgrade ~/test-environment --budget 2500           # the most worth within 2500
+pcbtestkit environment downgrade ~/test-environment --keep all              # the cheapest that still takes every board
+pcbtestkit environment downgrade ~/test-environment --keep sensor_04,hv_01  # these must stay, the rest may go
+pcbtestkit environment downgrade ~/test-environment --drop-unprofitable     # leave out boards that cost more than they are worth
+pcbtestkit environment downgrade ~/test-environment --budget 2500 --apply   # build it into test-environment-rev2
+```
+
+The single changes are fewer analog inputs, supplies or bus instances on a station, a smaller plate, removing a
+station (its boards move to where they fit), a lower `max_batch`, a capped batch for one board type and leaving a
+board out. Each one says what it saves and what you lose in plain words ("boards that no longer fit: 2 (eth_01,
+eth_02)", "batch of sensor_04: 8 to 4"), ranked by saving minus lost worth. A plan is a table of steps (the cost,
+the boards kept and their worth after each), the boards left out with what to do for each instead (test it by hand,
+a fixture of its own, a dedicated tester, each priced), and every fixture that must be made again: removing pins
+breaks the pin-stable promise of upgrades.
+
+Nothing changes without you. `--apply` builds the downgraded environment into a new folder (`<name>-rev2`, `-rev3`,
+...) from the same board sources and registers it; the environment you have stays as it is until you forget it.
+Capped batches go into the new spec as `batch_caps`. The KiCad dialog for many boards has "Fit to budget" in its
+upgrade window, and MCP `plan_environment_upgrade` / `upgrade_environment` take `direction: "down"` with `budget`,
+`keep` or `drop_unprofitable`. The catalog page (`index.html`) shows what the whole catalog costs, a cost per board in
+the cards and the ranking, and a chart of cost against boards that fit for the layouts and the downgrade steps.
+
 ## Adding boards
 
 ```bash

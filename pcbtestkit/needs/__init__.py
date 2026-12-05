@@ -939,3 +939,43 @@ def parse_param(need: str, key: str, text: str) -> Tuple[Any, str]:
         v = int(v)
     err = _check_param(need, key, v)
     return (None, err) if err else (v, "")
+
+
+class _Edited:
+    """The design with the dialog's edited pcbtestkit.json in place of its own (everything else delegated)."""
+
+    def __init__(self, design, cfg: Dict[str, Any]):
+        self._d = design
+        self.cfg = cfg
+
+    def __getattr__(self, k):
+        return getattr(self._d, k)
+
+
+def dialog_rows(design, fp, needs_cfg: Optional[Dict[str, Any]] = None, hot_why: Optional[List[str]] = None,
+                needs_auto: Optional[str] = None) -> Dict[str, Dict[str, Any]]:
+    """:func:`for_part` with the dialog's edited jig.needs (and needs_auto) instead of the project's."""
+    jc = dict(design.cfg["jig"])
+    if needs_cfg is not None:
+        jc["needs"] = needs_cfg
+    if needs_auto:
+        jc["needs_auto"] = needs_auto
+    return for_part(_Edited(design, dict(design.cfg, jig=jc)), fp, hot_why)
+
+
+def chips(rows: Dict[str, Dict[str, Any]]) -> str:
+    """"flex? cushion+ esd-": the part's needs in a list line (? suggested, + used, - switched off)."""
+    mark = {"suggested": "?", "accepted": "+", "off": "-"}
+    return " ".join("%s%s" % (n, mark.get(r["state"], "")) for n, r in rows.items())
+
+
+def accept_all(design, needs_cfg: Dict[str, Any], hot: Optional[Dict[str, List[str]]] = None
+               ) -> Tuple[Dict[str, Any], int]:
+    """jig.needs with every suggestion of every held part accepted as suggested; (new needs, how many)."""
+    ups = []
+    for fp in held_parts(design):
+        for n, r in dialog_rows(design, fp, needs_cfg, (hot or {}).get(fp.ref)).items():
+            if r["state"] == "suggested":
+                ups.append({"ref": fp.ref, "need": n, "value": value_of(r)})
+    out, _errs = apply_updates(needs_cfg, ups)
+    return out, len(ups)

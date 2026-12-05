@@ -212,6 +212,21 @@ def jig_scene_shapes(stl_path: str, origin_x: float, origin_y: float, support_mm
     return [(verts, faces, color)]
 
 
+def material_shapes(jig: Dict[str, Any], folder: str, origin_x: float, origin_y: float, support_mm: float
+                    ) -> List[Shape]:
+    """The other bodies of a multi-material jig (E5: liners, heat zones, labels), each in its material's colour."""
+    out: List[Shape] = []
+    from . import material as M
+    for b in ((jig.get("materials") or {}).get("bodies") or [])[1:]:
+        f = os.path.join(folder, b.get("stl") or "")
+        if not b.get("stl") or not os.path.exists(f):
+            continue
+        col = str((M.get(b["material"]) or {}).get("color") or "#3b7dd8")
+        rgb = tuple(int(col[k:k + 2], 16) / 255.0 for k in (1, 3, 5)) if len(col) == 7 else (0.23, 0.49, 0.85)
+        out += jig_scene_shapes(f, origin_x, origin_y, support_mm, rgb)
+    return out
+
+
 # --------------------------------------------------------------------------- #
 # Board text surgery (keeps the original file intact, only appends / hides)
 # --------------------------------------------------------------------------- #
@@ -546,7 +561,9 @@ def build_visuals(design, plan: Dict[str, Any], fixture: Optional[Dict[str, Any]
         x0, y0, _, _ = jig["board_bbox_in_jig_mm"]
         ox, oy = bb.x0 - x0, bb.y0 - y0               # board coords of the jig frame origin
         support = float(jig["support_height_mm"])
-        jig_wrl = scene_model(sd, "jig_scene", jig_scene_shapes(paths["jig_stl"], ox, oy, support))
+        shapes = jig_scene_shapes(paths["jig_stl"], ox, oy, support)
+        shapes += material_shapes(jig, os.path.dirname(paths["jig_stl"]), ox, oy, support)
+        jig_wrl = scene_model(sd, "jig_scene", shapes)
         # jig alone, on a neutral plate
         jw, jl = jig["jig_size_mm"][0], jig["jig_size_mm"][1]
         plate = [W.gr_rect(ox - 2, oy - jl - 2, ox + jw + 2, oy + 2),

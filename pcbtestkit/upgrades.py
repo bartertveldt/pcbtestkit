@@ -28,7 +28,8 @@ from . import environment as E
 COSTS: Dict[str, Any] = E.SPEC_DEFAULTS["costs"]
 BUS_WORD = {"can": "CAN", "uart": "UART", "i2c": "I2C", "rs485": "RS-485", "usb": "USB", "ethernet": "Ethernet"}
 WORDS = {"inputs": "analog inputs", "supplies": "switched supplies", "plate": "plate area",
-         "batch limit": "boards per fixture (max_batch)", "station limit": "the station's batch limit"}
+         "batch limit": "boards per fixture (max_batch)", "station limit": "the station's batch limit",
+         "your cap": "the batch you capped (batch_caps)"}
 WORDS.update({"%s buses" % b: "%s instances" % w for b, w in BUS_WORD.items()})
 
 

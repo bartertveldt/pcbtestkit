@@ -81,6 +81,7 @@ SPEC_DEFAULTS: Dict[str, Any] = {
     "visuals": {"quality": "best"},
     "video_quality": None,           # ray tracing of the videos: None = station videos basic, board explainers standard
     "exclude": [],                   # board names or folder names to leave out
+    "batch_caps": {},                # board name -> at most this many per fixture (a downgrade's capped batches)
     # how the stations are laid out: auto = the alternative worth the most (what its boards are worth minus what it
     # costs, spec "costs"); general = one main station and further ones for what it cannot take; specialized-N =
     # N stations, each for boards that need much the same (k-means); split-<bus> = one station for the boards with
@@ -165,6 +166,8 @@ def validate_spec(spec: Dict[str, Any]) -> List[str]:
         num("limits." + k, v, 0, _LIMIT_KEYS.get(k, (0, 32))[1])
     for k, v in (spec.get("priorities") or {}).items():
         num("priorities.%s" % k, v, 0, 1000)
+    for k, v in (spec.get("batch_caps") or {}).items():
+        num("batch_caps.%s" % k, v, 1, 64)
     for path, q in (("visuals.quality", (spec.get("visuals") or {}).get("quality")), ("video_quality", spec.get("video_quality"))):
         if q and q not in QUALITIES:
             E.append("%s must be one of %s" % (path, ", ".join(QUALITIES)))
@@ -484,6 +487,10 @@ def estimate(prof: Dict[str, Any], model: Dict[str, Any], spec: Dict[str, Any],
             plate_cache[key] = (n_plate, entry)
     by["plate"] = n_plate
     by["batch limit"] = int(spec.get("max_batch", 12))
+    caps = spec.get("batch_caps") or {}
+    cap = caps.get(prof.get("name")) or caps.get(prof.get("folder"))
+    if cap:
+        by["your cap"] = int(cap)
     if model.get("max_sites"):
         by["station limit"] = int(model["max_sites"])
     limit = min(by, key=lambda k: (by[k], k != "plate", k))
@@ -1115,7 +1122,11 @@ def plan_environment(inputs: Sequence[str], spec: Optional[Dict[str, Any]] = Non
                                                        else res.get("status")), 0.6 + 0.35 * n / max(1, total))
             res = _cached_checks(work, jobs, done, os.path.join(work_dir, "profiles", "checks"))
             nxt = []
+            caps = spec.get("batch_caps") or {}
             for job, r in zip(work, res):
+                cap = caps.get(r.get("name")) or caps.get(job["folder"])
+                if cap and r.get("status") == "ok" and int(r.get("batch", 0)) > int(cap):
+                    r["batch"] = int(cap)                     # a capped batch (downgrade): fewer sites than fit
                 if r.get("status") == "ok" and r.get("batch", 0) >= 1:
                     r["station"] = models[job["station"]]["name"]
                     rows[job["folder"]] = r
@@ -1480,7 +1491,85 @@ def _board_files(b: Dict[str, Any], out_dir: Optional[str]) -> Dict[str, str]:
     return {k: v for k, v in cand.items() if os.path.exists(os.path.join(out_dir, v))}
 
 
-def _board_card(b: Dict[str, Any], files: Dict[str, str], station_page: Optional[str], rank: Optional[int]) -> str:
+def board_costs(env: Dict[str, Any]) -> Dict[str, float]:
+    """What every board type that fits costs in the environment on its own (its fixture with a site per board of
+    its batch, and the programmers its batch needs beyond what the station shares), from the spec's prices."""
+    c = dict(SPEC_DEFAULTS["costs"])
+    c.update((env.get("spec") or {}).get("costs") or {})
+    out = {}
+    for b in env.get("boards") or []:
+        if b.get("status") != "compatible":
+            continue
+        n = int(b.get("batch") or 0)
+        out[b["folder"]] = round(float(c["fixture"]) + n * float(c["fixture_site"]) +
+                                 (n * float(c["programmer"]) if b.get("programming") else 0.0), 0)
+    return out
+
+
+def cost_chart_svg(points: List[Dict[str, Any]], cur: str) -> str:
+    """A static chart of cost (x) against boards covered (y): one mark per layout and per downgrade step, labelled
+    (no script; the table next to it has the same numbers)."""
+    if not points:
+        return ""
+    W_, H_, L_, B_ = 560, 260, 56, 36
+    xs = [p["cost"] for p in points]
+    ys = [p["boards"] for p in points]
+    x0, x1 = 0.0, max(xs) * 1.08 or 1.0
+    y0, y1 = 0.0, max(ys) * 1.15 or 1.0
+
+    def X(v):
+        return L_ + (v - x0) / (x1 - x0) * (W_ - L_ - 12)
+
+    def Y(v):
+        return H_ - B_ - (v - y0) / (y1 - y0) * (H_ - B_ - 12)
+    e = K.esc
+    g = ["<line x1='%d' y1='%d' x2='%d' y2='%d' stroke='currentColor' stroke-opacity='.4'/>" % (L_, H_ - B_, W_ - 8, H_ - B_),
+         "<line x1='%d' y1='12' x2='%d' y2='%d' stroke='currentColor' stroke-opacity='.4'/>" % (L_, L_, H_ - B_)]
+    for k in range(5):
+        v = x1 * k / 4.0
+        g.append("<text x='%.1f' y='%d' font-size='10' text-anchor='middle' fill='currentColor'>%s</text>" % (
+            X(v), H_ - B_ + 14, "{:,.0f}".format(v)))
+        w = y1 * k / 4.0
+        g.append("<text x='%d' y='%.1f' font-size='10' text-anchor='end' fill='currentColor'>%d</text>" % (
+            L_ - 6, Y(w) + 3, round(w)))
+    g.append("<text x='%d' y='%d' font-size='11' text-anchor='middle' fill='currentColor'>cost (%s)</text>" % (
+        (L_ + W_) // 2, H_ - 4, e(cur)))
+    g.append("<text x='12' y='%d' font-size='11' transform='rotate(-90 12 %d)' text-anchor='middle' "
+             "fill='currentColor'>boards that fit</text>" % ((H_ - B_) // 2, (H_ - B_) // 2))
+    steps = [p for p in points if p["kind"] == "downgrade"]
+    if len(steps) > 1:
+        g.append("<polyline fill='none' stroke='#d97706' stroke-width='1.5' points='%s'/>" % " ".join(
+            "%.1f,%.1f" % (X(p["cost"]), Y(p["boards"])) for p in steps))
+    for p in points:
+        col = "#2563eb" if p["kind"] == "layout" else "#d97706"
+        g.append("<circle cx='%.1f' cy='%.1f' r='%d' fill='%s'%s><title>%s</title></circle>" % (
+            X(p["cost"]), Y(p["boards"]), 5 if p.get("chosen") else 3.5, col,
+            " stroke='currentColor' stroke-width='1.5'" if p.get("chosen") else "", e(p["label"])))
+        if p["kind"] == "layout":
+            g.append("<text x='%.1f' y='%.1f' font-size='9' fill='currentColor'>%s</text>" % (
+                X(p["cost"]) + 6, Y(p["boards"]) - 5, e(p["label"][:18])))
+    return ("<svg viewBox='0 0 %d %d' width='100%%' style='max-width:%dpx' role='img' aria-label='cost against boards "
+            "that fit'>%s</svg>" % (W_, H_, W_, "".join(g)))
+
+
+def _cost_points(env: Dict[str, Any]) -> List[Dict[str, Any]]:
+    pts = [{"kind": "layout", "label": lay["name"], "cost": float(lay["cost"]), "boards": int(lay["boards_fit"]),
+            "chosen": bool(lay.get("chosen"))} for lay in env.get("layouts") or []]
+    try:
+        from . import downgrade as D
+        now = D.options(env, top=1)["now"]
+        p = D.plan(env, budget=0.5 * float(now["cost"]), max_steps=12)
+        pts.append({"kind": "downgrade", "label": "now", "cost": float(now["cost"]), "boards": int(now["boards_fit"])})
+        for k, st in enumerate(p["steps"], 1):
+            pts.append({"kind": "downgrade", "label": "step %d: %s" % (k, st["text"]), "cost": float(st["cost"]),
+                        "boards": int(st["boards_kept"])})
+    except Exception:  # noqa: BLE001 - the page works without the steps
+        pass
+    return pts
+
+
+def _board_card(b: Dict[str, Any], files: Dict[str, str], station_page: Optional[str], rank: Optional[int],
+                cost: Optional[str] = None) -> str:
     e = K.esc
     fits = b.get("status") == "compatible"
     thumb = ("<img loading='lazy' src='%s' alt='%s, KiCad 3D render'>" % (e(files["thumb"]), e(b["name"])) if files.get("thumb")
@@ -1495,6 +1584,8 @@ def _board_card(b: Dict[str, Any], files: Dict[str, str], station_page: Optional
                                                           "excluded": "left out"}.get(b.get("status"), b.get("status"))))
     if rank:
         facts.append("<span class='fact'>rank %d</span>" % rank)
+    if cost:
+        facts.append("<span class='fact'>%s</span>" % e(cost))
     links = [("guide", "Guide"), ("report", "Report"), ("fixture", "Fixture PCB"), ("runner", "Runner")]
     lk = "".join("<a href='%s'>%s</a>" % (e(files[k]), lab) for k, lab in links if files.get(k))
     if station_page and fits:
@@ -1537,6 +1628,7 @@ def environment_html(env: Dict[str, Any], out_dir: Optional[str] = None) -> str:
              (s["stations"], "station%s" % ("" if s["stations"] == 1 else "s"), ""), (s["board_slots"], "boards per full load", ""),
              (s["incompatible"] + s.get("errors", 0), "do not fit", "warn" if s["incompatible"] + s.get("errors", 0) else "")]
     cur = ((env.get("spec") or {}).get("costs") or {}).get("currency", "EUR")
+    bcost = board_costs(env)
     chosen = next((l for l in env.get("layouts") or [] if l.get("chosen")), None)
     if chosen:
         stats.append(("%s %s" % (cur, "{:,.0f}".format(chosen["net"])), "net worth of the layout", ""))
@@ -1608,7 +1700,30 @@ def environment_html(env: Dict[str, Any], out_dir: Optional[str] = None) -> str:
              "(boards per fixture), its station and what limits it. A board's name opens its production guide.</p>")
     h.append(K.filter_tools("cards", "Find a board, a station, a bus ...", (), len(fit)))
     h.append("<div class='boards' id='cards'>%s</div></section>" % "".join(
-        _board_card(b, files[b["folder"]], pages.get(b.get("station")), ranks.get(b["folder"])) for b in fit))
+        _board_card(b, files[b["folder"]], pages.get(b.get("station")), ranks.get(b["folder"]),
+                    ("about %s %s" % (cur, "{:,.0f}".format(bcost[b["folder"]]))) if b["folder"] in bcost else None)
+        for b in fit))
+    # ---- what it costs (E6 F6.2): the whole catalog, and cost against boards covered -------------------
+    try:
+        from .costs import environment_costs, money
+        ec = environment_costs(env, out_dir or "")
+        pts = _cost_points(env)
+        rows = "".join("<tr><td>%s</td><td>%s</td><td class='r' data-v='%s'>%s %s</td><td class='r'>%d</td></tr>" % (
+            "layout" if p_["kind"] == "layout" else "downgrade", e(p_["label"]), p_["cost"], cur,
+            "{:,.0f}".format(p_["cost"]), p_["boards"]) for p_ in pts)
+        h.append("<section id='costs'><h2>What it costs</h2><p>The whole catalog, with the environment: <b>%s</b> "
+                 "(stations %s, programmers %s, fixtures %s, jigs %s). %s.</p><div class='grid2'><div>%s<p class='small "
+                 "muted'>Blue: the layouts looked at (the chosen one ringed). Orange: the downgrade steps towards half "
+                 "the cost (<code>pcbtestkit environment downgrade DIR --budget N</code>).</p></div><div class='wrap'>"
+                 "<table class='sortable'><thead><tr><th>What</th><th>Which</th><th class='r' data-num>Cost</th>"
+                 "<th class='r' data-num>Boards that fit</th></tr></thead><tbody>%s</tbody></table></div></div>"
+                 "</section>" % (
+                     e(money(ec["total"], cur)), e("%s %s" % (cur, "{:,.0f}".format(sum(ec["stations"].values())))),
+                     e("%s %s" % (cur, "{:,.0f}".format(ec["programmers"]))),
+                     e("%s %s" % (cur, "{:,.0f}".format(ec["fixtures"]))), e(money(ec["jigs"], cur)),
+                     e(ec["note"][:1].upper() + ec["note"][1:]), cost_chart_svg(pts, cur), rows))
+    except Exception as exc:  # noqa: BLE001 - the page works without it
+        h.append("<!-- costs left out: %s -->" % e(repr(exc)[:120]))
     if nofit:
         h.append("<section id='nofit'><h2>Boards that do not fit</h2><p class='muted'>Why each one fits no station; "
                  "<a href='#limits'>What limits the boards</a> has the cheapest change that would take it.</p>"
@@ -1657,7 +1772,8 @@ def environment_html(env: Dict[str, Any], out_dir: Optional[str] = None) -> str:
                             len(env.get("ranking") or [])))
     h.append("<div class='wrap'><table class='sortable' id='rank'><thead><tr><th class='r' data-num>#</th><th>Board</th>"
              "<th class='r' data-num>Priority</th><th>Station</th><th class='r' data-num>Batch</th><th>Limited by</th>"
-             "<th>Needs per board</th><th>Programming</th><th>Fixture</th><th>Why not</th></tr></thead><tbody>")
+             "<th>Needs per board</th><th>Programming</th><th>Fixture</th><th class='r' data-num>Cost</th>"
+             "<th>Why not</th></tr></thead><tbody>")
     for r in env.get("ranking") or []:
         needs = "%s ch" % (r.get("channels") if r.get("channels") is not None else "?")
         if r.get("supply_v") is not None:
@@ -1667,11 +1783,14 @@ def environment_html(env: Dict[str, Any], out_dir: Optional[str] = None) -> str:
         g = (files.get(r["folder"]) or {}).get("guide")
         name = "<a href='%s'>%s</a>" % (e(g), e(r["name"])) if g else e(r["name"])
         ok = r["status"] == "compatible"
+        bc = bcost.get(r["folder"])
         h.append("<tr data-row='%s'><td class='r'>%d</td><td>%s</td><td class='r'>%g</td><td>%s</td><td class='r %s' data-v='%s'>%s</td>"
-                 "<td>%s</td><td>%s</td><td>%s</td><td>%s</td><td class='small'>%s</td></tr>" % (
+                 "<td>%s</td><td>%s</td><td>%s</td><td>%s</td><td class='r' data-v='%s'>%s</td><td class='small'>%s</td></tr>" % (
                      "ok" if ok else "off", r["rank"], name, r["priority"], e(r.get("station") or "-"), "ok" if ok else "no",
                      r["batch"] if ok else -1, r["batch"] if ok else e(r["status"]), e(r.get("limit") or "-"), e(needs),
-                     e(" ".join(r["programming"]).upper() or "-"), e(fixture_note.get(r["folder"], "-")), e(r.get("reason") or "")))
+                     e(" ".join(r["programming"]).upper() or "-"), e(fixture_note.get(r["folder"], "-")),
+                     bc if bc is not None else -1, ("%s %s" % (cur, "{:,.0f}".format(bc))) if bc is not None else "-",
+                     e(r.get("reason") or "")))
     h.append("</tbody></table></div></section>")
     if env.get("warnings"):
         h.append("<section id='notes'><h2>Notes</h2><ul>%s</ul></section>" % "".join(

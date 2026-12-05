@@ -228,7 +228,11 @@ DEFAULTS: Dict[str, Any] = {
         "needs_auto": "suggest",    # suggest (shown, unused until accepted) | apply | off
         "needs_esd": "off",         # auto: suggest ESD-safe contact for static-sensitive parts
         "materials": {},            # {"rigid": "petg", "flexible": "tpu-95a", "heat": "pa-cf", "esd": "esd-petg"}
-        "multi_material": {"allow": False, "strategy": "auto"},   # several materials in one jig, if the printer can
+        # several materials in one jig (E5): allow, then strategy auto | multi_tool | inserts | cast | cut | single;
+        # interlock: woodpile beams where materials meet (beam_width_mm auto = 2 x nozzle, beam_layers, layer_mm,
+        # depth_cells, boundary_avoidance_cells, orientation_deg, min_reach_ratio)
+        "multi_material": {"allow": False, "strategy": "auto", "interlock": {}, "max_soft_fraction": 0.15,
+                           "min_anchor_ratio": 0.3},
         "floor_mm": 2.0,
         "rim_mm": 3.0,
         "rim_height_mm": 1.2,

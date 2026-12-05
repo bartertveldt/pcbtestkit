@@ -30,7 +30,7 @@ It includes the 1.2.1 fixes below (1.2.1 was never released on its own).
   cool-down) and a table of every part need: used, suggested or switched off, with the reason.
 - `jig.hot_parts` and `jig.heat_insert_mm` keep working: they are the heat need's 1.2.0 form.
 
-### Part needs, materials and printers (E5, first part)
+### Part needs, materials and printers (E5)
 - **Part needs** (`pcbtestkit/needs/`): sixteen needs a part can ask of the jig (`flex`, `heat`, `sturdy`, `esd`,
   `cushion`, `retain`, `support_leads`, `keepout`, `polarity_key`, `standoff`, `see_through`, `label`, `insert`,
   `chemical`, `vent`, `custom`), each with presets and every parameter, written in `jig.needs` by reference, value or
@@ -45,6 +45,46 @@ It includes the 1.2.1 fixes below (1.2.1 was never released on its own).
   it). Values are rough typical datasheet values and say so.
 - New MCP tools `get_jig_needs`, `set_jig_needs`, `list_materials`, `set_printer`; new CLI `jig needs`, `materials`,
   `printers`, `data validate`, `run --printer`.
+
+### Multi-material jigs: the part needs become geometry (E5)
+- **Every need is built into the holding jig** once accepted: a **flexible liner** (`flex`) whose inner surface
+  presses the part by `squeeze_mm` (0.15, or the printer's calibrated value) and whose thickness takes up the
+  package's tolerance, on the floor and walls (`coverage`), for all or part of the pocket (`zones`), with rigid ribs
+  for `firm`; a **cushion**; a **heat-resistant zone** around a hot part; an **ESD-safe** or chemical-resistant skin
+  (with an optional ground stud); a **sturdy** ring; a **label** of the reference, filled in a contrasting material; a
+  **see-through** window (clear material or an opening); a **keep-out** relief; a **standoff** that sets the part's
+  height; a **bought insert** pocket (magnets and weights from below, nuts and pins from above); **vents**; a
+  **polarity** notch beside pin 1 (and whether the pocket itself only fits one way); **retain** by friction; **lead
+  combs** in the placement jig (`support_leads`); a **custom** zone in a material of your own.
+- **The layered heightmap** (`pcbtestkit/layered.py`): every cell is a stack of intervals, one watertight body per
+  material that touches the others exactly. With no need accepted the jigs are byte-for-byte those of 1.2.0.
+- **Interlocks built in and verified** (`pcbtestkit/interlock.py`, F5.7, F5.14): where two materials meet, woodpile
+  beams of one pass over and under beams of the other (the slicers' interlocking structure, with their parameter
+  names, in `jig.multi_material.interlock`). Every build checks that the bodies keep their volume, never overlap,
+  each reach across the interface, stay in one piece and have no beam thinner than one beam width; a failed interface
+  is retried turned and wider, and otherwise keeps the plain contact plus **mushroom anchors** through the floor. The
+  rules of F5.7 (the rigid body in one piece, liners anchored, features at least two nozzle widths, no soft overhang,
+  nothing that softens near a hot part, little soft material in the frame) are checked before anything is written; a
+  jig that fails one is written in one material, with the reason.
+- **Strategies for every printer** (`jig.multi_material.strategy`, only with `jig.multi_material.allow`):
+  `multi_tool` (one print: a **3MF** with every body in place, its material and tool in its name), `inserts` (the
+  liners printed apart and pressed in), `cast` (a printed **casting core** per liner; pour silicone), `cut` (**1:1
+  SVG templates** for sheet pads), `single` (one material: the pocket gets room for the largest part instead of a
+  liner, and the guide lists what is lost). `auto` takes the best the printer and the materials on hand allow. Until
+  allowed, the better strategy is only suggested. Conflicts are resolved and said: a hot part's liner is a heat-rated
+  flexible material or cast silicone; more materials than tools drop the lowest-precedence zones.
+- Outputs: `<board>-jig.stl` is the rigid body, `<board>-jig-<material>.stl` each other body, `<board>-jig.3mf`,
+  `<board>-jig-core-<ref>.stl`, `<board>-jig-cut-<ref>.svg` and `<board>-jig-materials.json` (bodies, grams, cost,
+  print hints, interlocks, purge for single-nozzle changers, the steps); the SCAD gets a module per material. The
+  guide and the report get a **Materials** section (the bodies, the steps, "Why it holds together"), the pictures and
+  the video show every body in its material's colour, and the fit check judges the pocket as the liner compresses.
+- **KiCad dialog** (F5.10): every part's needs in the list (`flex? cushion+ esd-`: suggested, used, off), "Part
+  needs..." (each need: as suggested, use or off, a preset, Advanced for every parameter), "Accept all suggestions",
+  a "Suggested needs only" filter, and a "Materials and part needs" box: the printer, the materials on hand, whether
+  jigs may combine materials and how. MCP `set_printer` takes the strategy.
+- `pcbtestkit jig coupons` makes the interlock pull coupon (three bars of 0.8 / 1.2 / 1.6 mm beams).
+- A new sample variant (`make_sample.py --variant needs`: a micro-USB with through-hole shield lugs and a glass diode
+  next to the TO-220 and the electrolytics) gets exactly the suggestions of F5.5.
 
 ### How snug every part sits (A7, E3 pages)
 - The fit check measures the **gap between every held part and its pocket** (the gap field: the holding jig's pocket
@@ -225,6 +265,20 @@ It includes the 1.2.1 fixes below (1.2.1 was never released on its own).
 - New `<board>-costs.json` and `<board>-costs.csv` (the purchase list); a "What it costs" section in the guide and the
   report. `pcbtestkit costs BOARD|ENVIRONMENT [--volume N]` and the MCP tool `get_costs` work out a board's kit
   without writing anything, or a whole test environment (stations, programmers, fixtures and every board's jigs).
+
+### Downgrading to a budget (E6 F6.3)
+- `pcbtestkit environment downgrade DIR` lists every change that saves money (fewer analog inputs, supplies or bus
+  instances, a smaller plate, a station removed with its boards moved where they fit, a lower `max_batch`, a capped
+  batch, a board left out), each with its saving and what you lose in plain words, ranked by saving minus lost
+  worth. Goals: `--budget N` (the most worth within it, greedy plus a local search), `--keep all` (the cheapest
+  environment that still takes every board), `--keep A,B` and `--drop-unprofitable`. A plan lists its steps (cost,
+  boards kept, worth), the boards left out with what to do instead, and every fixture that must be made again.
+- `--apply` builds the downgraded environment into a new folder (`<name>-rev<N>`) and registers it; the old one is
+  untouched. New spec key `batch_caps`. MCP `plan_environment_upgrade` and `upgrade_environment` take
+  `direction: "down"`; the KiCad dialog for many boards has "Fit to budget".
+- The catalog page gets **What it costs**: the whole catalog with the environment, a cost per board on every card
+  and in the ranking (sortable), and a static chart of cost against boards that fit for the layouts and the
+  downgrade steps, with a table of the same numbers.
 
 ### Maintenance (B1, B2)
 - The test suite takes about 12 minutes, not 30 s as documented. `PCBTESTKIT_FAST=1` leaves out the 17 slow tests

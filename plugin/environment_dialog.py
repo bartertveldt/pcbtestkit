@@ -413,6 +413,17 @@ class UpgradeDialog(wx.Dialog):
         b_show = wx.Button(self, label="Show what it gains")
         b_make = wx.Button(self, label="Make it (rebuild in the background)")
         b_close = wx.Button(self, wx.ID_CANCEL, "Close")
+        # E6 F6.3: the other way, to a budget (a plan; making it builds a new folder and keeps this one)
+        self.fit_budget = wx.TextCtrl(self, value="", size=(110, -1))
+        self.fit_budget.SetHint("fit to %s ..." % cur)
+        self.fit_budget.SetToolTip("Downgrade: the most worth within this budget (fewer inputs, supplies, buses or "
+                                   "stations, capped batches, boards left out), each step with what it loses")
+        b_down = wx.Button(self, label="Fit to budget")
+        b_down.Bind(wx.EVT_BUTTON, lambda e: self.fit_to_budget())
+        b_downmake = wx.Button(self, label="Build it as a new environment")
+        b_downmake.Bind(wx.EVT_BUTTON, lambda e: self.make_down())
+        for c in (self.fit_budget, b_down, b_downmake):
+            btns.Add(c, 0, wx.RIGHT, 6)
         btns.AddStretchSpacer()
         for b in (b_show, b_make, b_close):
             btns.Add(b, 0, wx.LEFT, 6)
@@ -421,6 +432,39 @@ class UpgradeDialog(wx.Dialog):
         b_make.Bind(wx.EVT_BUTTON, lambda e: self.make())
         self.SetSizer(root)
         self.goal = None
+        self.down = None
+
+    def fit_to_budget(self) -> bool:
+        from ..pcbtestkit import downgrade as D
+        try:
+            budget = float(self.fit_budget.GetValue().replace(",", "."))
+        except ValueError:
+            self.out.SetValue("Fit to budget: enter the budget (%s)." % self.opt["currency"])
+            return False
+        with wx.BusyCursor():
+            self.down = D.plan(self.env, budget=budget)
+        self.out.SetValue(D.plan_md(self.down))
+        return True
+
+    def make_down(self) -> None:
+        if not self.fit_to_budget() or not self.down or not self.down["changes"]:
+            return
+        from ..pcbtestkit.downgrade import next_folder
+        out = next_folder(self.env_dir)
+        if wx.MessageBox("Build the downgraded environment into %s in the background?\n\nThis environment stays as it "
+                         "is. Stations that lose pins get a new revision, and the fixtures listed are made again." %
+                         os.path.basename(out), "PCB TestKit", wx.YES_NO | wx.ICON_QUESTION) != wx.YES:
+            return
+        from ..pcbtestkit.environment_job import launch
+        res = launch({"action": "downgrade", "env_dir": self.env_dir, "out": out, "boards": [],
+                      "changes": self.down["changes"], "power": self.power})
+        if not res.get("ok"):
+            wx.MessageBox("Could not start: %s" % res.get("reason"), "PCB TestKit", wx.ICON_ERROR)
+            return
+        wx.MessageBox("Building %s in the background%s." % (os.path.basename(out), " (a progress window shows how far "
+                                                            "it is)" if res.get("window") else " (progress: %s)" %
+                                                            res.get("log")), "PCB TestKit")
+        self.EndModal(wx.ID_OK)
 
     def plan(self):
         from ..pcbtestkit import upgrades as U

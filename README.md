@@ -384,6 +384,21 @@ Details:
   `jig.pocket_floor: "flat"` makes every pocket one depth (its part's highest point) instead of its shape.
 - Prefer the old single-jig method (parts dropped into the holding jig, PCB lowered onto them)? Set `"jig": {"workflow": "single"}`.
 
+### Part needs and multi-material jigs
+
+Some parts ask more of a jig than a rigid pocket: an electrolytic whose diameter varies between makers, a connector
+whose shield lugs stick out, a glass diode, a part that gets hot. The toolkit **suggests a need** for each (a flexible
+liner, a cushion, a heat zone, an ESD-safe skin, a keep-out, a polarity notch and more: sixteen in all, from rules
+that are data) and shows the suggestions in the report, the guide and the KiCad dialog; nothing changes until you
+accept one (`pcbtestkit jig needs BOARD --accept-all`, "Accept all suggestions" in the dialog, or `set_jig_needs`).
+
+Accepted needs are built into the jig. With **`jig.multi_material.allow`** and a printer that prints several
+materials (`printer`: a profile such as `generic-idex`, with the materials on hand), a liner is a flexible body inside
+the pocket, pressing the part by 0.15 mm, woven into the rigid body with **woodpile beams** that every build verifies,
+and you get a **3MF** with every body in place. A one-tool printer gets the liners as separate prints, cast silicone
+with a printed core, or sheet pads cut from 1:1 templates; with one material the pocket simply fits the largest part.
+The guide's **Materials** section lists the bodies, grams, the print steps and why it holds together.
+
 ### Parts on both sides
 
 The board is built in passes, and each pass that needs one gets its own jig:

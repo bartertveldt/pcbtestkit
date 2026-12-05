@@ -30,13 +30,13 @@ R = read-only, W = write (stored in `pcbtestkit.json` with an audit entry; `undo
 | [`set_assembly_options`](#set_assembly_options) | W |  | The assembly phases: smd (auto = soldered in house, fab = the fab assembles them, none), placement (hand or machine), and the reflow (process, paste, stencil_mm, peak_c, flux) |
 | [`get_costs`](#get_costs) | R |  | What this board's kit costs (jigs, fixture, pins, nest, tester) as ranges, and per tested board at a volume; or a whole test environment with path |
 | [`list_materials`](#list_materials) | R |  | Materials a jig can be made of, as rows [id, name, kind, shore, hdt_c, price_per_kg, printed], and the printer profile in use with the materials on hand |
-| [`set_printer`](#set_printer) | W |  | The printer this board's jigs are printed on: a profile id (list_materials lists them) and/or fields that override it (inventory of material ids, bed_mm, tools), and whether multi-material jigs are allowed |
+| [`set_printer`](#set_printer) | W |  | The printer this board's jigs are printed on: a profile id (list_materials lists them) and/or fields that override it (inventory of material ids, bed_mm), and whether and how jigs combine materials |
 | [`set_fixture_options`](#set_fixture_options) | W |  | Fixture options: mode (generate\|own\|none), outline, margin, panel of N x M sites, dividers, holes, routing (route, track and via sizes), every board's nest and clamp (nest_*) |
 | [`set_batch_and_programming`](#set_batch_and_programming) | W |  | Batch size (boards per fixture and jig set) and programming: headers, fixture connector type, flash command |
 | [`set_facility`](#set_facility) | W |  | Pick the test facility (tester) the fixture plugs into, by id from get_schema('facilities'): its channel count and range, fixed connector and plate, buses and runner driver |
 | [`set_test_environment`](#set_test_environment) | W |  | Make this board's fixture and jigs for an existing test environment (a folder an environment build made, or a station board): station (auto = the one that takes most) and batch (auto = as many as it allows, or N); remember=true uses it for every future build |
 | [`get_environment`](#get_environment) | R |  | A built test environment: its stations, layout, what limits the boards and the best upgrade options with what they gain and cost; board=NAME gives that board's constraints |
-| [`plan_environment_upgrade`](#plan_environment_upgrade) | R |  | What changing a test environment gains and costs, without changing it: option ids, a path, changes of your own, or goals (boards that must fit, batches, a budget) solved at the lowest cost |
+| [`plan_environment_upgrade`](#plan_environment_upgrade) | R |  | What changing a test environment gains and costs, without changing it: option ids, a path, changes of your own, or goals (boards that must fit, batches, a budget) solved at the lowest cost; direction=down for savings (fit to a budget, keep boards, drop unprofitable ones) |
 | [`upgrade_environment`](#upgrade_environment) | W |  | Make a test environment upgrade and rebuild it in the background (hours for 100+ boards): the stations keep every pin, so existing fixtures still plug in |
 | [`add_boards_to_environment`](#add_boards_to_environment) | W |  | Add boards (project folders or .kicad_pcb files) to a built test environment in the background: its stations stay, its boards are reused, the swap videos get the new boards |
 | [`match_test_environments`](#match_test_environments) | R |  | Rank every registered test environment and station for this board, mainly by batch size: rows [env, station, batch, limit, s_per_board, new_cost, score] and the chosen one |
@@ -342,7 +342,7 @@ Materials a jig can be made of, as rows [id, name, kind, shore, hdt_c, price_per
 
 ### set_printer
 
-The printer this board's jigs are printed on: a profile id (list_materials lists them) and/or fields that override it (inventory of material ids, bed_mm, tools), and whether multi-material jigs are allowed.
+The printer this board's jigs are printed on: a profile id (list_materials lists them) and/or fields that override it (inventory of material ids, bed_mm), and whether and how jigs combine materials.
 
 | Argument | Type | Description |
 |---|---|---|
@@ -351,6 +351,7 @@ The printer this board's jigs are printed on: a profile id (list_materials lists
 | `bed_mm` | array of number |  |
 | `materials` | object | {rigid, flexible, heat, esd}: material ids. |
 | `allow_multi_material` | boolean |  |
+| `strategy` | auto \| multi_tool \| inserts \| cast \| cut \| single |  |
 
 ### set_fixture_options
 
@@ -433,7 +434,7 @@ A built test environment: its stations, layout, what limits the boards and the b
 
 ### plan_environment_upgrade
 
-What changing a test environment gains and costs, without changing it: option ids, a path, changes of your own, or goals (boards that must fit, batches, a budget) solved at the lowest cost.
+What changing a test environment gains and costs, without changing it: option ids, a path, changes of your own, or goals (boards that must fit, batches, a budget) solved at the lowest cost; direction=down for savings (fit to a budget, keep boards, drop unprofitable ones).
 
 | Argument | Type | Description |
 |---|---|---|
@@ -445,6 +446,9 @@ What changing a test environment gains and costs, without changing it: option id
 | `fit` | array of string | Boards that must fit. |
 | `batch` | object | Board -> the batch it must have, e.g. {"sensor_04": 8}. |
 | `budget` | number | At most this much (the spec's currency). |
+| `direction` | up \| down | down: changes that save money (fewer resources, stations or boards), ranked by saving minus lost worth; with budget, keep or drop_unprofitable a plan. |
+| `keep` | array of string | down: boards that must stay (['all']: every board that fits now). |
+| `drop_unprofitable` | boolean | down: leave out boards that cost more than they are worth. |
 
 ### upgrade_environment
 
@@ -460,6 +464,9 @@ Make a test environment upgrade and rebuild it in the background (hours for 100+
 | `fit` | array of string | Boards that must fit. |
 | `batch` | object | Board -> the batch it must have, e.g. {"sensor_04": 8}. |
 | `budget` | number | At most this much (the spec's currency). |
+| `direction` | up \| down | down: changes that save money (fewer resources, stations or boards), ranked by saving minus lost worth; with budget, keep or drop_unprofitable a plan. |
+| `keep` | array of string | down: boards that must stay (['all']: every board that fits now). |
+| `drop_unprofitable` | boolean | down: leave out boards that cost more than they are worth. |
 | `when_done` | none \| sleep \| hibernate \| shutdown |  |
 
 ### add_boards_to_environment

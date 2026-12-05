@@ -3,7 +3,7 @@
     python -m pcbtestkit.environment_job <request.json> [--no-window]
 
 The request (written by the KiCad dialog, see plugin/environment_dialog.py) says what to do:
-    {"action": "build" | "plan" | "add" | "upgrade", "boards": [...], "env_dir": "..." (add, upgrade), "changes": [...], "out": "...", "spec": {...} | null, "spec_file": "..." | null,
+    {"action": "build" | "plan" | "add" | "upgrade" | "downgrade", "boards": [...], "env_dir": "..." (add, upgrade), "changes": [...], "out": "...", "spec": {...} | null, "spec_file": "..." | null,
      "environment": "..." | null, "stations": [...], "new_stations": true, "jobs": 0, "visuals": true,
      "route": true, "video": "swap", "video_boards": 12,
      "power": {"after": "none" | "sleep" | "hibernate" | "shutdown", "keep_awake": true, "lid": false, "grace_s": 120}}
@@ -92,6 +92,9 @@ def run(req: Dict[str, Any], tracker: Tracker) -> Dict[str, Any]:
                             new_stations=bool(req.get("new_stations", True)), **common)["summary"]
     if req.get("action") == "upgrade":
         return E.upgrade_environment(req["env_dir"], req.get("changes") or [], req.get("spec_over") or {}, **common)["summary"]
+    if req.get("action") == "downgrade":
+        from .downgrade import apply as down
+        return down(req["env_dir"], req.get("changes") or [], out_dir=out, **common)["summary"]
     if req.get("action") == "plan":
         env = E.plan_environment(req["boards"], spec, req.get("environment"), req.get("stations") or [],
                                  bool(req.get("new_stations", True)), int(req.get("jobs") or 0), out, progress=tracker.update)

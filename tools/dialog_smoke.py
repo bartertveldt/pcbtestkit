@@ -52,10 +52,22 @@ def main() -> int:
         out.update(needs=u["jig"].get("needs"), room=u["jig"].get("room"), problems=d.problems,
                    assembly=u.get("assembly"),
                    environments=d.env_pick.GetCount(), environment=d.environment_setting())
+        # E5 F5.10: part needs in the list, accept all, the printer and multi-material jigs
+        out["chips"] = [d.jig_list.GetString(i).split()[0] for i in range(d.jig_list.GetCount())
+                        if "needs:" in d.jig_list.GetString(i)]
+        d.jig_needs, out["accepted"] = N.accept_all(d.design, d.jig_needs, d.jig_hot)
+        d.mm_allow.SetValue(True)
+        d.printer_ch.SetSelection(1 + d.pr_ids.index("generic-idex"))
+        d._on_printer()
+        u2 = d.collect()
+        out.update(printer=u2.get("printer"), multi_material=u2["jig"].get("multi_material"),
+                   c1=(u2["jig"].get("needs") or {}).get("C1"))
         d.Destroy()
         print(json.dumps(out))
         ok = (out["needs"] == {"J2": {"heat": "hot"}, "U1": {"heat": "off"}} and out["room"] == {"C1": {"x_mm": 0.5}}
-              and not out["problems"] and out["hot_only"] == ["J2"] and (out["assembly"] or {}).get("smd") == "auto")
+              and not out["problems"] and out["hot_only"] == ["J2"] and (out["assembly"] or {}).get("smd") == "auto"
+              and "C1" in out["chips"] and out["accepted"] >= 3 and out["printer"] == "generic-idex"
+              and (out["multi_material"] or {}).get("allow") is True and "flex" in (out["c1"] or {}))
         return 0 if ok else 1
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

@@ -574,6 +574,65 @@ def needs_table(jig: Dict[str, Any]) -> str:
                 "Every need below is in use.", body))
 
 
+def materials_section(jig: Dict[str, Any]) -> str:
+    """E5 F5.8: the jig's materials (what each body is, grams, cost, tool), how to print and put it together, why
+    it holds together (the interlocks and the checks), and what a single-material printer loses."""
+    m = jig.get("materials") or {}
+    if not m:
+        return ""
+    strat = m.get("strategy", "single")
+    names = {"multi_tool": "one print with every material", "inserts": "liners printed separately and pressed in",
+             "cast": "cast silicone liners", "cut": "pads cut from sheet", "single": "one material"}
+    h = ["<h3>Materials</h3>"]
+    if m.get("errors"):
+        h.append("<p class='warn'>The multi-material jig failed a check (%s), so it is printed in one material.</p>" %
+                 _e("; ".join(m["errors"][:3])))
+    bodies = m.get("bodies") or []
+    if bodies:
+        rows = "".join("<tr><td>%s</td><td>%s</td><td>%s</td><td>%.1f</td><td>%s</td><td class='small'>%s</td></tr>" % (
+            _e(b["name"]), _e({"print": "printed", "separate": "printed apart", "cast": "cast", "cut": "cut from sheet"}
+                              .get(b["how"], b["how"])), ("tool %d" % b["tool"]) if b.get("tool") else "-", b["grams"],
+            _e(b.get("stl") or "-"), _e(b.get("hints") or "")) for b in bodies)
+        h.append("<p>This jig is <b>%s</b>.</p><table class='sortable'><tr><th>Material</th><th>How</th><th>Tool</th>"
+                 "<th>Grams</th><th>File</th><th>Print hints</th></tr>%s</table>" % (_e(names.get(strat, strat)), rows))
+        files = m.get("files") or {}
+        if files.get("3mf"):
+            h.append("<p class='small'>One file for the slicer: <code>%s</code> (every body in place, its material "
+                     "and tool in its name); <code>%s</code> lists the bodies for agents.</p>" % (
+                         _e(files["3mf"]), _e(files.get("materials_json", ""))))
+    elif strat == "single":
+        h.append("<p>This jig is <b>one material</b>.</p>")
+    if m.get("steps"):
+        h.append("<ol>%s</ol>" % "".join("<li>%s</li>" % _e(x) for x in m["steps"]))
+    parts = m.get("parts") or {}
+    if parts:
+        h.append("<table class='sortable'><tr><th>Part</th><th>Needs</th><th>What the jig does</th><th>Not done"
+                 "</th></tr>%s</table>" % "".join(
+                     "<tr><td>%s</td><td>%s</td><td class='small'>%s</td><td class='small'>%s</td></tr>" % (
+                         _e(r), _e(", ".join(v.get("needs") or [])), _e("; ".join(v.get("done") or []) or "-"),
+                         _e("; ".join(v.get("lost") or []) or "-")) for r, v in sorted(parts.items())))
+    il = m.get("interlocks") or []
+    if il:
+        items = []
+        for x in il:
+            if x.get("beams"):
+                items.append("%s: woodpile beams %.1f mm wide (%s), %s reaching %.0f %% / %.0f %% across" % (
+                    x["ref"], x["beam_mm"], x["orientation"], x["with"], 100 * x["reach"][0], 100 * x["reach"][1]))
+            else:
+                items.append("%s: %s" % (x["ref"], x.get("note") or "plain contact"))
+        h.append("<h4>Why it holds together</h4><p class='small'>Where two materials meet, they are woven into each "
+                 "other: beams of one pass over and under beams of the other, so they hold mechanically, not by "
+                 "adhesion alone. Every build checks that the bodies keep their volume, never overlap, each reach "
+                 "across the interface, stay in one piece and have no beam thinner than one beam width.</p><ul>%s</ul>"
+                 % "".join("<li>%s</li>" % _e(x) for x in items))
+    if m.get("suggestion"):
+        h.append("<p class='small'>%s.</p>" % _e(m["suggestion"][0].upper() + m["suggestion"][1:]))
+    lost = list(m.get("lost") or [])
+    if lost:
+        h.append("<p class='small'>Not done: %s.</p>" % _e("; ".join(lost)))
+    return "".join(h)
+
+
 def build_guide(design, spec: Dict[str, Any], plan: Dict[str, Any], fixture: Optional[Dict[str, Any]],
                 jig: Optional[Dict[str, Any]], visuals: Dict[str, Any], paths: Dict[str, str]) -> str:
     b = spec["board"]
@@ -933,6 +992,7 @@ def build_guide(design, spec: Dict[str, Any], plan: Dict[str, Any], fixture: Opt
         h.append(snug_section(jig, paths))
         h.append(heat_cards(jig))
         h.append(needs_table(jig))
+        h.append(materials_section(jig))
         h.append(_hand_steps(design, jig, side0, paths.get("jig_stl", "jig.stl"), paths.get("jig_place_stl", "jig-placement.stl"), im))
         if not jig.get("placement"):        # single-jig workflow: parts in the pockets, PCB lowered onto them
             h.append("<div class='grid2'><div>%s<div class='cap'>Parts in their pockets, PCB coming down (top side facing the jig)</div></div>"
