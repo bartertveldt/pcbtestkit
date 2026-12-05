@@ -27,6 +27,11 @@ missing from pictures (B8), and extra room that also makes a pocket deeper (B9).
 Additions (calibration coupons, bed packing, engraving, analog multiplexers for big boards, wear counters, an
 environment doctor, deterministic renders) and maintenance items are in the same document.
 
+Still to build for 1.3.0: **A9, a datasheet for every output** (every jig, printed part, stencil, placer, fixture
+and station board): what it is, its dimensions, materials, print settings or fab rules, tolerances, interfaces,
+rated life, checks passed and cost, as a printable page and as JSON in a `datasheets/` folder, with the output
+folder given a predictable layout and a manifest.
+
 ## Ideas and requests
 
 Open an issue with the label `enhancement`. Security problems go through [SECURITY.md](SECURITY.md), not issues.
