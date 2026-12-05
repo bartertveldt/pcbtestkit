@@ -303,10 +303,15 @@ def model_footprint(ref: str, x: float, y: float, model_path: str, offset=(0.0, 
 # (KICAD_CONFIG_HOME) holding a copy of your kicad_common.json (path variables) and these ray-tracing switches,
 # so your own KiCad settings are never touched. Seconds per 1280 x 720 frame on an 8-core laptop, 8 frames at a
 # time: basic 0.42, standard 0.77, best 1.6, high 4.7.
+# Refractions stay on (one sample): KiCad's ray tracer draws a see-through material (the press plate, the clay shots'
+# holding jig) only with them; they cost time only where something is see-through (the board's solder mask is made
+# opaque for the animation).
 RAYTRACE_PRESETS: Dict[str, Dict[str, Any]] = {
-    "standard": {"raytrace_shadows": True, "raytrace_nrsamples_shadows": 1, "raytrace_post_processing": True},
+    "standard": {"raytrace_shadows": True, "raytrace_nrsamples_shadows": 1, "raytrace_post_processing": True,
+                 "raytrace_refractions": True, "raytrace_nrsamples_refractions": 1},
     "best": {"raytrace_shadows": True, "raytrace_nrsamples_shadows": 1, "raytrace_post_processing": True,
-             "raytrace_anti_aliasing": True, "raytrace_procedural_textures": True},
+             "raytrace_anti_aliasing": True, "raytrace_procedural_textures": True, "raytrace_refractions": True,
+             "raytrace_nrsamples_refractions": 1},
 }
 _RAYTRACE_OFF = {"raytrace_shadows": False, "raytrace_backfloor": False, "raytrace_refractions": False,
                  "raytrace_reflections": False, "raytrace_post_processing": False, "raytrace_procedural_textures": False,

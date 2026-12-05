@@ -323,6 +323,16 @@ It includes the 1.2.1 fixes below (1.2.1 was never released on its own).
   The paste layer also goes out as `<board>-paste-<side>.gbr` (KiCad's own, to order a steel stencil, better below
   0.65 mm pitch) and a 1:1 SVG. The board parser now reads the paste margins.
 
+### The clay shots show the clay (E3)
+- The holding jig is **see-through** (a neutral grey, so the clay's colours are not mistaken for the jig's orange)
+  in the `clay_hold` shot: the clay can be watched while it is squeezed. At the end the jig lifts right out of view
+  and the camera stays on the board, so the imprint on the parts is seen in full.
+- Clay squeezed to nothing (a snug part) is still drawn as a thin film in its colour: before, the imprint vanished
+  exactly where a part sits tightest, in both clay shots.
+- Fixed: the `standard` and `best` ray-tracing presets turned refractions off, so KiCad drew every see-through
+  material (the press plate under test, the clay shots' jig) solid. Refractions are on (one sample); they cost time
+  only where something is see-through.
+
 ### Choose the placers, paste included; clear a jam; a datasheet for every output (the eleventh request, A9, A10)
 - **Which placers** (`slide.kinds`: `both`, `smd` or `tht`; `run --slide-kinds`, the KiCad dialog's placer box, MCP
   `set_slide_options`): a drop-in placer for the SMD parts (on their paste), the through-hole parts (in their holes)
