@@ -113,11 +113,29 @@ def build_board(variant=None):
     usb = [courtyard(-4.25, -3.8, 4.25, 2.7)]
     for i, (px, net) in enumerate([(-1.3, "VBUS"), (-0.65, "/D-"), (0, "/D+"), (0.65, "unconnected-(J1-ID-Pad4)"), (1.3, "GND")], 1):
         usb.append(W.pad(str(i), "smd", "rect", px, -2.7, 0.4, 1.35, FCU, net=NET[net], angle=270, pintype="passive"))
-    for sx, sy, sw, sh in ((-3.1, -2.55, 2.1, 1.6), (3.1, -2.55, 2.1, 1.6), (-1.2, 0, 1.9, 1.9), (1.2, 0, 1.9, 1.9)):
-        usb.append(W.pad("6", "smd", "rect", sx, sy, sw, sh, FCU, net=NET["GND"], angle=270, pintype="passive"))
-    items.append(W.footprint("Connector_USB:USB_Micro-B_Molex-105017-0001", 103.2, 108, "J1", "USB_B_Micro", usb,
-                             angle=270, extra_props={"MPN": "105017-0001"},
-                             models=[M3D + "Connector_USB.3dshapes/USB_Micro-B_Molex-105017-0001.wrl"]))
+    if variant == "needs":
+        # E5 acceptance: a micro-B whose shield lugs go through the board (soldered by hand, held in the jig)
+        for sx, sy in ((-3.5, -1.45), (3.5, -1.45), (-2.5, 1.2), (2.5, 1.2)):
+            usb.append(W.pad("S%d" % (1 + (sx > 0) + 2 * (sy > 0)), "thru_hole", "circle", sx, sy, 1.8, 1.8, THT,
+                             drill=1.0, net=NET["GND"], pintype="passive"))
+        items.append(W.footprint("Connector_USB:USB_Micro-B_Molex_47346-0001", 103.2, 108, "J1", "USB_B_Micro", usb,
+                                 angle=270, attr=("through_hole",), extra_props={"MPN": "47346-0001"},
+                                 models=[M3D + "Connector_USB.3dshapes/USB_Micro-B_Molex_47346-0001.wrl"]))
+        # ... and a glass diode (a clamp across the 3.3 V rail), fragile
+        dio = [courtyard(-1.05, -1.25, 8.67, 1.25), fab(0.0, -1.0, 7.62, 1.0)]
+        dio.append(W.pad("1", "thru_hole", "rect", 0, 0, 1.6, 1.6, THT, drill=0.8, net=NET["+3V3"], pinfunction="K",
+                         pintype="passive"))
+        dio.append(W.pad("2", "thru_hole", "oval", 7.62, 0, 1.6, 1.6, THT, drill=0.8, net=NET["GND"], pinfunction="A",
+                         pintype="passive"))
+        items.append(W.footprint("Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal", 114, 122.5, "D10", "1N4148", dio,
+                                 attr=("through_hole",), extra_props={"MPN": "1N4148"},
+                                 models=[M3D + "Diode_THT.3dshapes/D_DO-35_SOD27_P7.62mm_Horizontal.wrl"]))
+    else:
+        for sx, sy, sw, sh in ((-3.1, -2.55, 2.1, 1.6), (3.1, -2.55, 2.1, 1.6), (-1.2, 0, 1.9, 1.9), (1.2, 0, 1.9, 1.9)):
+            usb.append(W.pad("6", "smd", "rect", sx, sy, sw, sh, FCU, net=NET["GND"], angle=270, pintype="passive"))
+        items.append(W.footprint("Connector_USB:USB_Micro-B_Molex-105017-0001", 103.2, 108, "J1", "USB_B_Micro", usb,
+                                 angle=270, extra_props={"MPN": "105017-0001"},
+                                 models=[M3D + "Connector_USB.3dshapes/USB_Micro-B_Molex-105017-0001.wrl"]))
 
     def sod(lib, name, ref, value, x, y, n1, n2, angle, w=0.9, h=1.2, px=1.65, props=None):
         its = [courtyard(-2.35, -1.15, 2.35, 1.15), fab(-1.4, -0.9, 1.4, 0.9),
@@ -380,4 +398,11 @@ def main(out=OUT, variant=None):
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    ap = argparse.ArgumentParser(description="Write the sample project (or a test variant of it).")
+    ap.add_argument("out", nargs="?", default=OUT)
+    ap.add_argument("--variant", choices=["stacked", "needs"], default=None,
+                    help="stacked: a daughter board and a bottom-side header; needs: a micro-USB with through-hole "
+                         "shield lugs and a glass diode (E5)")
+    a = ap.parse_args()
+    main(a.out, a.variant)

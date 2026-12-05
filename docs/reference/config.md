@@ -400,7 +400,10 @@ Solder-jig parts (auto = all THT), pocket clearances and depths, part heights by
     "materials": {},
     "multi_material": {
       "allow": false,
-      "strategy": "auto"
+      "strategy": "auto",
+      "interlock": {},
+      "max_soft_fraction": 0.15,
+      "min_anchor_ratio": 0.3
     },
     "floor_mm": 2.0,
     "rim_mm": 3.0,

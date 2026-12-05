@@ -254,8 +254,38 @@ class JigMesh:
     def from_grid(cls, grid: Dict[str, Any]) -> "JigMesh":
         """Light render mesh straight from a jig heightmap (see jig.render_mesh), much faster to raytrace."""
         from .jig import render_mesh
-        verts, faces = render_mesh(grid["H"], grid["nx"], grid["ny"], grid["res"])
         m = cls.__new__(cls)
+        m.mats_extra = []
+        if grid.get("overlay") and grid.get("mm"):
+            # E5: the rigid body in the jig's colour, every other body in its material's colour
+            from . import material as M
+            from .multimat import to_layered
+            L = to_layered(grid["H"], grid["nx"], grid["ny"], grid["res"], grid["overlay"], grid["mm"]["mats"])
+            meshes = []
+            for mi in L.used():
+                idx: Dict[Tuple[float, float, float], int] = {}
+                vs: List[Tuple[float, float, float]] = []
+                fs = []
+                for tri in L.mesh(mi):
+                    f = []
+                    for q in tri:
+                        if q not in idx:
+                            idx[q] = len(vs)
+                            vs.append(q)
+                        f.append(idx[q])
+                    fs.append(f)
+                meshes.append((mi, vs, fs))
+            for mi, vs, fs in meshes:
+                if mi == 0:
+                    verts, faces = vs, fs
+                else:
+                    col = str((M.get(L.materials[mi]) or {}).get("color") or "#3b7dd8")
+                    rgb = tuple(int(col[k:k + 2], 16) / 255.0 for k in (1, 3, 5)) if len(col) == 7 else (0.23, 0.49, 0.85)
+                    m.mats_extra.append((vs, fs, rgb))
+            if not any(mi == 0 for mi, _v, _f in meshes):
+                verts, faces = render_mesh(grid["H"], grid["nx"], grid["ny"], grid["res"])
+        else:
+            verts, faces = render_mesh(grid["H"], grid["nx"], grid["ny"], grid["res"])
         m.verts = verts
         m.faces = _faces_txt(faces)
         m.zmax = max(v[2] for v in verts) if verts else 0.0
@@ -263,6 +293,8 @@ class JigMesh:
         m.bbox = (min(xs), min(ys), max(xs), max(ys)) if xs else (0, 0, 0, 0)
         m._full = None
         return m
+
+    mats_extra: List[Tuple[list, list, tuple]] = []
 
     def __init__(self, stl_path: str):
         idx: Dict[Tuple[float, float, float], int] = {}
@@ -291,6 +323,12 @@ class JigMesh:
             return self._full
         verts = self.verts if zcap is None else [(x, y, z if z < zcap else zcap) for x, y, z in self.verts]
         out = ["#VRML V2.0 utf8\n", _shape_wrl(verts, self.faces, self.COLOR)]
+        for v, f, col in getattr(self, "mats_extra", None) or ():      # E5: the other materials' bodies
+            if zcap is not None:
+                if min(p[2] for p in v) >= zcap:
+                    continue
+                v = [(x, y, z if z < zcap else zcap) for x, y, z in v]
+            out.append(_shape_wrl(v, _faces_txt(f), col, 0.4))
         for v, f, col in extra:
             out.append(_shape_wrl(v, _faces_txt(f), col, 0.6))
         txt = "".join(out)

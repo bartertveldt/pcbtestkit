@@ -1058,5 +1058,309 @@ class TestDataFiles(unittest.TestCase):
         self.assertEqual(json.loads(r.stdout)["shore"], "95A")
 
 
+class TestInterlocks(unittest.TestCase):
+    """E5 F5.14: woodpile beams built into the bodies and verified; F5.6: the layered mesher."""
+
+    def blocks(self, kind):
+        from pcbtestkit.layered import Layered
+        L = Layered(60, 40, 0.25, ["rigid", "flex"])
+        for j in range(40):
+            for i in range(60):
+                if kind == "flat":
+                    L.cols[j][i] = [(0, 320, 0), (320, 600, 1)]
+                elif kind == "wall":
+                    L.cols[j][i] = [(0, 600, 0 if i < 30 else 1)]
+                elif kind == "L":
+                    L.cols[j][i] = [(0, 320, 0), (320, 600, 0 if i < 30 else 1)]
+                else:                                   # a sliver too thin for beams
+                    L.cols[j][i] = [(0, 300, 0), (300, 330, 1)]
+        return L
+
+    def test_flat_wall_and_l_interfaces(self):
+        from pcbtestkit.interlock import settings, weave
+        from pcbtestkit.jig import mesh_check
+        from pcbtestkit.layered import connected
+        st = settings({}, 0.4, 0.25)
+        for kind in ("flat", "wall", "L"):
+            L = self.blocks(kind)
+            v0 = sum(L.volumes().values())
+            r = weave(L, 0, 1, st)
+            self.assertTrue(r["ok"], (kind, r))
+            self.assertAlmostEqual(sum(L.volumes().values()), v0, places=6)   # the bodies keep their volume
+            self.assertEqual(L.overlaps(), 0)
+            self.assertGreaterEqual(min(r["reach"]), 0.3, kind)               # each reaches across
+            self.assertEqual((connected(L, 0), connected(L, 1)), (1, 1), kind)
+            for m in (0, 1):
+                self.assertTrue(mesh_check(L.mesh(m))["watertight"], (kind, m))
+
+    def test_a_sliver_keeps_the_plain_contact(self):
+        from pcbtestkit.interlock import settings, weave
+        L = self.blocks("sliver")
+        before = [list(c) for row in L.cols for c in row]
+        r = weave(L, 0, 1, settings({}, 0.4, 0.25))
+        self.assertFalse(r["ok"])
+        self.assertIn("plain contact", r["note"])
+        self.assertEqual(before, [list(c) for row in L.cols for c in row])      # never written half-divided
+
+    def test_single_material_mesh_is_the_heightmap(self):
+        import random
+        from pcbtestkit.jig import heightmap_mesh, mesh_check
+        from pcbtestkit.layered import Layered
+        rnd = random.Random(3)
+        H = [[rnd.choice([0, 200, 300, 450]) for _i in range(12)] for _j in range(10)]
+        a = mesh_check(Layered.from_heightmap(H, 12, 10, 0.5).mesh(0))
+        self.assertTrue(a["watertight"])
+        self.assertEqual(a["volume_mm3"], mesh_check(heightmap_mesh(H, 12, 10, 0.5))["volume_mm3"])
+
+    def test_pull_coupon(self):
+        from pcbtestkit.interlock import pull_coupon
+        tmp = tempfile.mkdtemp()
+        try:
+            r = pull_coupon(os.path.join(tmp, "r.stl"), os.path.join(tmp, "f.stl"))
+            self.assertEqual(r["beams"], [0.8, 1.2, 1.6])
+            self.assertTrue(all(b["ok"] for b in r["bars"]), r["bars"])
+            self.assertTrue(all(m["watertight"] for m in r["mesh"].values()))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+class TestMultiMaterial(unittest.TestCase):
+    """E5: part needs as geometry and materials; strategies; outputs (acceptance on the 'needs' sample)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="pcbtk13mm_")
+        cls.proj = os.path.join(cls.tmp, "needs")
+        make_sample.main(cls.proj, variant="needs")
+        cls.pcb = os.path.join(cls.proj, "sample_sensor.kicad_pcb")
+        cls._old_home = os.environ.get("PCBTESTKIT_HOME")
+        os.environ["PCBTESTKIT_HOME"] = os.path.join(cls.tmp, "home")
+
+    @classmethod
+    def tearDownClass(cls):
+        if cls._old_home is None:
+            os.environ.pop("PCBTESTKIT_HOME", None)
+        else:
+            os.environ["PCBTESTKIT_HOME"] = cls._old_home
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def build(self, tag, over):
+        from pcbtestkit.jig import build_jigs
+        out = os.path.join(self.tmp, tag)
+        os.makedirs(out, exist_ok=True)
+        d = Design.load(self.pcb, overrides=over)
+        j = build_jigs(d, os.path.join(out, "s-jig.stl"), os.path.join(out, "s-jig.scad"), None,
+                       os.path.join(out, "s-jig-placement.stl"), None,
+                       file_for=lambda t, e: os.path.join(out, "s-%s.%s" % (t, e)))
+        return j, out
+
+    def test_suggestions_and_nothing_applied(self):
+        from pcbtestkit import needs as N
+        d = Design.load(self.pcb)
+        rows = {(r["ref"], r["need"]): r for r in N.table(d)}
+        for key in (("C1", "flex"), ("C2", "flex"), ("J1", "flex"), ("D10", "cushion"), ("D10", "polarity_key"),
+                    ("U1", "retain")):
+            self.assertEqual(rows[key]["state"], "suggested", key)
+        self.assertEqual(rows[("J1", "heat")]["state"], "accepted")      # detected hot parts, as in 1.2.0
+        self.assertEqual(rows[("U1", "heat")]["state"], "accepted")
+        from pcbtestkit.jig import build_jigs
+        self.assertNotIn("materials", build_jigs(d, check=False))
+
+    def test_needs_off_gives_the_same_jig(self):
+        import hashlib
+        a, out_a = self.build("off", {"jig": {"needs_auto": "off"}})
+        b, out_b = self.build("suggest", {})
+        for f in ("s-jig.stl", "s-jig-placement.stl"):
+            with open(os.path.join(out_a, f), "rb") as fa, open(os.path.join(out_b, f), "rb") as fb:
+                self.assertEqual(hashlib.md5(fa.read()).hexdigest(), hashlib.md5(fb.read()).hexdigest(), f)
+
+    @slow
+    def test_accept_all_on_two_tools(self):
+        from pcbtestkit.jig import mesh_check
+        from pcbtestkit.multimat import read_3mf
+        j, out = self.build("idex", {"printer": "generic-idex",
+                                     "jig": {"multi_material": {"allow": True}, "needs_auto": "apply"}})
+        m = j["materials"]
+        self.assertEqual(m["strategy"], "multi_tool")
+        self.assertTrue(m["ok"], m.get("errors"))
+        self.assertTrue(j["fit"]["ok"], j["fit"]["summary"])
+        self.assertTrue(all(b["mesh"]["watertight"] for b in m["bodies"]))
+        objs = read_3mf(os.path.join(out, m["files"]["3mf"]))
+        self.assertEqual(len(objs), 2)
+        self.assertTrue(all(mesh_check(t)["watertight"] for t in objs.values()))
+        self.assertTrue(any(x.get("beams") for x in m["interlocks"]))
+        # the hot parts' liners are cast silicone (F5.4), with a core each
+        self.assertIn("Cast silicone", " ".join(m["parts"]["U1"]["done"]))
+        self.assertTrue(m["files"].get("cores"))
+        with open(os.path.join(out, m["files"]["materials_json"])) as fh:
+            doc = json.load(fh)
+        self.assertEqual({b["material"] for b in doc["bodies"]} >= {"petg", "tpu-95a"}, True)
+        with open(os.path.join(out, "s-jig.scad")) as fh:
+            self.assertIn("module material_tpu_95a()", fh.read())
+
+    @slow
+    def test_one_tool_gives_inserts(self):
+        j, _out = self.build("inserts", {"printer": {"id": "generic-single", "inventory": ["petg", "tpu-95a"]},
+                                         "jig": {"multi_material": {"allow": True}, "needs_auto": "apply"}})
+        m = j["materials"]
+        self.assertEqual(m["strategy"], "inserts")
+        self.assertTrue(m["ok"], m.get("errors"))
+        self.assertTrue(any("Press each liner" in s_ for s_ in m["steps"]), m["steps"])
+        self.assertTrue(any(b["how"] == "separate" for b in m["bodies"]))
+
+    def test_not_allowed_is_only_suggested(self):
+        j, _out = self.build("single", {"printer": "generic-idex", "jig": {"needs": {"C1": {"flex": "medium"}}}})
+        m = j["materials"]
+        self.assertEqual(m["strategy"], "single")
+        self.assertEqual(m["suggested"], "multi_tool")
+        self.assertIn("more room", " ".join(m["parts"]["C1"]["done"]))
+        self.assertTrue(j["fit"]["ok"], j["fit"]["summary"])
+        self.assertNotIn("bodies", m)
+
+    def test_cut_templates(self):
+        j, out = self.build("cut", {"printer": {"id": "generic-single", "inventory": ["petg"]},
+                                    "jig": {"multi_material": {"allow": True, "strategy": "cut"},
+                                            "needs": {"D10": {"cushion": "gentle"}}}})
+        m = j["materials"]
+        self.assertEqual(m["strategy"], "cut")
+        svg = m["files"]["templates"][0]
+        with open(os.path.join(out, svg)) as fh:
+            self.assertIn("1:1", fh.read())
+
+    def test_lead_combs(self):
+        from pcbtestkit.jig import build_jigs
+        g0, g1 = {}, {}
+        build_jigs(Design.load(self.pcb), grids=g0, check=False)
+        build_jigs(Design.load(self.pcb, overrides={"jig": {"needs": {"D10": {"support_leads": "on"}}}}), grids=g1,
+                   check=False)
+        def low(g):
+            H = g["placement"]["H"]
+            m = min(min(r) for r in H)
+            return sum(1 for row in H for v in row if v == m)
+        self.assertLess(low(g1), low(g0))           # narrower comb holes under D10's leads
+
+
+class TestDowngrades(unittest.TestCase):
+    """E6 F6.3: downgrading a test environment to a budget (made-up boards, nothing built)."""
+
+    def setUp(self):
+        sys.path.insert(0, os.path.join(ROOT, "tests"))
+        from test_toolkit import _fake_env, _fake_profile
+        from pcbtestkit import environment as E
+        spec = E.load_spec(None, {"max_stations": 2, "max_batch": 8})
+        profs = [_fake_profile("can_%d" % i, ch=2, buses=["can"], site=(60.0, 70.0)) for i in range(3)]
+        profs += [_fake_profile("eth_%d" % i, ch=4, buses=["ethernet"], site=(60.0, 70.0), prio=0.3) for i in range(2)]
+        profs += [_fake_profile("analog", ch=20, site=(60.0, 70.0))]
+        m1 = E.model_from_resources({"ain": 24, "vout": 4, "buses": {"can": 2}, "dio": 0}, [300.0, 220.0], spec,
+                                    "station-1")
+        m2 = E.model_from_resources({"ain": 16, "vout": 4, "buses": {"ethernet": 2}, "dio": 0}, [300.0, 220.0], spec,
+                                    "station-2")
+        self.env = _fake_env(profs, [m1, m2], spec)
+
+    def test_options_save_money_and_say_what_is_lost(self):
+        from pcbtestkit import downgrade as D
+        opt = D.options(self.env)
+        self.assertTrue(opt["options"])
+        nets = [o["net"] for o in opt["options"]]
+        self.assertEqual(nets, sorted(nets, reverse=True))                   # saving minus lost worth, best first
+        for o in opt["options"]:
+            self.assertGreater(o["saving"], 0)
+            self.assertAlmostEqual(o["net"], o["saving"] - o["lost_worth"], delta=1.0)
+        drop = [o for o in opt["options"] if o["change"]["kind"] == "drop_board"]
+        self.assertTrue(all(o["loses"] and "no longer fit" in o["loses"][0] for o in drop))
+        cut = [o for o in opt["options"] if o["change"]["kind"] == "vout" and o["change"]["to"] == 1]
+        self.assertTrue(cut and any("batch of" in x for x in cut[0]["loses"]), cut)  # fewer supplies: smaller batches
+        self.assertIn("| D1 |", D.options_md(opt))
+
+    def test_budget_keep_and_left_out(self):
+        from pcbtestkit import downgrade as D
+        now = D.options(self.env)["now"]
+        budget = 0.5 * now["cost"]
+        p = D.plan(self.env, budget=budget)
+        self.assertTrue(p["within_budget"])
+        self.assertLessEqual(p["after"]["cost"], budget + 1e-6)
+        kept = [x["boards_kept"] for x in p["steps"]]
+        self.assertEqual(kept[-1], p["after"]["boards_fit"])
+        for x in p["left_out"]:
+            self.assertEqual(len(x["instead"]), 3)                           # by hand, own fixture, dedicated tester
+        # not worse in worth per euro than taking stations away one by one until within the budget
+        ctx_names = [st["name"] for st in self.env["stations"]]
+        naive = None
+        for name in ctx_names:
+            o = [x for x in D.options(self.env, top=200)["options"] if x["change"] == {"kind": "remove_station",
+                                                                                     "station": name}]
+            if o:
+                after_cost = now["cost"] - o[0]["saving"]
+                after_worth = now["worth"] - o[0]["lost_worth"]
+                if after_cost <= budget and (naive is None or after_worth / after_cost > naive):
+                    naive = after_worth / after_cost
+        mine = p["after"]["worth"] / max(1.0, p["after"]["cost"])
+        if naive is not None:
+            self.assertGreaterEqual(mine, naive - 1e-9)
+        k = D.plan(self.env, keep="all")
+        self.assertEqual(k["after"]["boards_fit"], k["before"]["boards_fit"])   # every board still fits
+        self.assertLess(k["after"]["cost"], k["before"]["cost"])
+        self.assertTrue(all(r["why"] for r in k["rebuild"]))
+        two = D.plan(self.env, keep=["can_0", "analog"])
+        self.assertEqual(two["unknown"], [])
+        self.assertIn("Fixtures to make again", D.plan_md(k))
+
+    def test_mcp_direction_down(self):
+        from pcbtestkit.agent import _upgrade_goal
+        g = _upgrade_goal(self.env, direction="down", budget=1500)
+        self.assertEqual(g["direction"], "down")
+        self.assertIn("steps", g)
+        o = _upgrade_goal(self.env, direction="down")
+        self.assertTrue(o["options"])
+
+    def test_catalog_page_costs(self):
+        from pcbtestkit import environment as E
+        html = E.environment_html(self.env)
+        self.assertIn("id='costs'", html)
+        self.assertIn("<svg", html[html.index("id='costs'"):])
+        self.assertIn("data-num>Cost</th>", html)
+
+    @slow
+    def test_apply_builds_a_new_environment(self):
+        import hashlib
+        import make_collection
+        from pcbtestkit import downgrade as D
+        from pcbtestkit import registry as R
+        from pcbtestkit.environment import build_environment, load_spec
+        tmp = tempfile.mkdtemp(prefix="pcbtk_down_")
+        old_home = os.environ.get("PCBTESTKIT_HOME")
+        os.environ["PCBTESTKIT_HOME"] = os.path.join(tmp, "home")
+        try:
+            col = os.path.join(tmp, "boards")
+            make_collection.main(col, count=3, seed=5)
+            env_dir = os.path.join(tmp, "env")
+            build_environment([col], env_dir, load_spec(None, {"name": "Lab D"}), jobs=1, visuals=False, route=False,
+                              video="none")
+
+            def digest():
+                h = hashlib.sha256()
+                for root, _d, fs in sorted(os.walk(env_dir)):
+                    for f in sorted(fs):
+                        with open(os.path.join(root, f), "rb") as fh:
+                            h.update(f.encode() + fh.read())
+                return h.hexdigest()
+            before = digest()
+            with open(os.path.join(env_dir, "environment.json")) as fh:
+                env = json.load(fh)
+            p = D.plan(env, keep="all")
+            self.assertTrue(p["changes"])
+            out = D.apply(env_dir, p["changes"], jobs=1, visuals=False, route=False, video="none")
+            self.assertEqual(digest(), before)                             # the old one is untouched
+            self.assertTrue(out["out_dir"].endswith("env-rev2"))
+            self.assertEqual(out["summary"]["compatible"], p["after"]["boards_fit"])
+            self.assertIn("env-rev2", [x["name"] for x in R.listing()])
+        finally:
+            if old_home is None:
+                os.environ.pop("PCBTESTKIT_HOME", None)
+            else:
+                os.environ["PCBTESTKIT_HOME"] = old_home
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
 if __name__ == "__main__":
     unittest.main()

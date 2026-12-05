@@ -25,6 +25,7 @@ OpenSCAD file of the same shape.
 from __future__ import annotations
 
 import math
+import re
 import os
 import struct
 from typing import Any, Callable, Dict, List, Optional, Tuple
@@ -1072,7 +1073,12 @@ def apply_hinge(design: Design, v: Design, jig: Dict[str, Any], g: Dict[str, Any
         path = part.get("stl")
         if not path:
             continue
-        tris_ = heightmap_mesh(grid["H"], grid["nx"], grid["ny"], grid["res"])
+        if grid.get("overlay") and grid.get("mm"):          # multi-material: the hinge joins the rigid body
+            from .multimat import to_layered
+            tris_ = to_layered(grid["H"], grid["nx"], grid["ny"], grid["res"], grid["overlay"],
+                               grid["mm"]["mats"]).mesh(0)
+        else:
+            tris_ = heightmap_mesh(grid["H"], grid["nx"], grid["ny"], grid["res"])
         for m in sh.get(key) or []:
             tris_ += Hg.tris(m)
         write_stl(path, tris_, "PCB TestKit %s %s (hinged)" % (what, design.board.name))
@@ -1142,6 +1148,12 @@ def build_jig(design: Design, stl_path: Optional[str] = None, scad_path: Optiona
     room = room_for(design, selected)         # extra room: jig.room, and heat-resistant inserts for hot parts
     present = present_parts(design, selected, mounted)
     meshes = view_meshes(design, present, log)
+    from . import multimat as MM
+    try:
+        mmp = MM.prepare(design, selected, room)   # E5: the part needs' geometry and materials (None: as 1.2.0)
+    except Exception as e:  # noqa: BLE001 - the needs never cost the jig
+        mmp = None
+        notes.append("part needs not applied: %r" % e)
     zcut = t - rim_h - 0.05                       # lower than this, nothing meets the jig (its rim ends there)
     ext = BBox(bb.x0 - border, bb.y0 - border, bb.x1 + border, bb.y1 + border)
     for fp in present:
@@ -1185,6 +1197,7 @@ def build_jig(design: Design, stl_path: Optional[str] = None, scad_path: Optiona
         m_ = rel_clr + hold_clr + 2 * res + 0.5 + max([_room_reach(r_) for r_ in room.values()] + [0.0])
         return any(b_[0] <= h_[3] + m_ and b_[3] >= h_[0] - m_ and b_[1] <= h_[4] + m_ and b_[4] >= h_[1] - m_
                    for h_ in hold_bb)
+    mm_room: Dict[str, float] = {}
     for fp in present:
         pm = meshes.get(fp.ref)
         if pm is None:
@@ -1192,6 +1205,12 @@ def build_jig(design: Design, stl_path: Optional[str] = None, scad_path: Optiona
         hold = fp.ref in sel
         rm = room.get(fp.ref) if hold else None
         rx, ry, rz = (float(rm["x_mm"]), float(rm["y_mm"]), float(rm["z_mm"])) if rm else (0.0, 0.0, 0.0)
+        mp = mmp["parts"].get(fp.ref) if (mmp and hold) else None
+        if mp is not None and mmp["strategy"] == "single":
+            sxy, sz = MM.single_room(design, mp)  # one material: a flexible liner becomes room for the largest part
+            rx, ry, rz = rx + sxy, ry + sxy, rz + sz
+            if sxy > 0 or sz > 0:
+                mm_room[fp.ref] = [sxy, sz]
         r_mm = max(rx, ry)
         # room is horizontal (x, y in the part's own frame) and vertical (z) on its own (B9)
         grow, extra = (hold_clr + min(rx, ry), offset + rz) if hold else (rel_clr, rel_extra)
@@ -1206,6 +1225,15 @@ def build_jig(design: Design, stl_path: Optional[str] = None, scad_path: Optiona
             env = {k: (lo, top) for k, (lo, _hi) in env.items()}
         k_own = len(owners)
         owners.append((fp.ref, "hold" if hold else ("lead" if fp.side == "bottom" else "relief")))
+        if mp is not None:
+            mp["k"], mp["ox"], mp["oy"] = k_own, ox, oy
+            mp["A0"] = {k: hi for k, (_lo, hi) in P3.envelope(tris, ox, oy, res, nx, ny, 0.0).items() if hi > zcut}
+            mp["sq_mm"] = MM.liner_squeeze(design, mp) if MM.uses_liner(mmp, fp.ref) else 0.0
+            g_sq = -min(mp["sq_mm"], 0.45 * res)
+            mp["Asq"] = mp["A0"] if g_sq >= 0 else {
+                k: hi for k, (_lo, hi) in P3.envelope(tris, ox, oy, res, nx, ny, g_sq).items() if hi > zcut}
+            body = [min(tr[2], tr[5], tr[8]) for tr in pm.tris if min(tr[2], tr[5], tr[8]) > t + 0.01]
+            mp["body_z0"] = min(body) if body else t
         cells, dmax, hmax = [], -1e9, -1e9
         for key, (_lo, hi) in env.items():
             if hi <= zcut:
@@ -1326,6 +1354,14 @@ def build_jig(design: Design, stl_path: Optional[str] = None, scad_path: Optiona
         z = S - _qup(d)
         if z < H[j][i]:
             H[j][i] = z
+    mm_rep = None
+    if mmp:
+        try:
+            mm_rep = MM.apply_holding(mmp, design, H, nx, ny, res, S, _qdown(floor), t, offset, owner, owners, ox, oy,
+                                      notes)
+        except Exception as e:  # noqa: BLE001 - the needs never cost the jig
+            notes.append("part needs not applied: %r" % e)
+            mm_rep = None
     if registration:
         apply_registration(registration, "hold", H, nx, ny, res, ox, oy, "y_down", natural,
                            {"R": R, "S": S, "floor": _qdown(floor), "t": t, "rim_h": rim_q / float(Q)})
@@ -1343,6 +1379,13 @@ def build_jig(design: Design, stl_path: Optional[str] = None, scad_path: Optiona
     if grid_out is not None:                     # heightmap for checks (jig X = board x - ox, Y = board y - oy)
         grid_out.update({"H": H, "nx": nx, "ny": ny, "res": res, "ox": ox, "oy": oy, "support": support,
                          "owner": owner, "owners": owners})
+    if grid_out is not None and mm_room:
+        grid_out["mm_room"] = mm_room            # the fit check knows this room was asked for
+    mm_meta = None
+    if mm_rep and mm_rep.get("ok") and mm_rep.get("overlay") is not None and (mm_rep["overlay"] or mm_rep["soft"]):
+        mm_meta = _mm_meta(mmp, mm_rep)
+        if grid_out is not None:
+            grid_out.update({"overlay": mm_rep["overlay"], "soft": mm_rep["soft"], "mm": mm_meta})
     notes += shape_notes(meshes, [fp.ref for fp in present])
     ign = jig_ignored(design)
     result: Dict[str, Any] = {
@@ -1406,7 +1449,17 @@ def build_jig(design: Design, stl_path: Optional[str] = None, scad_path: Optiona
     if lead > 0 and any(p["type"] == "lead" for p in pockets):
         result["notes"].append("Trim the soldered leads of the %s-side parts to at most %.1f mm before this pass "
                                "(lead reliefs %.1f mm deep)." % (down, max(0.5, lead - 1.0), lead))
-    if stl_path:
+    if mmp:
+        result["materials"] = _mm_result(mmp, mm_rep, mm_meta)
+        result["notes"] += ["Part needs: " + n for n in (mm_rep or {}).get("notes", [])]
+    if stl_path and mm_meta and mm_meta["overlay_cells"]:
+        result["materials"].update(MM.write_outputs({"H": H, "nx": nx, "ny": ny, "res": res, "support": support,
+                                                     "overlay": mm_rep["overlay"]}, stl_path,
+                                                    "solder jig %s%s" % (b.name, "" if up == "top" else " (bottom side)"),
+                                                    mm_meta, mmp["prof"], mmp["lib"]))
+        result["mesh"] = result["materials"]["bodies"][0]["mesh"]
+        result["stl"] = stl_path
+    elif stl_path:
         tris = heightmap_mesh(H, nx, ny, res)
         write_stl(stl_path, tris, "PCB TestKit solder jig %s%s" % (b.name, "" if up == "top" else " (bottom side)"))
         result["mesh"] = mesh_check(tris) if len(tris) < 600000 else {"triangles": len(tris)}
@@ -1414,8 +1467,51 @@ def build_jig(design: Design, stl_path: Optional[str] = None, scad_path: Optiona
     if scad_path:
         with open(scad_path, "w", encoding="utf-8") as fh:
             fh.write(scad_source(design, H, nx, ny, res, S, owner, owners, posts, up))
+            bodies = (result.get("materials") or {}).get("bodies") or []
+            if len(bodies) > 1:
+                # E5: one module per material (the heightmap above is the jig's outer shape)
+                from . import material as M_
+                fh.write("\n// Multi-material jig: one module per material, each the body printed in it\n")
+                for b_ in bodies:
+                    if b_.get("stl"):
+                        fh.write('module material_%s() color("%s") import("%s");\n' % (
+                            re.sub(r"[^a-z0-9_]", "_", b_["material"].lower()),
+                            (M_.get(b_["material"]) or {}).get("color", "#888888"), b_["stl"]))
+                fh.write("// %s\n" % " ".join("material_%s();" % re.sub(r"[^a-z0-9_]", "_", b_["material"].lower())
+                                               for b_ in bodies if b_.get("stl")))
         result["scad"] = scad_path
     return result
+
+
+def _mm_meta(mmp: Dict[str, Any], rep: Dict[str, Any]) -> Dict[str, Any]:
+    """What the multi-material writer needs to know of a holding jig (kept with its grid for tiled batches)."""
+    return {"mats": list(rep.get("mats") or [mmp["rigid"]["id"]]), "strategy": mmp["strategy"],
+            "liners": rep.get("liners") or {}, "interlocks": rep.get("interlocks") or [],
+            "parts": {r: {"needs": v["needs"], "done": v["done"], "lost": v["lost"]} for r, v in rep["parts"].items()},
+            "lost": rep.get("lost") or [], "roles": {k: (v or {}).get("id") for k, v in mmp["roles"].items()},
+            "rigid_density": float(mmp["rigid"].get("density_g_cm3") or 1.2),
+            "overlay_cells": len(rep.get("overlay") or {})}
+
+
+def _mm_result(mmp: Dict[str, Any], rep: Optional[Dict[str, Any]], meta: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """The jig JSON's ``materials``: the strategy, what each part got and lost, and (once written) every body."""
+    out: Dict[str, Any] = {"strategy": mmp["strategy"], "allowed": bool(mmp["cfg"].get("allow")),
+                           "printer": mmp["prof"].get("id"), "rigid": mmp["rigid"]["id"]}
+    if mmp.get("suggested"):
+        out["suggested"] = mmp["suggested"]
+        out["suggestion"] = ("%s would get %s on this printer with jig.multi_material.allow" % (
+            ", ".join(sorted(mmp["parts"])), {"multi_tool": "their zones in one multi-material print",
+                                              "inserts": "liners printed separately in a flexible filament",
+                                              "cast": "cast silicone liners", "cut": "pads cut from sheet"}.get(
+                mmp["suggested"], mmp["suggested"])))
+    if rep:
+        out["parts"] = {r: {"needs": v["needs"], "done": v["done"], "lost": v["lost"]} for r, v in rep["parts"].items()}
+        out["ok"] = bool(rep.get("ok"))
+        if rep.get("errors"):
+            out["errors"] = rep["errors"]
+        out["interlocks"] = rep.get("interlocks") or []
+        out["lost"] = rep.get("lost") or []
+    return out
 
 
 def build_placement_jig(design: Design, stops: List[Dict[str, float]], stl_path: Optional[str] = None,
@@ -1524,11 +1620,15 @@ def build_placement_jig(design: Design, stops: List[Dict[str, float]], stl_path:
     # lead wells under every component through-hole (any side), down to the floor
     wells = 0
     holes = {(round(x, 3), round(y, 3)) for x, y, _, _ in mounting_holes(design)}
+    from .multimat import lead_combs
+    combs = {} if nest else lead_combs(design)
     for fp in ([] if nest else design.components()):
         for pd in fp.pads:
             if pd.drill_w <= 0 or (round(pd.x, 3), round(pd.y, 3)) in holes:
                 continue
             r = max(pd.drill_w / 2.0 + 0.6, min(max(pd.w, pd.h) / 2.0, pd.drill_w / 2.0 + 1.5)) + margin
+            if fp.ref in combs:                  # support_leads: a comb hole per lead keeps it straight
+                r = pd.drill_w / 2.0 + 0.15
             for i, j in _disk_cells(jx(pd.x), jy(pd.y), r, nx, ny, res, False):
                 H[j][i] = min(H[j][i], FLOOR)
             wells += 1
@@ -1815,6 +1915,9 @@ def fit_check(v: Design, g: Dict[str, Dict[str, Any]], jig: Dict[str, Any], moun
     """The jigs of one pass against the parts' 3D shapes and the bare board (:mod:`pcbtestkit.jigfit`), as
     {"ok", "summary", ...}: what collides, which hand-soldered parts don't touch their pockets."""
     from . import jigfit as F
+    if (g.get("holding") or {}).get("soft"):
+        from .multimat import fit_grid
+        g = dict(g, holding=fit_grid(g["holding"]))     # liners compress: check against the pocket without them
     selected = [] if nest else select_parts(v)[0]
     present = present_parts(v, selected, mounted)
     meshes = view_meshes(v, present)
@@ -1834,6 +1937,12 @@ def fit_check(v: Design, g: Dict[str, Dict[str, Any]], jig: Dict[str, Any], moun
         room = {r: z for r, z in room.items() if z > 0}
         side_room = {r: (min(float(x["x_mm"]), float(x["y_mm"])), max(float(x["x_mm"]), float(x["y_mm"])))
                      for r, x in rfull.items()}
+        for r, (sxy, sz) in ((g.get("holding") or {}).get("mm_room") or {}).items():   # E5: a liner's room
+            lo, hi = side_room.get(r, (0.0, 0.0))
+            side_room[r] = (lo + sxy, hi + sxy)
+            room[r] = round(room.get(r, 0.0) + sz, 3)
+            rfull = dict(rfull, **{r: dict(rfull.get(r) or {"x_mm": 0.0, "y_mm": 0.0, "z_mm": 0.0, "hot": [],
+                                                           "why": "jig.room"}, why=(rfull.get(r) or {}).get("why", "jig.room"))})
         h = F.check_holding(v, g["holding"], meshes, refs, hold, Q, room)
         out["room"] = room
         out["room_xy"] = {r: list(x) for r, x in side_room.items() if x[1] > 0}
@@ -2049,6 +2158,9 @@ def _tile_batch(design: Design, primary: Dict[str, Any], blay: Dict[str, Any], l
             # between the boards: a floor web joins them (holding / placement jig); the paste nest stays flush
             nx0, ny0 = g["nx"], g["ny"]
             tile_grid(g, frame, cols, rows, nb, px, py, g["H"][0][0] if nest else floor)
+            if g.get("overlay") or g.get("soft"):
+                from .multimat import tile_overlay
+                tile_overlay(g, frame, cols, rows, nb, px, py, nx0)
             lab = (rd.get("engraved") or {}).get("label")
             if lab and jc.get("engrave", True):            # A3: every board's slot number beside its own label
                 from . import engrave as EG
@@ -2072,7 +2184,17 @@ def _tile_batch(design: Design, primary: Dict[str, Any], blay: Dict[str, Any], l
         if files.get("png"):
             write_heightmap_png(files["png"], g["H"], g["nx"], g["ny"])
             rd["preview_png"] = files["png"]
-        if files.get("stl"):
+        if files.get("stl") and g.get("overlay") and g.get("mm"):
+            from . import multimat as MM
+            from . import material as M_
+            from . import printer as PR_
+            prof = PR_.resolve(design.cfg, getattr(design, "project_dir", "") or "", getattr(design, "user_config", None))
+            rd.setdefault("materials", {}).update(MM.write_outputs(
+                g, files["stl"], "%s %s (%d boards)" % (what, name, nb), g["mm"], prof,
+                M_.library(design.cfg, getattr(design, "project_dir", "") or "")))
+            rd["mesh"] = rd["materials"]["bodies"][0]["mesh"]
+            rd["stl"] = files["stl"]
+        elif files.get("stl"):
             tris = heightmap_mesh(g["H"], g["nx"], g["ny"], g["res"])
             write_stl(files["stl"], tris, "PCB TestKit %s %s (%d boards)" % (what, name, nb))
             rd["mesh"] = mesh_check(tris) if len(tris) < 600000 else {"triangles": len(tris)}

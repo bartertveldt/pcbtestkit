@@ -214,6 +214,19 @@ def run_pipeline(design: Design, out_dir: Optional[str] = None, outputs: Optiona
             for k, pk in (("stl", "place_stl"), ("preview_png", "place_preview")):
                 if (ej.get("placement") or {}).get(k):
                     paths["jig_%s_%s" % (key, pk)] = ej["placement"][k]
+        # multi-material bodies (E5): the 3MF, one STL per material, cores, templates, the materials list
+        for key, ej in [(jig.get("key") or "hand_top", jig)] + sorted((jig.get("extra") or {}).items()):
+            mf = (ej.get("materials") or {}).get("files") or {}
+            for k in ("3mf", "materials_json"):
+                if mf.get(k):
+                    paths["jig_%s_%s" % (key, k)] = os.path.join(out_dir, mf[k])
+            for b in (ej.get("materials") or {}).get("bodies") or []:
+                if b.get("stl") and not b["stl"].endswith("-jig.stl") and b["how"] in ("print", "separate") \
+                        and os.path.join(out_dir, b["stl"]) != ej.get("stl"):
+                    paths["jig_%s_%s_stl" % (key, b["material"])] = os.path.join(out_dir, b["stl"])
+            for k in ("cores", "templates"):
+                for n, f in enumerate(mf.get(k) or []):
+                    paths["jig_%s_%s_%d" % (key, k[:-1], n + 1)] = os.path.join(out_dir, f)
         paths["jig_meta"] = os.path.join(out_dir, "%s-jig.json" % name)
         # how snug every part sits (A7, E3): per jig set, per part, in bands; top views of the gap field
         fitd: Dict[str, Any] = {}
