@@ -45,8 +45,9 @@ pcbtestkit run [-h] [--config CONFIG] [--probe-side {auto,bottom,top}]
                       [--placement {hand,machine}] [--needs-auto {suggest,apply,off}] [--stencil]
                       [--slide [{on,pull,lever,sequential,none,per_board,magazine}]]
                       [--no-fixture] [--no-route] [--no-jig] [--no-bed-files] [--no-jig-fit-files]
-                      [--no-runner] [--no-visuals] [--video] [--video-fps VIDEO_FPS]
-                      [--video-stills] [--video-quality {basic,standard,best,high}]
+                      [--no-runner] [--no-visuals] [--video] [--placer-video [{on,off}]]
+                      [--video-fps VIDEO_FPS] [--video-stills]
+                      [--video-quality {basic,standard,best,high}]
                       [--image-quality {basic,standard,best,high}] [--background] [-q]
                       project
 ```
@@ -95,6 +96,7 @@ pcbtestkit run [-h] [--config CONFIG] [--probe-side {auto,bottom,top}]
 | `--no-runner` |  |
 | `--no-visuals` | skip the KiCad 3D renders in the guide |
 | `--video` | also render the explainer video: real 3D animation rendered with KiCad (needs ffmpeg; several minutes) |
+| `--placer-video` | the drop-in placer's own video (<board>-placer.mp4): how its shuttle, spring, gate and chutes work, in cut-aways rendered from its printed parts; made with --video by default, on its own with --placer-video (needs slide.enabled) (one of: on, off) |
 | `--video-fps` | frame rate of the video's motion shots (default 24) |
 | `--video-stills` | quick video from stills only, without the 3D animation |
 | `--video-quality` | ray tracing of the motion shots (default standard: shadows and ambient occlusion) (one of: basic, standard, best, high) |

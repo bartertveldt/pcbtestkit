@@ -669,13 +669,20 @@ def placer_section(design, kind: str, side: str, n_boards: int, im: Optional[Dic
                  "go into the board's mounting holes (%s).</li><li>Press once, let go. Every part slides onto its "
                  "pads.</li><li>Lift the placer straight up, put it on the next board, press again.</li><li>Unload: "
                  "lift off the magazine plate and tip out what is left, or push the parts out through the slit."
-                 "</li></ol><p class='small'>Each shuttle pocket is one part thick (the part plus 0.25 mm), so a second "
-                 "part cannot follow it; the magazines are the part's outline plus less than half its thickness, so a "
-                 "part cannot turn over in the stack. Shuttle travel %.1f mm; %s.</p>" % (
-                     _e(", ".join(mg.get("pins") or [])), mg["travel_mm"], _e(mg["spring"])))
+                 "</li></ol><p class='small'>Each shuttle pocket is a little shallower than its part (whole %.2f mm "
+                 "layers: print the placer with that layer height), so the part above it rests on the shuttle, never in "
+                 "the pocket, and the tube's exit wall holds it back while the bottom part leaves: nothing can wedge. "
+                 "The magazines are the part's outline plus less than half its thickness, so a part cannot turn over "
+                 "in the stack. Shuttle travel %.1f mm; %s.</p>" % (
+                     _e(", ".join(mg.get("pins") or [])), float(mg.get("layer_mm") or 0.1), mg["travel_mm"],
+                     _e(mg["spring"])))
     elif pl.get("per_board"):
         h.append("<p class='small'>One board at a time: each detent of the gate releases the parts of one board, so a "
                  "single board can be loaded and dropped again without touching the others.</p>")
+    if pl.get("video"):                              # the placer video: cut-aways of its own printed parts
+        h.append(K.video(pl["video"], "How the placer works", "cut-aways rendered from its own printed parts: "
+                         "the %s, the parts falling down their chutes" % (
+                             "shuttle, the spring, the magazines" if mg else "gate, the tray")))
     if pl.get("map_html"):
         h.append("<div class='grid2'><div class='svgbox'>%s<div class='cap'>Loading map: the tray seen from above; one "
                  "colour per value (one reel or bag fills a colour); &#9650; marks a polarised part whose slot does not "

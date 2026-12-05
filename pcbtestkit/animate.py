@@ -786,6 +786,22 @@ class Stage:
         pl = self.placer_top()
         if not pl or not self.smd_house():
             return None
+        # the placer itself (its own printed parts, pressed or pulled, lifted off) when its plan is at hand
+        entry = next((e for e in getattr(self.design, "placer_plans", None) or [] if e["plan"]["kind"] == "smd" and
+                      e["plan"]["side"] == "top" and e["plan"].get("parts")), None)
+        if entry is not None and not self.flipped:
+            try:
+                from .placer_video import PlacerShots, rig_for
+                rig = rig_for(self, entry)
+                if rig is not None:
+                    sh = PlacerShots(self, rig, self.out, "drop%s" % self.tag).press_shot()
+                    sh.meta = {"parts": [p.ref for p in rig.parts], "steps": int((entry["plan"].get("gate") or {})
+                                                                                   .get("steps") or 1),
+                               "gate": "magazine" if entry["plan"].get("magazine") else
+                               (entry["plan"].get("gate") or {}).get("kind", "pull")}
+                    return sh
+            except Exception as exc:  # noqa: BLE001 - fall back to the parts falling on their own
+                self.log.append("animation: placer shot not made (%r)" % exc)
         slid = [x["ref"] for x in pl["slid"]]
         steps = {x["ref"]: int(x.get("step") or 1) for x in pl["slid"]}
         K = max(steps.values())
@@ -1909,7 +1925,7 @@ class Stage:
         return s
 
 
-ANIM_REV = 5               # bumped when the shots change: frames kept from an older run are rendered again
+ANIM_REV = 6               # bumped when the shots change: frames kept from an older run are rendered again
 SHOTS = ("orbit", "paste", "drop", "place", "reflow", "print", "load", "slide", "lift", "pogo", "press", "test")      # single jig
 SHOTS_TWO_JIG = ("orbit", "paste", "drop", "place", "reflow", "print2", "place2", "cover", "flip", "unload", "solder", "lift2",
                  "pogo", "press", "test")

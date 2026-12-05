@@ -109,6 +109,9 @@ def cmd_run(args) -> int:
         outputs["visuals"] = False
     if args.video:
         outputs["video"] = not args.background
+    pv = getattr(args, "placer_video", None)
+    if pv is not None:
+        outputs["placer_video"] = pv == "on"
 
     def prog(msg, frac):
         if not args.quiet:
@@ -981,6 +984,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--no-visuals", action="store_true", help="skip the KiCad 3D renders in the guide")
     p.add_argument("--video", action="store_true",
                    help="also render the explainer video: real 3D animation rendered with KiCad (needs ffmpeg; several minutes)")
+    p.add_argument("--placer-video", nargs="?", const="on", choices=["on", "off"],
+                   help="the drop-in placer's own video (<board>-placer.mp4): how its shuttle, spring, gate and chutes "
+                        "work, in cut-aways rendered from its printed parts; made with --video by default, on its own "
+                        "with --placer-video (needs slide.enabled)")
     p.add_argument("--video-fps", type=float, help="frame rate of the video's motion shots (default 24)")
     p.add_argument("--video-stills", action="store_true", help="quick video from stills only, without the 3D animation")
     p.add_argument("--video-quality", choices=["basic", "standard", "best", "high"],

@@ -1591,8 +1591,10 @@ class TestMagazineAndStencil(Sample):
         self.assertTrue(pl["checks"]["ok"], pl["checks"])
         self.assertEqual(set(p.ref for p in pl["parts"]) | {x["ref"] for x in pl["left"]}, set(ph["parts"]))
         for x in pl["checks"]["one_at_a_time"]["parts"]:                 # one part per pocket, never two
-            self.assertLess(x["pocket_mm"], 2 * x["part_mm"])
-            self.assertGreater(x["pocket_mm"], x["part_mm"])
+            self.assertLess(x["pocket_mm"], x["part_mm"])                # the next part rests above the shuttle
+            self.assertGreaterEqual(x["pocket_mm"], 0.6 * x["part_mm"] - 1e-6)   # the pocket's wall pushes it
+            self.assertLess(x["exit_mm"], x["part_mm"])                  # the exit wall holds the next one back
+            self.assertGreater(x["exit_mm"], x["part_mm"] - x["pocket_mm"])      # and lets the bottom one out
         self.assertTrue(all(m["depth"] == 4 for m in pl["magazine"]["magazines"]))   # one per board
         self.assertEqual(len(pl["magazine"]["pins"]), 2)
         tmp = tempfile.mkdtemp()
@@ -1632,6 +1634,179 @@ class TestMagazineAndStencil(Sample):
             w = STN.write(v, st, ops, tmp, "s", "top", "")
             self.assertTrue(w["mesh"].get("watertight", True))
             self.assertTrue(os.path.exists(os.path.join(tmp, w["files"]["svg"])))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+class TestPlacerVideo(Sample):
+    """E10 with the seventh request: the placer video is built from the placer's own plan; the shots and their
+    scenes are checked without rendering (kicad-cli is not needed)."""
+
+    def magazine_entry(self, d):
+        from pcbtestkit import slides as SL
+        from pcbtestkit.assembly import phase_plan
+        from pcbtestkit.sides import view
+        from pcbtestkit.slides.magazine import plan_magazine
+        ph = [p for p in phase_plan(d)["phases"] if p["kind"] == "smd" and p["side"] == "top"][0]
+        st = SL.settings({"slide": {"enabled": True, "tray": "magazine"}})
+        pl = plan_magazine(view(d, "top"), "top", "smd", ph["parts"], st, 2, mounted=set(), paste_mm=0.15)
+        slid = {p.ref for p in pl["parts"]}
+        return {"plan": pl, "summary": {}, "boards": [[0.0, 0.0], [60.0, 0.0]],
+                "without": sorted(fp.ref for fp in d.board.footprints if fp.ref and
+                                  (fp.ref in slid or fp.ref not in ph["parts"]))}
+
+    def test_magazine_shots(self):
+        from pcbtestkit import placer_video as PV
+        d = self.design()
+        e = self.magazine_entry(d)
+        d.placer_plans = [e]
+        tmp = tempfile.mkdtemp()
+        try:
+            r = PV.build_shots(d, {}, tmp, fps=6, size=(320, 180), render=False)
+            names = [s.name for s in r["built"]]
+            self.assertEqual(names, ["p0_parts", "p0_section_press", "p0_section_spring", "p0_section_release",
+                                     "p0_press", "p0_next"])
+            self.assertTrue(all(s.jobs for s in r["built"]))
+            sec = r["built"][1]
+            ref = sec.meta["part"]
+            self.assertLess(sec.meta["pocket_mm"], sec.meta["part_mm"])  # the coin-dispenser pocket
+            text, files = sec.jobs[-1]["make"](os.path.join(tmp, "f"))
+            for body in ("BLOCK", "SHUTTLE", "PLATE"):                     # the placer's own printed parts
+                self.assertTrue('"%s"' % body in text, body)
+            self.assertTrue("Pb0_%s_" % ref in text)                      # the part has landed
+            self.assertTrue("Edge.Cuts" in text)                           # the plate the camera centres on
+            spring = next(s for s in r["built"] if s.name == "p0_section_spring")
+            text, files = spring.jobs[len(spring.jobs) // 3]["make"](os.path.join(tmp, "g"))
+            self.assertTrue('"SPRING"' in text and '"SHUTTLE"' in text)     # the spring, squeezed by the tongue
+            self.assertTrue(any(f.endswith("_spring.wrl") for f in files))
+            self.assertTrue(any("pivot" in j["cam"] for j in sec.jobs + spring.jobs))   # the camera looks up/down
+            # every shot's scenes are valid KiCad boards with the bodies written once
+            wrls = [f for f in os.listdir(os.path.join(tmp, "scenes", "placer")) if f.endswith(".wrl")]
+            self.assertTrue(any("block" in f for f in wrls) and any("shuttle" in f for f in wrls), wrls)
+            scenes = PV.captions(e, {s.name: {"images": ["x.png"], "fps": 6, "hold": 0.5, "meta": s.meta}
+                                     for s in r["built"]}, "p0")
+            self.assertEqual(len(scenes), 6)                               # one caption per shot
+            self.assertIn("pocket", scenes[1]["caption"])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_motion_and_cut(self):
+        from pcbtestkit import placer_video as PV
+        from pcbtestkit.animate import Stage
+        from pcbtestkit.visuals import Renderer
+        d = self.design()
+        e = self.magazine_entry(d)
+        tmp = tempfile.mkdtemp()
+        try:
+            st = Stage(d, {}, None, None, {}, Renderer(tmp, 320, 180), tmp)
+            rig = PV.rig_for(st, e)
+            self.assertIsInstance(rig, PV.MagazineRig)
+            for p in rig.parts:
+                z0 = rig.rail(p)
+                sx, sy, sz = rig.fall(p, z0, 0.0)                          # it starts in the tube over its chute
+                self.assertAlmostEqual(sx, p.slot_di * rig.res)
+                self.assertAlmostEqual(sz, z0)
+                self.assertEqual(tuple(round(v, 6) for v in rig.fall(p, z0, 1.0)), (0.0, 0.0, 0.0))   # on its pads
+                self.assertGreater(z0, float(rig.plan["ztop_mm"]))         # it rides above the block
+            p = rig.pick()
+            j_cut = int(math.floor(p.cj + p.slot_dj))
+            shapes = PV._shapes(PV._cut(rig.plan["layered"], j_cut), PV.BLOCK, j_cut)
+            self.assertEqual(len(shapes), 2)                               # the cut face in its own colour
+            self.assertNotEqual(shapes[0][2], shapes[1][2])
+            spot = rig.hidden_spot(p.ci + p.slot_di - rig.d / 2.0, j_cut, 0.5 * (rig.plan["zb_mm"] +
+                                                                                  rig.plan["ztop_mm"]))
+            self.assertIsNotNone(spot)
+            self.assertLess(spot[1], rig.ay1 - j_cut * rig.res)            # behind the cut
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_explainer_drop_uses_the_placer(self):
+        from pcbtestkit.animate import Stage
+        from pcbtestkit.visuals import Renderer
+        d = self.design()
+        e = self.magazine_entry(d)
+        d.placer_plans = [e]
+        d.placers = [{"kind": "smd", "side": "top", "slid": [{"ref": p.ref} for p in e["plan"]["parts"]]}]
+        tmp = tempfile.mkdtemp()
+        try:
+            st = Stage(d, {}, None, None, {}, Renderer(tmp, 320, 180), tmp, fps=6)
+            sh = st.shot_drop()
+            self.assertEqual(sh.meta["gate"], "magazine")
+            self.assertEqual(sorted(sh.meta["parts"]), sorted(p.ref for p in e["plan"]["parts"]))
+            text, _f = sh.jobs[0]["make"](os.path.join(tmp, "f"))
+            self.assertTrue('"BLOCK"' in text and '"SHUTTLE"' in text)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    @unittest.skipIf(os.name == "nt", "a shell script stands in for kicad-cli")
+    def test_renderer_pivot(self):
+        from pcbtestkit.visuals import Renderer
+        tmp = tempfile.mkdtemp()
+        try:
+            cli = os.path.join(tmp, "fake-cli")
+            log = os.path.join(tmp, "args.txt")
+            with open(cli, "w") as fh:            # writes its arguments and the image kicad-cli would write
+                fh.write("#!/bin/sh\necho \"$@\" > '%s'\nwhile [ $# -gt 0 ]; do if [ \"$1\" = -o ]; then "
+                         "printf x > \"$2\"; fi; shift; done\n" % log)
+            os.chmod(cli, 0o755)
+            rd = Renderer(tmp, 64, 64, quality="basic")
+            rd.cli = cli
+            rd.no_reuse = True
+            scene = os.path.join(tmp, "s.kicad_pcb")
+            with open(scene, "w") as fh:
+                fh.write("(kicad_pcb)")
+            self.assertTrue(rd.render(scene, os.path.join(tmp, "a.png"), pivot="0,0,1.5"))
+            with open(log) as fh:
+                self.assertIn("--pivot 0,0,1.5", fh.read())
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_caption_frames_follow_their_pictures(self):
+        from pcbtestkit import video as V
+        tmp = tempfile.mkdtemp()
+        try:
+            for name in ("a.png", "c_a.png"):
+                with open(os.path.join(tmp, name), "w") as fh:
+                    fh.write("x")
+            with open(os.path.join(tmp, "storyboard.json"), "w") as fh:
+                json.dump({"scenes": [{"kind": "anim", "images": ["a.png"]}]}, fh)
+            with open(os.path.join(tmp, "frames.json"), "w") as fh:
+                json.dump([["c_a.png"]], fh)
+            old = os.path.getmtime(os.path.join(tmp, "frames.json")) - 10
+            os.utime(os.path.join(tmp, "a.png"), (old, old))
+            self.assertEqual(V._kept_captions(tmp), [["c_a.png"]])          # drawn after its picture: kept
+            new = old + 20
+            os.utime(os.path.join(tmp, "a.png"), (new, new))                 # the picture was rendered again
+            self.assertIsNone(V._kept_captions(tmp))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_tray_shots(self):
+        from pcbtestkit import placer_video as PV
+        from pcbtestkit import slides as SL
+        from pcbtestkit.assembly import phase_plan
+        from pcbtestkit.jig import build_jigs
+        from pcbtestkit.sides import view
+        d = self.design(batch={"count": 2})
+        grids = {}
+        build_jigs(d, grids=grids, check=False)
+        ph = [p for p in phase_plan(d)["phases"] if p["side"] == "top" and p["kind"] == "hand"][0]
+        st = SL.settings({"slide": {"enabled": True, "gate": "sequential"}})
+        pl = SL.plan_pass(view(d, "top"), "top", "tht", ph["parts"], grids["top"]["placement"], st, mounted=set())
+        self.assertTrue(pl["parts"])
+        d.placer_plans = [{"plan": pl, "summary": {}, "boards": pl["board_offsets"], "without": []}]
+        tmp = tempfile.mkdtemp()
+        try:
+            r = PV.build_shots(d, {}, tmp, fps=6, size=(320, 180), render=False)
+            self.assertEqual([s.name for s in r["built"]], ["p0_parts", "p0_section_press", "p0_press"])
+            press = r["built"][-1]
+            self.assertEqual(press.meta["steps"], pl["gate"]["steps"])
+            text, _f = press.jobs[-1]["make"](os.path.join(tmp, "f"))
+            for body in ("BLOCK", "GATE", "TRAY", "NEST"):
+                self.assertTrue('"%s"' % body in text, body)
+            for p in pl["parts"]:                                          # every part of every board has landed
+                for b in range(len(pl["shifts"])):
+                    self.assertTrue("Pb%d_%s_" % (b, p.ref) in text, (b, p.ref))
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 

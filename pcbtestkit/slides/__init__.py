@@ -35,7 +35,7 @@ DEFAULTS: Dict[str, Any] = {
     "tray": "batch", "indexer": "slider", "order": "auto", "tray_scale": "auto", "min_angle_deg": "auto",
     "load_clearance_mm": 0.6, "exit_clearance_mm": "auto", "settle_mm": "auto", "landing_gap_mm": 0.3,
     "max_height_mm": 120.0, "allow_small": False, "max_mass_g": 10.0, "print_tolerance_mm": 0.05,
-    "actuator": "button",
+    "actuator": "button", "layer_mm": 0.1,
 }
 GATES = ("pull", "lever", "sequential", "none")
 SCHEMA: DL.Schema = {
@@ -454,8 +454,9 @@ def plan_pass(view, side: str, kind: str, refs: Sequence[str], base: Dict[str, A
     plan = {"kind": kind, "side": side, "grid": {"nx": NX, "ny": NY, "res": res, "ax0": X0, "ay1": Y1, "e": e,
                                                  "zmin_q": zmin},
             "layered": L, "tray": tray, "gate": gt, "parts": parts, "left": left, "scale": round(scale, 2),
-            "ztop_mm": round(ztop - zt, 2), "zb_mm": round(zb - zt, 3), "checks": checks, "shifts": shifts,
-            "board_offsets": offs, "per_board": per_board, "gate_kind": gate}
+            "ztop_mm": round(ztop - zt, 2), "zb_mm": round(zb - zt, 3), "zt_mm": zt, "checks": checks, "shifts": shifts,
+            "board_offsets": offs, "per_board": per_board, "gate_kind": gate, "base": base,
+            "rail_top_q": rail_top_q, "ztop_q": ztop_q}
     return plan
 
 
@@ -865,10 +866,12 @@ def slide_coupon(path: str, angles=(45, 50, 55, 60, 65)) -> Dict[str, Any]:
 # every pass of a board
 # --------------------------------------------------------------------------------------------------------------- #
 def build_placers(design, aplan: Dict[str, Any], grids: Dict[str, Any], file_for, smd_info: Sequence[Dict[str, Any]] = (),
-                  log: Optional[List[str]] = None) -> List[Dict[str, Any]]:
+                  log: Optional[List[str]] = None, plans: Optional[List[Dict[str, Any]]] = None) -> List[Dict[str, Any]]:
     """A placer for every pass that has parts to slide (``slide.enabled``): the SMD passes soldered in house (on
     the paste-print nest, or on a base adapter made for the first side) and the hand passes (on the placement
-    jig). Returns one summary per placer (``jig["placers"]``); files through ``file_for(tag, ext)``."""
+    jig). Returns one summary per placer (``jig["placers"]``); files through ``file_for(tag, ext)``. ``plans``, when
+    given, gets every placer's full plan for the placer video: {"plan", "summary", "boards" (the board offsets of
+    the batch, mm), "without" (parts not on the board while it is used, the slid ones included)}."""
     from ..jig import build_placement_jig
     from ..sides import view
     from .. import material as M
@@ -965,6 +968,15 @@ def build_placers(design, aplan: Dict[str, Any], grids: Dict[str, Any], file_for
             sm["map_html"] = svg
         sm["material"] = rigid.get("name", "PETG")
         out.append(sm)
+        if plans is not None and pl["parts"]:
+            on = set(done) | set(ph["parts"])
+            slid = {p.ref for p in pl["parts"]}
+            bo = pl.get("board_offsets") or [(0.0, 0.0)]
+            if pl.get("magazine"):
+                bo = (grids.get("nest_%s" % side) or {}).get("boards") or bo
+            plans.append({"plan": pl, "summary": sm, "boards": [list(map(float, b)) for b in bo],
+                          "without": sorted(fp.ref for fp in design.board.footprints if fp.ref and
+                                            (fp.ref not in on or fp.ref in slid))})
         done |= set(ph["parts"])
     return out
 

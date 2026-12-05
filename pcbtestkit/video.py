@@ -347,11 +347,14 @@ def storyboard(design, spec, plan, fixture, jig, visuals, out_dir, work,
     if shots.get("drop") and (shots["drop"].get("meta") or {}).get("parts"):
         meta = shots["drop"].get("meta") or {}
         k = int(meta.get("steps") or 1)
+        mag = meta.get("gate") == "magazine"
         scenes.append(_anim(shots["drop"], step=1, title="Load and drop",
                             caption="%d parts slide onto their pads%s" % (
                                 len(meta.get("parts") or []), (" in %d steps" % k) if meta.get("gate") == "sequential"
-                                else " at once"),
-                            sub="The drop-in placer: load every slot of the tray, then pull the gate."))
+                                else (" with one press" if mag else " at once")),
+                            sub=("The magazine placer: press, let go, lift it off; then the next board. How it works: "
+                                 "the placer video." if mag else
+                                 "The drop-in placer: load every slot of the tray, then pull the gate.")))
     if shots.get("place"):
         meta = shots["place"].get("meta") or {}
         refs = meta.get("parts", [])
@@ -662,14 +665,27 @@ def build_video(design, spec, plan, fixture, jig, visuals, out_dir: str, out_pat
 
 
 def _kept_captions(work: str) -> Optional[List[List[str]]]:
-    """Caption frames drawn earlier for the storyboard in ``work`` (frames.json), if every frame is still there."""
+    """Caption frames drawn earlier for the storyboard in ``work`` (frames.json), if every frame is still there and
+    none of the frames they were drawn on has been rendered again since (same names, new pictures)."""
+    fj = os.path.join(work, "frames.json")
     try:
-        with open(os.path.join(work, "frames.json"), encoding="utf-8") as fh:
+        with open(fj, encoding="utf-8") as fh:
             old = json.load(fh)
+        drawn = os.path.getmtime(fj)
     except (OSError, ValueError):
         return None
     if not all(os.path.exists(_abs(f, work)) for fl in old for f in fl):
         return None
+    try:
+        with open(os.path.join(work, "storyboard.json"), encoding="utf-8") as fh:
+            scenes = json.load(fh).get("scenes") or []
+    except (OSError, ValueError):
+        scenes = []
+    for sc in scenes:
+        for f in list(sc.get("images") or []) + ([sc["bg"]] if sc.get("bg") else []):
+            p = _abs(f, work)
+            if os.path.exists(p) and os.path.getmtime(p) > drawn:
+                return None
     return old
 
 

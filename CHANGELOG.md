@@ -299,14 +299,19 @@ It includes the 1.2.1 fixes below (1.2.1 was never released on its own).
 ### Magazines, one press per board, and a printed paste stencil (E10, the fifth request)
 - **Magazine placer** (`slide.tray: "magazine"`, `run --slide magazine`): every part position of the board has a
   magazine holding a stack of that part, one for every board of the batch. One press of a spring-returned button
-  (`slide.actuator: "button"`, or a plain `slider`) moves a shuttle under all magazines at once: each shuttle pocket,
-  one part thick (the part plus 0.25 mm, so a second part cannot follow), carries the bottom part of its stack over
-  that part's chute, and the whole board's set slides into place together; letting go brings the next part of every
+  (`slide.actuator: "button"`, or a plain `slider`) moves a shuttle under all magazines at once: each shuttle pocket
+  carries the bottom part of its stack over that part's chute, and the whole board's set slides into place together; letting go brings the next part of every
   stack down. The placer sits on one board at a time on two pins with shoulders in its mounting holes: press once,
   move to the next board. Magazines are the part's outline plus less than half its thickness (a part cannot turn
   over), with a flared mouth and a slit to see and push out what is left; the magazine plate lifts off to unload.
   Every part rides on a rail until its chute, rails and magazines never meet (they fan out where a board is dense),
   and the shuttle stops at both ends of its travel. Outputs: `-slides.stl`, `-shuttle.stl`, `-magazines.stl`.
+- **Pockets that cannot jam** (the coin-dispenser rule): a pocket is a whole number of layers shallower than its part
+  (`slide.layer_mm`, 0.1 mm by default), so the part above the bottom one rests on the shuttle, never in the pocket,
+  and only the bottom part is pushed; the magazine plate's underside has a shallow relief along every pocket's path
+  so the bottom part (sticking out a little) passes under the tube's exit wall while that wall holds the next part
+  back. The one-at-a-time check asks for at least 60 % of the part in its pocket and an exit gap of at most 60 % of
+  its height; a part too thin for the layer height is placed by hand with the reason.
 - **SMD together, then THT together:** in magazine mode the SMD pass gets the magazines; through-hole parts stand on
   their leads and do not stack, so the THT pass gets a slot per part per board, released one board at a time, and
   every THT part that can slide still does.
@@ -317,6 +322,28 @@ It includes the 1.2.1 fixes below (1.2.1 was never released on its own).
   then gets a nest. The drop-in placers pocket over the same pins, so the stencil, the paste and the parts line up.
   The paste layer also goes out as `<board>-paste-<side>.gbr` (KiCad's own, to order a steel stencil, better below
   0.65 mm pitch) and a 1:1 SVG. The board parser now reads the paste margins.
+
+### The placer video: how the mechanism works (E10, the seventh request)
+- **`<board>-placer.mp4`**, made with the explainer video (`outputs.placer_video: "auto"`) or on its own
+  (`run --placer-video`): the drop-in placer rendered by KiCad from the same plan its STLs are written from, so it
+  shows exactly what is printed. For the magazine placer: the bare board, then the slide block, shuttle and magazine
+  plate going together on it and the camera moving in while every magazine is loaded; a **cut-away** through one
+  magazine and its chute (press: the bottom part rides in its pocket and falls down its chute onto its pads), a
+  cut-away through the **spring** channel (the shuttle's tongue squeezing the spring, then pushing the shuttle
+  back), the refill (the next part drops into the empty pocket); the whole placer pressed (a red arrow on the
+  button) and lifted off with every part on its pads; then the next board of the batch. For a tray placer (a THT
+  pass): the nest with its boards, block, gate and tray going on and the slots loaded, a cut-away of a part falling
+  through the opened gate and down its chute, every part released (an arrow pulling the gate, step by step with a
+  sequential or per-board gate). Cut faces are drawn lighter, so chutes, pockets and the spring channel show as
+  openings. Captions per scene; frames are kept and reused while the
+  board, the placers and the video settings are unchanged; without ffmpeg or wxPython the frames and a recipe are
+  kept as for the explainer. The guide's placer section plays it.
+- The explainer's "Load and drop" scene now shows the placer itself (pressed or pulled, then lifted off) instead of
+  parts falling on their own.
+- Renders can set kicad-cli's `--pivot` (the point the camera looks at): its `--pan` is in units of the board's size
+  and does not move a close-up.
+- Fixed: a video made again after its animation frames were rendered again (same file names, new pictures) reused
+  the caption frames drawn on the old pictures; caption frames older than their pictures are now drawn again.
 
 ### Every printed part on as few beds as possible (A2)
 - Every run packs every printed part (the jigs of every pass with multi-material bodies kept together, paste-print
