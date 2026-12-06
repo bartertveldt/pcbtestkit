@@ -342,6 +342,10 @@ It includes the 1.2.1 fixes below (1.2.1 was never released on its own).
   The paste layer also goes out as `<board>-paste-<side>.gbr` (KiCad's own, to order a steel stencil, better below
   0.65 mm pitch) and a 1:1 SVG. The board parser now reads the paste margins.
 
+### Same bytes on every run
+- The 3MF files (printer beds, multi-material jigs) carry a fixed time stamp inside, so a run gives the same bytes
+  every time (and `MANIFEST.json`, which lists their hashes, too).
+
 ### The fit is shown by a see-through foil (E3)
 - The clay shots now show a **fit foil** instead of a 2 mm clay blanket: a thin (`video.foil_mm`, 0.3 mm), clear,
   see-through sheet laid over the parts (and under the board in the placement jig). Like a pressure-indicating film

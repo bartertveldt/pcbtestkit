@@ -21,6 +21,14 @@ from xml.sax.saxutils import escape, quoteattr
 GAP = 5.0
 
 
+def _zentry(name: str) -> zipfile.ZipInfo:
+    """A 3MF entry with a fixed time stamp: the same model gives the same bytes on every run (A8, MANIFEST.json)."""
+    zi = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+    zi.compress_type = zipfile.ZIP_DEFLATED
+    zi.external_attr = 0o644 << 16
+    return zi
+
+
 def _read(path: str):
     from .visuals import read_stl
     return read_stl(path)
@@ -209,16 +217,16 @@ def write_bed_3mf(path: str, bed: Dict[str, Any], lib: Dict[str, Dict[str, Any]]
         items.append('  <item objectid="%d" transform="%s"/>\n' % (top, " ".join("%.4f" % v for v in m)))
     w(' </resources>\n <build>\n%s </build>\n</model>\n' % "".join(items))
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("[Content_Types].xml",
+        z.writestr(_zentry("[Content_Types].xml"),
                    '<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/'
                    'content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.'
                    'relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.'
                    '3dmanufacturing-3dmodel+xml"/></Types>\n')
-        z.writestr("_rels/.rels",
+        z.writestr(_zentry("_rels/.rels"),
                    '<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/'
                    'package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" '
                    'Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>\n')
-        z.writestr("3D/3dmodel.model", buf.getvalue())
+        z.writestr(_zentry("3D/3dmodel.model"), buf.getvalue())
 
 
 def plan_and_write(design, paths: Dict[str, str], jig, placers, fixture, out_dir: str, name: str,
