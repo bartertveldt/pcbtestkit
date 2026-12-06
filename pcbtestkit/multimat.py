@@ -46,6 +46,14 @@ PRINT_HINTS = {
 }
 
 
+def _zentry(name: str) -> zipfile.ZipInfo:
+    """A 3MF entry with a fixed time stamp: the same model gives the same bytes on every run (A8, MANIFEST.json)."""
+    zi = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+    zi.compress_type = zipfile.ZIP_DEFLATED
+    zi.external_attr = 0o644 << 16
+    return zi
+
+
 def settings(jc: Dict[str, Any]) -> Dict[str, Any]:
     mm = dict(DEFAULTS)
     mm.update(jc.get("multi_material") or {})
@@ -1307,16 +1315,16 @@ def write_3mf(path: str, objs: List[Tuple[Dict[str, Any], List[Tuple], int]], ti
         w('    <component objectid="%d"/>\n' % (n + 2))
     w('   </components>\n  </object>\n </resources>\n <build>\n  <item objectid="%d"/>\n </build>\n</model>\n' % gid)
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("[Content_Types].xml",
+        z.writestr(_zentry("[Content_Types].xml"),
                    '<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/'
                    'content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.'
                    'relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.'
                    '3dmanufacturing-3dmodel+xml"/></Types>\n')
-        z.writestr("_rels/.rels",
+        z.writestr(_zentry("_rels/.rels"),
                    '<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/'
                    'package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" '
                    'Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>\n')
-        z.writestr("3D/3dmodel.model", buf.getvalue())
+        z.writestr(_zentry("3D/3dmodel.model"), buf.getvalue())
 
 
 def read_3mf(path: str) -> Dict[str, Any]:

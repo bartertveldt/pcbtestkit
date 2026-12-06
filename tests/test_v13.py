@@ -1535,6 +1535,9 @@ class TestBedPacking(unittest.TestCase):
             write_bed_3mf(f, b, {}, "test bed")
             objs = read_3mf(f)
             self.assertTrue(objs and all(mesh_check(t)["watertight"] for t in objs.values()))
+            import zipfile
+            with zipfile.ZipFile(f) as z:                                     # the same bytes on every run (A8)
+                self.assertEqual({i.date_time for i in z.infolist()}, {(1980, 1, 1, 0, 0, 0)})
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
