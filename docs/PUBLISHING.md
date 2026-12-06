@@ -63,8 +63,8 @@ A tag on a commit that is not on `main` is a mistake: `main` would then lag behi
 3. Commit, push the branch and wait for CI to pass on every OS. Then tag and push:
 
    ```bash
-   git tag -a v1.2.0 -m "PCB TestKit 1.2.0"
-   git push origin v1.2.0
+   git tag -a v1.3.0 -m "PCB TestKit 1.3.0"
+   git push origin v1.3.0
    ```
 
 The **Release** workflow runs the tests again, then builds and publishes the release:
@@ -79,7 +79,7 @@ The **Release** workflow runs the tests again, then builds and publishes the rel
 Anyone can then install the zip with KiCad (*Plugin and Content Manager > Install from File...*) and check it:
 
 ```bash
-gh attestation verify pcbtestkit-1.2.0-kicad-pcm.zip --repo bartertveldt/pcbtestkit
+gh attestation verify pcbtestkit-1.3.0-kicad-pcm.zip --repo bartertveldt/pcbtestkit
 ```
 
 **A failed release build.** Never move or reuse a tag that has been pushed. Fix the problem on the branch, bump the

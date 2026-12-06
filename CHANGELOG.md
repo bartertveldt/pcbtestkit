@@ -2,10 +2,29 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org).
 
-## 1.3.0 (unreleased)
+## 1.3.0 (2026-12-06)
 
 1.3.0 is built against [docs/roadmap/v1.3.0.md](docs/roadmap/v1.3.0.md); the item ids (E, F, A, B) are that document's.
 It includes the 1.2.1 fixes below (1.2.1 was never released on its own).
+
+**Highlights**
+- **The best test environment for a new board** (E1): every environment you built is remembered; a new board is
+  matched against all of them, mainly for the biggest useful batch, and can pick one automatically.
+- **Jigs that fit better and stay put**: one outline for the placement and holding jig that slot together (E2), a
+  hinged pair with a briefcase latch (E4), hot parts with every heat parameter (F5.13), and **multi-material jigs**
+  with 16 kinds of part needs and verified woodpile interlocks (E5, F5.14), with a 3MF and fallbacks for any printer.
+- **See how snug every part sits** (E3): a see-through fit foil in the video that takes each part's fit colour, and
+  the same numbers in the guide, the report and the JSON.
+- **What it costs, and downgrading to a budget** (E6): every jig, fixture, station and catalog priced as a range.
+- **Fixture routing** (E7): a GND plane, rip-up and reroute, pins assigned by position, one board routed and copied.
+- **Test environments described by their connections** (E8): I/O, CAN, Ethernet and every other bus, plates, holes.
+- **An SMD phase** (E9): paste, place, reflow and inspection, with a **printed paste stencil** from KiCad's paste layer.
+- **The drop-in placer** (E10): a batch tray with one pull, a **magazine placer with a push button** (one press per
+  board), chosen per pass (SMD and/or THT), a printed clearing strip for a stuck part, and a **video of how it works**
+  rendered from its own printed parts.
+- **A datasheet for every output** (A9): every printed part, stencil, bed and KiCad board, the fixture in depth, and a
+  manifest of every file. Also: printer calibration coupons, every printed part packed on printer beds, engraving,
+  analog multiplexers for big boards, wear counters, an environment doctor, deterministic renders.
 
 ### Hot parts and room per direction (F5.13, B9)
 - **Extra room no longer makes a pocket deeper (B9).** `jig.room` as a number is now horizontal room all round; the

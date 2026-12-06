@@ -582,8 +582,8 @@ def pcb_sheet(ctx: Optional[Ctx], path: str, title: str, purpose: str, extra: Op
     secs.append({"title": "Ordering", "rows": order})
     for s in extra.get("after") or []:
         secs.append(s)
-    files = [fname] + [f for f in (stem + ".kicad_pro", stem + ".kicad_prl") if os.path.exists(
-        os.path.join(os.path.dirname(path), f))] + list(extra.get("files") or [])
+    files = [fname] + [f for f in (stem + ".kicad_pro",) if os.path.exists(          # (.kicad_prl: your own view
+        os.path.join(os.path.dirname(path), f))] + list(extra.get("files") or [])       # settings, not shared)
     return {"kind": "pcb", "title": title, "summary": purpose.split(".")[0] + ".", "files": files, "sections": secs,
             "image": extra.get("image"), "facts": {"outline_mm": [fx["w"], fx["h"]], "thickness_mm": fx["thickness"],
                                                    "layers": len(fx["layers"]), "nets": fx["nets"],

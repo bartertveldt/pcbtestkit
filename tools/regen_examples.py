@@ -36,6 +36,13 @@ sys.path.insert(0, ROOT)
 
 # settings written next to a copy of the demo before it is generated (pcbtestkit.json)
 SHOWCASE = {
+    # the sample shows what 1.3.0 adds: a batch of four, the magazine placer (with the printed paste stencil that
+    # comes with it, the placer video and the clearing strip) and the fit-foil shots in the explainer
+    "sample_sensor": {
+        "batch": {"count": 4},
+        "slide": {"enabled": True, "tray": "magazine"},
+        "video": {"clay": "on"},
+    },
     "tiny_tapeout": {
         "batch": {"count": 4},
         "testplan": {"max_channels": 12},
@@ -152,11 +159,24 @@ def one_board(name: str, board: str, a) -> str:
             shutil.rmtree(os.path.join(out, junk), ignore_errors=True)
         for prl in glob.glob(os.path.join(out, "*.kicad_prl")):
             os.remove(prl)
+        refresh_manifest(out)
         if r.returncode == 0:
             with open(sfile, "w", encoding="utf-8") as fh:
                 fh.write(stamp)
         return "== %s %s" % (name, "OK" if r.returncode == 0 else "FAILED (exit %d): %s" % (
             r.returncode, (r.stderr or r.stdout)[-400:]))
+
+
+def refresh_manifest(out: str) -> None:
+    """MANIFEST.json again after the run's leftovers are cleared away (A9): it lists only the files published."""
+    from pcbtestkit.datasheets import MANIFEST, write_manifest
+    path = os.path.join(out, MANIFEST)
+    if not os.path.exists(path):
+        return
+    with open(path, encoding="utf-8") as fh:
+        old = json.load(fh)
+    by_file = {f["path"]: f["datasheet"] for f in old.get("files", []) if f.get("datasheet")}
+    write_manifest(out, by_file)
 
 
 # the boards on the example station: four board types, each with the batch the station takes

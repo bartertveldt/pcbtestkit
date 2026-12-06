@@ -1,6 +1,6 @@
 name: Release
 
-# A version tag (v1.2.0) builds and publishes the release: the tests first, then the KiCad Plugin and Content
+# A version tag (v1.3.0) builds and publishes the release: the tests first, then the KiCad Plugin and Content
 # Manager zip, the Python wheel and sdist, a CycloneDX SBOM, SHA256SUMS and signed build provenance for every file
 # (check one with: gh attestation verify <file> --repo bartertveldt/pcbtestkit).
 
