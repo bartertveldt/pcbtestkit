@@ -68,6 +68,7 @@ Never read generated files whole (`*-spec.json`, `*.html`, `*.kicad_pcb`, `*.stl
 | `pcbtestkit/animate.py`, `video.py`, `video_frames.py`, `video_job.py` | 3D-animated explainer (kicad-cli per frame, ray-tracing presets), storyboard, wx captions, the background job with its progress window. |
 | `pcbtestkit/placer_video.py` | The drop-in placer's video (`<board>-placer.mp4`): its printed parts as meshes from the plan, cut-aways, shuttle, spring and part motion. |
 | `pcbtestkit/datasheets.py` | A datasheet for every output (A9): printed parts, stencils, beds, KiCad projects (fixture and station boards), as pages and JSON in `datasheets/`; `MANIFEST.json`. |
+| `pcbtestkit/datasheet_pdf.py`, `pdfdoc.py`, `pdfread.py` | The datasheets as PDF in the user's style (style file, layout, the book); the PDF writer (standard and TrueType fonts, PNG/JPEG, links, bookmarks); one page of another PDF as a letterhead. See `docs/DATASHEETS.md`. |
 | `pcbtestkit/phases.py`, `timing.py` | What needs the firmware (test phases, batch programmed at once); production timing per batch size. |
 | `pcbtestkit/agent.py` | The tool registry (`@tool`), `Workspace`, guardrails, profiles. 2,000 lines: grep, don't read whole. |
 | `pcbtestkit/mcp_server.py`, `cli.py`, `quickref.py` | MCP server, CLI, the agent quick reference. |
@@ -117,6 +118,6 @@ Never read generated files whole (`*-spec.json`, `*.html`, `*.kicad_pcb`, `*.stl
 
 - `python3 -m pcbtestkit tools --brief` (one line per tool) and `tools --name X` (one schema) instead of
   `docs/reference/tools.md` (18 KB) unless you need everything.
-- MCP: `--profile core` exposes 16 tools (about 3k tokens of tool definitions) instead of 50 (about 11k).
+- MCP: `--profile core` exposes 16 tools (about 3k tokens of tool definitions) instead of 51 (about 11k).
 - Large files to avoid reading whole: `pcbtestkit/agent.py`, `pcbtestkit/analysis.py`, `pcbtestkit/pcb.py`,
   everything under `docs/examples/`, any `.kicad_pcb`, `.stl`, `.mp4`, `.html`.

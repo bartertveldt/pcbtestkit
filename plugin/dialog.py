@@ -142,6 +142,22 @@ class MainDialog(wx.Dialog):
             cb.SetValue(bool(cfg["outputs"].get(k, True)))
             box.Add(cb, 0, wx.ALL, 3)
             self.outs[k] = cb
+        # the datasheets as PDF, in the user's own style (page, fonts, colours, logo, letterhead, header, footer)
+        dcfg = cfg.get("datasheets") or {}
+        drow = wx.BoxSizer(wx.HORIZONTAL)
+        self.ds_pdf = wx.CheckBox(p, label="Datasheets as PDF, in the style")
+        self.ds_pdf.SetValue(bool(dcfg.get("pdf", True)))
+        self.ds_pdf.SetToolTip("Every datasheet as a PDF and all of them in one book, in your style: a JSON file with "
+                               "the page, fonts, colours, logo, letterhead, header and footer ('python3 -m pcbtestkit "
+                               "datasheet-style init' writes a starter). Empty: datasheet-style.json next to the "
+                               "board, else the default look.")
+        drow.Add(self.ds_pdf, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
+        sp = str(dcfg.get("style") or "")
+        self.ds_style = wx.FilePickerCtrl(p, path=sp if not sp or os.path.isabs(sp) else
+                                          os.path.join(self.design.project_dir, sp),
+                                          message="Datasheet style (JSON)", wildcard="Datasheet style (*.json)|*.json")
+        drow.Add(self.ds_style, 1, wx.EXPAND)
+        box.Add(drow, 0, wx.EXPAND | wx.ALL, 3)
         # how much ray tracing the video's 3D animation gets (seconds per frame on an 8-core laptop)
         self.vq_opts = [("basic", "Video: basic (flat, fastest)"), ("standard", "Video: standard ray tracing (shadows)"),
                         ("best", "Video: best (adds anti-aliasing, 2x slower)"), ("high", "Video: KiCad high (6x slower)")]
@@ -1037,7 +1053,15 @@ class MainDialog(wx.Dialog):
         keep = [c for c in tech.get("checks") or [] if (c.split(":")[0] if isinstance(c, str) else c.get("system")) not in self.std_systems]
         old = {(c.split(":")[0] if isinstance(c, str) else c.get("system")): c for c in tech.get("checks") or []}
         tech["checks"] = keep + [old.get(sid, sid) for i, sid in enumerate(self.std_systems) if self.std_checks.IsChecked(i)]
-        u["outputs"] = {k: cb.GetValue() for k, cb in self.outs.items()}
+        u["outputs"] = dict(u.get("outputs") or {}, **{k: cb.GetValue() for k, cb in self.outs.items()})
+        sty = self.ds_style.GetPath().strip()
+        if sty:
+            try:
+                rel = os.path.relpath(sty, self.design.project_dir)
+            except ValueError:                              # another drive (Windows)
+                rel = sty
+            sty = sty if rel.startswith("..") or os.path.isabs(rel) else rel.replace(os.sep, "/")
+        u.setdefault("datasheets", {}).update({"pdf": self.ds_pdf.GetValue(), "style": sty})
         a = u.setdefault("analysis", {})
         a["run_kicad_drc"] = a["run_kicad_erc"] = self.kicad_checks.GetValue()
         tp = u.setdefault("testplan", {})

@@ -107,7 +107,9 @@ Out of scope:
   and a test checks this with injected HTML.
 - **Untrusted files are only parsed.** PCB TestKit never evaluates or unpickles what it reads. KiCad files are read
   by an S-expression parser, and formulas in class-system files by a small, restricted arithmetic evaluator (no
-  Python `eval`).
+  Python `eval`). The files a datasheet style names (a letterhead PDF, fonts, a logo) are read by small parsers
+  with limits (decompressed size, nesting depth, number of objects); encrypted PDFs and fonts whose licence forbids
+  embedding are refused, and nothing in them is run.
 - **No shell.** External programs (kicad-cli, ffmpeg, KiCad's Python) run from argument lists, never through a
   shell, and with time limits. The runner runs test-plan commands only with `--allow-commands`, and also from
   argument lists.

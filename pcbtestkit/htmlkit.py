@@ -21,7 +21,7 @@ import re
 from typing import Any, Iterable, List, Optional, Sequence, Tuple
 
 CTX_OPEN, CTX_CLOSE = "<!--pcbtk:context-->", "<!--/pcbtk:context-->"
-PAGE_REV = 5          # bumped when the pages change: a station or environment build then makes them again
+PAGE_REV = 6          # bumped when the pages change: a station or environment build then makes them again
 
 
 def esc(s: Any) -> str:

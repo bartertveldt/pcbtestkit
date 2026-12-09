@@ -2,7 +2,7 @@
 
 # Tool reference (agent API and MCP)
 
-The same 50 tools are available through `pcbtestkit api <tool> --args '<json>' --compact`, the MCP server (`pcbtestkit mcp`) and Python (`pcbtestkit.agent.Workspace.call`). Every call returns one JSON object with `"ok": true|false`; errors carry `code`, `message` and often `hint` or `did_you_mean`.
+The same 51 tools are available through `pcbtestkit api <tool> --args '<json>' --compact`, the MCP server (`pcbtestkit mcp`) and Python (`pcbtestkit.agent.Workspace.call`). Every call returns one JSON object with `"ok": true|false`; errors carry `code`, `message` and often `hint` or `did_you_mean`.
 
 R = read-only, W = write (stored in `pcbtestkit.json` with an audit entry; `undo_last` reverts up to 20 writes). Every write accepts `rationale` (one sentence), `dry_run` (preview the effects) and `confirm` (needed after a `CONFIRM_REQUIRED` answer). Core = included in the MCP `core` profile (tool profiles: full, core, readonly).
 
@@ -56,6 +56,7 @@ R = read-only, W = write (stored in `pcbtestkit.json` with an audit entry; `undo
 | [`undo_last`](#undo_last) | W | yes | Revert the previous write (up to 20 steps; kept across CLI calls and sessions) |
 | [`validate`](#validate) | R | yes | Check that decisions are complete and consistent |
 | [`generate_outputs`](#generate_outputs) | W | yes | Write spec JSON, test plan, fixture .kicad_pcb (+probes CSV), solder jig STL/SCAD, HTML report and the Pi runner bundle |
+| [`set_datasheet_options`](#set_datasheet_options) | W |  | The PDF datasheets: pdf (on/off) and style (your style JSON: page, fonts, colours, logo, letterhead, header and footer, sections; relative to the project, '' = the default lookup) |
 | [`get_datasheet`](#get_datasheet) | R |  | The datasheet of an output (a printed part, stencil, bed or KiCad project): without file, the list [file, kind, title]; with file (its name in the output folder), the datasheet, or part of it via pointer |
 | [`read_output`](#read_output) | R | yes | Read part of a generated JSON file (spec\|testplan\|fixture\|jig) via a JSON pointer, truncated to max_chars |
 
@@ -655,6 +656,15 @@ Write spec JSON, test plan, fixture .kicad_pcb (+probes CSV), solder jig STL/SCA
 | `out_dir` | string |  |
 | `outputs` | object | {spec, testplan, fixture, jig, report, runner, guide, visuals, video: bool}; video renders a 3D-animated explainer with KiCad and takes several minutes |
 | `run_kicad_checks` | boolean | Run KiCad DRC/ERC via kicad-cli (slower). |
+
+### set_datasheet_options
+
+The PDF datasheets: pdf (on/off) and style (your style JSON: page, fonts, colours, logo, letterhead, header and footer, sections; relative to the project, '' = the default lookup).
+
+| Argument | Type | Description |
+|---|---|---|
+| `pdf` | boolean |  |
+| `style` | string | e.g. datasheet-style.json; make one with 'pcbtestkit datasheet-style init' |
 
 ### get_datasheet
 

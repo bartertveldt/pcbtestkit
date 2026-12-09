@@ -23,7 +23,8 @@ It includes the 1.2.1 fixes below (1.2.1 was never released on its own).
   board), chosen per pass (SMD and/or THT), a printed clearing strip for a stuck part, and a **video of how it works**
   rendered from its own printed parts.
 - **A datasheet for every output** (A9): every printed part, stencil, bed and KiCad board, the fixture in depth, and a
-  manifest of every file. Also: printer calibration coupons, every printed part packed on printer beds, engraving,
+  manifest of every file; **as PDF in your own style** (your page, fonts, colours, logo, letterhead, header and
+  footer) and all of them in one book with a cover and linked contents. Also: printer calibration coupons, every printed part packed on printer beds, engraving,
   analog multiplexers for big boards, wear counters, an environment doctor, deterministic renders.
 
 ### Hot parts and room per direction (F5.13, B9)
@@ -388,6 +389,29 @@ It includes the 1.2.1 fixes below (1.2.1 was never released on its own).
   with its kind, size, SHA-256 and datasheet); MCP `get_datasheet` lists them or returns one (with a JSON pointer).
   `outputs.datasheets` (default on). The numbers come from the files themselves and the run's results; no absolute
   path or time stamp is written.
+
+### PDF datasheets in your own style (A9, the twelfth request)
+- **Every datasheet as a PDF** (`datasheets/<file>.pdf`) and **all of them in one book**
+  (`datasheets/<board>-datasheets.pdf`: a cover with the board's picture, contents with links to every datasheet, a
+  bookmark per datasheet; every datasheet's sections are bookmarks in its own PDF). Long tables carry on over pages
+  with their heading row, numbers are right-aligned, the text can be searched and copied. Written by PCB TestKit's
+  own PDF writer (standard library only, no new dependency); the same bytes on every run.
+- **Your own styling layout**: a style file (JSON) sets the page (A4, Letter, A3, A5, Legal, Tabloid or any size,
+  portrait or landscape, margins), the fonts (Helvetica, Times, Courier, or **your own TrueType fonts**, embedded with
+  only the characters used; a font whose licence forbids embedding is refused), font sizes and line spacing, every
+  colour, **your logo** (PNG with transparency, or JPEG) and company name, the **header and footer** (left, centre
+  and right texts with `{company}`, `{board}`, `{revision}`, `{title}`, `{kind}`, `{file}`, `{generator}`,
+  `{version}`, `{page}`, `{pages}`), **your letterhead under every page** (a page of your own PDF, a different one
+  for follow-on pages, or an image), a see-through watermark (DRAFT, CONFIDENTIAL), the title block (rule, band or
+  plain), headings (bar, rule, band, plain), tables (stripes, lines, key column), the picture, which sections are
+  shown, in what order and which start a new page, a closing notice, and the book's cover and contents. Anything left
+  out keeps its default; whatever is wrong in a style is reported and its default used (a style never stops a run).
+- **Where a style comes from**: `datasheets.style` in pcbtestkit.json, `datasheet-style.json` next to the board, the
+  style remembered for every project, or the default. `python3 -m pcbtestkit datasheet-style init` writes a starter
+  file with every key and what it does, `check` checks one, `render <output folder>` makes the PDFs again in a
+  second (to try a style without running the board), `use` remembers one for every project; `run --datasheet-style
+  FILE`, `--no-datasheet-pdf`; the KiCad dialog's Outputs tab has the style picker; MCP `set_datasheet_options`
+  (51 tools). Station boards of an environment build use the style in or above their folder.
 
 ### The placer video: how the mechanism works (E10, the seventh request)
 - **`<board>-placer.mp4`**, made with the explainer video (`outputs.placer_video: "auto"`) or on its own

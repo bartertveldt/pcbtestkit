@@ -21,6 +21,7 @@ Run `pcbtestkit <command> --help` for the same text. Without a pip install use `
 | `materials` | jig materials (filaments, sheets, cast silicone): list, show, validate |
 | `printers` | printer profiles: list, show, validate, calibrate (values from the coupons) |
 | `doctor` | check this computer: renders (kicad-cli, 3D models, ffmpeg, KiCad's Python) |
+| `datasheet-style` | your own look for the PDF datasheets: init (a starter style), check, render (an output folder's PDFs again), use (for every project) |
 | `data` | check every built-in data file (materials, printers, part needs, prices, ...) |
 | `match` | rank every registered test environment and station for a board (no building) |
 | `mcp` | run the MCP stdio server |
@@ -45,9 +46,10 @@ pcbtestkit run [-h] [--config CONFIG] [--probe-side {auto,bottom,top}]
                       [--placement {hand,machine}] [--needs-auto {suggest,apply,off}]
                       [--stencil [{on,off,auto}]]
                       [--slide [{on,pull,lever,sequential,none,per_board,magazine}]]
-                      [--slide-kinds {both,smd,tht}] [--no-fixture] [--no-route] [--no-jig]
-                      [--no-bed-files] [--no-jig-fit-files] [--no-runner] [--no-visuals] [--video]
-                      [--placer-video [{on,off}]] [--video-fps VIDEO_FPS] [--video-stills]
+                      [--slide-kinds {both,smd,tht}] [--datasheet-style JSON] [--no-datasheet-pdf]
+                      [--no-fixture] [--no-route] [--no-jig] [--no-bed-files] [--no-jig-fit-files]
+                      [--no-runner] [--no-visuals] [--video] [--placer-video [{on,off}]]
+                      [--video-fps VIDEO_FPS] [--video-stills]
                       [--video-quality {basic,standard,best,high}]
                       [--image-quality {basic,standard,best,high}] [--background] [-q]
                       project
@@ -90,6 +92,8 @@ pcbtestkit run [-h] [--config CONFIG] [--probe-side {auto,bottom,top}]
 | `--stencil` | a printed paste stencil per SMD side from the board's paste layer, on pins on the paste-print nest (and the paste layer as Gerber and SVG to order a steel one); auto (the default): with an SMD drop-in placer (one of: on, off, auto) |
 | `--slide` | make the drop-in placer (E10): on (a pull gate), or the gate (sequential: one part at a time), per_board (one board at a time), or magazine (a stack of every part, one press of a button per board) (one of: on, pull, lever, sequential, none, per_board, magazine) |
 | `--slide-kinds` | which passes get a drop-in placer: both (default), smd (the SMD parts, on their paste: the printed stencil comes with it) or tht (the through-hole parts, in their holes) (one of: both, smd, tht) |
+| `--datasheet-style` | the style of the PDF datasheets (page, fonts, colours, logo, letterhead, header and footer): a file from 'pcbtestkit datasheet-style init' |
+| `--no-datasheet-pdf` | the datasheets as pages and JSON only, no PDF |
 | `--no-fixture` |  |
 | `--no-route` | leave the fixture board unrouted (ratsnest only) |
 | `--no-jig` |  |
@@ -438,6 +442,24 @@ pcbtestkit doctor [-h] [--keep] [--out OUT] [--json] {renders}
 | `--out` | write render-doctor.json and the pictures here |
 | `--json` |  |
 
+## `pcbtestkit datasheet-style`
+
+your own look for the PDF datasheets: init (a starter style), check, render (an output folder's PDFs again), use (for every project)
+
+```text
+pcbtestkit datasheet-style [-h] [--style STYLE] [--force] [--forget] [--json]
+                                  {init,check,render,use} [target]
+```
+
+| Argument | Meaning |
+|---|---|
+| `action` | (one of: init, check, render, use) |
+| `target` | init: the file to write (default datasheet-style.json); check / use: the style file; render: the output folder (default production_test) |
+| `--style` | render: this style instead of the board's |
+| `--force` | init: overwrite the file |
+| `--forget` | use: no style for every project any more |
+| `--json` |  |
+
 ## `pcbtestkit data`
 
 check every built-in data file (materials, printers, part needs, prices, ...)
@@ -480,4 +502,4 @@ pcbtestkit mcp [-h] [--project PROJECT] [--read-only] [--profile {full,core,read
 |---|---|
 | `--project` | board or project to open at start (open_project can switch later) |
 | `--read-only` | refuse every write tool |
-| `--profile` | tools to expose: full (all 40), core (16, about a third of the tokens), readonly (one of: full, core, readonly; default: full) |
+| `--profile` | tools to expose: full (all 51), core (16, about a third of the tokens), readonly (one of: full, core, readonly; default: full) |

@@ -377,8 +377,12 @@ def run_pipeline(design: Design, out_dir: Optional[str] = None, outputs: Optiona
             from .datasheets import build as build_datasheets
             design.datasheets = build_datasheets(design, spec, plan, fixture, jig, paths, out_dir)
             paths["datasheets"] = design.datasheets["index"]
+            if design.datasheets.get("book"):
+                paths["datasheets_pdf"] = design.datasheets["book"]
             for e in design.datasheets.get("errors") or []:
                 design.warnings.append("datasheet not made: %s" % e)
+            for w in design.datasheets.get("style_warnings") or []:
+                design.warnings.append("datasheet " + w)
         except Exception as e:  # noqa: BLE001 - datasheets never stop a run
             design.datasheets = {}
             design.warnings.append("datasheets not made: %r" % e)
