@@ -549,6 +549,19 @@ Which files a run writes by default.
 }
 ```
 
+## `datasheets`
+
+The datasheets as PDF in your own style: page, fonts, colours, logo, letterhead, header and footer, sections (`pcbtestkit datasheet-style init` writes a starter style with every key).
+
+```json
+{
+  "datasheets": {
+    "pdf": true,
+    "style": ""
+  }
+}
+```
+
 ## `visuals`
 
 

@@ -50,8 +50,12 @@ SHOWCASE = {
                                 "-f", "target/rp2040.cfg", "-c", "program firmware.elf verify reset exit"],
                     "estimate_s": 25},
         "video": {"quality": "standard"},
+        # its PDF datasheets in an example of your own style (examples/datasheet-style: logo, letterhead, Times)
+        "datasheets": {"style": "datasheet-style/datasheet-style.json"},
     },
 }
+# folders copied next to a showcase board (relative to the repository)
+SHOWCASE_FILES = {"tiny_tapeout": ["examples/datasheet-style"]}
 
 
 def demos_dir(explicit=None):
@@ -117,6 +121,10 @@ def stamp_of(board: str, name: str, a) -> str:
                 if f.endswith((".kicad_pcb", ".kicad_sch", ".kicad_pro", ".py", ".json")):
                     with open(os.path.join(dp, f), "rb") as fh:
                         h.update(f.encode() + fh.read())
+    for folder in SHOWCASE_FILES.get(name, []):
+        for f in sorted(os.listdir(os.path.join(ROOT, folder))):
+            with open(os.path.join(ROOT, folder, f), "rb") as fh:
+                h.update(f.encode() + fh.read())
     h.update(json.dumps([SHOWCASE.get(name), bool(a.no_video)], sort_keys=True).encode())
     return h.hexdigest()
 
@@ -146,6 +154,8 @@ def one_board(name: str, board: str, a) -> str:
             shutil.copytree(src, os.path.join(tmp, name))
             with open(os.path.join(tmp, name, "pcbtestkit.json"), "w", encoding="utf-8") as fh:
                 json.dump(SHOWCASE[name], fh, indent=1)
+            for folder in SHOWCASE_FILES.get(name, []):
+                shutil.copytree(os.path.join(ROOT, folder), os.path.join(tmp, name, os.path.basename(folder)))
             board = os.path.join(tmp, name)
         cmd = [sys.executable, "-m", "pcbtestkit", "run", board, "-q", "--no-kicad", "--out", out,
                "--no-bed-files"]            # B5: the examples list their beds; the 3MFs would double their size

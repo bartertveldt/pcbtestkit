@@ -1170,7 +1170,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--project", help="board or project to open at start (open_project can switch later)")
     p.add_argument("--read-only", action="store_true", help="refuse every write tool")
     p.add_argument("--profile", choices=["full", "core", "readonly"], default="full",
-                   help="tools to expose: full (all 40), core (16, about a third of the tokens), readonly")
+                   help="tools to expose: full (all 51), core (16, about a third of the tokens), readonly")
     p.set_defaults(fn=cmd_mcp)
 
     return ap

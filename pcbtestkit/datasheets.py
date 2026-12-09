@@ -30,7 +30,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 from . import htmlkit as K
 
 DS_DIR = "datasheets"
-DS_REV = 1
+DS_REV = 2
 MANIFEST = "MANIFEST.json"
 
 Row = Tuple[str, str]
@@ -689,7 +689,8 @@ def fixture_extra(ctx: Ctx) -> Dict[str, Any]:
 def page(item: Dict[str, Any], ctx_name: str, gen: str, image_rel: Optional[str]) -> str:
     h = [K.head("%s: datasheet" % item["title"], item.get("summary", ""), script=True),
          K.hero("Datasheet - %s" % ctx_name, item["title"], item.get("summary", ""),
-                pills=[(item["kind"].upper(), "info")] + [(f, "") for f in item.get("files", [])[:4]]),
+                pills=[(item["kind"].upper(), "info")] + [(f, "") for f in item.get("files", [])[:4]],
+                actions=[(item["pdf"], "PDF", True)] if item.get("pdf") else ()),
          "<main id='content' class='wrapx'>"]
     if image_rel:
         h.append("<figure class='media'><img src='%s' alt='%s' style='max-width:100%%'></figure>" % (
@@ -753,30 +754,64 @@ def build(design, spec, plan, fixture, jig, paths: Dict[str, str], out_dir: str)
             errors.append("%s: %r" % (fname, e))
             continue
         item["file"] = fname
-        _write_item(ddir, item, ctx.name, ctx.gen, ctx.rel)
+        _prepare(item, ctx.name, ctx.gen, ctx.rev, ctx.rel)
         items.append(item)
+    pdf = _pdfs(design, items, ddir, ctx.name, ctx.rev, ctx.gen)
+    for item in items:
+        _write_item(ddir, item, ctx.name, ctx.gen)
     index = os.path.join(ddir, "index.html")
     with open(index, "w", encoding="utf-8") as fh:
-        fh.write(index_page(items, ctx.name, ctx.gen, errors))
+        fh.write(index_page(items, ctx.name, ctx.gen, errors + pdf.get("errors", []), pdf.get("book"),
+                            pdf.get("style", "")))
     by_file: Dict[str, str] = {}
     for it in items:
         for f in it.get("files", []):
             by_file.setdefault(f, "%s/%s.html" % (DS_DIR, it["id"]))
     return {"index": index, "items": [{"file": it["file"], "datasheet": "%s/%s.html" % (DS_DIR, it["id"]),
-                                       "json": "%s/%s.json" % (DS_DIR, it["id"]), "kind": it["kind"],
-                                       "title": it["title"]} for it in items],
-            "by_file": by_file, "errors": errors}
+                                       "json": "%s/%s.json" % (DS_DIR, it["id"]),
+                                       "pdf": ("%s/%s" % (DS_DIR, it["pdf"])) if it.get("pdf") else None,
+                                       "kind": it["kind"], "title": it["title"]} for it in items],
+            "by_file": by_file, "errors": errors + pdf.get("errors", []),
+            "book": os.path.join(ddir, pdf["book"]) if pdf.get("book") else None,
+            "style": pdf.get("style", ""), "style_warnings": pdf.get("warnings", [])}
 
 
-def _write_item(ddir: str, item: Dict[str, Any], name: str, gen: str, rel) -> None:
+def _prepare(item: Dict[str, Any], name: str, gen: str, rev: str, rel) -> None:
+    """The datasheet's id, revision and picture (``_image``: its path; ``image``: relative to the datasheets)."""
     item["id"] = _slug(item["file"])
     item["rev"] = DS_REV
+    item["board"], item["generator"], item["revision"] = name, gen, rev
     img = item.pop("image", None)
-    img_rel = rel(img) if img and os.path.exists(img) else None
+    item["_image"] = img if img and os.path.exists(img) else None
+    item["image"] = rel(img) if item["_image"] else None
+
+
+def _pdfs(design, items: List[Dict[str, Any]], ddir: str, name: str, rev: str, gen: str,
+          book: bool = True) -> Dict[str, Any]:
+    """Every datasheet as a PDF in the board's datasheet style, and the book (``datasheets.pdf`` in the config)."""
+    cfg = getattr(design, "cfg", None) or {}
+    if not (cfg.get("datasheets") or {}).get("pdf", True) or not items:
+        return {}
+    try:
+        from . import datasheet_pdf as DP
+        st, warns, src = DP.style_for(design)
+        if not book:
+            st["book"]["enabled"] = False
+        res = DP.write(items, ddir, name, rev, gen, st, warns)
+    except Exception as e:  # noqa: BLE001 - a PDF never costs the datasheets
+        return {"errors": ["PDF datasheets: %r" % e]}
+    for it in items:
+        it["pdf"] = res["pdfs"].get(it["id"])
+    res["style"] = src
+    return res
+
+
+def _write_item(ddir: str, item: Dict[str, Any], name: str, gen: str) -> None:
     with open(os.path.join(ddir, item["id"] + ".html"), "w", encoding="utf-8") as fh:
-        fh.write(page(item, name, gen, img_rel))
+        fh.write(page(item, name, gen, item.get("image")))
     with open(os.path.join(ddir, item["id"] + ".json"), "w", encoding="utf-8") as fh:
-        json.dump(dict(item, image=img_rel), fh, indent=1, sort_keys=True, default=str)
+        json.dump({k: v for k, v in item.items() if not k.startswith("_")}, fh, indent=1, sort_keys=True,
+                  default=str)
 
 
 def station_sheet(path: str, station: Dict[str, Any], generator: str = "PCB TestKit") -> Optional[str]:
@@ -822,30 +857,57 @@ def station_sheet(path: str, station: Dict[str, Any], generator: str = "PCB Test
         item["file"] = os.path.basename(path)
         ddir = os.path.join(os.path.dirname(path), DS_DIR)
         os.makedirs(ddir, exist_ok=True)
-        _write_item(ddir, item, station.get("name", ""), generator,
-                    lambda p_: os.path.relpath(p_, ddir).replace(os.sep, "/"))
+        sname = str(station.get("name", ""))
+        _prepare(item, sname, generator, "", lambda p_: os.path.relpath(p_, ddir).replace(os.sep, "/"))
+        pdf = _pdfs(_StyleOnly(os.path.dirname(os.path.abspath(path))), [item], ddir, sname, "", generator,
+                    book=False)
+        _write_item(ddir, item, sname, generator)
         with open(os.path.join(ddir, "index.html"), "w", encoding="utf-8") as fh:
-            fh.write(index_page([item], station.get("name", ""), generator, []))
+            fh.write(index_page([item], sname, generator, pdf.get("errors", []), None, pdf.get("style", "")))
         return os.path.join(ddir, item["id"] + ".html")
     except Exception:  # noqa: BLE001 - a datasheet never stops a station build
         return None
 
 
-def index_page(items: List[Dict[str, Any]], name: str, gen: str, errors: Sequence[str]) -> str:
+class _StyleOnly:
+    """What :func:`_pdfs` needs of a design, for a station board (an environment build): the datasheet style in its
+    folder or up to three folders above it (the environment's), else the one for every project, else the default."""
+
+    def __init__(self, folder: str):
+        from .datasheet_pdf import STYLE_FILE
+        self.cfg: Dict[str, Any] = {}
+        self.project_dir = ""
+        for _ in range(4):
+            if os.path.isfile(os.path.join(folder, STYLE_FILE)):
+                self.project_dir = folder
+                break
+            folder = os.path.dirname(folder)
+
+
+def index_page(items: List[Dict[str, Any]], name: str, gen: str, errors: Sequence[str], book: Optional[str] = None,
+               style: str = "") -> str:
     order = {"pcb": 0, "printed": 1, "stencil": 2, "bed": 3}
     items = sorted(items, key=lambda it: (order.get(it["kind"], 9), it["title"]))
-    rows = "".join("<tr><td><a href='%s.html'>%s</a></td><td>%s</td><td><code>%s</code></td><td>%s</td></tr>" % (
-        K.esc(it["id"]), K.esc(it["title"]), K.esc(it["kind"]), K.esc(it["file"]), K.esc(it.get("summary", "")))
+    pdfs = any(it.get("pdf") for it in items)
+    rows = "".join("<tr><td><a href='%s.html'>%s</a></td><td>%s</td><td><code>%s</code></td><td>%s</td>%s</tr>" % (
+        K.esc(it["id"]), K.esc(it["title"]), K.esc(it["kind"]), K.esc(it["file"]), K.esc(it.get("summary", "")),
+        ("<td><a href='%s'>PDF</a></td>" % K.esc(it["pdf"]) if it.get("pdf") else "<td></td>") if pdfs else "")
         for it in items)
     h = [K.head("%s: datasheets" % name, "A datasheet for every output", script=True),
          K.hero("Datasheets", name, "A datasheet for every board and printed part this run made: what it is, its "
                                          "specifications, how it is made and checked.",
                 stats=[(sum(1 for i in items if i["kind"] == "pcb"), "KiCad projects", ""),
                        (sum(1 for i in items if i["kind"] in ("printed", "stencil")), "printed parts", ""),
-                       (sum(1 for i in items if i["kind"] == "bed"), "printer beds", "")]),
+                       (sum(1 for i in items if i["kind"] == "bed"), "printer beds", "")],
+                actions=[(book, "All datasheets in one PDF", True)] if book else ()),
          "<main id='content' class='wrapx'>",
          "<div class='wrap'><table class='sortable'><thead><tr><th>Datasheet</th><th>Kind</th><th>File</th>"
-         "<th>What it is</th></tr></thead><tbody>%s</tbody></table></div>" % rows]
+         "<th>What it is</th>%s</tr></thead><tbody>%s</tbody></table></div>" % ("<th>PDF</th>" if pdfs else "", rows)]
+    if pdfs:
+        h.append("<p class='small muted'>The PDFs use %s. Give them your own look (page, fonts, colours, logo, "
+                 "letterhead, header and footer): <code>python3 -m pcbtestkit datasheet-style init</code> writes a "
+                 "starter style.</p>" % ("the datasheet style " + K.esc(style) if style and style != "default"
+                                         else "the default datasheet style"))
     if errors:
         h.append("<div class='callout warn'><p>Not made: %s</p></div>" % K.esc("; ".join(errors)))
     h.append("<p class='small muted'>Every file of the folder, with its size and SHA-256: <a href='../%s'>%s</a>."
@@ -855,6 +917,7 @@ def index_page(items: List[Dict[str, Any]], name: str, gen: str, errors: Sequenc
 
 
 KINDS = [(r"\.kicad_(pcb|pro|prl)$", "kicad"), (r"\.stl$", "stl"), (r"\.3mf$", "3mf"), (r"\.gbr$", "gerber"),
+         (r"\.pdf$", "pdf"),
          (r"\.svg$", "svg"), (r"\.scad$", "openscad"), (r"\.png$", "image"), (r"\.mp4$", "video"),
          (r"\.html$", "page"), (r"\.json$", "data"), (r"\.csv$", "table"), (r"\.wrl$", "3d-model"),
          (r"\.py$", "program"), (r"\.(md|txt)$", "text")]

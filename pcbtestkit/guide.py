@@ -792,6 +792,8 @@ def build_guide(design, spec: Dict[str, Any], plan: Dict[str, Any], fixture: Opt
                (os.path.basename(paths["report"]) if paths.get("report") else "", "Full findings report", False),
                ("datasheets/index.html" if (getattr(design, "datasheets", None) or {}).get("items") else "",
                 "Datasheets", False),
+               ("datasheets/" + os.path.basename(paths["datasheets_pdf"]) if paths.get("datasheets_pdf") else "",
+                "Datasheets (PDF)", False),
                ("#files", "Files", False)]
     show_jig = bool(jig) and ap0.get("hand", True)
     smd_nav = bool(getattr(design, "smd_info", None))
@@ -1176,8 +1178,11 @@ def build_guide(design, spec: Dict[str, Any], plan: Dict[str, Any], fixture: Opt
                                                    if sheet else "")
     h.append("<section id='files'><h2>Files</h2>%s<ul>%s</ul></section>" % (
         ("<p>Every board and printed part has a datasheet (its specifications, how it is made and checked): "
-         "<a href='datasheets/index.html'>all datasheets</a>; every file with its size and SHA-256: "
-         "<code>MANIFEST.json</code>.</p>") if ds else "", "".join(_file(k, v) for k, v in paths.items()
-                                                                  if isinstance(v, str))))
+         "<a href='datasheets/index.html'>all datasheets</a>%s; every file with its size and SHA-256: "
+         "<code>MANIFEST.json</code>.</p>" % (
+             (", <a href='datasheets/%s'>all of them in one PDF</a> (in your datasheet style: <code>python3 -m "
+              "pcbtestkit datasheet-style init</code>)" % _e(os.path.basename(paths["datasheets_pdf"])))
+             if paths.get("datasheets_pdf") else "")) if ds else "", "".join(_file(k, v) for k, v in paths.items()
+                                                                          if isinstance(v, str))))
     h.append(K.footer(spec["generator"]))
     return "\n".join(h)

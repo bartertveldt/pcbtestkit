@@ -326,6 +326,13 @@ DEFAULTS: Dict[str, Any] = {
                 # page and as JSON) and MANIFEST.json (every file with its size, SHA-256 and datasheet)
                 "datasheets": True,
                 "jig_fit_check": True},     # jig-fit-check/: the jigs in place on the board, in KiCad's 3D coordinates
+    # the datasheets as PDF (datasheets/<file>.pdf, and all of them in one book <board>-datasheets.pdf), in a style
+    # you give: page, fonts (.ttf), colours, logo, letterhead (your PDF), header and footer, sections
+    # (python3 -m pcbtestkit datasheet-style init writes a starter style with every key)
+    "datasheets": {"pdf": True,
+                   # your style file (JSON), relative to the project; "" = datasheet-style.json next to the board,
+                   # else the style remembered for every project (datasheet-style use), else the default
+                   "style": ""},
     # the guide's 3D stills: basic | standard (shadows) | best (+ anti-aliasing: the default) | high (KiCad's own soft
     # shadows and reflections: hardly different, about 6x slower than best)
     "visuals": {"quality": "best", "width": 1600, "height": 1000,

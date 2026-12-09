@@ -57,6 +57,11 @@ def needs_overrides(args, overrides: Dict[str, Any]) -> None:
         overrides.setdefault("assembly", {})["printed_stencil"] = {"on": True, "off": False}.get(args.stencil, "auto")
     if getattr(args, "slide_kinds", None):
         overrides.setdefault("slide", {})["kinds"] = args.slide_kinds
+    if getattr(args, "datasheet_style", None):
+        import os
+        overrides.setdefault("datasheets", {})["style"] = os.path.abspath(args.datasheet_style)
+    if getattr(args, "no_datasheet_pdf", False):
+        overrides.setdefault("datasheets", {})["pdf"] = False
     if getattr(args, "slide", None):
         sl = overrides.setdefault("slide", {})
         sl["enabled"] = True
@@ -91,6 +96,10 @@ def add_run_options(p) -> None:
     p.add_argument("--slide-kinds", choices=["both", "smd", "tht"],
                    help="which passes get a drop-in placer: both (default), smd (the SMD parts, on their paste: the "
                         "printed stencil comes with it) or tht (the through-hole parts, in their holes)")
+    p.add_argument("--datasheet-style", metavar="JSON",
+                   help="the style of the PDF datasheets (page, fonts, colours, logo, letterhead, header and footer): "
+                        "a file from 'pcbtestkit datasheet-style init'")
+    p.add_argument("--no-datasheet-pdf", action="store_true", help="the datasheets as pages and JSON only, no PDF")
 
 
 def cmd_jig(args) -> int:
@@ -347,6 +356,81 @@ def cmd_environment_more(args) -> int:
     return RG.cli(args)
 
 
+def cmd_datasheet_style(args) -> int:
+    """``datasheet-style init | check | render | use``: your own look for the PDF datasheets."""
+    import os
+    from . import datasheet_pdf as DP
+    from . import settings as S
+    if args.action == "init":
+        path = args.target or DP.STYLE_FILE
+        if os.path.isdir(path):
+            path = os.path.join(path, DP.STYLE_FILE)
+        if os.path.exists(path) and not args.force:
+            print("error: %s exists (--force overwrites it)" % path, file=sys.stderr)
+            return 1
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(DP.starter_style(), fh, indent=2)
+            fh.write("\n")
+        print("Wrote %s: every key with its default; \"_help\" says what each does. Put it next to your board (or "
+              "set datasheets.style in pcbtestkit.json, or 'datasheet-style use %s' for every project), then run the "
+              "board or 'datasheet-style render <output folder>'." % (path, path))
+        return 0
+    if args.action == "use":
+        d = S.load()
+        if args.forget or not args.target:
+            d.pop("datasheet_style", None)
+            S.save(d)
+            print("No datasheet style for every project any more (a board's own still counts).")
+            return 0
+        path = os.path.abspath(args.target)
+        if not os.path.isfile(path):
+            print("error: %s not found" % path, file=sys.stderr)
+            return 1
+        _st, warns = DP.load_style(path)
+        d["datasheet_style"] = path
+        S.save(d)
+        print("Every project's PDF datasheets now use %s%s" % (path, "".join("\n  ! %s" % w for w in warns)))
+        return 0
+    if args.action == "check":
+        if not args.target:
+            print("error: check needs the style file", file=sys.stderr)
+            return 2
+        _st, warns = DP.load_style(args.target)
+        if args.json:
+            print(json.dumps({"ok": not warns, "warnings": warns}, indent=2))
+        else:
+            print("%s: %s" % (args.target, "fine" if not warns else "%d problem(s)" % len(warns)))
+            for w in warns:
+                print("  ! %s" % w)
+        return 0 if not warns else 1
+    # render: the PDFs of an output folder again, from its datasheets' JSON
+    out = args.target or "production_test"
+    style = args.style or ""
+    if not style:
+        parent = os.path.dirname(os.path.abspath(out.rstrip("/\\")))
+        if os.path.basename(os.path.abspath(out.rstrip("/\\"))) == "datasheets":
+            parent = os.path.dirname(parent)
+        cfg: Dict[str, Any] = {}
+        try:
+            with open(os.path.join(parent, "pcbtestkit.json"), encoding="utf-8") as fh:
+                cfg = json.load(fh)
+        except (OSError, ValueError):
+            pass
+        style = DP.find_style(cfg if isinstance(cfg, dict) else {}, parent)[0]
+    res = DP.render_folder(out, style)
+    if args.json:
+        print(json.dumps(res, indent=2))
+    else:
+        print("%d PDF datasheet(s)%s in %s, style %s" % (len(res.get("pdfs") or {}), " and the book " + res["book"]
+                                                          if res.get("book") else "", res.get("dir", out),
+                                                          style or "default"))
+        for w in res.get("warnings") or []:
+            print("  ! %s" % w)
+        for e in res.get("errors") or []:
+            print("  error: %s" % e)
+    return 0 if not res.get("errors") else 1
+
+
 def register(sub) -> None:
     p = sub.add_parser("costs", help="what a board's kit or a whole test environment costs (ranges, rough prices)")
     p.add_argument("target", help="a board (.kicad_pcb, .kicad_pro or folder) or a test environment folder")
@@ -391,6 +475,18 @@ def register(sub) -> None:
     p.add_argument("--out", help="write render-doctor.json and the pictures here")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=lambda a: __import__("pcbtestkit.renderdoc", fromlist=["cli"]).cli(a))
+
+    p = sub.add_parser("datasheet-style", help="your own look for the PDF datasheets: init (a starter style), check, "
+                                                "render (an output folder's PDFs again), use (for every project)")
+    p.add_argument("action", choices=["init", "check", "render", "use"])
+    p.add_argument("target", nargs="?", default="",
+                   help="init: the file to write (default datasheet-style.json); check / use: the style file; render: "
+                        "the output folder (default production_test)")
+    p.add_argument("--style", help="render: this style instead of the board's")
+    p.add_argument("--force", action="store_true", help="init: overwrite the file")
+    p.add_argument("--forget", action="store_true", help="use: no style for every project any more")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_datasheet_style)
 
     p = sub.add_parser("data", help="check every built-in data file (materials, printers, part needs, prices, ...)")
     p.add_argument("action", choices=["validate"])

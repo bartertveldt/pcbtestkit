@@ -17,6 +17,8 @@
 | `<board>-guide.html` | Visual step-by-step guide with KiCad renders | Don't read (large, embedded images). |
 | `<board>-explainer.mp4` | 3D-animated explainer (only with `--video`) | Binary. |
 | `runner/` | Raspberry Pi / MCU test runner + `testplan.json` + `hardware.json` | Read `runner/README.md` if the user sets up the tester. |
+| `datasheets/` | A datasheet for every printed part, stencil, bed and KiCad board: `<file>.html`, `<file>.json`, `<file>.pdf` (in the user's style), the book `<board>-datasheets.pdf`, `index.html` | `get_datasheet` (list, or one with a pointer); style: `set_datasheet_options`, docs/DATASHEETS.md |
+| `MANIFEST.json` | Every file of the folder: kind, bytes, SHA-256, datasheet | Large: grep it. |
 | `visuals/` | KiCad 3D renders used by the guide | Binary. |
 | `visuals/video-job.json` | Status of a background video job: state, frames done/total, time left | Small: read it to report progress. |
 | `visuals/scenes/video/BUILD-VIDEO.md` | Only when the video failed: what is there and the exact commands to finish it | Small: read and follow it. |

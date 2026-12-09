@@ -41,6 +41,8 @@ CONFIG_NOTES = {
     "analysis": "Waivers, ignored checks and thresholds for the weak-point analysis.",
     "video": "Explainer video: real 3D animation on/off, frame rate, size, parallel renders, render quality.",
     "outputs": "Which files a run writes by default.",
+    "datasheets": "The datasheets as PDF in your own style: page, fonts, colours, logo, letterhead, header and footer, "
+                  "sections (`pcbtestkit datasheet-style init` writes a starter style with every key).",
 }
 
 

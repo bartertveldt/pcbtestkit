@@ -59,9 +59,9 @@ the placement jig comes off and every lead is soldered.*
 | **`<board>-guide.html`** | Start here: a step-by-step visual guide with KiCad 3D renders and the explainer video. It covers what to fix, how to build the fixture, how to test and how to use the jigs. |
 | **`<board>-report.html`** | Everything above on one page, with a board map. |
 | **`<board>-explainer.mp4`** | Optional ~50 s video with real 3D animation rendered by KiCad: assembly, jig, fixture, test. |
-| **`datasheets/`, `MANIFEST.json`** | A datasheet for every output: every printed part (size, mass, material, print settings, fits, checks, life, cost), stencil and printer bed, and the fixture board in depth (stack-up, fab class and which fabs make it, drills, holes, every pogo pin, the connector pinout, channels, bill of materials, ordering, assembly). As pages and JSON; the manifest lists every file with its size and SHA-256. |
+| **`datasheets/`, `MANIFEST.json`** | A datasheet for every output: every printed part (size, mass, material, print settings, fits, checks, life, cost), stencil and printer bed, and the fixture board in depth (stack-up, fab class and which fabs make it, drills, holes, every pogo pin, the connector pinout, channels, bill of materials, ordering, assembly). As pages, JSON and **PDF in your own style** (page, fonts, colours, logo, letterhead, header and footer; see [docs/DATASHEETS.md](docs/DATASHEETS.md)), and all of them in one PDF book; the manifest lists every file with its size and SHA-256. |
 | **`station.html`, `index.html`** | For a test station: every board type on it, with its videos. For a whole catalog: every board with its batch size, station and a short explanation, linked to its guide. See [The pages](#the-pages-one-board-a-station-a-catalog). |
-| **AI interface** | 35 validated tools via CLI, MCP server and Python, an agent skill, `AGENTS.md` and `llms.txt`, designed for low token use. |
+| **AI interface** | 51 validated tools via CLI, MCP server and Python, an agent skill, `AGENTS.md` and `llms.txt`, designed for low token use. |
 
 Everything runs locally. The core uses only the Python standard library and reads KiCad 6-10 files directly, so
 it also works on the command line, in CI and on the Pi. No AI service or account is needed for any of it: every

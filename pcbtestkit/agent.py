@@ -2340,6 +2340,40 @@ def t_generate(ws: Workspace, out_dir: Optional[str] = None, outputs: Optional[D
     return res
 
 
+@tool("set_datasheet_options", "The PDF datasheets: pdf (on/off) and style (your style JSON: page, fonts, colours, logo, "
+      "letterhead, header and footer, sections; relative to the project, '' = the default lookup).",
+      {"properties": dict({"pdf": {"type": "boolean"},
+                           "style": {"type": "string", "description": "e.g. datasheet-style.json; make one with "
+                                                                     "'pcbtestkit datasheet-style init'"}},
+                          **WRITE_COMMON)},
+      read_only=False, writes=True)
+def t_set_datasheet_options(ws: Workspace, pdf: Optional[bool] = None, style: Optional[str] = None,
+                            rationale: str = "", dry_run: bool = False, confirm: bool = False):
+    from . import datasheet_pdf as DP
+    d = ws._d()
+    up: Dict[str, Any] = {}
+    if pdf is not None:
+        up["pdf"] = bool(pdf)
+    notes: List[str] = []
+    if style is not None:
+        st = style.strip()
+        if st:
+            fp = os.path.expanduser(st)
+            fp = fp if os.path.isabs(fp) else os.path.join(d.project_dir, fp)
+            if not os.path.isfile(fp):
+                raise ToolError("NOT_FOUND", "no style file %s" % st,
+                                hint="write one with 'python3 -m pcbtestkit datasheet-style init %s'" % st)
+            notes = DP.load_style(fp)[1]
+        up["style"] = st
+    if not up:
+        raise ToolError("NOTHING_TO_DO", "no options given")
+
+    def mutate(cfg):
+        cfg.setdefault("datasheets", {}).update(up)
+        return notes
+    return ws.apply(mutate, rationale, dry_run, confirm, what="set datasheet options")
+
+
 @tool("get_datasheet", "The datasheet of an output (a printed part, stencil, bed or KiCad project): without file, the "
       "list [file, kind, title]; with file (its name in the output folder), the datasheet, or part of it via pointer.",
       {"properties": {"file": {"type": "string", "description": "e.g. myboard-fixture.kicad_pcb or myboard-jig.stl"},
