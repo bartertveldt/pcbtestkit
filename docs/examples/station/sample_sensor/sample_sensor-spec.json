@@ -1,7 +1,7 @@
 {
   "schema": "pcbtestkit/spec@1",
-  "generator": "PCB TestKit 1.2.0",
-  "generated": "2026-11-27T18:24:36",
+  "generator": "PCB TestKit 1.3.0",
+  "generated": "2026-12-09T23:49:54",
   "source": {
     "board": "sample_sensor.kicad_pcb",
     "schematic": "sample_sensor.kicad_sch",
@@ -2210,5 +2210,6 @@
     "waived": 0
   },
   "decision_log": [],
-  "warnings": []
+  "warnings": [],
+  "environment": null
 }

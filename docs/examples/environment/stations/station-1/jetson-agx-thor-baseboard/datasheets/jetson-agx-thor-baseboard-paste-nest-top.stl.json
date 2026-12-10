@@ -1,0 +1,136 @@
+{
+ "board": "jetson-agx-thor-baseboard",
+ "facts": {
+  "layer_mm": 0.2,
+  "material": "pla",
+  "size_mm": [
+   210.0,
+   130.0,
+   7.01
+  ],
+  "volume_mm3": 141079.0
+ },
+ "file": "jetson-agx-thor-baseboard-paste-nest-top.stl",
+ "files": [
+  "jetson-agx-thor-baseboard-paste-nest-top.stl",
+  "jetson-agx-thor-baseboard-paste-nest-top.png"
+ ],
+ "generator": "PCB TestKit 1.3.0",
+ "id": "jetson-agx-thor-baseboard-paste-nest-top.stl",
+ "image": "../jetson-agx-thor-baseboard-paste-nest-top.png",
+ "kind": "printed",
+ "pdf": "jetson-agx-thor-baseboard-paste-nest-top.stl.pdf",
+ "rev": 2,
+ "revision": "1.1.0",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Used for",
+     "SMD phase: paste, place, before the reflow"
+    ],
+    [
+     "File",
+     "jetson-agx-thor-baseboard-paste-nest-top.stl"
+    ]
+   ],
+   "text": "Holds every board of the batch flush with its frame while the paste is printed: the stencil lies flat on board and frame, and drops over the frame's two pins. The SMD parts go on in it too.",
+   "title": "What it is"
+  },
+  {
+   "rows": [
+    [
+     "Size (X x Y x Z, as printed)",
+     "210.0 x 130.0 x 7.0 mm"
+    ],
+    [
+     "Volume",
+     "141.1 cm3"
+    ],
+    [
+     "Triangles",
+     "116238"
+    ],
+    [
+     "Nest size",
+     "210.0 x 130.0 x 7.0 mm"
+    ]
+   ],
+   "title": "Dimensions"
+  },
+  {
+   "rows": [
+    [
+     "Board rests at",
+     "5.30 mm (flush with the frame)"
+    ]
+   ],
+   "title": "Fits and tolerances"
+  },
+  {
+   "rows": [
+    [
+     "Material",
+     "PLA (or any rigid filament that holds 50 C)"
+    ],
+    [
+     "Mass",
+     "88 g (61 to 140 g with the walls and infill a slicer chooses)"
+    ],
+    [
+     "Print time",
+     "about 3.6 h (1.9 to 8.0 h)"
+    ],
+    [
+     "Cost",
+     "\u20ac7.20 (2.73 to 26.7)"
+    ],
+    [
+     "Layer height",
+     "0.20 mm"
+    ],
+    [
+     "Walls / infill",
+     "4 walls, 40 % infill"
+    ],
+    [
+     "Orientation",
+     "as in the file: its flat face on the bed"
+    ],
+    [
+     "Nozzle / bed",
+     "210 C / 60 C"
+    ],
+    [
+     "Supports",
+     "none needed"
+    ]
+   ],
+   "title": "Material and printing"
+  },
+  {
+   "rows": [
+    [
+     "Mesh",
+     "watertight"
+    ]
+   ],
+   "title": "Checks passed"
+  },
+  {
+   "rows": [
+    [
+     "Rated life",
+     "about 3000 cycles in PLA (wear counter in the runner)"
+    ],
+    [
+     "Care",
+     "keep it below 50 C; clean flux and paste off with isopropyl alcohol"
+    ]
+   ],
+   "title": "Life and care"
+  }
+ ],
+ "summary": "Holds every board of the batch flush with its frame while the paste is printed.",
+ "title": "Paste-print nest (top side)"
+}

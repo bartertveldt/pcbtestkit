@@ -1,0 +1,65 @@
+{
+ "board": "pic_programmer",
+ "facts": {
+  "grams": 55.0,
+  "print_h": 2.3
+ },
+ "file": "pic_programmer-bed-4.3mf",
+ "files": [
+  "pic_programmer-bed-4.3mf"
+ ],
+ "generator": "PCB TestKit 1.3.0",
+ "id": "pic_programmer-bed-4.3mf",
+ "image": null,
+ "kind": "bed",
+ "pdf": "pic_programmer-bed-4.3mf.pdf",
+ "rev": 2,
+ "revision": "",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Printer",
+     "generic-single"
+    ],
+    [
+     "Bed",
+     "220 x 220 mm"
+    ],
+    [
+     "Materials",
+     "PLA"
+    ],
+    [
+     "Mass",
+     "55 g"
+    ],
+    [
+     "Print time",
+     "about 2.3 h"
+    ],
+    [
+     "Too big for the bed",
+     "no"
+    ]
+   ],
+   "text": "A 3MF with these parts placed on one bed of your printer, grouped by material; open it in your slicer.",
+   "title": "What it is"
+  },
+  {
+   "table": {
+    "head": [
+     "Part"
+    ],
+    "rows": [
+     [
+      "Fixture press plate"
+     ]
+    ]
+   },
+   "title": "Parts on it"
+  }
+ ],
+ "summary": "One printer bed, ready to slice: Fixture press plate.",
+ "title": "Printer bed 4"
+}

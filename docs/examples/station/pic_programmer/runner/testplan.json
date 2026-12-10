@@ -74,55 +74,55 @@
           {
             "pin": 3,
             "function": "AIN1",
-            "signal": "CH01",
+            "signal": "CH05",
             "site": 1
           },
           {
             "pin": 4,
             "function": "AIN2",
-            "signal": "CH02",
+            "signal": "CH07",
             "site": 1
           },
           {
             "pin": 5,
             "function": "AIN3",
-            "signal": "CH03",
+            "signal": "CH06",
             "site": 1
           },
           {
             "pin": 6,
             "function": "AIN4",
-            "signal": "CH04",
+            "signal": "CH08",
             "site": 1
           },
           {
             "pin": 7,
             "function": "AIN5",
-            "signal": "CH05",
+            "signal": "CH09",
             "site": 1
           },
           {
             "pin": 8,
             "function": "AIN6",
-            "signal": "CH06",
+            "signal": "CH03",
             "site": 1
           },
           {
             "pin": 9,
             "function": "AIN7",
-            "signal": "CH07",
+            "signal": "CH04",
             "site": 1
           },
           {
             "pin": 10,
             "function": "AIN8",
-            "signal": "CH08",
+            "signal": "CH01",
             "site": 1
           },
           {
             "pin": 11,
             "function": "AIN9",
-            "signal": "CH09",
+            "signal": "CH02",
             "site": 1
           },
           {
@@ -590,7 +590,7 @@
       "target_mm": 1.6,
       "tip": "crown",
       "channel": "CH01",
-      "header_pin": 3,
+      "header_pin": 10,
       "divider": {
         "r_top_ohm": 1200.0,
         "r_bottom_ohm": 10000.0,
@@ -668,7 +668,7 @@
       "target_mm": 1.6,
       "tip": "crown",
       "channel": "CH02",
-      "header_pin": 4,
+      "header_pin": 11,
       "divider": {
         "r_top_ohm": 1200.0,
         "r_bottom_ohm": 10000.0,
@@ -695,7 +695,7 @@
       "target_mm": 2.6,
       "tip": "crown",
       "channel": "CH03",
-      "header_pin": 5,
+      "header_pin": 8,
       "divider": {
         "r_top_ohm": 1200.0,
         "r_bottom_ohm": 10000.0,
@@ -722,7 +722,7 @@
       "target_mm": 1.6,
       "tip": "crown",
       "channel": "CH04",
-      "header_pin": 6,
+      "header_pin": 9,
       "divider": {
         "r_top_ohm": 1200.0,
         "r_bottom_ohm": 10000.0,
@@ -749,7 +749,7 @@
       "target_mm": 1.6,
       "tip": "crown",
       "channel": "CH05",
-      "header_pin": 7,
+      "header_pin": 3,
       "divider": {
         "r_top_ohm": 12000.0,
         "r_bottom_ohm": 100000.0,
@@ -776,7 +776,7 @@
       "target_mm": 3.0,
       "tip": "crown",
       "channel": "CH06",
-      "header_pin": 8,
+      "header_pin": 5,
       "divider": {
         "r_top_ohm": 12000.0,
         "r_bottom_ohm": 100000.0,
@@ -803,7 +803,7 @@
       "target_mm": 1.6,
       "tip": "crown",
       "channel": "CH07",
-      "header_pin": 9,
+      "header_pin": 4,
       "divider": {
         "r_top_ohm": 12000.0,
         "r_bottom_ohm": 100000.0,
@@ -830,7 +830,7 @@
       "target_mm": 1.6,
       "tip": "crown",
       "channel": "CH08",
-      "header_pin": 10,
+      "header_pin": 6,
       "divider": {
         "r_top_ohm": 12000.0,
         "r_bottom_ohm": 100000.0,
@@ -857,7 +857,7 @@
       "target_mm": 1.6,
       "tip": "crown",
       "channel": "CH09",
-      "header_pin": 11,
+      "header_pin": 7,
       "divider": {
         "r_top_ohm": 12000.0,
         "r_bottom_ohm": 100000.0,
@@ -931,57 +931,57 @@
   "header": [
     {
       "pin": 3,
-      "signal": "CH01",
-      "function": "AIN1",
-      "net": "/pic_sockets/VCC_PIC"
-    },
-    {
-      "pin": 4,
-      "signal": "CH02",
-      "function": "AIN2",
-      "net": "/VPP{slash}MCLR"
-    },
-    {
-      "pin": 5,
-      "signal": "CH03",
-      "function": "AIN3",
-      "net": "VCC"
-    },
-    {
-      "pin": 6,
-      "signal": "CH04",
-      "function": "AIN4",
-      "net": "VPP"
-    },
-    {
-      "pin": 7,
       "signal": "CH05",
-      "function": "AIN5",
+      "function": "AIN1",
       "net": "/PC-DATA-IN"
     },
     {
-      "pin": 8,
-      "signal": "CH06",
-      "function": "AIN6",
-      "net": "Net-(D1-A)"
-    },
-    {
-      "pin": 9,
+      "pin": 4,
       "signal": "CH07",
-      "function": "AIN7",
+      "function": "AIN2",
       "net": "/PC-CLOCK-OUT"
     },
     {
-      "pin": 10,
+      "pin": 5,
+      "signal": "CH06",
+      "function": "AIN3",
+      "net": "Net-(D1-A)"
+    },
+    {
+      "pin": 6,
       "signal": "CH08",
-      "function": "AIN8",
+      "function": "AIN4",
       "net": "/PC-DATA-OUT"
     },
     {
-      "pin": 11,
+      "pin": 7,
       "signal": "CH09",
-      "function": "AIN9",
+      "function": "AIN5",
       "net": "/VPP_ON"
+    },
+    {
+      "pin": 8,
+      "signal": "CH03",
+      "function": "AIN6",
+      "net": "VCC"
+    },
+    {
+      "pin": 9,
+      "signal": "CH04",
+      "function": "AIN7",
+      "net": "VPP"
+    },
+    {
+      "pin": 10,
+      "signal": "CH01",
+      "function": "AIN8",
+      "net": "/pic_sockets/VCC_PIC"
+    },
+    {
+      "pin": 11,
+      "signal": "CH02",
+      "function": "AIN9",
+      "net": "/VPP{slash}MCLR"
     },
     {
       "pin": 12,
@@ -1314,6 +1314,7 @@
     "firmware_nets": []
   },
   "warnings": [],
+  "mux": null,
   "timing": {
     "assumptions": {
       "board_handling_s": 8.0,
@@ -1325,6 +1326,9 @@
       "place_part_s": 6.0,
       "solder_joint_s": 2.5,
       "jig_cycle_s": 45.0,
+      "fold_s": 3.0,
+      "latch_s": 4.0,
+      "swing_s": 3.0,
       "program_s": 30.0
     },
     "batch": 1,
@@ -1419,5 +1423,32 @@
     ],
     "suggested_batch": 1,
     "note": "Estimates; set your own durations in 'timing' in pcbtestkit.json. The runner records the real ones in every result file."
+  },
+  "assembly": {
+    "phases": [
+      {
+        "kind": "hand",
+        "side": "top",
+        "pass": 1,
+        "parts": 56
+      }
+    ],
+    "smd": false,
+    "hand": true,
+    "smd_by": null
+  },
+  "wear": {
+    "warn_at": 0.9,
+    "fixture": {
+      "rated_cycles": 250000,
+      "pins": 14,
+      "family": "P75",
+      "replace": "about EUR 14 for 14 P75 pins per site"
+    },
+    "jigs": {
+      "rated_cycles": 3000,
+      "why": "PLA jigs",
+      "replace": "about EUR 28 to print the set again"
+    }
   }
 }

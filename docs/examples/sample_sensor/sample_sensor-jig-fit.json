@@ -1,0 +1,105 @@
+{
+  "bands_mm": [
+    0.2,
+    0.5,
+    1.0
+  ],
+  "jigs": {
+    "hand_top": {
+      "bands": [
+        0.2,
+        0.5,
+        1.0
+      ],
+      "holding": {
+        "C1": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 11.78,
+          "cells": 773,
+          "share_pct": [
+            92.6,
+            0.0,
+            0.0,
+            7.4
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "C2": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.1,
+          "cells": 296,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "J2": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 5.98,
+          "cells": 348,
+          "share_pct": [
+            86.2,
+            0.0,
+            0.0,
+            13.8
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "J3": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 3.82,
+          "cells": 1489,
+          "share_pct": [
+            49.8,
+            34.0,
+            16.1,
+            0.1
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "U1": {
+          "min_gap_mm": 1.005,
+          "max_gap_mm": 6.905,
+          "cells": 680,
+          "share_pct": [
+            0.0,
+            0.0,
+            0.0,
+            100.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "intentional room"
+        }
+      },
+      "loose": [],
+      "placement": {
+        "min_gap_mm": 0.0,
+        "max_gap_mm": 0.0,
+        "share_pct": [
+          100.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "intentional_cells": 6187
+      },
+      "png": {
+        "holding": "sample_sensor-jig-fit-top.png",
+        "placement": "sample_sensor-jig-fit-top-placement.png"
+      }
+    }
+  },
+  "how": "gap between each held part's faces and its pocket (holding jig), and under the board (placement jig); see the guide's 'How snug every part sits'"
+}

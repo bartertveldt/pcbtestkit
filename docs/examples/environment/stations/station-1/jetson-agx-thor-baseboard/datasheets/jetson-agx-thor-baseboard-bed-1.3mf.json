@@ -1,0 +1,68 @@
+{
+ "board": "jetson-agx-thor-baseboard",
+ "facts": {
+  "grams": 95.0,
+  "print_h": 4.1
+ },
+ "file": "jetson-agx-thor-baseboard-bed-1.3mf",
+ "files": [
+  "jetson-agx-thor-baseboard-bed-1.3mf"
+ ],
+ "generator": "PCB TestKit 1.3.0",
+ "id": "jetson-agx-thor-baseboard-bed-1.3mf",
+ "image": null,
+ "kind": "bed",
+ "pdf": "jetson-agx-thor-baseboard-bed-1.3mf.pdf",
+ "rev": 2,
+ "revision": "1.1.0",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Printer",
+     "generic-single"
+    ],
+    [
+     "Bed",
+     "220 x 220 mm"
+    ],
+    [
+     "Materials",
+     "PLA"
+    ],
+    [
+     "Mass",
+     "95 g"
+    ],
+    [
+     "Print time",
+     "about 4.1 h"
+    ],
+    [
+     "Too big for the bed",
+     "no"
+    ]
+   ],
+   "text": "A 3MF with these parts placed on one bed of your printer, grouped by material; open it in your slicer.",
+   "title": "What it is"
+  },
+  {
+   "table": {
+    "head": [
+     "Part"
+    ],
+    "rows": [
+     [
+      "Paste-print nest (top side)"
+     ],
+     [
+      "Fixture clamp adapter"
+     ]
+    ]
+   },
+   "title": "Parts on it"
+  }
+ ],
+ "summary": "One printer bed, ready to slice: Paste-print nest (top side), Fixture clamp adapter.",
+ "title": "Printer bed 1"
+}

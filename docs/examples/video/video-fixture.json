@@ -499,8 +499,17 @@
     "grid_mm": 0.254,
     "passes": 1,
     "best_pass": 1,
+    "ripups": 0,
+    "copied_nets": [],
+    "longest_net": {
+      "net": "TP_BLANK-",
+      "length_mm": 378.2
+    },
+    "planes": {},
+    "unrouted": {},
     "track_mm": 0.25,
-    "power_track_mm": 0.5
+    "power_track_mm": 0.5,
+    "reused": false
   },
   "batch": {
     "count": 1,

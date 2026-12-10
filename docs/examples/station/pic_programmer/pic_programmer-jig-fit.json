@@ -1,0 +1,819 @@
+{
+  "bands_mm": [
+    0.2,
+    0.5,
+    1.0
+  ],
+  "jigs": {
+    "hand_top": {
+      "bands": [
+        0.2,
+        0.5,
+        1.0
+      ],
+      "holding": {
+        "C1": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 2.781,
+          "cells": 1770,
+          "share_pct": [
+            91.1,
+            8.8,
+            0.0,
+            0.1
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "C2": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 2.776,
+          "cells": 1840,
+          "share_pct": [
+            87.2,
+            12.7,
+            0.0,
+            0.1
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "C3": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 3.0,
+          "cells": 1213,
+          "share_pct": [
+            92.1,
+            7.7,
+            0.0,
+            0.2
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "C4": {
+          "min_gap_mm": 0.005,
+          "max_gap_mm": 0.482,
+          "cells": 175,
+          "share_pct": [
+            51.4,
+            48.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "C5": {
+          "min_gap_mm": 0.005,
+          "max_gap_mm": 0.543,
+          "cells": 176,
+          "share_pct": [
+            50.6,
+            48.9,
+            0.6,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "C6": {
+          "min_gap_mm": 0.005,
+          "max_gap_mm": 0.538,
+          "cells": 176,
+          "share_pct": [
+            51.7,
+            47.7,
+            0.6,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "C7": {
+          "min_gap_mm": 0.005,
+          "max_gap_mm": 0.526,
+          "cells": 174,
+          "share_pct": [
+            52.3,
+            47.1,
+            0.6,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "C9": {
+          "min_gap_mm": 0.005,
+          "max_gap_mm": 0.504,
+          "cells": 174,
+          "share_pct": [
+            52.9,
+            46.0,
+            1.1,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D1": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.65,
+          "cells": 146,
+          "share_pct": [
+            97.3,
+            2.1,
+            0.7,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D10": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.62,
+          "cells": 146,
+          "share_pct": [
+            99.3,
+            0.0,
+            0.7,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D11": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.51,
+          "cells": 125,
+          "share_pct": [
+            98.4,
+            0.8,
+            0.8,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D12": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 6.09,
+          "cells": 382,
+          "share_pct": [
+            51.3,
+            31.7,
+            5.0,
+            12.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D2": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.5,
+          "cells": 125,
+          "share_pct": [
+            98.4,
+            1.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D3": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.5,
+          "cells": 125,
+          "share_pct": [
+            98.4,
+            1.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D4": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.5,
+          "cells": 125,
+          "share_pct": [
+            98.4,
+            1.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D5": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.5,
+          "cells": 125,
+          "share_pct": [
+            98.4,
+            1.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D6": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.5,
+          "cells": 125,
+          "share_pct": [
+            98.4,
+            1.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D7": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.5,
+          "cells": 125,
+          "share_pct": [
+            98.4,
+            1.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D8": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 6.05,
+          "cells": 378,
+          "share_pct": [
+            53.4,
+            29.9,
+            6.3,
+            10.3
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D9": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 6.06,
+          "cells": 382,
+          "share_pct": [
+            51.3,
+            31.7,
+            5.2,
+            11.8
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "J1": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 10.0,
+          "cells": 7357,
+          "share_pct": [
+            98.4,
+            0.1,
+            0.0,
+            1.6
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "L1": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.094,
+          "cells": 733,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "P1": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 2.856,
+          "cells": 1911,
+          "share_pct": [
+            96.5,
+            1.7,
+            0.6,
+            1.2
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "P2": {
+          "min_gap_mm": 0.003,
+          "max_gap_mm": 2.34,
+          "cells": 3466,
+          "share_pct": [
+            91.5,
+            6.9,
+            0.0,
+            1.7
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "P3": {
+          "min_gap_mm": -9.712,
+          "max_gap_mm": 4.993,
+          "cells": 21620,
+          "share_pct": [
+            95.9,
+            3.9,
+            0.0,
+            0.1
+          ],
+          "interference_pct": 0.1,
+          "side_play_min_mm": 0.188,
+          "verdict": "interference"
+        },
+        "Q1": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": -0.0,
+          "cells": 224,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "Q2": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": -0.0,
+          "cells": 211,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "Q3": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": -0.0,
+          "cells": 212,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.225,
+          "verdict": "snug"
+        },
+        "R1": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.662,
+          "cells": 242,
+          "share_pct": [
+            95.9,
+            3.3,
+            0.8,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R10": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.291,
+          "cells": 231,
+          "share_pct": [
+            97.4,
+            2.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R11": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.65,
+          "cells": 226,
+          "share_pct": [
+            96.0,
+            3.5,
+            0.4,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R12": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.641,
+          "cells": 242,
+          "share_pct": [
+            95.9,
+            3.3,
+            0.8,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R13": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.64,
+          "cells": 226,
+          "share_pct": [
+            95.6,
+            4.0,
+            0.4,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R14": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.348,
+          "cells": 246,
+          "share_pct": [
+            95.9,
+            4.1,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R15": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.69,
+          "cells": 226,
+          "share_pct": [
+            96.0,
+            3.5,
+            0.4,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R16": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.69,
+          "cells": 225,
+          "share_pct": [
+            96.9,
+            2.7,
+            0.4,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R17": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.287,
+          "cells": 232,
+          "share_pct": [
+            97.4,
+            2.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R18": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.286,
+          "cells": 232,
+          "share_pct": [
+            97.4,
+            2.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R19": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.328,
+          "cells": 232,
+          "share_pct": [
+            96.6,
+            3.4,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R2": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.66,
+          "cells": 226,
+          "share_pct": [
+            96.5,
+            3.1,
+            0.4,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R20": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.68,
+          "cells": 226,
+          "share_pct": [
+            96.5,
+            3.1,
+            0.4,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R21": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.62,
+          "cells": 226,
+          "share_pct": [
+            96.5,
+            3.1,
+            0.4,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R3": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.66,
+          "cells": 241,
+          "share_pct": [
+            96.7,
+            2.5,
+            0.8,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R4": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.66,
+          "cells": 225,
+          "share_pct": [
+            96.4,
+            3.1,
+            0.4,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R5": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.7,
+          "cells": 227,
+          "share_pct": [
+            98.2,
+            1.3,
+            0.4,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R6": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.706,
+          "cells": 244,
+          "share_pct": [
+            98.4,
+            0.8,
+            0.8,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R7": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.612,
+          "cells": 242,
+          "share_pct": [
+            95.0,
+            3.3,
+            1.7,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R8": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.326,
+          "cells": 232,
+          "share_pct": [
+            97.0,
+            3.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R9": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.331,
+          "cells": 231,
+          "share_pct": [
+            97.4,
+            2.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "RV1": {
+          "min_gap_mm": 0.003,
+          "max_gap_mm": 2.383,
+          "cells": 1463,
+          "share_pct": [
+            92.1,
+            2.4,
+            0.0,
+            5.5
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "U1": {
+          "min_gap_mm": 0.003,
+          "max_gap_mm": 2.34,
+          "cells": 1089,
+          "share_pct": [
+            92.7,
+            6.0,
+            0.0,
+            1.4
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "U2": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.714,
+          "cells": 2020,
+          "share_pct": [
+            92.6,
+            2.8,
+            4.6,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "U3": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 2.27,
+          "cells": 2525,
+          "share_pct": [
+            96.8,
+            1.6,
+            0.0,
+            1.6
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "U4": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.714,
+          "cells": 976,
+          "share_pct": [
+            92.5,
+            2.6,
+            4.9,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "U5": {
+          "min_gap_mm": 0.003,
+          "max_gap_mm": 2.32,
+          "cells": 2358,
+          "share_pct": [
+            91.3,
+            6.5,
+            0.0,
+            2.2
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "U6": {
+          "min_gap_mm": 0.003,
+          "max_gap_mm": 2.33,
+          "cells": 1089,
+          "share_pct": [
+            93.2,
+            6.0,
+            0.0,
+            0.8
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        }
+      },
+      "loose": [],
+      "placement": {
+        "min_gap_mm": 0.0,
+        "max_gap_mm": 0.0,
+        "share_pct": [
+          100.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "intentional_cells": 54878
+      },
+      "png": {
+        "holding": "pic_programmer-jig-fit-top.png",
+        "placement": "pic_programmer-jig-fit-top-placement.png"
+      }
+    }
+  },
+  "how": "gap between each held part's faces and its pocket (holding jig), and under the board (placement jig); see the guide's 'How snug every part sits'"
+}

@@ -1,0 +1,167 @@
+{
+ "board": "sample_sensor",
+ "facts": {
+  "layer_mm": 0.2,
+  "material": "pla",
+  "size_mm": [
+   183.0,
+   153.0,
+   3.0
+  ],
+  "volume_mm3": 82437.0
+ },
+ "file": "sample_sensor-placer-tht-top-tray.stl",
+ "files": [
+  "sample_sensor-placer-tht-top-tray.stl"
+ ],
+ "generator": "PCB TestKit 1.3.0",
+ "id": "sample_sensor-placer-tht-top-tray.stl",
+ "image": null,
+ "kind": "printed",
+ "pdf": "sample_sensor-placer-tht-top-tray.stl.pdf",
+ "rev": 2,
+ "revision": "",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Used for",
+     "Loading the drop-in placer"
+    ],
+    [
+     "File",
+     "sample_sensor-placer-tht-top-tray.stl"
+    ]
+   ],
+   "text": "A slot per part per board, the part's outline plus the load clearance, referenced beside every slot; it sits on the block's rails on two pins.",
+   "title": "What it is"
+  },
+  {
+   "rows": [
+    [
+     "Size (X x Y x Z, as printed)",
+     "183.0 x 153.0 x 3.0 mm"
+    ],
+    [
+     "Volume",
+     "82.4 cm3"
+    ],
+    [
+     "Triangles",
+     "82860"
+    ]
+   ],
+   "title": "Dimensions"
+  },
+  {
+   "rows": [
+    [
+     "Gate detents",
+     "11.8 mm, 23.5 mm, 35.2 mm, 47.0 mm"
+    ],
+    [
+     "Height over the board",
+     "39.9 mm"
+    ],
+    [
+     "Parts it places",
+     "U1, J2"
+    ]
+   ],
+   "title": "Fits and tolerances"
+  },
+  {
+   "rows": [
+    [
+     "Material",
+     "PLA (or any rigid filament that holds 50 C)"
+    ],
+    [
+     "Mass",
+     "51 g (36 to 82 g with the walls and infill a slicer chooses)"
+    ],
+    [
+     "Print time",
+     "about 2.2 h (1.1 to 4.8 h)"
+    ],
+    [
+     "Cost",
+     "\u20ac4.30 (1.61 to 16.0)"
+    ],
+    [
+     "Layer height",
+     "0.20 mm"
+    ],
+    [
+     "Walls / infill",
+     "4 walls, 40 % infill"
+    ],
+    [
+     "Orientation",
+     "as in the file: its flat face on the bed"
+    ],
+    [
+     "Nozzle / bed",
+     "210 C / 60 C"
+    ],
+    [
+     "Supports",
+     "none needed"
+    ]
+   ],
+   "title": "Material and printing"
+  },
+  {
+   "rows": [
+    [
+     "Chutes apart",
+     "yes"
+    ],
+    [
+     "Every slide at least its angle",
+     "yes"
+    ],
+    [
+     "Every exit on its spot within its allowance",
+     "yes"
+    ],
+    [
+     "Clears the paste",
+     "yes"
+    ],
+    [
+     "Gate opens each step's slots only",
+     "yes"
+    ],
+    [
+     "Every chute can be cleared",
+     "yes"
+    ],
+    [
+     "Fits the printer bed",
+     "yes"
+    ],
+    [
+     "Mesh",
+     "watertight"
+    ]
+   ],
+   "title": "Checks passed"
+  },
+  {
+   "rows": [
+    [
+     "Rated life",
+     "about 3000 cycles in PLA (wear counter in the runner)"
+    ],
+    [
+     "Care",
+     "keep it below 50 C; clean flux and paste off with isopropyl alcohol"
+    ]
+   ],
+   "title": "Life and care"
+  }
+ ],
+ "summary": "A slot per part per board, the part's outline plus the load clearance, referenced beside every slot; it sits on the block's rails on two pins.",
+ "title": "Drop-in placer tray (THT, top)"
+}

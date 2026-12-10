@@ -789,6 +789,7 @@
     "firmware_nets": []
   },
   "warnings": [],
+  "mux": null,
   "timing": {
     "assumptions": {
       "board_handling_s": 8.0,
@@ -800,6 +801,9 @@
       "place_part_s": 6.0,
       "solder_joint_s": 2.5,
       "jig_cycle_s": 45.0,
+      "fold_s": 3.0,
+      "latch_s": 4.0,
+      "swing_s": 3.0,
       "program_s": 30.0
     },
     "batch": 1,
@@ -894,5 +898,32 @@
     ],
     "suggested_batch": 1,
     "note": "Estimates; set your own durations in 'timing' in pcbtestkit.json. The runner records the real ones in every result file."
+  },
+  "assembly": {
+    "phases": [
+      {
+        "kind": "hand",
+        "side": "top",
+        "pass": 1,
+        "parts": 56
+      }
+    ],
+    "smd": false,
+    "hand": true,
+    "smd_by": null
+  },
+  "wear": {
+    "warn_at": 0.9,
+    "fixture": {
+      "rated_cycles": 250000,
+      "pins": 14,
+      "family": "P75",
+      "replace": "about EUR 14 for 14 P75 pins per site"
+    },
+    "jigs": {
+      "rated_cycles": 3000,
+      "why": "PLA jigs",
+      "replace": "about EUR 28 to print the set again"
+    }
   }
 }

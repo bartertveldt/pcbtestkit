@@ -658,6 +658,26 @@ class TestDatasheetPdfs(unittest.TestCase):
         self.assertEqual(cfg["datasheets"], {"pdf": True, "style": "brand.json"})
         self.assertTrue(ws.call("set_datasheet_options", {"style": ""})["ok"])
 
+    def test_station_breadcrumbs_keep_the_manifest_true(self):
+        import hashlib
+        from pcbtestkit import datasheets as DS
+        from pcbtestkit import htmlkit as K
+        from pcbtestkit.station import link_pages
+        out = os.path.join(self.tmp, "st_out")
+        bdir = os.path.join(out, "b1")
+        os.makedirs(bdir)
+        for f in ("b1-guide.html", "b1-report.html"):
+            with open(os.path.join(bdir, f), "w", encoding="utf-8") as fh:
+                fh.write("<html>%s%s<p>page</p></html>" % (K.CTX_OPEN, K.CTX_CLOSE))
+        DS.write_manifest(bdir)
+        st = {"station": {"name": "S1"}, "boards": [{"name": "b1", "status": "ok", "batch": 2,
+                                                    "outputs": {"guide": "b1/b1-guide.html",
+                                                                "report": "b1/b1-report.html"}}]}
+        self.assertEqual(link_pages(st, out), 2)
+        for f in _load(os.path.join(bdir, DS.MANIFEST))["files"]:
+            with open(os.path.join(bdir, f["path"]), "rb") as fh:
+                self.assertEqual(hashlib.sha256(fh.read()).hexdigest(), f["sha256"], f["path"])
+
     def test_station_board_pdf(self):
         from pcbtestkit import station_board as SB
         sd = os.path.join(self.tmp, "env", "stations", "st1")

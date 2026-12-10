@@ -191,13 +191,25 @@
     "unrouted_nets": [],
     "connections": 47,
     "unrouted_connections": 0,
-    "length_mm": 1714.8,
-    "vias": 25,
+    "length_mm": 1759.0,
+    "vias": 20,
     "grid_mm": 0.254,
     "passes": 1,
     "best_pass": 1,
+    "ripups": 0,
+    "copied_nets": [
+      "S2_TP_+3V3",
+      "S2_TP_+5V"
+    ],
+    "longest_net": {
+      "net": "GND",
+      "length_mm": 360.1
+    },
+    "planes": {},
+    "unrouted": {},
     "track_mm": 0.25,
-    "power_track_mm": 0.5
+    "power_track_mm": 0.5,
+    "reused": true
   },
   "batch": {
     "count": 2,

@@ -5427,8 +5427,7 @@
     "programming connector for J1: pin L59 (Net-(J1A) is not reached by a probe on this fixture plate",
     "programming connector for J1: pin L60 (NRST) is not reached by a probe on this fixture plate",
     "programming connector for J1: pin L61 (~{SOM_PO) is not reached by a probe on this fixture plate",
-    "programming connector for J1: pin L62 (CARRIER_) is not reached by a probe on this fixture plate",
-    "the router left 2 of 338 connection(s) unrouted (GND, TP_USBC1_VBUS): route them in KiCad before ordering"
+    "programming connector for J1: pin L62 (CARRIER_) is not reached by a probe on this fixture plate"
   ],
   "channel_map": [
     {
@@ -5441,26 +5440,26 @@
     },
     {
       "site": 1,
-      "channel": "CH02",
+      "channel": "CH11",
       "header": "J1",
       "pin": 4,
-      "dut_net": "+3V3",
+      "dut_net": "SYS_VIN_HV",
+      "divider_ratio": 2.5
+    },
+    {
+      "site": 1,
+      "channel": "CH04",
+      "header": "J1",
+      "pin": 5,
+      "dut_net": "/Expansion connector/+5V_FMC",
       "divider_ratio": 1.0
     },
     {
       "site": 1,
       "channel": "CH03",
       "header": "J1",
-      "pin": 5,
-      "dut_net": "/Expansion connector/+3V3_FMC",
-      "divider_ratio": 1.0
-    },
-    {
-      "site": 1,
-      "channel": "CH04",
-      "header": "J1",
       "pin": 6,
-      "dut_net": "/Expansion connector/+5V_FMC",
+      "dut_net": "/Expansion connector/+3V3_FMC",
       "divider_ratio": 1.0
     },
     {
@@ -5473,65 +5472,17 @@
     },
     {
       "site": 1,
-      "channel": "CH06",
+      "channel": "CH02",
       "header": "J1",
       "pin": 8,
-      "dut_net": "/Recovery USB/USBC2_VBUS",
+      "dut_net": "+3V3",
       "divider_ratio": 1.0
-    },
-    {
-      "site": 1,
-      "channel": "CH07",
-      "header": "J1",
-      "pin": 10,
-      "dut_net": "/USB Debug, PD/USBC0_VBUS",
-      "divider_ratio": 1.0
-    },
-    {
-      "site": 1,
-      "channel": "CH08",
-      "header": "J1",
-      "pin": 11,
-      "dut_net": "/USB DP Alt mode/USBC1_VBUS",
-      "divider_ratio": 1.0
-    },
-    {
-      "site": 1,
-      "channel": "CH09",
-      "header": "J1",
-      "pin": 12,
-      "dut_net": "/USB Hub/USBC3_VBUS",
-      "divider_ratio": 1.0
-    },
-    {
-      "site": 1,
-      "channel": "CH10",
-      "header": "J1",
-      "pin": 13,
-      "dut_net": "/USB Hub/USBC4_VBUS",
-      "divider_ratio": 1.0
-    },
-    {
-      "site": 1,
-      "channel": "CH11",
-      "header": "J1",
-      "pin": 14,
-      "dut_net": "SYS_VIN_HV",
-      "divider_ratio": 2.5
-    },
-    {
-      "site": 1,
-      "channel": "CH12",
-      "header": "J1",
-      "pin": 15,
-      "dut_net": "VCC_IN",
-      "divider_ratio": 2.5
     },
     {
       "site": 1,
       "channel": "CH13",
       "header": "J1",
-      "pin": 17,
+      "pin": 10,
       "dut_net": "/SoM_IO2/SFI_CLK+",
       "divider_ratio": 1.0
     },
@@ -5539,8 +5490,56 @@
       "site": 1,
       "channel": "CH14",
       "header": "J1",
-      "pin": 18,
+      "pin": 11,
       "dut_net": "/SFP/SH",
+      "divider_ratio": 1.0
+    },
+    {
+      "site": 1,
+      "channel": "CH12",
+      "header": "J1",
+      "pin": 12,
+      "dut_net": "VCC_IN",
+      "divider_ratio": 2.5
+    },
+    {
+      "site": 1,
+      "channel": "CH06",
+      "header": "J1",
+      "pin": 13,
+      "dut_net": "/Recovery USB/USBC2_VBUS",
+      "divider_ratio": 1.0
+    },
+    {
+      "site": 1,
+      "channel": "CH08",
+      "header": "J1",
+      "pin": 14,
+      "dut_net": "/USB DP Alt mode/USBC1_VBUS",
+      "divider_ratio": 1.0
+    },
+    {
+      "site": 1,
+      "channel": "CH09",
+      "header": "J1",
+      "pin": 15,
+      "dut_net": "/USB Hub/USBC3_VBUS",
+      "divider_ratio": 1.0
+    },
+    {
+      "site": 1,
+      "channel": "CH10",
+      "header": "J1",
+      "pin": 17,
+      "dut_net": "/USB Hub/USBC4_VBUS",
+      "divider_ratio": 1.0
+    },
+    {
+      "site": 1,
+      "channel": "CH07",
+      "header": "J1",
+      "pin": 18,
+      "dut_net": "/USB Debug, PD/USBC0_VBUS",
       "divider_ratio": 1.0
     }
   ],
@@ -5557,20 +5556,26 @@
   "nets": 25,
   "routing": {
     "nets": 19,
-    "routed_nets": 17,
-    "unrouted_nets": [
-      "GND",
-      "TP_USBC1_VBUS"
-    ],
+    "routed_nets": 19,
+    "unrouted_nets": [],
     "connections": 338,
-    "unrouted_connections": 2,
-    "length_mm": 3347.0,
-    "vias": 79,
+    "unrouted_connections": 0,
+    "length_mm": 3507.2,
+    "vias": 88,
     "grid_mm": 0.254,
-    "passes": 2,
+    "passes": 1,
     "best_pass": 1,
+    "ripups": 0,
+    "copied_nets": [],
+    "longest_net": {
+      "net": "GND",
+      "length_mm": 975.7
+    },
+    "planes": {},
+    "unrouted": {},
     "track_mm": 0.25,
-    "power_track_mm": 0.5
+    "power_track_mm": 0.5,
+    "reused": true
   },
   "batch": {
     "count": 1,

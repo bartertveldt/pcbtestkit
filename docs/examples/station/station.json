@@ -1,6 +1,6 @@
 {
   "schema": "pcbtestkit-station/1",
-  "generator": "PCB TestKit 1.2.0",
+  "generator": "PCB TestKit 1.3.0",
   "station": {
     "id": "test_station",
     "name": "PCB TestKit test station",
@@ -258,7 +258,7 @@
       "buses": {
         "i2c": 2
       },
-      "seconds": 2.4,
+      "seconds": 2.8,
       "folder": "sample_sensor",
       "outputs": {
         "spec": "sample_sensor/sample_sensor-spec.json",
@@ -273,6 +273,8 @@
         "fixture_project": "sample_sensor/sample_sensor-fixture.kicad_pro",
         "fixture_probes": "sample_sensor/sample_sensor-fixture-probes.csv",
         "fixture_meta": "sample_sensor/sample_sensor-fixture.json",
+        "pos_top": "sample_sensor/sample_sensor-pos-top.csv",
+        "pos_bottom": "sample_sensor/sample_sensor-pos-bottom.csv",
         "jig_stl": "sample_sensor/sample_sensor-jig.stl",
         "jig_scad": "sample_sensor/sample_sensor-jig.scad",
         "jig_preview": "sample_sensor/sample_sensor-jig.png",
@@ -281,10 +283,22 @@
         "jig_nest_top_stl": "sample_sensor/sample_sensor-paste-nest-top.stl",
         "jig_nest_top_preview": "sample_sensor/sample_sensor-paste-nest-top.png",
         "jig_meta": "sample_sensor/sample_sensor-jig.json",
+        "jig_fit_hand_top_holding_png": "sample_sensor/sample_sensor-jig-fit-top.png",
+        "jig_fit_hand_top_placement_png": "sample_sensor/sample_sensor-jig-fit-top-placement.png",
+        "jig_fit": "sample_sensor/sample_sensor-jig-fit.json",
+        "costs_json": "sample_sensor/sample_sensor-costs.json",
+        "costs_csv": "sample_sensor/sample_sensor-costs.csv",
+        "beds": "sample_sensor/sample_sensor-beds.json",
+        "bed_1": "sample_sensor/sample_sensor-bed-1.3mf",
+        "bed_2": "sample_sensor/sample_sensor-bed-2.3mf",
         "runner": "sample_sensor/runner",
+        "render_log": "sample_sensor/visuals/render.log",
         "video": "sample_sensor/sample_sensor-explainer.mp4",
+        "datasheets": "sample_sensor/datasheets/index.html",
+        "datasheets_pdf": "sample_sensor/datasheets/sample_sensor-datasheets.pdf",
         "report": "sample_sensor/sample_sensor-report.html",
-        "guide": "sample_sensor/sample_sensor-guide.html"
+        "guide": "sample_sensor/sample_sensor-guide.html",
+        "manifest": "sample_sensor/MANIFEST.json"
       },
       "warnings": [],
       "fixture": {
@@ -1364,6 +1378,8 @@
         "fixture_project": "StickHub/StickHub-fixture.kicad_pro",
         "fixture_probes": "StickHub/StickHub-fixture-probes.csv",
         "fixture_meta": "StickHub/StickHub-fixture.json",
+        "pos_top": "StickHub/StickHub-pos-top.csv",
+        "pos_bottom": "StickHub/StickHub-pos-bottom.csv",
         "jig_stl": "StickHub/StickHub-jig.stl",
         "jig_scad": "StickHub/StickHub-jig.scad",
         "jig_preview": "StickHub/StickHub-jig.png",
@@ -1372,10 +1388,22 @@
         "jig_nest_bottom_stl": "StickHub/StickHub-paste-nest-bottom.stl",
         "jig_nest_bottom_preview": "StickHub/StickHub-paste-nest-bottom.png",
         "jig_meta": "StickHub/StickHub-jig.json",
+        "jig_fit_hand_bottom_holding_png": "StickHub/StickHub-jig-fit-bottom.png",
+        "jig_fit_hand_bottom_placement_png": "StickHub/StickHub-jig-fit-bottom-placement.png",
+        "jig_fit": "StickHub/StickHub-jig-fit.json",
+        "costs_json": "StickHub/StickHub-costs.json",
+        "costs_csv": "StickHub/StickHub-costs.csv",
+        "beds": "StickHub/StickHub-beds.json",
+        "bed_1": "StickHub/StickHub-bed-1.3mf",
+        "bed_2": "StickHub/StickHub-bed-2.3mf",
         "runner": "StickHub/runner",
+        "render_log": "StickHub/visuals/render.log",
         "video": "StickHub/StickHub-explainer.mp4",
+        "datasheets": "StickHub/datasheets/index.html",
+        "datasheets_pdf": "StickHub/datasheets/StickHub-datasheets.pdf",
         "report": "StickHub/StickHub-report.html",
-        "guide": "StickHub/StickHub-guide.html"
+        "guide": "StickHub/StickHub-guide.html",
+        "manifest": "StickHub/MANIFEST.json"
       },
       "warnings": [],
       "fixture": {
@@ -2456,7 +2484,7 @@
       "supplies_used": 4,
       "supplies_total": 4,
       "buses": {},
-      "seconds": 3.8,
+      "seconds": 3.9,
       "folder": "RoyalBlue54L-Feather",
       "outputs": {
         "spec": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-spec.json",
@@ -2471,16 +2499,18 @@
         "fixture_project": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-fixture.kicad_pro",
         "fixture_probes": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-fixture-probes.csv",
         "fixture_meta": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-fixture.json",
-        "jig_stl": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-jig.stl",
-        "jig_scad": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-jig.scad",
-        "jig_preview": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-jig.png",
-        "jig_place_stl": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-jig-placement.stl",
-        "jig_place_preview": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-jig-placement.png",
-        "jig_meta": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-jig.json",
+        "pos_top": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-pos-top.csv",
+        "pos_bottom": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-pos-bottom.csv",
+        "costs_json": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-costs.json",
+        "costs_csv": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-costs.csv",
         "runner": "RoyalBlue54L-Feather/runner",
+        "render_log": "RoyalBlue54L-Feather/visuals/render.log",
         "video": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-explainer.mp4",
+        "datasheets": "RoyalBlue54L-Feather/datasheets/index.html",
+        "datasheets_pdf": "RoyalBlue54L-Feather/datasheets/RoyalBlue54L-Feather-datasheets.pdf",
         "report": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-report.html",
-        "guide": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-guide.html"
+        "guide": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-guide.html",
+        "manifest": "RoyalBlue54L-Feather/MANIFEST.json"
       },
       "warnings": [
         "station test_station serves 2 board(s) of this type at once (limited by its uart buses); the batch has 4: the other boards get no inputs, supply or bus on the connector"
@@ -2576,97 +2606,97 @@
         {
           "pin": 3,
           "function": "AIN1",
-          "signal": "CH01",
+          "signal": "CH03",
           "site": 1
         },
         {
           "pin": 4,
           "function": "AIN2",
-          "signal": "CH02",
+          "signal": "CH04",
           "site": 1
         },
         {
           "pin": 5,
           "function": "AIN3",
-          "signal": "CH03",
+          "signal": "CH01",
           "site": 1
         },
         {
           "pin": 6,
           "function": "AIN4",
-          "signal": "CH04",
+          "signal": "CH02",
           "site": 1
         },
         {
           "pin": 7,
           "function": "AIN5",
-          "signal": "CH01",
+          "signal": "CH03",
           "site": 2
         },
         {
           "pin": 8,
           "function": "AIN6",
-          "signal": "CH02",
+          "signal": "CH04",
           "site": 2
         },
         {
           "pin": 9,
           "function": "AIN7",
-          "signal": "CH03",
+          "signal": "CH01",
           "site": 2
         },
         {
           "pin": 10,
           "function": "AIN8",
-          "signal": "CH04",
+          "signal": "CH02",
           "site": 2
         },
         {
           "pin": 11,
           "function": "AIN9",
-          "signal": "CH01",
+          "signal": "CH03",
           "site": 3
         },
         {
           "pin": 12,
           "function": "AIN10",
-          "signal": "CH02",
+          "signal": "CH04",
           "site": 3
         },
         {
           "pin": 13,
           "function": "AIN11",
-          "signal": "CH03",
+          "signal": "CH01",
           "site": 3
         },
         {
           "pin": 14,
           "function": "AIN12",
-          "signal": "CH04",
+          "signal": "CH02",
           "site": 3
         },
         {
           "pin": 15,
           "function": "AIN13",
-          "signal": "CH01",
+          "signal": "CH03",
           "site": 4
         },
         {
           "pin": 16,
           "function": "AIN14",
-          "signal": "CH02",
+          "signal": "CH04",
           "site": 4
         },
         {
           "pin": 17,
           "function": "AIN15",
-          "signal": "CH03",
+          "signal": "CH01",
           "site": 4
         },
         {
           "pin": 18,
           "function": "AIN16",
-          "signal": "CH04",
+          "signal": "CH02",
           "site": 4
         },
         {
@@ -3059,97 +3089,97 @@
           {
             "pin": 3,
             "function": "AIN1",
-            "signal": "CH01",
+            "signal": "CH03",
             "site": 1
           },
           {
             "pin": 4,
             "function": "AIN2",
-            "signal": "CH02",
+            "signal": "CH04",
             "site": 1
           },
           {
             "pin": 5,
             "function": "AIN3",
-            "signal": "CH03",
+            "signal": "CH01",
             "site": 1
           },
           {
             "pin": 6,
             "function": "AIN4",
-            "signal": "CH04",
+            "signal": "CH02",
             "site": 1
           },
           {
             "pin": 7,
             "function": "AIN5",
-            "signal": "CH01",
+            "signal": "CH03",
             "site": 2
           },
           {
             "pin": 8,
             "function": "AIN6",
-            "signal": "CH02",
+            "signal": "CH04",
             "site": 2
           },
           {
             "pin": 9,
             "function": "AIN7",
-            "signal": "CH03",
+            "signal": "CH01",
             "site": 2
           },
           {
             "pin": 10,
             "function": "AIN8",
-            "signal": "CH04",
+            "signal": "CH02",
             "site": 2
           },
           {
             "pin": 11,
             "function": "AIN9",
-            "signal": "CH01",
+            "signal": "CH03",
             "site": 3
           },
           {
             "pin": 12,
             "function": "AIN10",
-            "signal": "CH02",
+            "signal": "CH04",
             "site": 3
           },
           {
             "pin": 13,
             "function": "AIN11",
-            "signal": "CH03",
+            "signal": "CH01",
             "site": 3
           },
           {
             "pin": 14,
             "function": "AIN12",
-            "signal": "CH04",
+            "signal": "CH02",
             "site": 3
           },
           {
             "pin": 15,
             "function": "AIN13",
-            "signal": "CH01",
+            "signal": "CH03",
             "site": 4
           },
           {
             "pin": 16,
             "function": "AIN14",
-            "signal": "CH02",
+            "signal": "CH04",
             "site": 4
           },
           {
             "pin": 17,
             "function": "AIN15",
-            "signal": "CH03",
+            "signal": "CH01",
             "site": 4
           },
           {
             "pin": 18,
             "function": "AIN16",
-            "signal": "CH04",
+            "signal": "CH02",
             "site": 4
           },
           {
@@ -3584,10 +3614,24 @@
         "jig_place_stl": "pic_programmer/pic_programmer-jig-placement.stl",
         "jig_place_preview": "pic_programmer/pic_programmer-jig-placement.png",
         "jig_meta": "pic_programmer/pic_programmer-jig.json",
+        "jig_fit_hand_top_holding_png": "pic_programmer/pic_programmer-jig-fit-top.png",
+        "jig_fit_hand_top_placement_png": "pic_programmer/pic_programmer-jig-fit-top-placement.png",
+        "jig_fit": "pic_programmer/pic_programmer-jig-fit.json",
+        "costs_json": "pic_programmer/pic_programmer-costs.json",
+        "costs_csv": "pic_programmer/pic_programmer-costs.csv",
+        "beds": "pic_programmer/pic_programmer-beds.json",
+        "bed_1": "pic_programmer/pic_programmer-bed-1.3mf",
+        "bed_2": "pic_programmer/pic_programmer-bed-2.3mf",
+        "bed_3": "pic_programmer/pic_programmer-bed-3.3mf",
+        "bed_4": "pic_programmer/pic_programmer-bed-4.3mf",
         "runner": "pic_programmer/runner",
+        "render_log": "pic_programmer/visuals/render.log",
         "video": "pic_programmer/pic_programmer-explainer.mp4",
+        "datasheets": "pic_programmer/datasheets/index.html",
+        "datasheets_pdf": "pic_programmer/datasheets/pic_programmer-datasheets.pdf",
         "report": "pic_programmer/pic_programmer-report.html",
-        "guide": "pic_programmer/pic_programmer-guide.html"
+        "guide": "pic_programmer/pic_programmer-guide.html",
+        "manifest": "pic_programmer/MANIFEST.json"
       },
       "warnings": [],
       "fixture": {
@@ -3660,55 +3704,55 @@
         {
           "pin": 3,
           "function": "AIN1",
-          "signal": "CH01",
+          "signal": "CH05",
           "site": 1
         },
         {
           "pin": 4,
           "function": "AIN2",
-          "signal": "CH02",
+          "signal": "CH07",
           "site": 1
         },
         {
           "pin": 5,
           "function": "AIN3",
-          "signal": "CH03",
+          "signal": "CH06",
           "site": 1
         },
         {
           "pin": 6,
           "function": "AIN4",
-          "signal": "CH04",
+          "signal": "CH08",
           "site": 1
         },
         {
           "pin": 7,
           "function": "AIN5",
-          "signal": "CH05",
+          "signal": "CH09",
           "site": 1
         },
         {
           "pin": 8,
           "function": "AIN6",
-          "signal": "CH06",
+          "signal": "CH03",
           "site": 1
         },
         {
           "pin": 9,
           "function": "AIN7",
-          "signal": "CH07",
+          "signal": "CH04",
           "site": 1
         },
         {
           "pin": 10,
           "function": "AIN8",
-          "signal": "CH08",
+          "signal": "CH01",
           "site": 1
         },
         {
           "pin": 11,
           "function": "AIN9",
-          "signal": "CH09",
+          "signal": "CH02",
           "site": 1
         },
         {
@@ -4143,55 +4187,55 @@
           {
             "pin": 3,
             "function": "AIN1",
-            "signal": "CH01",
+            "signal": "CH05",
             "site": 1
           },
           {
             "pin": 4,
             "function": "AIN2",
-            "signal": "CH02",
+            "signal": "CH07",
             "site": 1
           },
           {
             "pin": 5,
             "function": "AIN3",
-            "signal": "CH03",
+            "signal": "CH06",
             "site": 1
           },
           {
             "pin": 6,
             "function": "AIN4",
-            "signal": "CH04",
+            "signal": "CH08",
             "site": 1
           },
           {
             "pin": 7,
             "function": "AIN5",
-            "signal": "CH05",
+            "signal": "CH09",
             "site": 1
           },
           {
             "pin": 8,
             "function": "AIN6",
-            "signal": "CH06",
+            "signal": "CH03",
             "site": 1
           },
           {
             "pin": 9,
             "function": "AIN7",
-            "signal": "CH07",
+            "signal": "CH04",
             "site": 1
           },
           {
             "pin": 10,
             "function": "AIN8",
-            "signal": "CH08",
+            "signal": "CH01",
             "site": 1
           },
           {
             "pin": 11,
             "function": "AIN9",
-            "signal": "CH09",
+            "signal": "CH02",
             "site": 1
           },
           {

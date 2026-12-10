@@ -1,0 +1,327 @@
+{
+ "board": "sample_sensor",
+ "facts": {
+  "layer_mm": 0.2,
+  "material": "pla",
+  "size_mm": [
+   177.5,
+   73.75,
+   25.38
+  ],
+  "volume_mm3": 262035.0
+ },
+ "file": "sample_sensor-jig.stl",
+ "files": [
+  "sample_sensor-jig.stl",
+  "sample_sensor-jig.scad",
+  "sample_sensor-jig.png",
+  "sample_sensor-jig.json"
+ ],
+ "generator": "PCB TestKit 1.3.0",
+ "id": "sample_sensor-jig.stl",
+ "image": "../sample_sensor-jig.png",
+ "kind": "printed",
+ "pdf": "sample_sensor-jig.stl.pdf",
+ "rev": 2,
+ "revision": "",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Used for",
+     "Hand-soldering"
+    ],
+    [
+     "File",
+     "sample_sensor-jig.stl"
+    ]
+   ],
+   "text": "Holds every part of the pass in its pocket while the board is turned over and soldered from the other side.",
+   "title": "What it is"
+  },
+  {
+   "rows": [
+    [
+     "Size (X x Y x Z, as printed)",
+     "177.5 x 73.8 x 25.4 mm"
+    ],
+    [
+     "Volume",
+     "262.0 cm3"
+    ],
+    [
+     "Triangles",
+     "173736"
+    ],
+    [
+     "Jig size (from the jig plan)",
+     "177.5 x 73.8 x 25.4 mm"
+    ]
+   ],
+   "title": "Dimensions"
+  },
+  {
+   "rows": [
+    [
+     "Board rests at",
+     "21.78 mm"
+    ],
+    [
+     "Floor under the pockets",
+     "2.00 mm"
+    ],
+    [
+     "Model resolution",
+     "0.25 mm"
+    ],
+    [
+     "Pockets",
+     "21 (one per part held; sizes in the table below)"
+    ],
+    [
+     "Locating posts",
+     "H1 2.8 mm, H2 2.8 mm, H3 2.8 mm, H4 2.8 mm"
+    ],
+    [
+     "Registration with its partner",
+     "lip+pins (matched)"
+    ],
+    [
+     "Boards per jig",
+     "2 (2 x 1)"
+    ]
+   ],
+   "title": "Fits and tolerances"
+  },
+  {
+   "rows": [
+    [
+     "Material",
+     "PLA (or any rigid filament that holds 50 C)"
+    ],
+    [
+     "Mass",
+     "162 g (114 to 260 g with the walls and infill a slicer chooses)"
+    ],
+    [
+     "Print time",
+     "about 6.6 h (3.5 to 14.5 h)"
+    ],
+    [
+     "Cost",
+     "\u20ac13.2 (5.03 to 48.8)"
+    ],
+    [
+     "Layer height",
+     "0.20 mm"
+    ],
+    [
+     "Walls / infill",
+     "4 walls, 40 % infill"
+    ],
+    [
+     "Orientation",
+     "as in the file: its flat face on the bed"
+    ],
+    [
+     "Nozzle / bed",
+     "210 C / 60 C"
+    ],
+    [
+     "Supports",
+     "none needed"
+    ]
+   ],
+   "title": "Material and printing"
+  },
+  {
+   "rows": [
+    [
+     "Mesh",
+     "watertight"
+    ],
+    [
+     "Fit check",
+     "26 parts checked against their 3D shapes; collisions: none"
+    ]
+   ],
+   "title": "Checks passed"
+  },
+  {
+   "table": {
+    "head": [
+     "Part",
+     "Type",
+     "Size (mm)",
+     "Depth (mm)",
+     "Turned"
+    ],
+    "rows": [
+     [
+      "C1",
+      "hold",
+      "8.5 x 8.5 mm",
+      "8.0",
+      "0"
+     ],
+     [
+      "C2",
+      "hold",
+      "5.5 x 5.5 mm",
+      "5.0",
+      "0"
+     ],
+     [
+      "J2",
+      "hold",
+      "3.0 x 10.8 mm",
+      "8.5",
+      "0"
+     ],
+     [
+      "J3",
+      "hold",
+      "11.2 x 10.5 mm",
+      "13.8",
+      "0"
+     ],
+     [
+      "U1",
+      "hold",
+      "12.8 x 7.0 mm",
+      "19.8",
+      "0"
+     ],
+     [
+      "C3",
+      "relief",
+      "3.2 x 2.8 mm",
+      "1.5",
+      "0"
+     ],
+     [
+      "C4",
+      "relief",
+      "3.2 x 2.8 mm",
+      "1.5",
+      "0"
+     ],
+     [
+      "C5",
+      "relief",
+      "4.0 x 3.0 mm",
+      "2.2",
+      "0"
+     ],
+     [
+      "C7",
+      "relief",
+      "4.2 x 3.5 mm",
+      "2.2",
+      "0"
+     ],
+     [
+      "C8",
+      "relief",
+      "3.2 x 2.8 mm",
+      "1.5",
+      "0"
+     ],
+     [
+      "D1",
+      "relief",
+      "6.0 x 3.8 mm",
+      "2.3",
+      "0"
+     ],
+     [
+      "D2",
+      "relief",
+      "3.8 x 3.0 mm",
+      "2.1",
+      "180"
+     ],
+     [
+      "D3",
+      "relief",
+      "4.8 x 3.5 mm",
+      "2.1",
+      "90"
+     ],
+     [
+      "J1",
+      "relief",
+      "10.2 x 8.2 mm",
+      "3.5",
+      "270"
+     ],
+     [
+      "R1",
+      "relief",
+      "3.8 x 3.0 mm",
+      "1.4",
+      "0"
+     ],
+     [
+      "R2",
+      "relief",
+      "3.8 x 3.0 mm",
+      "1.4",
+      "0"
+     ],
+     [
+      "R3",
+      "relief",
+      "3.2 x 2.8 mm",
+      "1.4",
+      "0"
+     ],
+     [
+      "R4",
+      "relief",
+      "3.2 x 2.8 mm",
+      "1.4",
+      "0"
+     ],
+     [
+      "R5",
+      "relief",
+      "3.8 x 3.0 mm",
+      "1.4",
+      "0"
+     ],
+     [
+      "U2",
+      "relief",
+      "9.0 x 8.5 mm",
+      "2.7",
+      "0"
+     ],
+     [
+      "U3",
+      "relief",
+      "7.2 x 7.2 mm",
+      "1.8",
+      "0"
+     ]
+    ]
+   },
+   "title": "Pockets"
+  },
+  {
+   "rows": [
+    [
+     "Rated life",
+     "about 3000 cycles in PLA (wear counter in the runner)"
+    ],
+    [
+     "Care",
+     "keep it below 50 C; clean flux and paste off with isopropyl alcohol"
+    ]
+   ],
+   "title": "Life and care"
+  }
+ ],
+ "summary": "Holds every part of the pass in its pocket while the board is turned over and soldered from the other side.",
+ "title": "Holding (soldering) jig"
+}

@@ -1,16 +1,16 @@
 {
   "jig_size_mm": [
-    173.0,
-    119.5,
-    17.2
+    182.75,
+    127.5,
+    18.2
   ],
   "support_height_mm": 14.6,
   "floor_mm": 2.0,
   "resolution_mm": 0.25,
   "board_bbox_in_jig_mm": [
-    9.65,
+    11.4,
     17.017,
-    169.67,
+    171.42,
     116.077
   ],
   "side": "top",
@@ -78,7 +78,7 @@
       "ref": "C1",
       "type": "hold",
       "center": [
-        34.0,
+        35.75,
         55.25
       ],
       "size_mm": [
@@ -95,7 +95,7 @@
       "ref": "C2",
       "type": "hold",
       "center": [
-        33.0,
+        34.75,
         66.5
       ],
       "size_mm": [
@@ -112,7 +112,7 @@
       "ref": "C3",
       "type": "hold",
       "center": [
-        70.125,
+        71.875,
         48.625
       ],
       "size_mm": [
@@ -129,7 +129,7 @@
       "ref": "C4",
       "type": "hold",
       "center": [
-        52.75,
+        54.5,
         28.375
       ],
       "size_mm": [
@@ -146,7 +146,7 @@
       "ref": "C5",
       "type": "hold",
       "center": [
-        68.0,
+        69.75,
         25.875
       ],
       "size_mm": [
@@ -163,7 +163,7 @@
       "ref": "C6",
       "type": "hold",
       "center": [
-        132.875,
+        134.625,
         91.25
       ],
       "size_mm": [
@@ -180,7 +180,7 @@
       "ref": "C7",
       "type": "hold",
       "center": [
-        134.625,
+        136.375,
         50.0
       ],
       "size_mm": [
@@ -197,7 +197,7 @@
       "ref": "C9",
       "type": "hold",
       "center": [
-        81.5,
+        83.25,
         26.125
       ],
       "size_mm": [
@@ -214,7 +214,7 @@
       "ref": "D1",
       "type": "hold",
       "center": [
-        14.25,
+        16.0,
         59.625
       ],
       "size_mm": [
@@ -231,7 +231,7 @@
       "ref": "D2",
       "type": "hold",
       "center": [
-        40.125,
+        41.875,
         94.625
       ],
       "size_mm": [
@@ -248,7 +248,7 @@
       "ref": "D3",
       "type": "hold",
       "center": [
-        40.125,
+        41.875,
         98.25
       ],
       "size_mm": [
@@ -265,7 +265,7 @@
       "ref": "D4",
       "type": "hold",
       "center": [
-        40.125,
+        41.875,
         88.25
       ],
       "size_mm": [
@@ -282,7 +282,7 @@
       "ref": "D5",
       "type": "hold",
       "center": [
-        40.125,
+        41.875,
         85.0
       ],
       "size_mm": [
@@ -299,7 +299,7 @@
       "ref": "D6",
       "type": "hold",
       "center": [
-        40.125,
+        41.875,
         101.5
       ],
       "size_mm": [
@@ -316,7 +316,7 @@
       "ref": "D7",
       "type": "hold",
       "center": [
-        40.125,
+        41.875,
         91.75
       ],
       "size_mm": [
@@ -333,7 +333,7 @@
       "ref": "D8",
       "type": "hold",
       "center": [
-        90.75,
+        92.5,
         53.875
       ],
       "size_mm": [
@@ -350,7 +350,7 @@
       "ref": "D9",
       "type": "hold",
       "center": [
-        90.75,
+        92.5,
         64.0
       ],
       "size_mm": [
@@ -367,7 +367,7 @@
       "ref": "D10",
       "type": "hold",
       "center": [
-        66.875,
+        68.625,
         33.5
       ],
       "size_mm": [
@@ -384,7 +384,7 @@
       "ref": "D11",
       "type": "hold",
       "center": [
-        78.875,
+        80.625,
         57.0
       ],
       "size_mm": [
@@ -401,7 +401,7 @@
       "ref": "D12",
       "type": "hold",
       "center": [
-        90.75,
+        92.5,
         73.5
       ],
       "size_mm": [
@@ -418,7 +418,7 @@
       "ref": "J1",
       "type": "hold",
       "center": [
-        11.125,
+        12.875,
         91.0
       ],
       "size_mm": [
@@ -435,7 +435,7 @@
       "ref": "L1",
       "type": "hold",
       "center": [
-        61.75,
+        63.5,
         41.125
       ],
       "size_mm": [
@@ -452,7 +452,7 @@
       "ref": "P1",
       "type": "hold",
       "center": [
-        17.5,
+        19.25,
         38.875
       ],
       "size_mm": [
@@ -469,7 +469,7 @@
       "ref": "P2",
       "type": "hold",
       "center": [
-        147.375,
+        149.125,
         43.75
       ],
       "size_mm": [
@@ -486,7 +486,7 @@
       "ref": "P3",
       "type": "hold",
       "center": [
-        118.75,
+        120.5,
         40.125
       ],
       "size_mm": [
@@ -503,7 +503,7 @@
       "ref": "Q1",
       "type": "hold",
       "center": [
-        83.375,
+        85.125,
         45.625
       ],
       "size_mm": [
@@ -520,7 +520,7 @@
       "ref": "Q2",
       "type": "hold",
       "center": [
-        82.75,
+        84.5,
         37.625
       ],
       "size_mm": [
@@ -537,7 +537,7 @@
       "ref": "Q3",
       "type": "hold",
       "center": [
-        79.5,
+        81.25,
         73.625
       ],
       "size_mm": [
@@ -554,7 +554,7 @@
       "ref": "R1",
       "type": "hold",
       "center": [
-        28.625,
+        30.375,
         94.5
       ],
       "size_mm": [
@@ -571,7 +571,7 @@
       "ref": "R2",
       "type": "hold",
       "center": [
-        28.625,
+        30.375,
         91.0
       ],
       "size_mm": [
@@ -588,7 +588,7 @@
       "ref": "R3",
       "type": "hold",
       "center": [
-        28.625,
+        30.375,
         87.5
       ],
       "size_mm": [
@@ -605,7 +605,7 @@
       "ref": "R4",
       "type": "hold",
       "center": [
-        28.625,
+        30.375,
         84.25
       ],
       "size_mm": [
@@ -622,7 +622,7 @@
       "ref": "R5",
       "type": "hold",
       "center": [
-        28.875,
+        30.625,
         101.875
       ],
       "size_mm": [
@@ -639,7 +639,7 @@
       "ref": "R6",
       "type": "hold",
       "center": [
-        28.875,
+        30.625,
         98.25
       ],
       "size_mm": [
@@ -656,7 +656,7 @@
       "ref": "R7",
       "type": "hold",
       "center": [
-        80.75,
+        82.5,
         31.0
       ],
       "size_mm": [
@@ -673,7 +673,7 @@
       "ref": "R8",
       "type": "hold",
       "center": [
-        80.125,
+        81.875,
         67.5
       ],
       "size_mm": [
@@ -690,7 +690,7 @@
       "ref": "R9",
       "type": "hold",
       "center": [
-        80.125,
+        81.875,
         53.75
       ],
       "size_mm": [
@@ -707,7 +707,7 @@
       "ref": "R10",
       "type": "hold",
       "center": [
-        55.375,
+        57.125,
         24.625
       ],
       "size_mm": [
@@ -724,7 +724,7 @@
       "ref": "R11",
       "type": "hold",
       "center": [
-        76.0,
+        77.75,
         42.375
       ],
       "size_mm": [
@@ -741,7 +741,7 @@
       "ref": "R12",
       "type": "hold",
       "center": [
-        71.25,
+        73.0,
         93.125
       ],
       "size_mm": [
@@ -758,7 +758,7 @@
       "ref": "R13",
       "type": "hold",
       "center": [
-        76.25,
+        78.0,
         93.125
       ],
       "size_mm": [
@@ -775,7 +775,7 @@
       "ref": "R14",
       "type": "hold",
       "center": [
-        80.125,
+        81.875,
         64.0
       ],
       "size_mm": [
@@ -792,7 +792,7 @@
       "ref": "R15",
       "type": "hold",
       "center": [
-        59.125,
+        60.875,
         55.125
       ],
       "size_mm": [
@@ -809,7 +809,7 @@
       "ref": "R16",
       "type": "hold",
       "center": [
-        59.125,
+        60.875,
         51.5
       ],
       "size_mm": [
@@ -826,7 +826,7 @@
       "ref": "R17",
       "type": "hold",
       "center": [
-        92.25,
+        94.0,
         39.875
       ],
       "size_mm": [
@@ -843,7 +843,7 @@
       "ref": "R18",
       "type": "hold",
       "center": [
-        88.375,
+        90.125,
         39.875
       ],
       "size_mm": [
@@ -860,7 +860,7 @@
       "ref": "R19",
       "type": "hold",
       "center": [
-        80.125,
+        81.875,
         60.25
       ],
       "size_mm": [
@@ -877,7 +877,7 @@
       "ref": "R20",
       "type": "hold",
       "center": [
-        75.625,
+        77.375,
         78.625
       ],
       "size_mm": [
@@ -894,7 +894,7 @@
       "ref": "R21",
       "type": "hold",
       "center": [
-        89.0,
+        90.75,
         78.625
       ],
       "size_mm": [
@@ -911,7 +911,7 @@
       "ref": "RV1",
       "type": "hold",
       "center": [
-        58.25,
+        60.0,
         64.625
       ],
       "size_mm": [
@@ -928,7 +928,7 @@
       "ref": "U1",
       "type": "hold",
       "center": [
-        118.875,
+        120.625,
         89.375
       ],
       "size_mm": [
@@ -945,7 +945,7 @@
       "ref": "U2",
       "type": "hold",
       "center": [
-        59.25,
+        61.0,
         92.0
       ],
       "size_mm": [
@@ -962,7 +962,7 @@
       "ref": "U3",
       "type": "hold",
       "center": [
-        35.125,
+        36.875,
         37.875
       ],
       "size_mm": [
@@ -979,7 +979,7 @@
       "ref": "U4",
       "type": "hold",
       "center": [
-        50.25,
+        52.0,
         37.375
       ],
       "size_mm": [
@@ -996,7 +996,7 @@
       "ref": "U5",
       "type": "hold",
       "center": [
-        147.625,
+        149.375,
         94.5
       ],
       "size_mm": [
@@ -1013,7 +1013,7 @@
       "ref": "U6",
       "type": "hold",
       "center": [
-        118.875,
+        120.625,
         100.875
       ],
       "size_mm": [
@@ -1031,7 +1031,7 @@
     {
       "hole": "P101",
       "center": [
-        13.46,
+        15.21,
         112.27
       ],
       "diameter_mm": 3.9
@@ -1039,7 +1039,7 @@
     {
       "hole": "P102",
       "center": [
-        94.74,
+        96.49,
         112.27
       ],
       "diameter_mm": 3.9
@@ -1047,7 +1047,7 @@
     {
       "hole": "P103",
       "center": [
-        165.86,
+        167.61,
         112.27
       ],
       "diameter_mm": 3.9
@@ -1055,7 +1055,7 @@
     {
       "hole": "P104",
       "center": [
-        165.86,
+        167.61,
         20.83
       ],
       "diameter_mm": 3.9
@@ -1063,7 +1063,7 @@
     {
       "hole": "P105",
       "center": [
-        94.74,
+        96.49,
         20.83
       ],
       "diameter_mm": 3.9
@@ -1071,7 +1071,7 @@
     {
       "hole": "P106",
       "center": [
-        13.46,
+        15.21,
         20.83
       ],
       "diameter_mm": 3.9
@@ -1079,38 +1079,186 @@
   ],
   "pocket_floor": "shaped",
   "room": {},
+  "engraved": {
+    "label": {
+      "text": "PIC_PROGRAMMER H",
+      "at_cells": [
+        40,
+        10
+      ],
+      "size_mm": [
+        47.5,
+        3.5
+      ],
+      "cells": 944,
+      "level_mm": 15.8
+    },
+    "marks": [
+      {
+        "ref": "C1",
+        "mark": "+"
+      },
+      {
+        "ref": "C2",
+        "mark": "+"
+      },
+      {
+        "ref": "P3",
+        "mark": "*"
+      },
+      {
+        "ref": "U6",
+        "mark": "*"
+      },
+      {
+        "ref": "U1",
+        "mark": "*"
+      },
+      {
+        "ref": "U4",
+        "mark": "*"
+      },
+      {
+        "ref": "P2",
+        "mark": "*"
+      },
+      {
+        "ref": "U5",
+        "mark": "*"
+      },
+      {
+        "ref": "U2",
+        "mark": "*"
+      },
+      {
+        "ref": "D2",
+        "mark": "K"
+      },
+      {
+        "ref": "D3",
+        "mark": "K"
+      },
+      {
+        "ref": "D4",
+        "mark": "K"
+      },
+      {
+        "ref": "D5",
+        "mark": "K"
+      },
+      {
+        "ref": "D11",
+        "mark": "K"
+      },
+      {
+        "ref": "D7",
+        "mark": "K"
+      },
+      {
+        "ref": "D6",
+        "mark": "K"
+      },
+      {
+        "ref": "J1",
+        "mark": "*"
+      },
+      {
+        "ref": "D8",
+        "mark": "K"
+      },
+      {
+        "ref": "D9",
+        "mark": "K"
+      },
+      {
+        "ref": "D12",
+        "mark": "K"
+      },
+      {
+        "ref": "D10",
+        "mark": "K"
+      },
+      {
+        "ref": "P1",
+        "mark": "*"
+      },
+      {
+        "ref": "U3",
+        "mark": "*"
+      },
+      {
+        "ref": "D1",
+        "mark": "K"
+      }
+    ]
+  },
   "ignored": {},
   "notes": [
     "Shape estimated as a box for 1 part(s): JP1. Their fit can't be guaranteed: add a 3D model, set jig.heights, or leave them out with jig.ignore.",
     "Pockets follow each part's 3D shape; a hold pocket's floor is the part's own top, so every part touches its pocket as the board lands (jig.hold_depth_offset_mm +0.00 mm).",
+    "the frame was widened to 182.8 x 127.5 mm so the locating pins fit beside the board",
+    "Matched pair: both jigs are 182.8 x 127.5 mm; the holding jig's lip slides over the placement jig's frame and two tapered pins find their sockets (one round, one slot), so the stack closes in one position only (jig.pair matched).",
     "Two-jig workflow: put the PCB top side up in the placement jig, fit the parts, put this holding jig on top (pockets down), turn the stack over, lift off the placement jig and solder from above.",
-    "Fit check (57 parts, their 3D shapes): nothing touches on the way in; all 56 hand-soldered parts touch their pockets as the board lands on the support (within 0.01 mm) and are held on all four sides (0.19 to 0.26 mm of play); the holding jig closes over the placement jig without touching it. Estimated (box) shapes: JP1."
+    "FIT CHECK FAILED: parts reach into the holding jig: P3 10.34 mm. Estimated (box) shapes: JP1."
   ],
   "preview_png": "pic_programmer-jig.png",
   "mesh": {
-    "triangles": 349112,
+    "triangles": 391588,
     "unmatched_edges": 0,
-    "volume_mm3": 278434.1,
+    "volume_mm3": 321507.2,
     "watertight": true
   },
   "stl": "pic_programmer-jig.stl",
   "scad": "pic_programmer-jig.scad",
+  "pair": {
+    "mode": "matched",
+    "registration": "lip+pins",
+    "outline_mm": [
+      182.75,
+      127.5
+    ],
+    "pins": [
+      {
+        "corner": "sw",
+        "at": [
+          69.26,
+          30.62
+        ],
+        "socket": "round"
+      },
+      {
+        "corner": "ne",
+        "at": [
+          238.01,
+          144.12
+        ],
+        "socket": "slot"
+      }
+    ],
+    "mate_clearance_mm": 0.25,
+    "lip_mm": [
+      2.0,
+      2.0
+    ],
+    "pin_diameter_mm": 4.0,
+    "frame_style": "ribbed"
+  },
   "workflow": "two_jig",
   "placement": {
     "jig_size_mm": [
-      172.25,
-      111.25,
-      13.4
+      182.75,
+      127.5,
+      15.0
     ],
     "pcb_rest_height_mm": 12.0,
     "lead_clearance_mm": 10.0,
     "floor_mm": 2.0,
     "resolution_mm": 0.25,
     "board_bbox_in_jig_mm": [
-      6.0,
-      6.0,
-      166.02,
-      105.06
+      11.4,
+      11.423,
+      171.42,
+      110.483
     ],
     "orientation": "PCB top side up; jig X = board X, jig Y = -board Y (the view from above matches KiCad)",
     "stops": [
@@ -1168,14 +1316,29 @@
     "bottom_pockets": [
       "JP1"
     ],
+    "engraved": {
+      "label": {
+        "text": "PIC_PROGRAMMER P",
+        "at_cells": [
+          530,
+          456
+        ],
+        "size_mm": [
+          47.5,
+          3.5
+        ],
+        "cells": 936,
+        "level_mm": 12.0
+      }
+    },
     "notes": [
       "Trim the leads to at most 10 mm below the board, or raise jig.placement_clearance_mm."
     ],
     "preview_png": "pic_programmer-jig-placement.png",
     "mesh": {
-      "triangles": 269348,
+      "triangles": 310050,
       "unmatched_edges": 0,
-      "volume_mm3": 196673.5,
+      "volume_mm3": 240608.6,
       "watertight": true
     },
     "stl": "pic_programmer-jig-placement.stl"
@@ -1187,7 +1350,10 @@
       "box (default for SMD height)": 1
     },
     "room": {},
-    "holding_collisions": {},
+    "room_xy": {},
+    "holding_collisions": {
+      "P3": 10.337
+    },
     "touching": [
       "C1",
       "C2",
@@ -1213,7 +1379,6 @@
       "L1",
       "P1",
       "P2",
-      "P3",
       "Q1",
       "Q2",
       "Q3",
@@ -1588,6 +1753,815 @@
     "side_play_limit_mm": 0.45,
     "not_held_sideways": [],
     "held_by_parts": {},
+    "snug": {
+      "bands": [
+        0.2,
+        0.5,
+        1.0
+      ],
+      "holding": {
+        "C1": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 2.781,
+          "cells": 1770,
+          "share_pct": [
+            91.1,
+            8.8,
+            0.0,
+            0.1
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "C2": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 2.776,
+          "cells": 1840,
+          "share_pct": [
+            87.2,
+            12.7,
+            0.0,
+            0.1
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "C3": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 3.0,
+          "cells": 1213,
+          "share_pct": [
+            92.1,
+            7.7,
+            0.0,
+            0.2
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "C4": {
+          "min_gap_mm": 0.005,
+          "max_gap_mm": 0.482,
+          "cells": 175,
+          "share_pct": [
+            51.4,
+            48.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "C5": {
+          "min_gap_mm": 0.005,
+          "max_gap_mm": 0.543,
+          "cells": 176,
+          "share_pct": [
+            50.6,
+            48.9,
+            0.6,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "C6": {
+          "min_gap_mm": 0.005,
+          "max_gap_mm": 0.538,
+          "cells": 176,
+          "share_pct": [
+            51.7,
+            47.7,
+            0.6,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "C7": {
+          "min_gap_mm": 0.005,
+          "max_gap_mm": 0.526,
+          "cells": 174,
+          "share_pct": [
+            52.3,
+            47.1,
+            0.6,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "C9": {
+          "min_gap_mm": 0.005,
+          "max_gap_mm": 0.504,
+          "cells": 174,
+          "share_pct": [
+            52.9,
+            46.0,
+            1.1,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D1": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.65,
+          "cells": 146,
+          "share_pct": [
+            97.3,
+            2.1,
+            0.7,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D10": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.62,
+          "cells": 146,
+          "share_pct": [
+            99.3,
+            0.0,
+            0.7,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D11": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.51,
+          "cells": 125,
+          "share_pct": [
+            98.4,
+            0.8,
+            0.8,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D12": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 6.09,
+          "cells": 382,
+          "share_pct": [
+            51.3,
+            31.7,
+            5.0,
+            12.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D2": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.5,
+          "cells": 125,
+          "share_pct": [
+            98.4,
+            1.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D3": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.5,
+          "cells": 125,
+          "share_pct": [
+            98.4,
+            1.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D4": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.5,
+          "cells": 125,
+          "share_pct": [
+            98.4,
+            1.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D5": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.5,
+          "cells": 125,
+          "share_pct": [
+            98.4,
+            1.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D6": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.5,
+          "cells": 125,
+          "share_pct": [
+            98.4,
+            1.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D7": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.5,
+          "cells": 125,
+          "share_pct": [
+            98.4,
+            1.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D8": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 6.05,
+          "cells": 378,
+          "share_pct": [
+            53.4,
+            29.9,
+            6.3,
+            10.3
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D9": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 6.06,
+          "cells": 382,
+          "share_pct": [
+            51.3,
+            31.7,
+            5.2,
+            11.8
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "J1": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 10.0,
+          "cells": 7357,
+          "share_pct": [
+            98.4,
+            0.1,
+            0.0,
+            1.6
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "L1": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.094,
+          "cells": 733,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "P1": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 2.856,
+          "cells": 1911,
+          "share_pct": [
+            96.5,
+            1.7,
+            0.6,
+            1.2
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "P2": {
+          "min_gap_mm": 0.003,
+          "max_gap_mm": 2.34,
+          "cells": 3466,
+          "share_pct": [
+            91.5,
+            6.9,
+            0.0,
+            1.7
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "P3": {
+          "min_gap_mm": -9.712,
+          "max_gap_mm": 4.993,
+          "cells": 21620,
+          "share_pct": [
+            95.9,
+            3.9,
+            0.0,
+            0.1
+          ],
+          "interference_pct": 0.1,
+          "side_play_min_mm": 0.188,
+          "verdict": "interference"
+        },
+        "Q1": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": -0.0,
+          "cells": 224,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "Q2": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": -0.0,
+          "cells": 211,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "Q3": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": -0.0,
+          "cells": 212,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.225,
+          "verdict": "snug"
+        },
+        "R1": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.662,
+          "cells": 242,
+          "share_pct": [
+            95.9,
+            3.3,
+            0.8,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R10": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.291,
+          "cells": 231,
+          "share_pct": [
+            97.4,
+            2.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R11": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.65,
+          "cells": 226,
+          "share_pct": [
+            96.0,
+            3.5,
+            0.4,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R12": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.641,
+          "cells": 242,
+          "share_pct": [
+            95.9,
+            3.3,
+            0.8,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R13": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.64,
+          "cells": 226,
+          "share_pct": [
+            95.6,
+            4.0,
+            0.4,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R14": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.348,
+          "cells": 246,
+          "share_pct": [
+            95.9,
+            4.1,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R15": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.69,
+          "cells": 226,
+          "share_pct": [
+            96.0,
+            3.5,
+            0.4,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R16": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.69,
+          "cells": 225,
+          "share_pct": [
+            96.9,
+            2.7,
+            0.4,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R17": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.287,
+          "cells": 232,
+          "share_pct": [
+            97.4,
+            2.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R18": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.286,
+          "cells": 232,
+          "share_pct": [
+            97.4,
+            2.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R19": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.328,
+          "cells": 232,
+          "share_pct": [
+            96.6,
+            3.4,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R2": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.66,
+          "cells": 226,
+          "share_pct": [
+            96.5,
+            3.1,
+            0.4,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R20": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.68,
+          "cells": 226,
+          "share_pct": [
+            96.5,
+            3.1,
+            0.4,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R21": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.62,
+          "cells": 226,
+          "share_pct": [
+            96.5,
+            3.1,
+            0.4,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R3": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.66,
+          "cells": 241,
+          "share_pct": [
+            96.7,
+            2.5,
+            0.8,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R4": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.66,
+          "cells": 225,
+          "share_pct": [
+            96.4,
+            3.1,
+            0.4,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R5": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.7,
+          "cells": 227,
+          "share_pct": [
+            98.2,
+            1.3,
+            0.4,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R6": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.706,
+          "cells": 244,
+          "share_pct": [
+            98.4,
+            0.8,
+            0.8,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R7": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.612,
+          "cells": 242,
+          "share_pct": [
+            95.0,
+            3.3,
+            1.7,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R8": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.326,
+          "cells": 232,
+          "share_pct": [
+            97.0,
+            3.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R9": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.331,
+          "cells": 231,
+          "share_pct": [
+            97.4,
+            2.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "RV1": {
+          "min_gap_mm": 0.003,
+          "max_gap_mm": 2.383,
+          "cells": 1463,
+          "share_pct": [
+            92.1,
+            2.4,
+            0.0,
+            5.5
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "U1": {
+          "min_gap_mm": 0.003,
+          "max_gap_mm": 2.34,
+          "cells": 1089,
+          "share_pct": [
+            92.7,
+            6.0,
+            0.0,
+            1.4
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "U2": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.714,
+          "cells": 2020,
+          "share_pct": [
+            92.6,
+            2.8,
+            4.6,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "U3": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 2.27,
+          "cells": 2525,
+          "share_pct": [
+            96.8,
+            1.6,
+            0.0,
+            1.6
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "U4": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.714,
+          "cells": 976,
+          "share_pct": [
+            92.5,
+            2.6,
+            4.9,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "U5": {
+          "min_gap_mm": 0.003,
+          "max_gap_mm": 2.32,
+          "cells": 2358,
+          "share_pct": [
+            91.3,
+            6.5,
+            0.0,
+            2.2
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "U6": {
+          "min_gap_mm": 0.003,
+          "max_gap_mm": 2.33,
+          "cells": 1089,
+          "share_pct": [
+            93.2,
+            6.0,
+            0.0,
+            0.8
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        }
+      },
+      "loose": [],
+      "placement": {
+        "min_gap_mm": 0.0,
+        "max_gap_mm": 0.0,
+        "share_pct": [
+          100.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "intentional_cells": 54878
+      },
+      "png": {
+        "holding": "pic_programmer-jig-fit-top.png",
+        "placement": "pic_programmer-jig-fit-top-placement.png"
+      }
+    },
     "placement_collisions": {},
     "board_contacts": {
       "holding": 0,
@@ -1597,8 +2571,8 @@
     "estimated_shapes": [
       "JP1"
     ],
-    "ok": true,
-    "summary": "Fit check (57 parts, their 3D shapes): nothing touches on the way in; all 56 hand-soldered parts touch their pockets as the board lands on the support (within 0.01 mm) and are held on all four sides (0.19 to 0.26 mm of play); the holding jig closes over the placement jig without touching it. Estimated (box) shapes: JP1."
+    "ok": false,
+    "summary": "FIT CHECK FAILED: parts reach into the holding jig: P3 10.34 mm. Estimated (box) shapes: JP1."
   },
   "key": "hand_top",
   "passes": [
@@ -1667,5 +2641,577 @@
       "jig": "hand_top"
     }
   ],
-  "extra": {}
+  "extra": {},
+  "needs": [
+    {
+      "ref": "C1",
+      "value": "100\u00b5F",
+      "need": "flex",
+      "state": "suggested",
+      "preset": "medium",
+      "source": "suggested (wound-caps)",
+      "confidence": 0.8,
+      "reason": "diameters vary by up to 0.5 mm between makers"
+    },
+    {
+      "ref": "C1",
+      "value": "100\u00b5F",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "C1",
+      "value": "100\u00b5F",
+      "need": "polarity_key",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (polarised)",
+      "confidence": 0.5,
+      "reason": "polarised with a symmetric body: it fits the wrong way round otherwise"
+    },
+    {
+      "ref": "C2",
+      "value": "220uF",
+      "need": "flex",
+      "state": "suggested",
+      "preset": "medium",
+      "source": "suggested (wound-caps)",
+      "confidence": 0.8,
+      "reason": "diameters vary by up to 0.5 mm between makers"
+    },
+    {
+      "ref": "C2",
+      "value": "220uF",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "C2",
+      "value": "220uF",
+      "need": "polarity_key",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (polarised)",
+      "confidence": 0.5,
+      "reason": "polarised with a symmetric body: it fits the wrong way round otherwise"
+    },
+    {
+      "ref": "C3",
+      "value": "22uF/25V",
+      "need": "flex",
+      "state": "suggested",
+      "preset": "medium",
+      "source": "suggested (wound-caps)",
+      "confidence": 0.8,
+      "reason": "diameters vary by up to 0.5 mm between makers"
+    },
+    {
+      "ref": "C3",
+      "value": "22uF/25V",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "D1",
+      "value": "1N4004",
+      "need": "cushion",
+      "state": "suggested",
+      "preset": "gentle",
+      "source": "suggested (fragile)",
+      "confidence": 0.7,
+      "reason": "fragile: glass, crystal, ceramic or optics"
+    },
+    {
+      "ref": "D1",
+      "value": "1N4004",
+      "need": "polarity_key",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (polarised)",
+      "confidence": 0.5,
+      "reason": "polarised with a symmetric body: it fits the wrong way round otherwise"
+    },
+    {
+      "ref": "D2",
+      "value": "BAT43",
+      "need": "cushion",
+      "state": "suggested",
+      "preset": "gentle",
+      "source": "suggested (fragile)",
+      "confidence": 0.7,
+      "reason": "fragile: glass, crystal, ceramic or optics"
+    },
+    {
+      "ref": "D2",
+      "value": "BAT43",
+      "need": "polarity_key",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (polarised)",
+      "confidence": 0.5,
+      "reason": "polarised with a symmetric body: it fits the wrong way round otherwise"
+    },
+    {
+      "ref": "D3",
+      "value": "BAT43",
+      "need": "cushion",
+      "state": "suggested",
+      "preset": "gentle",
+      "source": "suggested (fragile)",
+      "confidence": 0.7,
+      "reason": "fragile: glass, crystal, ceramic or optics"
+    },
+    {
+      "ref": "D3",
+      "value": "BAT43",
+      "need": "polarity_key",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (polarised)",
+      "confidence": 0.5,
+      "reason": "polarised with a symmetric body: it fits the wrong way round otherwise"
+    },
+    {
+      "ref": "D4",
+      "value": "BAT43",
+      "need": "cushion",
+      "state": "suggested",
+      "preset": "gentle",
+      "source": "suggested (fragile)",
+      "confidence": 0.7,
+      "reason": "fragile: glass, crystal, ceramic or optics"
+    },
+    {
+      "ref": "D4",
+      "value": "BAT43",
+      "need": "polarity_key",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (polarised)",
+      "confidence": 0.5,
+      "reason": "polarised with a symmetric body: it fits the wrong way round otherwise"
+    },
+    {
+      "ref": "D5",
+      "value": "BAT43",
+      "need": "cushion",
+      "state": "suggested",
+      "preset": "gentle",
+      "source": "suggested (fragile)",
+      "confidence": 0.7,
+      "reason": "fragile: glass, crystal, ceramic or optics"
+    },
+    {
+      "ref": "D5",
+      "value": "BAT43",
+      "need": "polarity_key",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (polarised)",
+      "confidence": 0.5,
+      "reason": "polarised with a symmetric body: it fits the wrong way round otherwise"
+    },
+    {
+      "ref": "D6",
+      "value": "BAT43",
+      "need": "cushion",
+      "state": "suggested",
+      "preset": "gentle",
+      "source": "suggested (fragile)",
+      "confidence": 0.7,
+      "reason": "fragile: glass, crystal, ceramic or optics"
+    },
+    {
+      "ref": "D6",
+      "value": "BAT43",
+      "need": "polarity_key",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (polarised)",
+      "confidence": 0.5,
+      "reason": "polarised with a symmetric body: it fits the wrong way round otherwise"
+    },
+    {
+      "ref": "D7",
+      "value": "BAT43",
+      "need": "cushion",
+      "state": "suggested",
+      "preset": "gentle",
+      "source": "suggested (fragile)",
+      "confidence": 0.7,
+      "reason": "fragile: glass, crystal, ceramic or optics"
+    },
+    {
+      "ref": "D7",
+      "value": "BAT43",
+      "need": "polarity_key",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (polarised)",
+      "confidence": 0.5,
+      "reason": "polarised with a symmetric body: it fits the wrong way round otherwise"
+    },
+    {
+      "ref": "D8",
+      "value": "RED-LED",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "D8",
+      "value": "RED-LED",
+      "need": "polarity_key",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (polarised)",
+      "confidence": 0.5,
+      "reason": "polarised with a symmetric body: it fits the wrong way round otherwise"
+    },
+    {
+      "ref": "D9",
+      "value": "GREEN-LED",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "D9",
+      "value": "GREEN-LED",
+      "need": "polarity_key",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (polarised)",
+      "confidence": 0.5,
+      "reason": "polarised with a symmetric body: it fits the wrong way round otherwise"
+    },
+    {
+      "ref": "D10",
+      "value": "SCHOTTKY",
+      "need": "cushion",
+      "state": "suggested",
+      "preset": "gentle",
+      "source": "suggested (fragile)",
+      "confidence": 0.7,
+      "reason": "fragile: glass, crystal, ceramic or optics"
+    },
+    {
+      "ref": "D10",
+      "value": "SCHOTTKY",
+      "need": "polarity_key",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (polarised)",
+      "confidence": 0.5,
+      "reason": "polarised with a symmetric body: it fits the wrong way round otherwise"
+    },
+    {
+      "ref": "D11",
+      "value": "BAT43",
+      "need": "cushion",
+      "state": "suggested",
+      "preset": "gentle",
+      "source": "suggested (fragile)",
+      "confidence": 0.7,
+      "reason": "fragile: glass, crystal, ceramic or optics"
+    },
+    {
+      "ref": "D11",
+      "value": "BAT43",
+      "need": "polarity_key",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (polarised)",
+      "confidence": 0.5,
+      "reason": "polarised with a symmetric body: it fits the wrong way round otherwise"
+    },
+    {
+      "ref": "D12",
+      "value": "YELLOW-LED",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "D12",
+      "value": "YELLOW-LED",
+      "need": "polarity_key",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (polarised)",
+      "confidence": 0.5,
+      "reason": "polarised with a symmetric body: it fits the wrong way round otherwise"
+    },
+    {
+      "ref": "J1",
+      "value": "DB9-FEMAL",
+      "need": "flex",
+      "state": "suggested",
+      "preset": "medium",
+      "source": "suggested (shell-connectors)",
+      "confidence": 0.75,
+      "reason": "shield and ground lugs often stand further out than the 3D model"
+    },
+    {
+      "ref": "L1",
+      "value": "22uH",
+      "need": "flex",
+      "state": "suggested",
+      "preset": "medium",
+      "source": "suggested (wound-caps)",
+      "confidence": 0.8,
+      "reason": "diameters vary by up to 0.5 mm between makers"
+    },
+    {
+      "ref": "P1",
+      "value": "CONN_2",
+      "need": "flex",
+      "state": "suggested",
+      "preset": "firm",
+      "source": "suggested (bodies-with-tolerance)",
+      "confidence": 0.6,
+      "reason": "body tolerance 0.25 to 1.0 mm"
+    },
+    {
+      "ref": "R1",
+      "value": "10K",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R2",
+      "value": "10K",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R3",
+      "value": "10K",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R4",
+      "value": "10K",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R5",
+      "value": "10K",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R6",
+      "value": "10K",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R7",
+      "value": "10K",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R8",
+      "value": "1K",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R9",
+      "value": "2.2K",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R10",
+      "value": "5,1K",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R11",
+      "value": "22K",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R12",
+      "value": "470",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R13",
+      "value": "470",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R14",
+      "value": "470",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R15",
+      "value": "6.2K",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R16",
+      "value": "62K",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R17",
+      "value": "22K",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R18",
+      "value": "220",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R19",
+      "value": "2.2K",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R20",
+      "value": "2.2K",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R21",
+      "value": "470",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "U3",
+      "value": "7805",
+      "need": "heat",
+      "state": "suggested",
+      "preset": "hot",
+      "source": "suggested (tab-packages)",
+      "confidence": 0.8,
+      "reason": "the metal tab gets hot"
+    }
+  ]
 }

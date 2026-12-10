@@ -1,0 +1,665 @@
+{
+  "bands_mm": [
+    0.2,
+    0.5,
+    1.0
+  ],
+  "jigs": {
+    "hand_top": {
+      "bands": [
+        0.2,
+        0.5,
+        1.0
+      ],
+      "holding": {
+        "C49": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.335,
+          "cells": 63,
+          "share_pct": [
+            74.6,
+            25.4,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "C50": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.3,
+          "cells": 60,
+          "share_pct": [
+            83.3,
+            16.7,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "CV1": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.0,
+          "cells": 812,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.225,
+          "verdict": "snug"
+        },
+        "D1": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.456,
+          "cells": 78,
+          "share_pct": [
+            97.4,
+            2.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D2": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.438,
+          "cells": 78,
+          "share_pct": [
+            97.4,
+            2.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D3": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.418,
+          "cells": 108,
+          "share_pct": [
+            98.1,
+            1.9,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D4": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.417,
+          "cells": 108,
+          "share_pct": [
+            98.1,
+            1.9,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D6": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 3.53,
+          "cells": 149,
+          "share_pct": [
+            57.7,
+            24.8,
+            2.7,
+            14.8
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "J4": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 4.08,
+          "cells": 10815,
+          "share_pct": [
+            99.0,
+            0.1,
+            0.0,
+            0.8
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "L6": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.0,
+          "cells": 763,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "P1": {
+          "min_gap_mm": 1.0,
+          "max_gap_mm": 2.83,
+          "cells": 919,
+          "share_pct": [
+            0.0,
+            0.0,
+            0.0,
+            100.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.225,
+          "verdict": "intentional room"
+        },
+        "P10": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 5.97,
+          "cells": 90,
+          "share_pct": [
+            91.1,
+            0.0,
+            0.0,
+            8.9
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "P11": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 5.85,
+          "cells": 90,
+          "share_pct": [
+            95.6,
+            0.0,
+            0.0,
+            4.4
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "P12": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 5.95,
+          "cells": 81,
+          "share_pct": [
+            84.0,
+            0.0,
+            0.0,
+            16.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "P2": {
+          "min_gap_mm": 1.0,
+          "max_gap_mm": 2.561,
+          "cells": 914,
+          "share_pct": [
+            0.0,
+            0.0,
+            0.0,
+            100.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "intentional room"
+        },
+        "P3": {
+          "min_gap_mm": 1.0,
+          "max_gap_mm": 2.741,
+          "cells": 898,
+          "share_pct": [
+            0.0,
+            0.0,
+            0.0,
+            100.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.225,
+          "verdict": "intentional room"
+        },
+        "P4": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 5.96,
+          "cells": 171,
+          "share_pct": [
+            81.3,
+            0.0,
+            0.0,
+            18.7
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "P5": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 5.99,
+          "cells": 441,
+          "share_pct": [
+            83.2,
+            0.0,
+            0.0,
+            16.8
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "P8": {
+          "min_gap_mm": 1.0,
+          "max_gap_mm": 2.845,
+          "cells": 919,
+          "share_pct": [
+            0.0,
+            0.0,
+            0.0,
+            100.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "intentional room"
+        },
+        "P9": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 5.85,
+          "cells": 90,
+          "share_pct": [
+            95.6,
+            0.0,
+            0.0,
+            4.4
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "RR1": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.151,
+          "cells": 814,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "RR2": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.147,
+          "cells": 814,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "RR3": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.158,
+          "cells": 815,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "RR4": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.176,
+          "cells": 809,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "RR5": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.175,
+          "cells": 808,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "RR6": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.163,
+          "cells": 813,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "RR7": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.145,
+          "cells": 812,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "RR8": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.16,
+          "cells": 811,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "U1": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.714,
+          "cells": 976,
+          "share_pct": [
+            90.8,
+            2.3,
+            7.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "U12": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.0,
+          "cells": 14816,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "U13": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.0,
+          "cells": 14816,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.225,
+          "verdict": "snug"
+        },
+        "U14": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.0,
+          "cells": 14353,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.225,
+          "verdict": "snug"
+        },
+        "U15": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.0,
+          "cells": 14353,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.225,
+          "verdict": "snug"
+        },
+        "U16": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.0,
+          "cells": 14353,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.225,
+          "verdict": "snug"
+        },
+        "U17": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.0,
+          "cells": 14353,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.225,
+          "verdict": "snug"
+        },
+        "U18": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.0,
+          "cells": 14353,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.225,
+          "verdict": "snug"
+        },
+        "U19": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.0,
+          "cells": 14816,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "U21": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.713,
+          "cells": 976,
+          "share_pct": [
+            92.2,
+            0.4,
+            7.4,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "U8": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.0,
+          "cells": 17956,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "U9": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.0,
+          "cells": 12882,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.225,
+          "verdict": "snug"
+        },
+        "W4": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 5.97,
+          "cells": 171,
+          "share_pct": [
+            87.1,
+            0.0,
+            0.0,
+            12.9
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "W5": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 5.97,
+          "cells": 188,
+          "share_pct": [
+            91.5,
+            0.0,
+            0.0,
+            8.5
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "X1": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 12.8,
+          "cells": 705,
+          "share_pct": [
+            91.2,
+            0.0,
+            0.0,
+            8.8
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "X2": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 12.8,
+          "cells": 676,
+          "share_pct": [
+            95.3,
+            0.0,
+            0.0,
+            4.7
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "X3": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.762,
+          "cells": 2017,
+          "share_pct": [
+            95.6,
+            4.2,
+            0.2,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        }
+      },
+      "loose": [],
+      "placement": {
+        "min_gap_mm": 0.0,
+        "max_gap_mm": 1.0,
+        "share_pct": [
+          99.7,
+          0.0,
+          0.3,
+          0.0
+        ],
+        "intentional_cells": 179569
+      },
+      "png": {
+        "holding": "video-jig-fit-top.png",
+        "placement": "video-jig-fit-top-placement.png"
+      }
+    }
+  },
+  "how": "gap between each held part's faces and its pocket (holding jig), and under the board (placement jig); see the guide's 'How snug every part sits'"
+}

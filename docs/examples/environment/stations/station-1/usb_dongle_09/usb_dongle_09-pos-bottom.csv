@@ -1,0 +1,7 @@
+Ref,Val,Package,PosX,PosY,Rot,Side
+"TP1","VBUS","TestPoint_Pad_D1.5mm",114.000000,-107.000000,0.000000,bottom
+"TP2","GND","TestPoint_Pad_D1.5mm",107.000000,-103.500000,0.000000,bottom
+"TP3","+3V3","TestPoint_Pad_D1.5mm",110.500000,-110.500000,0.000000,bottom
+"TP4","USB_D+","TestPoint_Pad_D1.5mm",110.500000,-103.500000,0.000000,bottom
+"TP5","SWCLK","TestPoint_Pad_D1.5mm",107.000000,-110.500000,0.000000,bottom
+"TP6","NRST","TestPoint_Pad_D1.5mm",110.500000,-107.000000,0.000000,bottom

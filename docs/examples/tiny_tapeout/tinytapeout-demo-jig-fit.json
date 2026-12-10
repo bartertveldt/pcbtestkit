@@ -1,0 +1,231 @@
+{
+  "bands_mm": [
+    0.2,
+    0.5,
+    1.0
+  ],
+  "jigs": {
+    "hand_top": {
+      "bands": [
+        0.2,
+        0.5,
+        1.0
+      ],
+      "holding": {
+        "J12": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 1.17,
+          "cells": 2128,
+          "share_pct": [
+            99.6,
+            0.0,
+            0.0,
+            0.4
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "J13": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 1.17,
+          "cells": 2128,
+          "share_pct": [
+            99.6,
+            0.0,
+            0.0,
+            0.4
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "J14": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 1.17,
+          "cells": 2145,
+          "share_pct": [
+            99.6,
+            0.0,
+            0.0,
+            0.4
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "J3": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 1.17,
+          "cells": 2128,
+          "share_pct": [
+            99.6,
+            0.0,
+            0.0,
+            0.4
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "J5": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 7.09,
+          "cells": 2145,
+          "share_pct": [
+            85.4,
+            0.0,
+            0.0,
+            14.6
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "J6": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 7.09,
+          "cells": 2128,
+          "share_pct": [
+            84.6,
+            0.0,
+            0.0,
+            15.4
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "JP1": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.0,
+          "cells": 117,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.225,
+          "verdict": "snug"
+        },
+        "JP2": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.0,
+          "cells": 91,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "JP3": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.0,
+          "cells": 117,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "JP4": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.0,
+          "cells": 91,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "JP5": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.0,
+          "cells": 117,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "JP6": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.0,
+          "cells": 91,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "JP7": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.0,
+          "cells": 117,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "JP8": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.0,
+          "cells": 104,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        }
+      },
+      "loose": [],
+      "placement": {
+        "min_gap_mm": 0.0,
+        "max_gap_mm": 0.0,
+        "share_pct": [
+          100.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "intentional_cells": 44603
+      },
+      "png": {
+        "holding": "tinytapeout-demo-jig-fit-top.png",
+        "placement": "tinytapeout-demo-jig-fit-top-placement.png"
+      }
+    }
+  },
+  "how": "gap between each held part's faces and its pocket (holding jig), and under the board (placement jig); see the guide's 'How snug every part sits'"
+}

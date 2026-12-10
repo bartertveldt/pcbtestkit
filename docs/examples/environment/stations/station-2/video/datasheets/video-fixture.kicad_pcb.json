@@ -1,0 +1,1515 @@
+{
+ "board": "video",
+ "facts": {
+  "class": "8C",
+  "layers": 2,
+  "nets": 0,
+  "outline_mm": [
+   400.0,
+   300.0
+  ],
+  "thickness_mm": 1.6,
+  "tracks": 251,
+  "vias": 40
+ },
+ "file": "video-fixture.kicad_pcb",
+ "files": [
+  "video-fixture.kicad_pcb",
+  "video-fixture.kicad_pro",
+  "video-fixture-probes.csv",
+  "video-fixture.json",
+  "video-testplan.json",
+  "pcbtestkit-models/clamp_video.wrl",
+  "pcbtestkit-models/nest_post_video.wrl",
+  "pcbtestkit-models/nest_video.wrl",
+  "pcbtestkit-models/pogo_P75_crown.wrl",
+  "pcbtestkit-models/pogo_P75_spear.wrl"
+ ],
+ "generator": "PCB TestKit 1.3.0",
+ "id": "video-fixture.kicad_pcb",
+ "image": "../visuals/fixture_iso.png",
+ "kind": "pcb",
+ "pdf": "video-fixture.kicad_pcb.pdf",
+ "rev": 2,
+ "revision": "1.A",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Board file",
+     "video-fixture.kicad_pcb"
+    ],
+    [
+     "Project",
+     "video-fixture.kicad_pro"
+    ],
+    [
+     "Made by",
+     "PCB TestKit 1.3.0"
+    ],
+    [
+     "Made from",
+     "video.kicad_pcb (sha256 b8ff7a949e6b) rev 1.A"
+    ]
+   ],
+   "text": "The pogo-pin test fixture for video: a KiCad board with a probe under every test point of every board of the batch, the connector to the test environment, the measurement dividers and the nest and clamp mounting.",
+   "title": "What it is"
+  },
+  {
+   "rows": [
+    [
+     "Outline",
+     "400.0 x 300.0 mm (1200.0 cm2)"
+    ],
+    [
+     "Thickness",
+     "1.60 mm"
+    ],
+    [
+     "Copper layers",
+     "2 (F.Cu, B.Cu)"
+    ],
+    [
+     "Base copper",
+     "35 um"
+    ],
+    [
+     "Finish",
+     "any (HASL lead-free or ENIG)"
+    ],
+    [
+     "Fab class needed",
+     "8C (Eurocircuits pattern + drill classes)"
+    ],
+    [
+     "Fits the fab's standard service",
+     "yes"
+    ]
+   ],
+   "title": "Board"
+  },
+  {
+   "rows": [
+    [
+     "Nets",
+     "0"
+    ],
+    [
+     "Footprints",
+     "53 (0 SMD)"
+    ],
+    [
+     "Tracks",
+     "251, 5.035 m in all"
+    ],
+    [
+     "Track widths",
+     "0.250 mm, 0.500 mm"
+    ],
+    [
+     "Vias",
+     "40 (0.60 mm / 0.30 mm pad / drill)"
+    ],
+    [
+     "Copper zones",
+     "GND on B.Cu"
+    ],
+    [
+     "Plated holes",
+     "80"
+    ],
+    [
+     "Unplated holes",
+     "16"
+    ],
+    [
+     "Smallest plated drill",
+     "1.000 mm"
+    ],
+    [
+     "Smallest unplated drill",
+     "3.200 mm"
+    ],
+    [
+     "Smallest annular ring",
+     "0.200 mm"
+    ],
+    [
+     "Drill aspect ratio",
+     "4.00"
+    ]
+   ],
+   "title": "Copper and drills"
+  },
+  {
+   "table": {
+    "head": [
+     "Drill (mm)",
+     "Holes"
+    ],
+    "rows": [
+     [
+      "0.30",
+      "40"
+     ],
+     [
+      "1.00",
+      "46"
+     ],
+     [
+      "1.40",
+      "34"
+     ]
+    ]
+   },
+   "title": "Drill table"
+  },
+  {
+   "table": {
+    "head": [
+     "Footprint",
+     "X (mm)",
+     "Y (mm)",
+     "Drill (mm)"
+    ],
+    "rows": [
+     [
+      "H2",
+      "404.61",
+      "-35.46",
+      "3.20"
+     ],
+     [
+      "NP2",
+      "372.38",
+      "167.44",
+      "3.20"
+     ],
+     [
+      "NP3",
+      "46.84",
+      "58.02",
+      "3.20"
+     ],
+     [
+      "H8",
+      "404.61",
+      "109.54",
+      "3.20"
+     ],
+     [
+      "H3",
+      "14.61",
+      "254.54",
+      "3.20"
+     ],
+     [
+      "H4",
+      "404.61",
+      "254.54",
+      "3.20"
+     ],
+     [
+      "H7",
+      "14.61",
+      "109.54",
+      "3.20"
+     ],
+     [
+      "NP1",
+      "46.84",
+      "167.44",
+      "3.20"
+     ],
+     [
+      "NK3",
+      "224.61",
+      "45.27",
+      "3.20"
+     ],
+     [
+      "NK4",
+      "224.61",
+      "15.27",
+      "3.20"
+     ],
+     [
+      "NP4",
+      "372.38",
+      "58.02",
+      "3.20"
+     ],
+     [
+      "NK1",
+      "194.61",
+      "45.27",
+      "3.20"
+     ],
+     [
+      "H6",
+      "209.61",
+      "254.54",
+      "3.20"
+     ],
+     [
+      "H1",
+      "14.61",
+      "-35.46",
+      "3.20"
+     ],
+     [
+      "H5",
+      "209.61",
+      "-35.46",
+      "3.20"
+     ],
+     [
+      "NK2",
+      "194.61",
+      "15.27",
+      "3.20"
+     ]
+    ]
+   },
+   "title": "Mounting and locating holes (unplated)"
+  },
+  {
+   "table": {
+    "head": [
+     "Fab / system",
+     "Class needed",
+     "Makes it",
+     "Why not",
+     "Data"
+    ],
+    "rows": [
+     [
+      "AISLER design rules (all published stack-ups)",
+      "-",
+      "no",
+      "component hole annular ring (outer)",
+      "verified"
+     ],
+     [
+      "ALLPCB standard PCB capability",
+      "standard",
+      "no",
+      "via annular ring (outer)",
+      "verified"
+     ],
+     [
+      "Eurocircuits pattern + drill classes",
+      "8C",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "IPC-2221 conductor spacing by voltage (Table 6-1)",
+      "B2",
+      "yes",
+      "-",
+      "secondary"
+     ],
+     [
+      "IPC-6012 performance class: annular ring and plating",
+      "2",
+      "yes",
+      "-",
+      "partial"
+     ],
+     [
+      "JLCPCB rigid PCB capabilities",
+      "standard",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "Multi-CB design parameters (35 um copper)",
+      "standard",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "NextPCB standard PCB capabilities",
+      "1oz",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "OSH Park services",
+      "2-layer",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "PCBWay standard PCB capabilities",
+      "standard",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "Seeed Fusion PCB (standard FR4 specification)",
+      "1oz",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "Wurth Elektronik BASIC design rules",
+      "-",
+      "no",
+      "via annular ring (outer)",
+      "verified"
+     ]
+    ]
+   },
+   "title": "Fabs that make it"
+  },
+  {
+   "rows": [
+    [
+     "Board under test",
+     "video rev 1.A"
+    ],
+    [
+     "Boards per fixture",
+     "1 (1 x 1, 3.0 mm apart)"
+    ],
+    [
+     "Pogo pins",
+     "34, P75 family, in press-fit receptacles"
+    ],
+    [
+     "Probe pitch / drill",
+     "1.91 mm / 1.40 mm"
+    ],
+    [
+     "Probed from",
+     "the bottom side (auto: bottom side scored higher (bottom 46, top 5))"
+    ],
+    [
+     "Test environment",
+     "PCB TestKit catalog station 2 via J1"
+    ],
+    [
+     "Fits the plate",
+     "yes"
+    ],
+    [
+     "Rated life",
+     "250000 cycles per pogo pin (P75), counted by the runner"
+    ]
+   ],
+   "title": "Test fixture"
+  },
+  {
+   "table": {
+    "head": [
+     "Pin",
+     "DUT net",
+     "Role",
+     "X (mm)",
+     "Y (mm)",
+     "Target (mm)",
+     "Tip",
+     "Channel",
+     "Header pin",
+     "Expected"
+    ],
+    "rows": [
+     [
+      "PP01",
+      "GND",
+      "ground",
+      "61.59",
+      "107.31",
+      "3.05",
+      "crown",
+      "",
+      "",
+      "-"
+     ],
+     [
+      "PP02",
+      "GND",
+      "ground",
+      "61.59",
+      "102.23",
+      "3.05",
+      "crown",
+      "",
+      "",
+      "-"
+     ],
+     [
+      "PP03",
+      "+3.3V",
+      "measure",
+      "119.53",
+      "148.46",
+      "1.30",
+      "spear",
+      "CH01",
+      "19",
+      "3.30 V (3.13 to 3.46)"
+     ],
+     [
+      "PP04",
+      "+5F",
+      "measure",
+      "75.95",
+      "98.91",
+      "1.30",
+      "spear",
+      "CH02",
+      "3",
+      "-"
+     ],
+     [
+      "PP05",
+      "+5V",
+      "measure",
+      "188.59",
+      "142.62",
+      "1.60",
+      "crown",
+      "CH03",
+      "34",
+      "5.00 V (4.75 to 5.25)"
+     ],
+     [
+      "PP06",
+      "/ESVIDEO-RVB/VAA",
+      "measure",
+      "311.28",
+      "127.89",
+      "1.40",
+      "crown",
+      "CH04",
+      "35",
+      "-"
+     ],
+     [
+      "PP07",
+      "/BLANK-",
+      "measure",
+      "335.92",
+      "102.23",
+      "1.40",
+      "crown",
+      "CH05",
+      "39",
+      "-"
+     ],
+     [
+      "PP08",
+      "/buspci.sch/EA1",
+      "measure",
+      "175.90",
+      "137.79",
+      "1.60",
+      "crown",
+      "CH06",
+      "25",
+      "-"
+     ],
+     [
+      "PP09",
+      "/buspci.sch/EA2",
+      "measure",
+      "170.81",
+      "134.11",
+      "1.60",
+      "crown",
+      "CH07",
+      "22",
+      "-"
+     ],
+     [
+      "PP10",
+      "/buspci.sch/EA3",
+      "measure",
+      "175.90",
+      "134.11",
+      "1.60",
+      "crown",
+      "CH08",
+      "26",
+      "-"
+     ],
+     [
+      "PP11",
+      "/buspci.sch/EA4",
+      "measure",
+      "186.06",
+      "134.11",
+      "1.60",
+      "crown",
+      "CH09",
+      "31",
+      "-"
+     ],
+     [
+      "PP12",
+      "/buspci.sch/EA5",
+      "measure",
+      "92.71",
+      "142.88",
+      "1.60",
+      "crown",
+      "CH10",
+      "11",
+      "-"
+     ],
+     [
+      "PP13",
+      "/buspci.sch/EA6",
+      "measure",
+      "87.63",
+      "142.88",
+      "1.60",
+      "crown",
+      "CH11",
+      "4",
+      "-"
+     ],
+     [
+      "PP14",
+      "/buspci.sch/EA7",
+      "measure",
+      "105.41",
+      "135.89",
+      "1.60",
+      "crown",
+      "CH12",
+      "18",
+      "-"
+     ],
+     [
+      "PP15",
+      "/buspci.sch/EA9",
+      "measure",
+      "90.17",
+      "135.89",
+      "1.60",
+      "crown",
+      "CH13",
+      "8",
+      "-"
+     ],
+     [
+      "PP16",
+      "/buspci.sch/EA10",
+      "measure",
+      "105.12",
+      "127.00",
+      "1.60",
+      "crown",
+      "CH14",
+      "17",
+      "-"
+     ],
+     [
+      "PP17",
+      "/buspci.sch/EA11",
+      "measure",
+      "100.04",
+      "127.00",
+      "1.60",
+      "crown",
+      "CH15",
+      "14",
+      "-"
+     ],
+     [
+      "PP18",
+      "/buspci.sch/EA12",
+      "measure",
+      "94.96",
+      "127.00",
+      "1.60",
+      "crown",
+      "CH16",
+      "12",
+      "-"
+     ],
+     [
+      "PP19",
+      "/buspci.sch/EA13",
+      "measure",
+      "92.42",
+      "127.00",
+      "1.60",
+      "crown",
+      "CH17",
+      "10",
+      "-"
+     ],
+     [
+      "PP20",
+      "/buspci.sch/EA14",
+      "measure",
+      "102.87",
+      "142.88",
+      "1.60",
+      "crown",
+      "CH18",
+      "15",
+      "-"
+     ],
+     [
+      "PP21",
+      "/buspci.sch/EA15",
+      "measure",
+      "97.79",
+      "142.88",
+      "1.60",
+      "crown",
+      "CH19",
+      "13",
+      "-"
+     ],
+     [
+      "PP22",
+      "/buspci.sch/EQ0",
+      "measure",
+      "186.06",
+      "142.62",
+      "1.60",
+      "crown",
+      "CH20",
+      "32",
+      "-"
+     ],
+     [
+      "PP23",
+      "/buspci.sch/EQ1",
+      "measure",
+      "180.97",
+      "142.62",
+      "1.60",
+      "crown",
+      "CH21",
+      "28",
+      "-"
+     ],
+     [
+      "PP24",
+      "/buspci.sch/EQ2",
+      "measure",
+      "175.90",
+      "142.62",
+      "1.60",
+      "crown",
+      "CH22",
+      "27",
+      "-"
+     ],
+     [
+      "PP25",
+      "/buspci.sch/EQ3",
+      "measure",
+      "173.35",
+      "142.62",
+      "1.60",
+      "crown",
+      "CH23",
+      "24",
+      "-"
+     ],
+     [
+      "PP26",
+      "/buspci.sch/EQ4",
+      "measure",
+      "168.28",
+      "142.62",
+      "1.60",
+      "crown",
+      "CH24",
+      "20",
+      "-"
+     ],
+     [
+      "PP27",
+      "/buspci.sch/EQ5",
+      "measure",
+      "180.97",
+      "137.79",
+      "1.60",
+      "crown",
+      "CH25",
+      "29",
+      "-"
+     ],
+     [
+      "PP28",
+      "/buspci.sch/EQ6",
+      "measure",
+      "186.06",
+      "137.79",
+      "1.60",
+      "crown",
+      "CH26",
+      "33",
+      "-"
+     ],
+     [
+      "PP29",
+      "/buspci.sch/EQ7",
+      "measure",
+      "168.28",
+      "137.79",
+      "1.60",
+      "crown",
+      "CH27",
+      "21",
+      "-"
+     ],
+     [
+      "PP30",
+      "/CLKCDA",
+      "measure",
+      "333.38",
+      "102.23",
+      "1.40",
+      "crown",
+      "CH28",
+      "38",
+      "-"
+     ],
+     [
+      "PP31",
+      "/CSYNCIN-",
+      "measure",
+      "318.90",
+      "125.35",
+      "1.40",
+      "crown",
+      "CH29",
+      "36",
+      "-"
+     ],
+     [
+      "PP32",
+      "/DQ8",
+      "measure",
+      "88.77",
+      "99.69",
+      "1.60",
+      "crown",
+      "CH30",
+      "5",
+      "-"
+     ],
+     [
+      "PP33",
+      "/DQ9",
+      "measure",
+      "88.77",
+      "97.16",
+      "1.60",
+      "crown",
+      "CH31",
+      "6",
+      "-"
+     ],
+     [
+      "PP34",
+      "/DQ10",
+      "measure",
+      "88.77",
+      "94.61",
+      "1.60",
+      "crown",
+      "CH32",
+      "7",
+      "-"
+     ]
+    ]
+   },
+   "title": "Pogo pins (every site the same; site 1 shown)"
+  },
+  {
+   "table": {
+    "head": [
+     "Site",
+     "Channel",
+     "Header",
+     "Pin",
+     "DUT net",
+     "Divider"
+    ],
+    "rows": [
+     [
+      "1",
+      "CH02",
+      "J1",
+      "3",
+      "+5F",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH11",
+      "J1",
+      "4",
+      "/buspci.sch/EA6",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH30",
+      "J1",
+      "5",
+      "/DQ8",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH31",
+      "J1",
+      "6",
+      "/DQ9",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH32",
+      "J1",
+      "7",
+      "/DQ10",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH13",
+      "J1",
+      "8",
+      "/buspci.sch/EA9",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH17",
+      "J1",
+      "10",
+      "/buspci.sch/EA13",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH10",
+      "J1",
+      "11",
+      "/buspci.sch/EA5",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH16",
+      "J1",
+      "12",
+      "/buspci.sch/EA12",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH19",
+      "J1",
+      "13",
+      "/buspci.sch/EA15",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH15",
+      "J1",
+      "14",
+      "/buspci.sch/EA11",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH18",
+      "J1",
+      "15",
+      "/buspci.sch/EA14",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH14",
+      "J1",
+      "17",
+      "/buspci.sch/EA10",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH12",
+      "J1",
+      "18",
+      "/buspci.sch/EA7",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH01",
+      "J1",
+      "19",
+      "+3.3V",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH24",
+      "J1",
+      "20",
+      "/buspci.sch/EQ4",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH27",
+      "J1",
+      "21",
+      "/buspci.sch/EQ7",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH07",
+      "J1",
+      "22",
+      "/buspci.sch/EA2",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH23",
+      "J1",
+      "24",
+      "/buspci.sch/EQ3",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH06",
+      "J1",
+      "25",
+      "/buspci.sch/EA1",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH08",
+      "J1",
+      "26",
+      "/buspci.sch/EA3",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH22",
+      "J1",
+      "27",
+      "/buspci.sch/EQ2",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH21",
+      "J1",
+      "28",
+      "/buspci.sch/EQ1",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH25",
+      "J1",
+      "29",
+      "/buspci.sch/EQ5",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH09",
+      "J1",
+      "31",
+      "/buspci.sch/EA4",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH20",
+      "J1",
+      "32",
+      "/buspci.sch/EQ0",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH26",
+      "J1",
+      "33",
+      "/buspci.sch/EQ6",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH03",
+      "J1",
+      "34",
+      "+5V",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH04",
+      "J1",
+      "35",
+      "/ESVIDEO-RVB/VAA",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH29",
+      "J1",
+      "36",
+      "/CSYNCIN-",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH28",
+      "J1",
+      "38",
+      "/CLKCDA",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH05",
+      "J1",
+      "39",
+      "/BLANK-",
+      "1:1.00"
+     ]
+    ]
+   },
+   "title": "Measurement channels"
+  },
+  {
+   "rows": [
+    [
+     "net",
+     "None"
+    ],
+    [
+     "voltage",
+     "None"
+    ],
+    [
+     "reason",
+     "no power net reaches a connector; set supply.net"
+    ],
+    [
+     "current limit a",
+     "0.5"
+    ]
+   ],
+   "title": "Supplies"
+  },
+  {
+   "rows": [
+    [
+     "Style",
+     "slide (front entry), toggle clamp"
+    ],
+    [
+     "Working / rest height",
+     "6.00 mm / 10.55 mm"
+    ],
+    [
+     "Pin travel",
+     "4.55 mm"
+    ]
+   ],
+   "title": "Nest and clamp"
+  },
+  {
+   "table": {
+    "head": [
+     "Qty",
+     "Part"
+    ],
+    "rows": [
+     [
+      "1",
+      "nest (print, PETG)"
+     ],
+     [
+      "4",
+      "M3 hex standoff, female-female, 15 mm"
+     ],
+     [
+      "4",
+      "M3 x 6 screw + M3 large washer (DIN 9021, 9 mm), on top of each standoff"
+     ],
+     [
+      "4",
+      "M3 x 6 screw + M3 nylon washer, standoff to fixture board (from below)"
+     ],
+     [
+      "4",
+      "compression spring, outer 8 mm, wire 0.5 mm, free length 10 mm (solid 3.5 mm or less)"
+     ],
+     [
+      "1",
+      "vertical toggle clamp, about 25 kg, flanged base (e.g. GH-101-A)"
+     ],
+     [
+      "1",
+      "clamp adapter (print)"
+     ],
+     [
+      "1",
+      "press plate (print)"
+     ],
+     [
+      "4",
+      "M4 x 12 screw + M4 nut, clamp to adapter (nuts in the adapter's channels)"
+     ],
+     [
+      "4",
+      "M3 x 10 screw + M3 nylon washer, adapter to fixture board from below (cuts its own thread)"
+     ],
+     [
+      "2",
+      "nut + washer for the clamp's spindle, one each side of the press plate"
+     ]
+    ]
+   },
+   "title": "Nest and clamp parts (per site)"
+  },
+  {
+   "rows": [
+    [
+     "nets",
+     "33"
+    ],
+    [
+     "routed nets",
+     "32"
+    ],
+    [
+     "connections",
+     "35"
+    ],
+    [
+     "unrouted connections",
+     "1"
+    ],
+    [
+     "length mm",
+     "5035.3"
+    ],
+    [
+     "vias",
+     "40"
+    ],
+    [
+     "grid mm",
+     "0.3175"
+    ],
+    [
+     "passes",
+     "4"
+    ],
+    [
+     "best pass",
+     "4"
+    ],
+    [
+     "ripups",
+     "0"
+    ],
+    [
+     "track mm",
+     "0.25"
+    ],
+    [
+     "power track mm",
+     "0.5"
+    ]
+   ],
+   "title": "Routing"
+  },
+  {
+   "table": {
+    "head": [
+     "Qty",
+     "Value",
+     "Footprint",
+     "References"
+    ],
+    "rows": [
+     [
+      "1",
+      "J1",
+      "Connector_PinHeader_2.54mm:PinHeader_2x23_P2.54mm_Vertical",
+      "J1"
+     ],
+     [
+      "1",
+      "+3.3V",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P3"
+     ],
+     [
+      "1",
+      "+5F",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P4"
+     ],
+     [
+      "1",
+      "+5V",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P5"
+     ],
+     [
+      "1",
+      "BLANK-",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P7"
+     ],
+     [
+      "1",
+      "CLKCDA",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P30"
+     ],
+     [
+      "1",
+      "CSYNCIN-",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P31"
+     ],
+     [
+      "1",
+      "DQ10",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P34"
+     ],
+     [
+      "1",
+      "DQ8",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P32"
+     ],
+     [
+      "1",
+      "DQ9",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P33"
+     ],
+     [
+      "1",
+      "EA1",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P8"
+     ],
+     [
+      "1",
+      "EA10",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P16"
+     ],
+     [
+      "1",
+      "EA11",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P17"
+     ],
+     [
+      "1",
+      "EA12",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P18"
+     ],
+     [
+      "1",
+      "EA13",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P19"
+     ],
+     [
+      "1",
+      "EA14",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P20"
+     ],
+     [
+      "1",
+      "EA15",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P21"
+     ],
+     [
+      "1",
+      "EA2",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P9"
+     ],
+     [
+      "1",
+      "EA3",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P10"
+     ],
+     [
+      "1",
+      "EA4",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P11"
+     ],
+     [
+      "1",
+      "EA5",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P12"
+     ],
+     [
+      "1",
+      "EA6",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P13"
+     ],
+     [
+      "1",
+      "EA7",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P14"
+     ],
+     [
+      "1",
+      "EA9",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P15"
+     ],
+     [
+      "1",
+      "EQ0",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P22"
+     ],
+     [
+      "1",
+      "EQ1",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P23"
+     ],
+     [
+      "1",
+      "EQ2",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P24"
+     ],
+     [
+      "1",
+      "EQ3",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P25"
+     ],
+     [
+      "1",
+      "EQ4",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P26"
+     ],
+     [
+      "1",
+      "EQ5",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P27"
+     ],
+     [
+      "1",
+      "EQ6",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P28"
+     ],
+     [
+      "1",
+      "EQ7",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P29"
+     ],
+     [
+      "2",
+      "GND",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P1, P2"
+     ],
+     [
+      "1",
+      "VAA",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P6"
+     ]
+    ]
+   },
+   "title": "Bill of materials (on the board)"
+  },
+  {
+   "rows": [
+    [
+     "Gerbers",
+     "kicad-cli pcb export gerbers -o gerbers/ video-fixture.kicad_pcb"
+    ],
+    [
+     "Drill files",
+     "kicad-cli pcb export drill -o gerbers/ video-fixture.kicad_pcb"
+    ],
+    [
+     "Pick and place",
+     "kicad-cli pcb export pos --side both -o video-fixture-pos.csv video-fixture.kicad_pcb"
+    ],
+    [
+     "Design rule check",
+     "kicad-cli pcb drc video-fixture.kicad_pcb (or KiCad's DRC dialog)"
+    ],
+    [
+     "Order",
+     "the fab of your choice, 2 copper layers, 1.60 mm thick, class 8C"
+    ],
+    [
+     "Board cost (5 pieces, rough)",
+     "\u20ac505 (250 to 1020)"
+    ]
+   ],
+   "title": "Ordering"
+  },
+  {
+   "list": [
+    "Order the board (see Ordering) and check it against this sheet.",
+    "Press a P75 receptacle into each of the 34 probe holes, from the top side, flush with the board.",
+    "Insert the pogo pins: the tip in the table for each pin.",
+    "Solder the header and the divider resistors (bill of materials).",
+    "Mount the nest posts, the nest and the toggle clamp (nest parts list).",
+    "Plug it into the test environment and run python3 pcbtest_runner.py selftest."
+   ],
+   "title": "Assembly"
+  }
+ ],
+ "summary": "The pogo-pin test fixture for video: a KiCad board with a probe under every test point of every board of the batch, the connector to the test environment, the measurement dividers and the nest and clamp mounting.",
+ "title": "Test fixture board"
+}

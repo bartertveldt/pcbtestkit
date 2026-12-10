@@ -1,0 +1,89 @@
+{
+ "bed_mm": [
+  220.0,
+  220.0
+ ],
+ "printer": "generic-single",
+ "beds": [
+  {
+   "bed": 1,
+   "materials": [
+    "PLA"
+   ],
+   "parts": [
+    "Paste-print nest (bottom side)"
+   ],
+   "grams": 185.0,
+   "print_h": 7.5,
+   "too_big": true,
+   "file": null
+  },
+  {
+   "bed": 2,
+   "materials": [
+    "PLA"
+   ],
+   "parts": [
+    "Fixture nest"
+   ],
+   "grams": 10.0,
+   "print_h": 0.5,
+   "too_big": true,
+   "file": null
+  },
+  {
+   "bed": 3,
+   "materials": [
+    "PLA"
+   ],
+   "parts": [
+    "Placement jig (top side)"
+   ],
+   "grams": 229.0,
+   "print_h": 9.3,
+   "too_big": true,
+   "file": null
+  },
+  {
+   "bed": 4,
+   "materials": [
+    "PLA"
+   ],
+   "parts": [
+    "Holding jig (top side)"
+   ],
+   "grams": 266.0,
+   "print_h": 10.7,
+   "too_big": true,
+   "file": null
+  },
+  {
+   "bed": 5,
+   "materials": [
+    "PLA"
+   ],
+   "parts": [
+    "Fixture press plate"
+   ],
+   "grams": 111.0,
+   "print_h": 4.6,
+   "too_big": true,
+   "file": null
+  },
+  {
+   "bed": 6,
+   "materials": [
+    "PLA"
+   ],
+   "parts": [
+    "Fixture clamp adapter"
+   ],
+   "grams": 10.0,
+   "print_h": 0.5,
+   "too_big": false,
+   "file": null
+  }
+ ],
+ "parts": 6,
+ "note": "grams and hours are the cost model's middle values (pricing tables); the slicer has the real ones"
+}

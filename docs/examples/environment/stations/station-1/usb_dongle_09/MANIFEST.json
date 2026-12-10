@@ -1,0 +1,315 @@
+{
+ "schema": "pcbtestkit-manifest/1",
+ "files": [
+  {
+   "path": "usb_dongle_09-costs.csv",
+   "kind": "table",
+   "bytes": 1886,
+   "sha256": "33cae9e14c939f587b082af5e0c686df925536d7bc28b68f35b043d073fdb743"
+  },
+  {
+   "path": "usb_dongle_09-costs.json",
+   "kind": "data",
+   "bytes": 5639,
+   "sha256": "53c5a32b07c0014fb6f2c6cfc7265f9752c679b2bd49d27b9915d018dd5e938e"
+  },
+  {
+   "path": "usb_dongle_09-explainer.mp4",
+   "kind": "video",
+   "bytes": 8665536,
+   "sha256": "8d22d0cf97be83c339b3648ea3574cf856ad0f4d3b8478368708e85a7a5ab296"
+  },
+  {
+   "path": "usb_dongle_09-fixture-clamp-adapter.png",
+   "kind": "image",
+   "bytes": 778,
+   "sha256": "3b236d67ee2e389cf9b72fdcba2b655065be71b65761d5566eddb390acb7f54b",
+   "datasheet": "datasheets/usb_dongle_09-fixture-clamp-adapter.stl.html"
+  },
+  {
+   "path": "usb_dongle_09-fixture-clamp-adapter.stl",
+   "kind": "stl",
+   "bytes": 635484,
+   "sha256": "02b08aa6a8334675b922368104e7c994ce5d18d54f1e002e599404d7127fe675",
+   "datasheet": "datasheets/usb_dongle_09-fixture-clamp-adapter.stl.html"
+  },
+  {
+   "path": "usb_dongle_09-fixture-nest.png",
+   "kind": "image",
+   "bytes": 1541,
+   "sha256": "eb4fc6233aff0ec8173d2829053f958a18f8d167aaac6395081571ebcb117062",
+   "datasheet": "datasheets/usb_dongle_09-fixture-nest.stl.html"
+  },
+  {
+   "path": "usb_dongle_09-fixture-nest.stl",
+   "kind": "stl",
+   "bytes": 1296684,
+   "sha256": "d168eeb02bb16f26b070f8fa9066bb0145a5ff5c9644d9cfe4a222581b7ed2ac",
+   "datasheet": "datasheets/usb_dongle_09-fixture-nest.stl.html"
+  },
+  {
+   "path": "usb_dongle_09-fixture-press-plate.png",
+   "kind": "image",
+   "bytes": 343,
+   "sha256": "e71464a91244639cd8e0dfedf6e493d3c030875f0a95613d626da5665b3676fa",
+   "datasheet": "datasheets/usb_dongle_09-fixture-press-plate.stl.html"
+  },
+  {
+   "path": "usb_dongle_09-fixture-press-plate.stl",
+   "kind": "stl",
+   "bytes": 188884,
+   "sha256": "e56566120c4e01132e6d2aa861dbab6b6da7425dff24e10099ee11461d6d40dd",
+   "datasheet": "datasheets/usb_dongle_09-fixture-press-plate.stl.html"
+  },
+  {
+   "path": "usb_dongle_09-fixture-probes.csv",
+   "kind": "table",
+   "bytes": 3780,
+   "sha256": "ad38d433e273cfecf09d49f34bc9ddf90f6b93bc5d74d64576d6284001c8d66e",
+   "datasheet": "datasheets/usb_dongle_09-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "usb_dongle_09-fixture.json",
+   "kind": "data",
+   "bytes": 24861,
+   "sha256": "a71942e2c2e3bf47cc1b81ee306f6af818e4b41b078e026a4e513057ce50fd24",
+   "datasheet": "datasheets/usb_dongle_09-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "usb_dongle_09-fixture.kicad_pcb",
+   "kind": "kicad",
+   "bytes": 600978,
+   "sha256": "9057f5e6ee53cd85622b0c7fbc2ae35a24cf8041e43ab8709e44f6bfdf20cdc5",
+   "datasheet": "datasheets/usb_dongle_09-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "usb_dongle_09-fixture.kicad_pro",
+   "kind": "kicad",
+   "bytes": 257,
+   "sha256": "fcdab7367080b2413bdc5e8ecd805d51721b2a8eff95e8c40789698ba72c1f82",
+   "datasheet": "datasheets/usb_dongle_09-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "usb_dongle_09-guide.html",
+   "kind": "page",
+   "bytes": 2878036,
+   "sha256": "4b9daf9f07ed48f452b5af90ce9264255485dc01348143114b8b1529f108154f"
+  },
+  {
+   "path": "usb_dongle_09-pos-bottom.csv",
+   "kind": "table",
+   "bytes": 487,
+   "sha256": "7fec01f72296fdce82c02ed4ee1aa183d2709d7e74983839606361ed486fe674"
+  },
+  {
+   "path": "usb_dongle_09-pos-top.csv",
+   "kind": "table",
+   "bytes": 242,
+   "sha256": "39dfe1c0b7b0c737376254fac8265e183094d5b0c2a2edbf3c287a8fb1c6995a"
+  },
+  {
+   "path": "usb_dongle_09-report.html",
+   "kind": "page",
+   "bytes": 37182,
+   "sha256": "c404e67e6483f3d0b0c5f8efab8f2234b4bc57ef7874848ceef46e122dda725a"
+  },
+  {
+   "path": "usb_dongle_09-spec.json",
+   "kind": "data",
+   "bytes": 18764,
+   "sha256": "6cbf7f96b6a05edb0835ae6af33284ecd0c4606a9d06e5a3336722d4d2bf49a1"
+  },
+  {
+   "path": "usb_dongle_09-testplan.json",
+   "kind": "data",
+   "bytes": 32200,
+   "sha256": "c67d0666581c1ffaf15d9ba6113915eb0593994148278ed6b91cff7c93abec86",
+   "datasheet": "datasheets/usb_dongle_09-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "datasheets/index.html",
+   "kind": "page",
+   "bytes": 19011,
+   "sha256": "355c92f9da1a6836750b1bf08fcd75d8d5054ceea250655e33ceae5efbc2dac9"
+  },
+  {
+   "path": "datasheets/usb_dongle_09-datasheets.pdf",
+   "kind": "pdf",
+   "bytes": 978544,
+   "sha256": "b20e45a2622d9ea5e84cc26ad4b2ec2d150511aec18f238c1dd6e432d166b391"
+  },
+  {
+   "path": "datasheets/usb_dongle_09-fixture-clamp-adapter.stl.html",
+   "kind": "page",
+   "bytes": 19651,
+   "sha256": "46f2ce838735fd8125c81570c86a53a579697a62adfc19edf377c97d3ae05a6e"
+  },
+  {
+   "path": "datasheets/usb_dongle_09-fixture-clamp-adapter.stl.json",
+   "kind": "data",
+   "bytes": 2475,
+   "sha256": "0c356639912fcd6cde8af8e1a49910deffb398ebb9332e8fa157467c4594fcb2"
+  },
+  {
+   "path": "datasheets/usb_dongle_09-fixture-clamp-adapter.stl.pdf",
+   "kind": "pdf",
+   "bytes": 5364,
+   "sha256": "944a90f9b7a9ec9daeffb38d8e4b1a76742b2a90191573cb24fb28a3a899b5b5"
+  },
+  {
+   "path": "datasheets/usb_dongle_09-fixture-nest.stl.html",
+   "kind": "page",
+   "bytes": 19513,
+   "sha256": "25cede3903db65c13c0ce40cf935b14e7b1baed573287afe4381e40c787b5a67"
+  },
+  {
+   "path": "datasheets/usb_dongle_09-fixture-nest.stl.json",
+   "kind": "data",
+   "bytes": 2410,
+   "sha256": "838ee4e43e43416f486bfa6153f8a56d1cd743342e40ff8917c9d4033b721acb"
+  },
+  {
+   "path": "datasheets/usb_dongle_09-fixture-nest.stl.pdf",
+   "kind": "pdf",
+   "bytes": 6097,
+   "sha256": "9cd5b40c271cf9571707aada043197e953d2395599eade015b8c77359b69d623"
+  },
+  {
+   "path": "datasheets/usb_dongle_09-fixture-press-plate.stl.html",
+   "kind": "page",
+   "bytes": 19633,
+   "sha256": "0f765948a605fe174fe0f5e8d14e63eb4368ca6ee10c62eb6664d6e69b8ab388"
+  },
+  {
+   "path": "datasheets/usb_dongle_09-fixture-press-plate.stl.json",
+   "kind": "data",
+   "bytes": 2452,
+   "sha256": "21e8ace5f913534b7d2cc34bdfa564680a2a6df72045eb732de7309efff224b7"
+  },
+  {
+   "path": "datasheets/usb_dongle_09-fixture-press-plate.stl.pdf",
+   "kind": "pdf",
+   "bytes": 4931,
+   "sha256": "13abec844efe710f0f32d26f5e1fcf7342ef6be9fc178027acf5468b21d1baf1"
+  },
+  {
+   "path": "datasheets/usb_dongle_09-fixture.kicad_pcb.html",
+   "kind": "page",
+   "bytes": 39516,
+   "sha256": "49a25acd001732c9ceda9efd41511d531ecd7afaa462f6cdb15cc8f4a6b753c7"
+  },
+  {
+   "path": "datasheets/usb_dongle_09-fixture.kicad_pcb.json",
+   "kind": "data",
+   "bytes": 22614,
+   "sha256": "cb9617798e1791188e3f03ec59f3886a229692d766df8da83b692bf91fbcb815"
+  },
+  {
+   "path": "datasheets/usb_dongle_09-fixture.kicad_pcb.pdf",
+   "kind": "pdf",
+   "bytes": 733698,
+   "sha256": "2cba6f26c44306db34f41587f275425fc3cc17bcddc74fffe6e8b5f409c518fa"
+  },
+  {
+   "path": "pcbtestkit-models/clamp_usb_dongle_09.wrl",
+   "kind": "3d-model",
+   "bytes": 30882,
+   "sha256": "86071bcb79ed51d5e7d6677dc7aac79c16cb71579860e745a4f63d6910392903",
+   "datasheet": "datasheets/usb_dongle_09-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/nest_post_usb_dongle_09.wrl",
+   "kind": "3d-model",
+   "bytes": 15349,
+   "sha256": "f79dc7133df1d8cdff5c3c2965a450d7e550b51cf1667776507e8e1838a8269d",
+   "datasheet": "datasheets/usb_dongle_09-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/nest_usb_dongle_09.wrl",
+   "kind": "3d-model",
+   "bytes": 79213,
+   "sha256": "3afc19f3fe53be6ab835052bc031562e96d672ab2ee5415e8308b2268179eac5",
+   "datasheet": "datasheets/usb_dongle_09-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/pogo_P75_crown.wrl",
+   "kind": "3d-model",
+   "bytes": 11800,
+   "sha256": "0f693a758367688246fa7bed3d2ccfa61a7d0aa97dc52fe75d485694b5bbe426",
+   "datasheet": "datasheets/usb_dongle_09-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/pogo_P75_spear.wrl",
+   "kind": "3d-model",
+   "bytes": 10022,
+   "sha256": "02afd3f357a3ed7caf684c142dfa373c0c12f7e68ba35942f81c7de934ea9c3e",
+   "datasheet": "datasheets/usb_dongle_09-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "runner/hardware.json",
+   "kind": "data",
+   "bytes": 2323,
+   "sha256": "f23fcf15c3b71b2fcb3a9520a5696b3d6fbe5b11191caabe136317fe5b26c308"
+  },
+  {
+   "path": "runner/testplan.json",
+   "kind": "data",
+   "bytes": 32200,
+   "sha256": "c67d0666581c1ffaf15d9ba6113915eb0593994148278ed6b91cff7c93abec86"
+  },
+  {
+   "path": "visuals/.render-hashes.json",
+   "kind": "data",
+   "bytes": 625,
+   "sha256": "2fe12a1d6a0372a8d69e87fdf7a0d84d7fd0d7907140c29d5d7a7b70c100f943"
+  },
+  {
+   "path": "visuals/dut_bottom.png",
+   "kind": "image",
+   "bytes": 42932,
+   "sha256": "486930cee4277ae11817c381afbeb07e6bde32104c0f2910d7a8a9743ad54e1f"
+  },
+  {
+   "path": "visuals/dut_iso.png",
+   "kind": "image",
+   "bytes": 235034,
+   "sha256": "1399d8ea2753a443abde9ec6a9f3261f2952ca965f4ff87ea926a65fd76b76ba"
+  },
+  {
+   "path": "visuals/dut_top.png",
+   "kind": "image",
+   "bytes": 34032,
+   "sha256": "3475cb317d89a53c5285433d065d78cd6261be68917e0e9b54685c379aa6182c"
+  },
+  {
+   "path": "visuals/fixture_dut_exploded.png",
+   "kind": "image",
+   "bytes": 324616,
+   "sha256": "1ef5963cf8de52502df5d6e288171d918dfaae4ffe12804195e062a9490db753"
+  },
+  {
+   "path": "visuals/fixture_dut_loaded.png",
+   "kind": "image",
+   "bytes": 549088,
+   "sha256": "ded7b9cfbc1fe44c179da2fa90ad9c281f20a70241eb0961fb7aa8f60e4ed1c2"
+  },
+  {
+   "path": "visuals/fixture_dut_seated.png",
+   "kind": "image",
+   "bytes": 499296,
+   "sha256": "07e005383e70258632c52b76a216d01f1f510db2c2f3fc4c52698fe7be7f52a0"
+  },
+  {
+   "path": "visuals/fixture_iso.png",
+   "kind": "image",
+   "bytes": 786368,
+   "sha256": "ea5a0c323dba3d80d5c445b90f02b500d252094522c60dd248405f8e2a665c21"
+  },
+  {
+   "path": "visuals/render.log",
+   "kind": "file",
+   "bytes": 455,
+   "sha256": "77bf68a5d87820e5cafb5302ea34ea8f4ae870e5908bc080c7ffde89acdf57a0"
+  }
+ ]
+}

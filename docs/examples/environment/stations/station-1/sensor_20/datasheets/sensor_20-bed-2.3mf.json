@@ -1,0 +1,86 @@
+{
+ "board": "sensor_20",
+ "facts": {
+  "grams": 165.0,
+  "print_h": 7.8
+ },
+ "file": "sensor_20-bed-2.3mf",
+ "files": [
+  "sensor_20-bed-2.3mf"
+ ],
+ "generator": "PCB TestKit 1.3.0",
+ "id": "sensor_20-bed-2.3mf",
+ "image": null,
+ "kind": "bed",
+ "pdf": "sensor_20-bed-2.3mf.pdf",
+ "rev": 2,
+ "revision": "A",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Printer",
+     "generic-single"
+    ],
+    [
+     "Bed",
+     "220 x 220 mm"
+    ],
+    [
+     "Materials",
+     "PLA"
+    ],
+    [
+     "Mass",
+     "165 g"
+    ],
+    [
+     "Print time",
+     "about 7.8 h"
+    ],
+    [
+     "Too big for the bed",
+     "no"
+    ]
+   ],
+   "text": "A 3MF with these parts placed on one bed of your printer, grouped by material; open it in your slicer.",
+   "title": "What it is"
+  },
+  {
+   "table": {
+    "head": [
+     "Part"
+    ],
+    "rows": [
+     [
+      "Placement jig (top side) (turned)"
+     ],
+     [
+      "Fixture nest (turned)"
+     ],
+     [
+      "Fixture nest (turned)"
+     ],
+     [
+      "Fixture press plate (turned)"
+     ],
+     [
+      "Fixture press plate (turned)"
+     ],
+     [
+      "Fixture press plate (turned)"
+     ],
+     [
+      "Fixture press plate (turned)"
+     ],
+     [
+      "Fixture press plate (turned)"
+     ]
+    ]
+   },
+   "title": "Parts on it"
+  }
+ ],
+ "summary": "One printer bed, ready to slice: Placement jig (top side) (turned), Fixture nest (turned), Fixture nest (turned), Fixture press plate (turned), Fixture press plate (turned), Fixture press plate (turned), Fixture press plate (turned),.",
+ "title": "Printer bed 2"
+}

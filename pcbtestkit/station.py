@@ -446,9 +446,16 @@ def link_pages(st: Dict[str, Any], out_dir: str, parents: Sequence[Tuple[str, st
                   "<a href='../station.html'>Station page</a></div>" % (
                       K.esc(name), int(b.get("batch") or 1), "" if int(b.get("batch") or 1) == 1 else "s",
                       (", limited by %s" % K.esc(b["limit"])) if b.get("limit") else ""))
+        changed = False
         for key, what in (("guide", "guide"), ("report", "report")):
             if o.get(key):
-                n += K.set_context(os.path.join(out_dir, o[key]), K.crumbs(up + [(None, "%s %s" % (b["name"], what))]) + banner)
+                ok = K.set_context(os.path.join(out_dir, o[key]), K.crumbs(up + [(None, "%s %s" % (b["name"], what))])
+                                   + banner)
+                n += ok
+                changed = changed or ok
+        if changed:                              # the pages changed: the board's MANIFEST.json hashes them again
+            from .datasheets import refresh_manifest
+            refresh_manifest(os.path.dirname(os.path.join(out_dir, o.get("guide") or o["report"])))
     return n
 
 

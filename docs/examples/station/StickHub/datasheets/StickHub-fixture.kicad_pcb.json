@@ -1,0 +1,772 @@
+{
+ "board": "StickHub",
+ "facts": {
+  "class": "3A",
+  "layers": 2,
+  "nets": 5,
+  "outline_mm": [
+   260.0,
+   190.0
+  ],
+  "thickness_mm": 1.6,
+  "tracks": 60,
+  "vias": 0
+ },
+ "file": "StickHub-fixture.kicad_pcb",
+ "files": [
+  "StickHub-fixture.kicad_pcb",
+  "StickHub-fixture.kicad_pro",
+  "StickHub-fixture-probes.csv",
+  "StickHub-fixture.json",
+  "StickHub-testplan.json",
+  "pcbtestkit-models/clamp_StickHub.wrl",
+  "pcbtestkit-models/nest_StickHub.wrl",
+  "pcbtestkit-models/nest_post_StickHub.wrl",
+  "pcbtestkit-models/pogo_P75_crown.wrl",
+  "pcbtestkit-models/pogo_P75_spear.wrl"
+ ],
+ "generator": "PCB TestKit 1.3.0",
+ "id": "StickHub-fixture.kicad_pcb",
+ "image": "../visuals/fixture_iso.png",
+ "kind": "pcb",
+ "pdf": "StickHub-fixture.kicad_pcb.pdf",
+ "rev": 2,
+ "revision": "",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Board file",
+     "StickHub-fixture.kicad_pcb"
+    ],
+    [
+     "Project",
+     "StickHub-fixture.kicad_pro"
+    ],
+    [
+     "Made by",
+     "PCB TestKit 1.3.0"
+    ],
+    [
+     "Made from",
+     "StickHub.kicad_pcb (sha256 cee5a90f8803)"
+    ]
+   ],
+   "text": "The pogo-pin test fixture for StickHub: a KiCad board with a probe under every test point of every board of the batch, the connector to the test environment, the measurement dividers and the nest and clamp mounting.",
+   "title": "What it is"
+  },
+  {
+   "rows": [
+    [
+     "Outline",
+     "260.0 x 190.0 mm (494.0 cm2)"
+    ],
+    [
+     "Thickness",
+     "1.60 mm"
+    ],
+    [
+     "Copper layers",
+     "2 (F.Cu, B.Cu)"
+    ],
+    [
+     "Base copper",
+     "35 um"
+    ],
+    [
+     "Finish",
+     "any (HASL lead-free or ENIG)"
+    ],
+    [
+     "Fab class needed",
+     "3A (Eurocircuits pattern + drill classes)"
+    ],
+    [
+     "Fits the fab's standard service",
+     "yes"
+    ]
+   ],
+   "title": "Board"
+  },
+  {
+   "rows": [
+    [
+     "Nets",
+     "5"
+    ],
+    [
+     "Footprints",
+     "49 (0 SMD)"
+    ],
+    [
+     "Tracks",
+     "60, 0.392 m in all"
+    ],
+    [
+     "Track widths",
+     "0.500 mm"
+    ],
+    [
+     "Vias",
+     "0"
+    ],
+    [
+     "Copper zones",
+     "none"
+    ],
+    [
+     "Plated holes",
+     "84"
+    ],
+    [
+     "Unplated holes",
+     "36"
+    ],
+    [
+     "Smallest plated drill",
+     "1.000 mm"
+    ],
+    [
+     "Smallest unplated drill",
+     "3.200 mm"
+    ],
+    [
+     "Smallest annular ring",
+     "0.200 mm"
+    ],
+    [
+     "Drill aspect ratio",
+     "1.45"
+    ]
+   ],
+   "title": "Copper and drills"
+  },
+  {
+   "table": {
+    "head": [
+     "Drill (mm)",
+     "Holes"
+    ],
+    "rows": [
+     [
+      "1.00",
+      "80"
+     ],
+     [
+      "1.40",
+      "4"
+     ]
+    ]
+   },
+   "title": "Drill table"
+  },
+  {
+   "table": {
+    "head": [
+     "Footprint",
+     "X (mm)",
+     "Y (mm)",
+     "Drill (mm)"
+    ],
+    "rows": [
+     [
+      "NP1",
+      "137.50",
+      "73.25",
+      "3.20"
+     ],
+     [
+      "NP2",
+      "137.50",
+      "126.75",
+      "3.20"
+     ],
+     [
+      "NP3",
+      "156.75",
+      "73.25",
+      "3.20"
+     ],
+     [
+      "NP4",
+      "156.75",
+      "126.75",
+      "3.20"
+     ],
+     [
+      "NK1",
+      "169.50",
+      "85.00",
+      "3.20"
+     ],
+     [
+      "NK2",
+      "199.50",
+      "85.00",
+      "3.20"
+     ],
+     [
+      "NK3",
+      "169.50",
+      "115.00",
+      "3.20"
+     ],
+     [
+      "NK4",
+      "199.50",
+      "115.00",
+      "3.20"
+     ],
+     [
+      "NP5",
+      "215.48",
+      "73.25",
+      "3.20"
+     ],
+     [
+      "NP6",
+      "215.48",
+      "126.75",
+      "3.20"
+     ],
+     [
+      "NP7",
+      "234.73",
+      "73.25",
+      "3.20"
+     ],
+     [
+      "NP8",
+      "234.73",
+      "126.75",
+      "3.20"
+     ],
+     [
+      "NK5",
+      "247.48",
+      "85.00",
+      "3.20"
+     ],
+     [
+      "NK6",
+      "277.48",
+      "85.00",
+      "3.20"
+     ],
+     [
+      "NK7",
+      "247.48",
+      "115.00",
+      "3.20"
+     ],
+     [
+      "NK8",
+      "277.48",
+      "115.00",
+      "3.20"
+     ],
+     [
+      "NP9",
+      "137.50",
+      "160.37",
+      "3.20"
+     ],
+     [
+      "NP10",
+      "137.50",
+      "213.87",
+      "3.20"
+     ],
+     [
+      "NP11",
+      "156.75",
+      "160.37",
+      "3.20"
+     ],
+     [
+      "NP12",
+      "156.75",
+      "213.87",
+      "3.20"
+     ],
+     [
+      "NK9",
+      "169.50",
+      "172.12",
+      "3.20"
+     ],
+     [
+      "NK10",
+      "199.50",
+      "172.12",
+      "3.20"
+     ],
+     [
+      "NK11",
+      "169.50",
+      "202.12",
+      "3.20"
+     ],
+     [
+      "NK12",
+      "199.50",
+      "202.12",
+      "3.20"
+     ],
+     [
+      "NP13",
+      "215.48",
+      "160.37",
+      "3.20"
+     ],
+     [
+      "NP14",
+      "215.48",
+      "213.87",
+      "3.20"
+     ],
+     [
+      "NP15",
+      "234.73",
+      "160.37",
+      "3.20"
+     ],
+     [
+      "NP16",
+      "234.73",
+      "213.87",
+      "3.20"
+     ],
+     [
+      "NK13",
+      "247.48",
+      "172.12",
+      "3.20"
+     ],
+     [
+      "NK14",
+      "277.48",
+      "172.12",
+      "3.20"
+     ],
+     [
+      "NK15",
+      "247.48",
+      "202.12",
+      "3.20"
+     ],
+     [
+      "NK16",
+      "277.48",
+      "202.12",
+      "3.20"
+     ],
+     [
+      "H1",
+      "82.23",
+      "71.39",
+      "3.20"
+     ],
+     [
+      "H2",
+      "332.23",
+      "71.39",
+      "3.20"
+     ],
+     [
+      "H3",
+      "82.23",
+      "251.39",
+      "3.20"
+     ],
+     [
+      "H4",
+      "332.23",
+      "251.39",
+      "3.20"
+     ]
+    ]
+   },
+   "title": "Mounting and locating holes (unplated)"
+  },
+  {
+   "table": {
+    "head": [
+     "Fab / system",
+     "Class needed",
+     "Makes it",
+     "Why not",
+     "Data"
+    ],
+    "rows": [
+     [
+      "AISLER design rules (all published stack-ups)",
+      "-",
+      "no",
+      "component hole annular ring (outer)",
+      "verified"
+     ],
+     [
+      "ALLPCB standard PCB capability",
+      "standard",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "Eurocircuits pattern + drill classes",
+      "3A",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "IPC-2221 conductor spacing by voltage (Table 6-1)",
+      "B2",
+      "yes",
+      "-",
+      "secondary"
+     ],
+     [
+      "IPC-6012 performance class: annular ring and plating",
+      "2",
+      "yes",
+      "-",
+      "partial"
+     ],
+     [
+      "JLCPCB rigid PCB capabilities",
+      "standard",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "Multi-CB design parameters (35 um copper)",
+      "standard",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "NextPCB standard PCB capabilities",
+      "1oz",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "OSH Park services",
+      "2-layer",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "PCBWay standard PCB capabilities",
+      "standard",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "Seeed Fusion PCB (standard FR4 specification)",
+      "1oz",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "Wurth Elektronik BASIC design rules",
+      "standard",
+      "yes",
+      "-",
+      "verified"
+     ]
+    ]
+   },
+   "title": "Fabs that make it"
+  },
+  {
+   "rows": [
+    [
+     "Board under test",
+     "StickHub"
+    ],
+    [
+     "Boards per fixture",
+     "4 (2 x 2, 3.0 mm apart)"
+    ],
+    [
+     "Pogo pins",
+     "4, P75 family, in press-fit receptacles"
+    ],
+    [
+     "Probe pitch / drill",
+     "1.91 mm / 1.40 mm"
+    ],
+    [
+     "Probed from",
+     "the bottom side (auto: bottom side scored higher (bottom 3, top 2))"
+    ],
+    [
+     "Test environment",
+     "PCB TestKit test station via J1"
+    ],
+    [
+     "Fits the plate",
+     "yes"
+    ],
+    [
+     "Rated life",
+     "250000 cycles per pogo pin (P75), counted by the runner"
+    ]
+   ],
+   "title": "Test fixture"
+  },
+  {
+   "table": {
+    "head": [
+     "Pin",
+     "DUT net",
+     "Role",
+     "X (mm)",
+     "Y (mm)",
+     "Target (mm)",
+     "Tip",
+     "Channel",
+     "Header pin",
+     "Expected"
+    ],
+    "rows": [
+     [
+      "PP01",
+      "GND",
+      "ground",
+      "150.89",
+      "107.02",
+      "1.10",
+      "spear",
+      "",
+      "",
+      "-"
+     ]
+    ]
+   },
+   "title": "Pogo pins (every site the same; site 1 shown)"
+  },
+  {
+   "rows": [
+    [
+     "net",
+     "VIN"
+    ],
+    [
+     "voltage",
+     "None"
+    ],
+    [
+     "reason",
+     "highest rail on connector JP1"
+    ],
+    [
+     "current limit a",
+     "0.5"
+    ]
+   ],
+   "title": "Supplies"
+  },
+  {
+   "rows": [
+    [
+     "Style",
+     "slide (left entry), toggle clamp"
+    ],
+    [
+     "Working / rest height",
+     "6.00 mm / 9.30 mm"
+    ],
+    [
+     "Pin travel",
+     "3.30 mm"
+    ]
+   ],
+   "title": "Nest and clamp"
+  },
+  {
+   "table": {
+    "head": [
+     "Qty",
+     "Part"
+    ],
+    "rows": [
+     [
+      "1",
+      "nest (print, PETG)"
+     ],
+     [
+      "4",
+      "M3 hex standoff, female-female, 15 mm"
+     ],
+     [
+      "4",
+      "M3 x 6 screw + M3 large washer (DIN 9021, 9 mm), on top of each standoff"
+     ],
+     [
+      "4",
+      "M3 x 6 screw + M3 nylon washer, standoff to fixture board (from below)"
+     ],
+     [
+      "4",
+      "compression spring, outer 8 mm, wire 0.5 mm, free length 10 mm (solid 3.5 mm or less)"
+     ],
+     [
+      "1",
+      "vertical toggle clamp, about 25 kg, flanged base (e.g. GH-101-A)"
+     ],
+     [
+      "1",
+      "clamp adapter (print)"
+     ],
+     [
+      "1",
+      "press plate (print)"
+     ],
+     [
+      "4",
+      "M4 x 12 screw + M4 nut, clamp to adapter (nuts in the adapter's channels)"
+     ],
+     [
+      "4",
+      "M3 x 10 screw + M3 nylon washer, adapter to fixture board from below (cuts its own thread)"
+     ],
+     [
+      "2",
+      "nut + washer for the clamp's spindle, one each side of the press plate"
+     ]
+    ]
+   },
+   "title": "Nest and clamp parts (per site)"
+  },
+  {
+   "rows": [
+    [
+     "nets",
+     "1"
+    ],
+    [
+     "routed nets",
+     "1"
+    ],
+    [
+     "connections",
+     "15"
+    ],
+    [
+     "unrouted connections",
+     "0"
+    ],
+    [
+     "length mm",
+     "391.7"
+    ],
+    [
+     "vias",
+     "0"
+    ],
+    [
+     "grid mm",
+     "0.254"
+    ],
+    [
+     "passes",
+     "1"
+    ],
+    [
+     "best pass",
+     "1"
+    ],
+    [
+     "ripups",
+     "0"
+    ],
+    [
+     "track mm",
+     "0.25"
+    ],
+    [
+     "power track mm",
+     "0.5"
+    ]
+   ],
+   "title": "Routing"
+  },
+  {
+   "table": {
+    "head": [
+     "Qty",
+     "Value",
+     "Footprint",
+     "References"
+    ],
+    "rows": [
+     [
+      "1",
+      "J1",
+      "Connector_PinHeader_2.54mm:PinHeader_2x40_P2.54mm_Vertical",
+      "J1"
+     ],
+     [
+      "4",
+      "GND",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P1, P2, P3, P4"
+     ]
+    ]
+   },
+   "title": "Bill of materials (on the board)"
+  },
+  {
+   "rows": [
+    [
+     "Gerbers",
+     "kicad-cli pcb export gerbers -o gerbers/ StickHub-fixture.kicad_pcb"
+    ],
+    [
+     "Drill files",
+     "kicad-cli pcb export drill -o gerbers/ StickHub-fixture.kicad_pcb"
+    ],
+    [
+     "Pick and place",
+     "kicad-cli pcb export pos --side both -o StickHub-fixture-pos.csv StickHub-fixture.kicad_pcb"
+    ],
+    [
+     "Design rule check",
+     "kicad-cli pcb drc StickHub-fixture.kicad_pcb (or KiCad's DRC dialog)"
+    ],
+    [
+     "Order",
+     "the fab of your choice, 2 copper layers, 1.60 mm thick, class 3A"
+    ],
+    [
+     "Board cost (5 pieces, rough)",
+     "\u20ac223 (109 to 455)"
+    ]
+   ],
+   "title": "Ordering"
+  },
+  {
+   "list": [
+    "Order the board (see Ordering) and check it against this sheet.",
+    "Press a P75 receptacle into each of the 4 probe holes, from the top side, flush with the board.",
+    "Insert the pogo pins: the tip in the table for each pin.",
+    "Solder the header and the divider resistors (bill of materials).",
+    "Mount the nest posts, the nest and the toggle clamp (nest parts list).",
+    "Plug it into the test environment and run python3 pcbtest_runner.py selftest."
+   ],
+   "title": "Assembly"
+  }
+ ],
+ "summary": "The pogo-pin test fixture for StickHub: a KiCad board with a probe under every test point of every board of the batch, the connector to the test environment, the measurement dividers and the nest and clamp mounting.",
+ "title": "Test fixture board"
+}

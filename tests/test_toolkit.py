@@ -3801,8 +3801,11 @@ class TestPublishedExamples(unittest.TestCase):
         here = {}
         for sdir in glob.glob(os.path.join(self.EX, "environment", "stations", "*")):
             for f in os.listdir(sdir):
-                if os.path.isdir(os.path.join(sdir, f)):
+                if os.path.isdir(os.path.join(sdir, f)) and f != "datasheets":    # the station board's own (A9)
                     here[f] = os.path.join(sdir, f)
+            name = os.path.basename(sdir)
+            self.assertTrue(os.path.exists(os.path.join(sdir, "datasheets", name + ".kicad_pcb.pdf")),
+                            "%s has no datasheet" % name)
         self.assertEqual(sorted(here), sorted(keep))
         for f, d in here.items():
             self.assertTrue(glob.glob(os.path.join(d, "*-explainer.mp4")), "%s has no explainer video" % f)

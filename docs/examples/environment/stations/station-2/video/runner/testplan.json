@@ -70,37 +70,37 @@
           {
             "pin": 3,
             "function": "AIN1",
-            "signal": "CH01",
+            "signal": "CH02",
             "site": 1
           },
           {
             "pin": 4,
             "function": "AIN2",
-            "signal": "CH02",
+            "signal": "CH11",
             "site": 1
           },
           {
             "pin": 5,
             "function": "AIN3",
-            "signal": "CH03",
+            "signal": "CH30",
             "site": 1
           },
           {
             "pin": 6,
             "function": "AIN4",
-            "signal": "CH04",
+            "signal": "CH31",
             "site": 1
           },
           {
             "pin": 7,
             "function": "AIN5",
-            "signal": "CH05",
+            "signal": "CH32",
             "site": 1
           },
           {
             "pin": 8,
             "function": "AIN6",
-            "signal": "CH06",
+            "signal": "CH13",
             "site": 1
           },
           {
@@ -112,37 +112,37 @@
           {
             "pin": 10,
             "function": "AIN7",
-            "signal": "CH07",
+            "signal": "CH17",
             "site": 1
           },
           {
             "pin": 11,
             "function": "AIN8",
-            "signal": "CH08",
+            "signal": "CH10",
             "site": 1
           },
           {
             "pin": 12,
             "function": "AIN9",
-            "signal": "CH09",
+            "signal": "CH16",
             "site": 1
           },
           {
             "pin": 13,
             "function": "AIN10",
-            "signal": "CH10",
+            "signal": "CH19",
             "site": 1
           },
           {
             "pin": 14,
             "function": "AIN11",
-            "signal": "CH11",
+            "signal": "CH15",
             "site": 1
           },
           {
             "pin": 15,
             "function": "AIN12",
-            "signal": "CH12",
+            "signal": "CH18",
             "site": 1
           },
           {
@@ -154,37 +154,37 @@
           {
             "pin": 17,
             "function": "AIN13",
-            "signal": "CH13",
+            "signal": "CH14",
             "site": 1
           },
           {
             "pin": 18,
             "function": "AIN14",
-            "signal": "CH14",
+            "signal": "CH12",
             "site": 1
           },
           {
             "pin": 19,
             "function": "AIN15",
-            "signal": "CH15",
+            "signal": "CH01",
             "site": 1
           },
           {
             "pin": 20,
             "function": "AIN16",
-            "signal": "CH16",
+            "signal": "CH24",
             "site": 1
           },
           {
             "pin": 21,
             "function": "AIN17",
-            "signal": "CH17",
+            "signal": "CH27",
             "site": 1
           },
           {
             "pin": 22,
             "function": "AIN18",
-            "signal": "CH18",
+            "signal": "CH07",
             "site": 1
           },
           {
@@ -196,19 +196,19 @@
           {
             "pin": 24,
             "function": "AIN19",
-            "signal": "CH19",
+            "signal": "CH23",
             "site": 1
           },
           {
             "pin": 25,
             "function": "AIN20",
-            "signal": "CH20",
+            "signal": "CH06",
             "site": 1
           },
           {
             "pin": 26,
             "function": "AIN21",
-            "signal": "CH21",
+            "signal": "CH08",
             "site": 1
           },
           {
@@ -220,13 +220,13 @@
           {
             "pin": 28,
             "function": "AIN23",
-            "signal": "CH23",
+            "signal": "CH21",
             "site": 1
           },
           {
             "pin": 29,
             "function": "AIN24",
-            "signal": "CH24",
+            "signal": "CH25",
             "site": 1
           },
           {
@@ -238,37 +238,37 @@
           {
             "pin": 31,
             "function": "AIN25",
-            "signal": "CH25",
+            "signal": "CH09",
             "site": 1
           },
           {
             "pin": 32,
             "function": "AIN26",
-            "signal": "CH26",
+            "signal": "CH20",
             "site": 1
           },
           {
             "pin": 33,
             "function": "AIN27",
-            "signal": "CH27",
+            "signal": "CH26",
             "site": 1
           },
           {
             "pin": 34,
             "function": "AIN28",
-            "signal": "CH28",
+            "signal": "CH03",
             "site": 1
           },
           {
             "pin": 35,
             "function": "AIN29",
-            "signal": "CH29",
+            "signal": "CH04",
             "site": 1
           },
           {
             "pin": 36,
             "function": "AIN30",
-            "signal": "CH30",
+            "signal": "CH29",
             "site": 1
           },
           {
@@ -280,13 +280,13 @@
           {
             "pin": 38,
             "function": "AIN31",
-            "signal": "CH31",
+            "signal": "CH28",
             "site": 1
           },
           {
             "pin": 39,
             "function": "AIN32",
-            "signal": "CH32",
+            "signal": "CH05",
             "site": 1
           },
           {
@@ -412,7 +412,7 @@
       "target_mm": 1.3,
       "tip": "spear",
       "channel": "CH01",
-      "header_pin": 3,
+      "header_pin": 19,
       "divider": null,
       "expected": {
         "nominal_v": 3.3,
@@ -434,7 +434,7 @@
       "target_mm": 1.3,
       "tip": "spear",
       "channel": "CH02",
-      "header_pin": 4,
+      "header_pin": 3,
       "divider": null,
       "expected": {
         "nominal_v": null,
@@ -456,7 +456,7 @@
       "target_mm": 1.6,
       "tip": "crown",
       "channel": "CH03",
-      "header_pin": 5,
+      "header_pin": 34,
       "divider": null,
       "expected": {
         "nominal_v": 5.0,
@@ -478,7 +478,7 @@
       "target_mm": 1.397,
       "tip": "crown",
       "channel": "CH04",
-      "header_pin": 6,
+      "header_pin": 35,
       "divider": null,
       "expected": {
         "nominal_v": null,
@@ -500,7 +500,7 @@
       "target_mm": 1.397,
       "tip": "crown",
       "channel": "CH05",
-      "header_pin": 7,
+      "header_pin": 39,
       "divider": null,
       "expected": {
         "nominal_v": null,
@@ -522,7 +522,7 @@
       "target_mm": 1.6,
       "tip": "crown",
       "channel": "CH06",
-      "header_pin": 8,
+      "header_pin": 25,
       "divider": null,
       "expected": {
         "nominal_v": null,
@@ -544,7 +544,7 @@
       "target_mm": 1.6,
       "tip": "crown",
       "channel": "CH07",
-      "header_pin": 10,
+      "header_pin": 22,
       "divider": null,
       "expected": {
         "nominal_v": null,
@@ -566,7 +566,7 @@
       "target_mm": 1.6,
       "tip": "crown",
       "channel": "CH08",
-      "header_pin": 11,
+      "header_pin": 26,
       "divider": null,
       "expected": {
         "nominal_v": null,
@@ -588,7 +588,7 @@
       "target_mm": 1.6,
       "tip": "crown",
       "channel": "CH09",
-      "header_pin": 12,
+      "header_pin": 31,
       "divider": null,
       "expected": {
         "nominal_v": null,
@@ -610,7 +610,7 @@
       "target_mm": 1.6,
       "tip": "crown",
       "channel": "CH10",
-      "header_pin": 13,
+      "header_pin": 11,
       "divider": null,
       "expected": {
         "nominal_v": null,
@@ -632,7 +632,7 @@
       "target_mm": 1.6,
       "tip": "crown",
       "channel": "CH11",
-      "header_pin": 14,
+      "header_pin": 4,
       "divider": null,
       "expected": {
         "nominal_v": null,
@@ -654,7 +654,7 @@
       "target_mm": 1.6,
       "tip": "crown",
       "channel": "CH12",
-      "header_pin": 15,
+      "header_pin": 18,
       "divider": null,
       "expected": {
         "nominal_v": null,
@@ -676,7 +676,7 @@
       "target_mm": 1.6,
       "tip": "crown",
       "channel": "CH13",
-      "header_pin": 17,
+      "header_pin": 8,
       "divider": null,
       "expected": {
         "nominal_v": null,
@@ -698,7 +698,7 @@
       "target_mm": 1.6,
       "tip": "crown",
       "channel": "CH14",
-      "header_pin": 18,
+      "header_pin": 17,
       "divider": null,
       "expected": {
         "nominal_v": null,
@@ -720,7 +720,7 @@
       "target_mm": 1.6,
       "tip": "crown",
       "channel": "CH15",
-      "header_pin": 19,
+      "header_pin": 14,
       "divider": null,
       "expected": {
         "nominal_v": null,
@@ -742,7 +742,7 @@
       "target_mm": 1.6,
       "tip": "crown",
       "channel": "CH16",
-      "header_pin": 20,
+      "header_pin": 12,
       "divider": null,
       "expected": {
         "nominal_v": null,
@@ -764,7 +764,7 @@
       "target_mm": 1.6,
       "tip": "crown",
       "channel": "CH17",
-      "header_pin": 21,
+      "header_pin": 10,
       "divider": null,
       "expected": {
         "nominal_v": null,
@@ -786,7 +786,7 @@
       "target_mm": 1.6,
       "tip": "crown",
       "channel": "CH18",
-      "header_pin": 22,
+      "header_pin": 15,
       "divider": null,
       "expected": {
         "nominal_v": null,
@@ -808,7 +808,7 @@
       "target_mm": 1.6,
       "tip": "crown",
       "channel": "CH19",
-      "header_pin": 24,
+      "header_pin": 13,
       "divider": null,
       "expected": {
         "nominal_v": null,
@@ -830,7 +830,7 @@
       "target_mm": 1.6,
       "tip": "crown",
       "channel": "CH20",
-      "header_pin": 25,
+      "header_pin": 32,
       "divider": null,
       "expected": {
         "nominal_v": null,
@@ -852,7 +852,7 @@
       "target_mm": 1.6,
       "tip": "crown",
       "channel": "CH21",
-      "header_pin": 26,
+      "header_pin": 28,
       "divider": null,
       "expected": {
         "nominal_v": null,
@@ -896,7 +896,7 @@
       "target_mm": 1.6,
       "tip": "crown",
       "channel": "CH23",
-      "header_pin": 28,
+      "header_pin": 24,
       "divider": null,
       "expected": {
         "nominal_v": null,
@@ -918,7 +918,7 @@
       "target_mm": 1.6,
       "tip": "crown",
       "channel": "CH24",
-      "header_pin": 29,
+      "header_pin": 20,
       "divider": null,
       "expected": {
         "nominal_v": null,
@@ -940,7 +940,7 @@
       "target_mm": 1.6,
       "tip": "crown",
       "channel": "CH25",
-      "header_pin": 31,
+      "header_pin": 29,
       "divider": null,
       "expected": {
         "nominal_v": null,
@@ -962,7 +962,7 @@
       "target_mm": 1.6,
       "tip": "crown",
       "channel": "CH26",
-      "header_pin": 32,
+      "header_pin": 33,
       "divider": null,
       "expected": {
         "nominal_v": null,
@@ -984,7 +984,7 @@
       "target_mm": 1.6,
       "tip": "crown",
       "channel": "CH27",
-      "header_pin": 33,
+      "header_pin": 21,
       "divider": null,
       "expected": {
         "nominal_v": null,
@@ -1006,7 +1006,7 @@
       "target_mm": 1.397,
       "tip": "crown",
       "channel": "CH28",
-      "header_pin": 34,
+      "header_pin": 38,
       "divider": null,
       "expected": {
         "nominal_v": null,
@@ -1028,7 +1028,7 @@
       "target_mm": 1.397,
       "tip": "crown",
       "channel": "CH29",
-      "header_pin": 35,
+      "header_pin": 36,
       "divider": null,
       "expected": {
         "nominal_v": null,
@@ -1050,7 +1050,7 @@
       "target_mm": 1.6,
       "tip": "crown",
       "channel": "CH30",
-      "header_pin": 36,
+      "header_pin": 5,
       "divider": null,
       "expected": {
         "nominal_v": null,
@@ -1072,7 +1072,7 @@
       "target_mm": 1.6,
       "tip": "crown",
       "channel": "CH31",
-      "header_pin": 38,
+      "header_pin": 6,
       "divider": null,
       "expected": {
         "nominal_v": null,
@@ -1094,7 +1094,7 @@
       "target_mm": 1.6,
       "tip": "crown",
       "channel": "CH32",
-      "header_pin": 39,
+      "header_pin": 7,
       "divider": null,
       "expected": {
         "nominal_v": null,
@@ -1109,129 +1109,129 @@
   "header": [
     {
       "pin": 3,
-      "signal": "CH01",
-      "function": "AIN1",
-      "net": "+3.3V"
-    },
-    {
-      "pin": 4,
       "signal": "CH02",
-      "function": "AIN2",
+      "function": "AIN1",
       "net": "+5F"
     },
     {
-      "pin": 5,
-      "signal": "CH03",
-      "function": "AIN3",
-      "net": "+5V"
-    },
-    {
-      "pin": 6,
-      "signal": "CH04",
-      "function": "AIN4",
-      "net": "/ESVIDEO-RVB/VAA"
-    },
-    {
-      "pin": 7,
-      "signal": "CH05",
-      "function": "AIN5",
-      "net": "/BLANK-"
-    },
-    {
-      "pin": 8,
-      "signal": "CH06",
-      "function": "AIN6",
-      "net": "/buspci.sch/EA1"
-    },
-    {
-      "pin": 10,
-      "signal": "CH07",
-      "function": "AIN7",
-      "net": "/buspci.sch/EA2"
-    },
-    {
-      "pin": 11,
-      "signal": "CH08",
-      "function": "AIN8",
-      "net": "/buspci.sch/EA3"
-    },
-    {
-      "pin": 12,
-      "signal": "CH09",
-      "function": "AIN9",
-      "net": "/buspci.sch/EA4"
-    },
-    {
-      "pin": 13,
-      "signal": "CH10",
-      "function": "AIN10",
-      "net": "/buspci.sch/EA5"
-    },
-    {
-      "pin": 14,
+      "pin": 4,
       "signal": "CH11",
-      "function": "AIN11",
+      "function": "AIN2",
       "net": "/buspci.sch/EA6"
     },
     {
-      "pin": 15,
-      "signal": "CH12",
-      "function": "AIN12",
-      "net": "/buspci.sch/EA7"
+      "pin": 5,
+      "signal": "CH30",
+      "function": "AIN3",
+      "net": "/DQ8"
     },
     {
-      "pin": 17,
+      "pin": 6,
+      "signal": "CH31",
+      "function": "AIN4",
+      "net": "/DQ9"
+    },
+    {
+      "pin": 7,
+      "signal": "CH32",
+      "function": "AIN5",
+      "net": "/DQ10"
+    },
+    {
+      "pin": 8,
       "signal": "CH13",
-      "function": "AIN13",
+      "function": "AIN6",
       "net": "/buspci.sch/EA9"
     },
     {
-      "pin": 18,
-      "signal": "CH14",
-      "function": "AIN14",
-      "net": "/buspci.sch/EA10"
-    },
-    {
-      "pin": 19,
-      "signal": "CH15",
-      "function": "AIN15",
-      "net": "/buspci.sch/EA11"
-    },
-    {
-      "pin": 20,
-      "signal": "CH16",
-      "function": "AIN16",
-      "net": "/buspci.sch/EA12"
-    },
-    {
-      "pin": 21,
+      "pin": 10,
       "signal": "CH17",
-      "function": "AIN17",
+      "function": "AIN7",
       "net": "/buspci.sch/EA13"
     },
     {
-      "pin": 22,
-      "signal": "CH18",
-      "function": "AIN18",
-      "net": "/buspci.sch/EA14"
+      "pin": 11,
+      "signal": "CH10",
+      "function": "AIN8",
+      "net": "/buspci.sch/EA5"
     },
     {
-      "pin": 24,
+      "pin": 12,
+      "signal": "CH16",
+      "function": "AIN9",
+      "net": "/buspci.sch/EA12"
+    },
+    {
+      "pin": 13,
       "signal": "CH19",
-      "function": "AIN19",
+      "function": "AIN10",
       "net": "/buspci.sch/EA15"
     },
     {
+      "pin": 14,
+      "signal": "CH15",
+      "function": "AIN11",
+      "net": "/buspci.sch/EA11"
+    },
+    {
+      "pin": 15,
+      "signal": "CH18",
+      "function": "AIN12",
+      "net": "/buspci.sch/EA14"
+    },
+    {
+      "pin": 17,
+      "signal": "CH14",
+      "function": "AIN13",
+      "net": "/buspci.sch/EA10"
+    },
+    {
+      "pin": 18,
+      "signal": "CH12",
+      "function": "AIN14",
+      "net": "/buspci.sch/EA7"
+    },
+    {
+      "pin": 19,
+      "signal": "CH01",
+      "function": "AIN15",
+      "net": "+3.3V"
+    },
+    {
+      "pin": 20,
+      "signal": "CH24",
+      "function": "AIN16",
+      "net": "/buspci.sch/EQ4"
+    },
+    {
+      "pin": 21,
+      "signal": "CH27",
+      "function": "AIN17",
+      "net": "/buspci.sch/EQ7"
+    },
+    {
+      "pin": 22,
+      "signal": "CH07",
+      "function": "AIN18",
+      "net": "/buspci.sch/EA2"
+    },
+    {
+      "pin": 24,
+      "signal": "CH23",
+      "function": "AIN19",
+      "net": "/buspci.sch/EQ3"
+    },
+    {
       "pin": 25,
-      "signal": "CH20",
+      "signal": "CH06",
       "function": "AIN20",
-      "net": "/buspci.sch/EQ0"
+      "net": "/buspci.sch/EA1"
     },
     {
       "pin": 26,
-      "signal": "CH21",
+      "signal": "CH08",
       "function": "AIN21",
-      "net": "/buspci.sch/EQ1"
+      "net": "/buspci.sch/EA3"
     },
     {
       "pin": 27,
@@ -1241,63 +1241,63 @@
     },
     {
       "pin": 28,
-      "signal": "CH23",
+      "signal": "CH21",
       "function": "AIN23",
-      "net": "/buspci.sch/EQ3"
+      "net": "/buspci.sch/EQ1"
     },
     {
       "pin": 29,
-      "signal": "CH24",
-      "function": "AIN24",
-      "net": "/buspci.sch/EQ4"
-    },
-    {
-      "pin": 31,
       "signal": "CH25",
-      "function": "AIN25",
+      "function": "AIN24",
       "net": "/buspci.sch/EQ5"
     },
     {
+      "pin": 31,
+      "signal": "CH09",
+      "function": "AIN25",
+      "net": "/buspci.sch/EA4"
+    },
+    {
       "pin": 32,
-      "signal": "CH26",
+      "signal": "CH20",
       "function": "AIN26",
-      "net": "/buspci.sch/EQ6"
+      "net": "/buspci.sch/EQ0"
     },
     {
       "pin": 33,
-      "signal": "CH27",
+      "signal": "CH26",
       "function": "AIN27",
-      "net": "/buspci.sch/EQ7"
+      "net": "/buspci.sch/EQ6"
     },
     {
       "pin": 34,
-      "signal": "CH28",
+      "signal": "CH03",
       "function": "AIN28",
-      "net": "/CLKCDA"
+      "net": "+5V"
     },
     {
       "pin": 35,
-      "signal": "CH29",
+      "signal": "CH04",
       "function": "AIN29",
-      "net": "/CSYNCIN-"
+      "net": "/ESVIDEO-RVB/VAA"
     },
     {
       "pin": 36,
-      "signal": "CH30",
+      "signal": "CH29",
       "function": "AIN30",
-      "net": "/DQ8"
+      "net": "/CSYNCIN-"
     },
     {
       "pin": 38,
-      "signal": "CH31",
+      "signal": "CH28",
       "function": "AIN31",
-      "net": "/DQ9"
+      "net": "/CLKCDA"
     },
     {
       "pin": 39,
-      "signal": "CH32",
+      "signal": "CH05",
       "function": "AIN32",
-      "net": "/DQ10"
+      "net": "/BLANK-"
     }
   ],
   "sequence": [
@@ -2914,6 +2914,7 @@
     "firmware_nets": []
   },
   "warnings": [],
+  "mux": null,
   "timing": {
     "assumptions": {
       "board_handling_s": 8.0,
@@ -2925,6 +2926,9 @@
       "place_part_s": 6.0,
       "solder_joint_s": 2.5,
       "jig_cycle_s": 45.0,
+      "fold_s": 3.0,
+      "latch_s": 4.0,
+      "swing_s": 3.0,
       "program_s": 30.0
     },
     "batch": 1,
@@ -2957,65 +2961,110 @@
       }
     },
     "assembly": {
-      "per_board_s": 2595.0,
-      "batch_s": 2595.0,
+      "per_board_s": 4685.0,
+      "batch_s": 4685.0,
       "parts": 45,
       "joints": 912,
       "jig_loads": 1,
-      "boards_per_jig": 1
+      "boards_per_jig": 1,
+      "smd_per_board_s": 2090.0,
+      "smd_batch_s": 2090.0,
+      "hand_per_board_s": 2595.0,
+      "hand_batch_s": 2595.0
     },
-    "per_board_s": 2624.6,
+    "per_board_s": 4714.6,
     "by_batch_size": [
       {
         "boards": 1,
         "test_per_board_s": 29.6,
-        "assembly_per_board_s": 2595.0,
-        "per_board_s": 2624.6
+        "assembly_per_board_s": 4685.0,
+        "per_board_s": 4714.6
       },
       {
         "boards": 2,
         "test_per_board_s": 29.6,
-        "assembly_per_board_s": 2595.0,
-        "per_board_s": 2624.6
+        "assembly_per_board_s": 4265.0,
+        "per_board_s": 4294.6
       },
       {
         "boards": 3,
         "test_per_board_s": 29.6,
-        "assembly_per_board_s": 2595.0,
-        "per_board_s": 2624.6
+        "assembly_per_board_s": 4125.0,
+        "per_board_s": 4154.6
       },
       {
         "boards": 4,
         "test_per_board_s": 29.6,
-        "assembly_per_board_s": 2595.0,
-        "per_board_s": 2624.6
+        "assembly_per_board_s": 4055.0,
+        "per_board_s": 4084.6
       },
       {
         "boards": 5,
         "test_per_board_s": 29.6,
-        "assembly_per_board_s": 2595.0,
-        "per_board_s": 2624.6
+        "assembly_per_board_s": 4013.0,
+        "per_board_s": 4042.6
       },
       {
         "boards": 6,
         "test_per_board_s": 29.6,
-        "assembly_per_board_s": 2595.0,
-        "per_board_s": 2624.6
+        "assembly_per_board_s": 3985.0,
+        "per_board_s": 4014.6
       },
       {
         "boards": 7,
         "test_per_board_s": 29.6,
-        "assembly_per_board_s": 2595.0,
-        "per_board_s": 2624.6
+        "assembly_per_board_s": 3965.0,
+        "per_board_s": 3994.6
       },
       {
         "boards": 8,
         "test_per_board_s": 29.6,
-        "assembly_per_board_s": 2595.0,
-        "per_board_s": 2624.6
+        "assembly_per_board_s": 3950.0,
+        "per_board_s": 3979.6
       }
     ],
-    "suggested_batch": 1,
+    "suggested_batch": 3,
     "note": "Estimates; set your own durations in 'timing' in pcbtestkit.json. The runner records the real ones in every result file."
+  },
+  "assembly": {
+    "phases": [
+      {
+        "kind": "smd",
+        "side": "top",
+        "pass": 1,
+        "by": "house",
+        "parts": 38
+      },
+      {
+        "kind": "smd",
+        "side": "bottom",
+        "pass": 2,
+        "by": "house",
+        "parts": 102
+      },
+      {
+        "kind": "hand",
+        "side": "top",
+        "pass": 3,
+        "parts": 45
+      }
+    ],
+    "smd": true,
+    "hand": true,
+    "smd_by": "house"
+  },
+  "wear": {
+    "warn_at": 0.9,
+    "fixture": {
+      "rated_cycles": 250000,
+      "pins": 34,
+      "family": "P75",
+      "replace": "about EUR 34 for 34 P75 pins per site"
+    },
+    "jigs": {
+      "rated_cycles": 3000,
+      "why": "PLA jigs",
+      "replace": "about EUR 55 to print the set again"
+    }
   }
 }

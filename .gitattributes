@@ -4,7 +4,15 @@
 *.mp4 binary
 *.stl binary
 *.gif binary
+*.pdf binary
+*.jpg binary
+*.jpeg binary
+*.ttf binary
+*.3mf binary
+*.zip binary
 
 # Generated example outputs: keep them out of language stats and collapse them in diffs
 docs/examples/** linguist-generated=true
+# ... stored exactly as generated: MANIFEST.json holds every file's SHA-256 (CSV files end their lines CRLF)
+docs/examples/** -text
 *.kicad_pcb linguist-language=KiCad-Layout

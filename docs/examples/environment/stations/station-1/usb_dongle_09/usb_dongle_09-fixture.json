@@ -491,24 +491,22 @@
       "program": []
     }
   ],
-  "warnings": [
-    "the router left 6 of 83 connection(s) unrouted (S3_TP_VBUS, S4_TP_+3V3, S4_TP_VBUS, S8_TP_NRST, S8_TP_USB_D+, S10_TP_+3V3): route them in KiCad before ordering"
-  ],
+  "warnings": [],
   "channel_map": [
     {
       "site": 1,
-      "channel": "CH01",
+      "channel": "CH04",
       "header": "J1",
       "pin": 3,
-      "dut_net": "+3V3",
+      "dut_net": "SWCLK",
       "divider_ratio": 1.0
     },
     {
       "site": 1,
-      "channel": "CH02",
+      "channel": "CH01",
       "header": "J1",
       "pin": 4,
-      "dut_net": "VBUS",
+      "dut_net": "+3V3",
       "divider_ratio": 1.0
     },
     {
@@ -521,34 +519,34 @@
     },
     {
       "site": 1,
-      "channel": "CH04",
+      "channel": "CH05",
       "header": "J1",
       "pin": 6,
-      "dut_net": "SWCLK",
+      "dut_net": "USB_D+",
       "divider_ratio": 1.0
     },
     {
       "site": 1,
-      "channel": "CH05",
+      "channel": "CH02",
       "header": "J1",
       "pin": 7,
-      "dut_net": "USB_D+",
+      "dut_net": "VBUS",
+      "divider_ratio": 1.0
+    },
+    {
+      "site": 2,
+      "channel": "CH04",
+      "header": "J1",
+      "pin": 8,
+      "dut_net": "SWCLK",
       "divider_ratio": 1.0
     },
     {
       "site": 2,
       "channel": "CH01",
       "header": "J1",
-      "pin": 8,
-      "dut_net": "+3V3",
-      "divider_ratio": 1.0
-    },
-    {
-      "site": 2,
-      "channel": "CH02",
-      "header": "J1",
       "pin": 10,
-      "dut_net": "VBUS",
+      "dut_net": "+3V3",
       "divider_ratio": 1.0
     },
     {
@@ -561,34 +559,34 @@
     },
     {
       "site": 2,
-      "channel": "CH04",
+      "channel": "CH05",
       "header": "J1",
       "pin": 12,
-      "dut_net": "SWCLK",
+      "dut_net": "USB_D+",
       "divider_ratio": 1.0
     },
     {
       "site": 2,
-      "channel": "CH05",
+      "channel": "CH02",
       "header": "J1",
       "pin": 13,
-      "dut_net": "USB_D+",
+      "dut_net": "VBUS",
+      "divider_ratio": 1.0
+    },
+    {
+      "site": 3,
+      "channel": "CH04",
+      "header": "J1",
+      "pin": 14,
+      "dut_net": "SWCLK",
       "divider_ratio": 1.0
     },
     {
       "site": 3,
       "channel": "CH01",
       "header": "J1",
-      "pin": 14,
-      "dut_net": "+3V3",
-      "divider_ratio": 1.0
-    },
-    {
-      "site": 3,
-      "channel": "CH02",
-      "header": "J1",
       "pin": 15,
-      "dut_net": "VBUS",
+      "dut_net": "+3V3",
       "divider_ratio": 1.0
     },
     {
@@ -601,34 +599,34 @@
     },
     {
       "site": 3,
-      "channel": "CH04",
+      "channel": "CH05",
       "header": "J1",
       "pin": 18,
-      "dut_net": "SWCLK",
+      "dut_net": "USB_D+",
       "divider_ratio": 1.0
     },
     {
       "site": 3,
-      "channel": "CH05",
+      "channel": "CH02",
       "header": "J1",
       "pin": 19,
-      "dut_net": "USB_D+",
+      "dut_net": "VBUS",
+      "divider_ratio": 1.0
+    },
+    {
+      "site": 4,
+      "channel": "CH04",
+      "header": "J1",
+      "pin": 20,
+      "dut_net": "SWCLK",
       "divider_ratio": 1.0
     },
     {
       "site": 4,
       "channel": "CH01",
       "header": "J1",
-      "pin": 20,
-      "dut_net": "+3V3",
-      "divider_ratio": 1.0
-    },
-    {
-      "site": 4,
-      "channel": "CH02",
-      "header": "J1",
       "pin": 21,
-      "dut_net": "VBUS",
+      "dut_net": "+3V3",
       "divider_ratio": 1.0
     },
     {
@@ -641,34 +639,34 @@
     },
     {
       "site": 4,
-      "channel": "CH04",
+      "channel": "CH05",
       "header": "J1",
       "pin": 24,
-      "dut_net": "SWCLK",
+      "dut_net": "USB_D+",
       "divider_ratio": 1.0
     },
     {
       "site": 4,
-      "channel": "CH05",
+      "channel": "CH02",
       "header": "J1",
       "pin": 25,
-      "dut_net": "USB_D+",
+      "dut_net": "VBUS",
+      "divider_ratio": 1.0
+    },
+    {
+      "site": 5,
+      "channel": "CH04",
+      "header": "J1",
+      "pin": 26,
+      "dut_net": "SWCLK",
       "divider_ratio": 1.0
     },
     {
       "site": 5,
       "channel": "CH01",
       "header": "J1",
-      "pin": 26,
-      "dut_net": "+3V3",
-      "divider_ratio": 1.0
-    },
-    {
-      "site": 5,
-      "channel": "CH02",
-      "header": "J1",
       "pin": 27,
-      "dut_net": "VBUS",
+      "dut_net": "+3V3",
       "divider_ratio": 1.0
     },
     {
@@ -681,34 +679,34 @@
     },
     {
       "site": 5,
-      "channel": "CH04",
+      "channel": "CH05",
       "header": "J1",
       "pin": 29,
-      "dut_net": "SWCLK",
+      "dut_net": "USB_D+",
       "divider_ratio": 1.0
     },
     {
       "site": 5,
-      "channel": "CH05",
+      "channel": "CH02",
       "header": "J1",
       "pin": 31,
-      "dut_net": "USB_D+",
+      "dut_net": "VBUS",
+      "divider_ratio": 1.0
+    },
+    {
+      "site": 6,
+      "channel": "CH04",
+      "header": "J1",
+      "pin": 32,
+      "dut_net": "SWCLK",
       "divider_ratio": 1.0
     },
     {
       "site": 6,
       "channel": "CH01",
       "header": "J1",
-      "pin": 32,
-      "dut_net": "+3V3",
-      "divider_ratio": 1.0
-    },
-    {
-      "site": 6,
-      "channel": "CH02",
-      "header": "J1",
       "pin": 33,
-      "dut_net": "VBUS",
+      "dut_net": "+3V3",
       "divider_ratio": 1.0
     },
     {
@@ -721,34 +719,34 @@
     },
     {
       "site": 6,
-      "channel": "CH04",
+      "channel": "CH05",
       "header": "J1",
       "pin": 35,
-      "dut_net": "SWCLK",
+      "dut_net": "USB_D+",
       "divider_ratio": 1.0
     },
     {
       "site": 6,
-      "channel": "CH05",
+      "channel": "CH02",
       "header": "J1",
       "pin": 36,
-      "dut_net": "USB_D+",
+      "dut_net": "VBUS",
+      "divider_ratio": 1.0
+    },
+    {
+      "site": 7,
+      "channel": "CH04",
+      "header": "J1",
+      "pin": 38,
+      "dut_net": "SWCLK",
       "divider_ratio": 1.0
     },
     {
       "site": 7,
       "channel": "CH01",
       "header": "J1",
-      "pin": 38,
-      "dut_net": "+3V3",
-      "divider_ratio": 1.0
-    },
-    {
-      "site": 7,
-      "channel": "CH02",
-      "header": "J1",
       "pin": 39,
-      "dut_net": "VBUS",
+      "dut_net": "+3V3",
       "divider_ratio": 1.0
     },
     {
@@ -761,34 +759,34 @@
     },
     {
       "site": 7,
-      "channel": "CH04",
+      "channel": "CH05",
       "header": "J1",
       "pin": 41,
-      "dut_net": "SWCLK",
+      "dut_net": "USB_D+",
       "divider_ratio": 1.0
     },
     {
       "site": 7,
-      "channel": "CH05",
+      "channel": "CH02",
       "header": "J1",
       "pin": 42,
-      "dut_net": "USB_D+",
+      "dut_net": "VBUS",
+      "divider_ratio": 1.0
+    },
+    {
+      "site": 8,
+      "channel": "CH04",
+      "header": "J1",
+      "pin": 43,
+      "dut_net": "SWCLK",
       "divider_ratio": 1.0
     },
     {
       "site": 8,
       "channel": "CH01",
       "header": "J1",
-      "pin": 43,
-      "dut_net": "+3V3",
-      "divider_ratio": 1.0
-    },
-    {
-      "site": 8,
-      "channel": "CH02",
-      "header": "J1",
       "pin": 45,
-      "dut_net": "VBUS",
+      "dut_net": "+3V3",
       "divider_ratio": 1.0
     },
     {
@@ -801,34 +799,34 @@
     },
     {
       "site": 8,
-      "channel": "CH04",
+      "channel": "CH05",
       "header": "J1",
       "pin": 47,
-      "dut_net": "SWCLK",
+      "dut_net": "USB_D+",
       "divider_ratio": 1.0
     },
     {
       "site": 8,
-      "channel": "CH05",
+      "channel": "CH02",
       "header": "J1",
       "pin": 48,
-      "dut_net": "USB_D+",
+      "dut_net": "VBUS",
+      "divider_ratio": 1.0
+    },
+    {
+      "site": 9,
+      "channel": "CH04",
+      "header": "J1",
+      "pin": 49,
+      "dut_net": "SWCLK",
       "divider_ratio": 1.0
     },
     {
       "site": 9,
       "channel": "CH01",
       "header": "J1",
-      "pin": 49,
-      "dut_net": "+3V3",
-      "divider_ratio": 1.0
-    },
-    {
-      "site": 9,
-      "channel": "CH02",
-      "header": "J1",
       "pin": 50,
-      "dut_net": "VBUS",
+      "dut_net": "+3V3",
       "divider_ratio": 1.0
     },
     {
@@ -841,34 +839,34 @@
     },
     {
       "site": 9,
-      "channel": "CH04",
+      "channel": "CH05",
       "header": "J1",
       "pin": 53,
-      "dut_net": "SWCLK",
+      "dut_net": "USB_D+",
       "divider_ratio": 1.0
     },
     {
       "site": 9,
-      "channel": "CH05",
+      "channel": "CH02",
       "header": "J1",
       "pin": 54,
-      "dut_net": "USB_D+",
+      "dut_net": "VBUS",
+      "divider_ratio": 1.0
+    },
+    {
+      "site": 10,
+      "channel": "CH04",
+      "header": "J1",
+      "pin": 55,
+      "dut_net": "SWCLK",
       "divider_ratio": 1.0
     },
     {
       "site": 10,
       "channel": "CH01",
       "header": "J1",
-      "pin": 55,
-      "dut_net": "+3V3",
-      "divider_ratio": 1.0
-    },
-    {
-      "site": 10,
-      "channel": "CH02",
-      "header": "J1",
       "pin": 56,
-      "dut_net": "VBUS",
+      "dut_net": "+3V3",
       "divider_ratio": 1.0
     },
     {
@@ -881,18 +879,18 @@
     },
     {
       "site": 10,
-      "channel": "CH04",
+      "channel": "CH05",
       "header": "J1",
       "pin": 59,
-      "dut_net": "SWCLK",
+      "dut_net": "USB_D+",
       "divider_ratio": 1.0
     },
     {
       "site": 10,
-      "channel": "CH05",
+      "channel": "CH02",
       "header": "J1",
       "pin": 60,
-      "dut_net": "USB_D+",
+      "dut_net": "VBUS",
       "divider_ratio": 1.0
     }
   ],
@@ -909,24 +907,26 @@
   "nets": 51,
   "routing": {
     "nets": 51,
-    "routed_nets": 45,
-    "unrouted_nets": [
-      "S3_TP_VBUS",
-      "S4_TP_+3V3",
-      "S4_TP_VBUS",
-      "S8_TP_NRST",
-      "S8_TP_USB_D+",
-      "S10_TP_+3V3"
-    ],
+    "routed_nets": 51,
+    "unrouted_nets": [],
     "connections": 83,
-    "unrouted_connections": 6,
-    "length_mm": 7243.6,
-    "vias": 116,
+    "unrouted_connections": 0,
+    "length_mm": 7797.3,
+    "vias": 60,
     "grid_mm": 0.254,
-    "passes": 2,
-    "best_pass": 2,
+    "passes": 4,
+    "best_pass": 1,
+    "ripups": 1,
+    "copied_nets": [],
+    "longest_net": {
+      "net": "GND",
+      "length_mm": 932.9
+    },
+    "planes": {},
+    "unrouted": {},
     "track_mm": 0.25,
-    "power_track_mm": 0.5
+    "power_track_mm": 0.5,
+    "reused": true
   },
   "batch": {
     "count": 10,
