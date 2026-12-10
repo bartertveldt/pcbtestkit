@@ -1,0 +1,65 @@
+{
+ "board": "jetson-agx-thor-baseboard",
+ "facts": {
+  "grams": 164.0,
+  "print_h": 6.7
+ },
+ "file": "jetson-agx-thor-baseboard-bed-4.3mf",
+ "files": [
+  "jetson-agx-thor-baseboard-bed-4.3mf"
+ ],
+ "generator": "PCB TestKit 1.3.0",
+ "id": "jetson-agx-thor-baseboard-bed-4.3mf",
+ "image": null,
+ "kind": "bed",
+ "pdf": "jetson-agx-thor-baseboard-bed-4.3mf.pdf",
+ "rev": 2,
+ "revision": "1.1.0",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Printer",
+     "generic-single"
+    ],
+    [
+     "Bed",
+     "220 x 220 mm"
+    ],
+    [
+     "Materials",
+     "PLA"
+    ],
+    [
+     "Mass",
+     "164 g"
+    ],
+    [
+     "Print time",
+     "about 6.7 h"
+    ],
+    [
+     "Too big for the bed",
+     "no"
+    ]
+   ],
+   "text": "A 3MF with these parts placed on one bed of your printer, grouped by material; open it in your slicer.",
+   "title": "What it is"
+  },
+  {
+   "table": {
+    "head": [
+     "Part"
+    ],
+    "rows": [
+     [
+      "Placement jig (top side)"
+     ]
+    ]
+   },
+   "title": "Parts on it"
+  }
+ ],
+ "summary": "One printer bed, ready to slice: Placement jig (top side).",
+ "title": "Printer bed 4"
+}

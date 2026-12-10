@@ -1,0 +1,915 @@
+{
+ "schema": "pcbtestkit-manifest/1",
+ "files": [
+  {
+   "path": ".regen-stamp",
+   "kind": "file",
+   "bytes": 64,
+   "sha256": "a5ea7f93c6592f3a22158e068371efc9af12b1d5a223506f90fa71a7c43606aa"
+  },
+  {
+   "path": "sample_sensor-beds.json",
+   "kind": "data",
+   "bytes": 2229,
+   "sha256": "63cf57e54ff6123314823d2863201b91e627cceb96e5817720411c48cc089b67"
+  },
+  {
+   "path": "sample_sensor-costs.csv",
+   "kind": "table",
+   "bytes": 3509,
+   "sha256": "39709ac84b4f2efc41371515e5e344a622dc2166ee7100c5fcef2c229634c39e"
+  },
+  {
+   "path": "sample_sensor-costs.json",
+   "kind": "data",
+   "bytes": 10733,
+   "sha256": "0334224b1cdbbf735c1d6714dd862056f1529b29717f7b7ac9c5cf7e65cd3083"
+  },
+  {
+   "path": "sample_sensor-explainer.mp4",
+   "kind": "video",
+   "bytes": 14962988,
+   "sha256": "45107856f15b38ddca7ef4b0fa6358f067faa3d52f2a1c5a8324896c8cdef5b4"
+  },
+  {
+   "path": "sample_sensor-fixture-clamp-adapter.png",
+   "kind": "image",
+   "bytes": 781,
+   "sha256": "ff0068eff13b8e8f8b7729fddf43ebe01b7a728d42d4a4097d857f7a68a6321b",
+   "datasheet": "datasheets/sample_sensor-fixture-clamp-adapter.stl.html"
+  },
+  {
+   "path": "sample_sensor-fixture-clamp-adapter.stl",
+   "kind": "stl",
+   "bytes": 635484,
+   "sha256": "8618157ec8bfeaa4299435d5abb89b67b6aab8ffffecfa59782061659981cdd5",
+   "datasheet": "datasheets/sample_sensor-fixture-clamp-adapter.stl.html"
+  },
+  {
+   "path": "sample_sensor-fixture-nest.png",
+   "kind": "image",
+   "bytes": 2189,
+   "sha256": "0294419825d4792810cfae9a1b288a834f46389d4d35d072e324feb5da43e5e0",
+   "datasheet": "datasheets/sample_sensor-fixture-nest.stl.html"
+  },
+  {
+   "path": "sample_sensor-fixture-nest.stl",
+   "kind": "stl",
+   "bytes": 2244884,
+   "sha256": "598337a2e82b2e26c8e74b44b4edaa37c9e95ca83fff901c2e758044bcb3ece3",
+   "datasheet": "datasheets/sample_sensor-fixture-nest.stl.html"
+  },
+  {
+   "path": "sample_sensor-fixture-press-plate.png",
+   "kind": "image",
+   "bytes": 1075,
+   "sha256": "89377369f8735d3c0c3f953dda0e81aedcd5d824ae975e1d45da2bc38e2ddd5f",
+   "datasheet": "datasheets/sample_sensor-fixture-press-plate.stl.html"
+  },
+  {
+   "path": "sample_sensor-fixture-press-plate.stl",
+   "kind": "stl",
+   "bytes": 1249984,
+   "sha256": "899ea3ead01e043f3eee3f40256af8ff56496ce7876870dee5e72c6eba1ac60f",
+   "datasheet": "datasheets/sample_sensor-fixture-press-plate.stl.html"
+  },
+  {
+   "path": "sample_sensor-fixture-probes.csv",
+   "kind": "table",
+   "bytes": 1988,
+   "sha256": "2cd4cfd917a5722aa3ac55bdf9d1f5ca853e341c8f7ab101bb2c1c8be2f26ef2",
+   "datasheet": "datasheets/sample_sensor-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "sample_sensor-fixture.json",
+   "kind": "data",
+   "bytes": 16258,
+   "sha256": "5aeae6845a5f4118f6199baa17a53a2dc8ae3500e023ae3563421000191a6227",
+   "datasheet": "datasheets/sample_sensor-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "sample_sensor-fixture.kicad_pcb",
+   "kind": "kicad",
+   "bytes": 419440,
+   "sha256": "99f3f85808124bccd17a11835d60c52470eb8f811abd7228157e0881e8e0ada5",
+   "datasheet": "datasheets/sample_sensor-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "sample_sensor-fixture.kicad_pro",
+   "kind": "kicad",
+   "bytes": 257,
+   "sha256": "ab1ec1e5a8700a8e5fcd53720e1c5cc7819c484862c85381c1562612efd8a9d0",
+   "datasheet": "datasheets/sample_sensor-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "sample_sensor-guide.html",
+   "kind": "page",
+   "bytes": 6421723,
+   "sha256": "4931c9d2eb6a25036805db0e09afb3d951a7619ea40b682c9f6243b80cdfb13d"
+  },
+  {
+   "path": "sample_sensor-jig-fit-top-placement.png",
+   "kind": "image",
+   "bytes": 11847,
+   "sha256": "9f3064e5daea5a2d1c7dde20a10415eed4e6a36916aada1173b7a5cf270f58b2"
+  },
+  {
+   "path": "sample_sensor-jig-fit-top.png",
+   "kind": "image",
+   "bytes": 11731,
+   "sha256": "418a9fe7c67f246566dcc5c34a60ea617b5b7ba8f32ca51615752dddeb3cb188"
+  },
+  {
+   "path": "sample_sensor-jig-fit.json",
+   "kind": "data",
+   "bytes": 2313,
+   "sha256": "3f2af4f2a7826a63b9c6b432604ea7789234e6ef97ef2cfc15bd23ea91a36277"
+  },
+  {
+   "path": "sample_sensor-jig-placement.png",
+   "kind": "image",
+   "bytes": 9348,
+   "sha256": "e88ea6333b850d7bd799e0aeffde6fdb492e4b61a4d2edd2f49ee440fb81b421",
+   "datasheet": "datasheets/sample_sensor-jig-placement.stl.html"
+  },
+  {
+   "path": "sample_sensor-jig-placement.stl",
+   "kind": "stl",
+   "bytes": 12160284,
+   "sha256": "72dcc0a2a29a8a7ef7fac58bda44184629b288dc26903f4c95df6732f988593b",
+   "datasheet": "datasheets/sample_sensor-jig-placement.stl.html"
+  },
+  {
+   "path": "sample_sensor-jig.json",
+   "kind": "data",
+   "bytes": 51315,
+   "sha256": "e1337a482730220d6944a903f89244eeb8cde5ac1abe07159a4d91e12d138554",
+   "datasheet": "datasheets/sample_sensor-jig.stl.html"
+  },
+  {
+   "path": "sample_sensor-jig.png",
+   "kind": "image",
+   "bytes": 15393,
+   "sha256": "bebd5cf43bc0c704e8efbb80b564b05b00a659f68a1238da2975dbd271a3c192",
+   "datasheet": "datasheets/sample_sensor-jig.stl.html"
+  },
+  {
+   "path": "sample_sensor-jig.scad",
+   "kind": "openscad",
+   "bytes": 29038,
+   "sha256": "f666901c4874e668fff942e4490f3de494941fd56739d4c5ad3657eb610cc7e7",
+   "datasheet": "datasheets/sample_sensor-jig.stl.html"
+  },
+  {
+   "path": "sample_sensor-jig.stl",
+   "kind": "stl",
+   "bytes": 17079884,
+   "sha256": "3fb7c1bf02263a9fe05f64e7f20cedc2c7015817f16b617cac6d8c51acc1f551",
+   "datasheet": "datasheets/sample_sensor-jig.stl.html"
+  },
+  {
+   "path": "sample_sensor-paste-bottom.gbr",
+   "kind": "gerber",
+   "bytes": 1182,
+   "sha256": "33cdfcbd822680677b6e71705376be8dd403277d49a3cca2ed5d79bd42ba582f",
+   "datasheet": "datasheets/sample_sensor-stencil-bottom.stl.html"
+  },
+  {
+   "path": "sample_sensor-paste-bottom.svg",
+   "kind": "svg",
+   "bytes": 451,
+   "sha256": "a333017c6ae93419d38dd9629dcff66e7024d1492ea5c5dc8d6ca10a5d19ffae",
+   "datasheet": "datasheets/sample_sensor-stencil-bottom.stl.html"
+  },
+  {
+   "path": "sample_sensor-paste-nest-bottom.png",
+   "kind": "image",
+   "bytes": 6237,
+   "sha256": "50180d240f34cccfa50f806ecd98584cece470c29fcb465793af1f98db5bdddd",
+   "datasheet": "datasheets/sample_sensor-paste-nest-bottom.stl.html"
+  },
+  {
+   "path": "sample_sensor-paste-nest-bottom.stl",
+   "kind": "stl",
+   "bytes": 6091684,
+   "sha256": "57f174323db33546863cc53a7e4e6f5d7ebd8fcf323df1acccbbd9d67486c69a",
+   "datasheet": "datasheets/sample_sensor-paste-nest-bottom.stl.html"
+  },
+  {
+   "path": "sample_sensor-paste-nest-top.png",
+   "kind": "image",
+   "bytes": 6225,
+   "sha256": "3c24844ce31c54477b80a9e77666fdc5a8b01ecd3f37c59de64e60349bcd22c2",
+   "datasheet": "datasheets/sample_sensor-paste-nest-top.stl.html"
+  },
+  {
+   "path": "sample_sensor-paste-nest-top.stl",
+   "kind": "stl",
+   "bytes": 6067684,
+   "sha256": "90c67bed998f98656f4f37f9bc3b4c79297a6458a5faa8aa9bebed17f4777898",
+   "datasheet": "datasheets/sample_sensor-paste-nest-top.stl.html"
+  },
+  {
+   "path": "sample_sensor-paste-top.gbr",
+   "kind": "gerber",
+   "bytes": 4248,
+   "sha256": "bec9c9b7c792725975ae6a51ef571e0d14d1fb00dda814bd3cb7764bc3577571",
+   "datasheet": "datasheets/sample_sensor-stencil-top.stl.html"
+  },
+  {
+   "path": "sample_sensor-paste-top.svg",
+   "kind": "svg",
+   "bytes": 8589,
+   "sha256": "1fe085c1ad9bca8c5e571f85466c304d7f69d132c8a7c69f3eeda5da9927b556",
+   "datasheet": "datasheets/sample_sensor-stencil-top.stl.html"
+  },
+  {
+   "path": "sample_sensor-placer-smd-top-magazines.stl",
+   "kind": "stl",
+   "bytes": 3086884,
+   "sha256": "4f0557098baa6758120cc774e8a411bac5f4fa470b29be8d5dbd071f3e2057fd",
+   "datasheet": "datasheets/sample_sensor-placer-smd-top-magazines.stl.html"
+  },
+  {
+   "path": "sample_sensor-placer-smd-top-map.svg",
+   "kind": "svg",
+   "bytes": 1864,
+   "sha256": "92ce944864ca3db3279dfbe4e605a45fa763b0c06e7382ec02aa990121b4e39c"
+  },
+  {
+   "path": "sample_sensor-placer-smd-top-rod.stl",
+   "kind": "stl",
+   "bytes": 293984,
+   "sha256": "20a35f6e7c8589f80ad4d147f95411f587b7397b9ee99a43a1e60a06a3cb1f8b",
+   "datasheet": "datasheets/sample_sensor-placer-smd-top-rod.stl.html"
+  },
+  {
+   "path": "sample_sensor-placer-smd-top-shuttle.stl",
+   "kind": "stl",
+   "bytes": 999784,
+   "sha256": "44b30aa1edaae36ffe25115ad78762a66cd6d24eef8d3bcebf5994789e5f1301",
+   "datasheet": "datasheets/sample_sensor-placer-smd-top-shuttle.stl.html"
+  },
+  {
+   "path": "sample_sensor-placer-smd-top-slides.stl",
+   "kind": "stl",
+   "bytes": 4247084,
+   "sha256": "f70c43bad71fc69630d42040171260112b1ac8b68fb065fcaefa4f4d63b63c0d",
+   "datasheet": "datasheets/sample_sensor-placer-smd-top-slides.stl.html"
+  },
+  {
+   "path": "sample_sensor-placer-tht-top-gate.stl",
+   "kind": "stl",
+   "bytes": 1671184,
+   "sha256": "fe69fe53cddfd199c0028894dfe8db6414eed9ebbfb7777b6bfc5abc2d0fa03b",
+   "datasheet": "datasheets/sample_sensor-placer-tht-top-gate.stl.html"
+  },
+  {
+   "path": "sample_sensor-placer-tht-top-map.svg",
+   "kind": "svg",
+   "bytes": 1707,
+   "sha256": "4ea3ba0002c7843fd0a4fe389e69070ba7dbbd1079f0db5b28946241bce05709"
+  },
+  {
+   "path": "sample_sensor-placer-tht-top-rod.stl",
+   "kind": "stl",
+   "bytes": 486584,
+   "sha256": "492d0739a605b5cdabe862deaabbed95693a707387da24cd4ff6160b0d3cd0f3",
+   "datasheet": "datasheets/sample_sensor-placer-tht-top-rod.stl.html"
+  },
+  {
+   "path": "sample_sensor-placer-tht-top-slides.stl",
+   "kind": "stl",
+   "bytes": 13737784,
+   "sha256": "bf03c722b21e1a422a874b7eed69d67dd41c89d8a213090dfc074cd3815e90f2",
+   "datasheet": "datasheets/sample_sensor-placer-tht-top-slides.stl.html"
+  },
+  {
+   "path": "sample_sensor-placer-tht-top-tray.stl",
+   "kind": "stl",
+   "bytes": 4143084,
+   "sha256": "f039a859187c1b54075425cc2f3c3302538517b4131d04d8d6ba89916880b7cb",
+   "datasheet": "datasheets/sample_sensor-placer-tht-top-tray.stl.html"
+  },
+  {
+   "path": "sample_sensor-placer.mp4",
+   "kind": "video",
+   "bytes": 6276503,
+   "sha256": "b3f57577124713f357a8dc1cab5bd4b5dfb1eb04791ee7dd5089c7b55cc8ed68"
+  },
+  {
+   "path": "sample_sensor-pos-bottom.csv",
+   "kind": "table",
+   "bytes": 107,
+   "sha256": "603b3e4a6e95d6ef135fa82b0b242f3376ce5ffd3feddfd830fc75f4099a79b4"
+  },
+  {
+   "path": "sample_sensor-pos-top.csv",
+   "kind": "table",
+   "bytes": 1176,
+   "sha256": "356a408a5af8e095a281718c128c0a04dfb1b8e3f61ab63fc5e5f820e4631093"
+  },
+  {
+   "path": "sample_sensor-report.html",
+   "kind": "page",
+   "bytes": 116605,
+   "sha256": "41ab7c71d8c1b2beacaac9bd0592cf8a36247d6066ae83af0d50aa56e48c1d95"
+  },
+  {
+   "path": "sample_sensor-spec.json",
+   "kind": "data",
+   "bytes": 56574,
+   "sha256": "d95acce39085a05c92cbc9eecbb30ba342372b2a194c8c69cfd4ad2bc7168009"
+  },
+  {
+   "path": "sample_sensor-stencil-bottom.stl",
+   "kind": "stl",
+   "bytes": 15430284,
+   "sha256": "ba19f3a516481584f4197c5d6b91789e56f2bc7f3ec145039383a5a720ee9a5f",
+   "datasheet": "datasheets/sample_sensor-stencil-bottom.stl.html"
+  },
+  {
+   "path": "sample_sensor-stencil-top.stl",
+   "kind": "stl",
+   "bytes": 29563984,
+   "sha256": "1605b1098e9565ec7f2a40d5f1bddf8b8ea302b2b05af26b5a51086ab327f0fe",
+   "datasheet": "datasheets/sample_sensor-stencil-top.stl.html"
+  },
+  {
+   "path": "sample_sensor-testplan.json",
+   "kind": "data",
+   "bytes": 15133,
+   "sha256": "b53c72cfc36cb697076626e9bba2768dbdbf46a11e50fcf65382f924d0b5a633",
+   "datasheet": "datasheets/sample_sensor-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "datasheets/index.html",
+   "kind": "page",
+   "bytes": 23820,
+   "sha256": "5bb02158167638050836a745e451bfa3925db38ef550b39177396babd7a1c653"
+  },
+  {
+   "path": "datasheets/sample_sensor-datasheets.pdf",
+   "kind": "pdf",
+   "bytes": 1107997,
+   "sha256": "b326138107c4bd142559cdecadbf578294addf61317968f72d2080209f4b62a6"
+  },
+  {
+   "path": "datasheets/sample_sensor-fixture-clamp-adapter.stl.html",
+   "kind": "page",
+   "bytes": 19656,
+   "sha256": "c395cb844b29cd2a270ec1d15beb067cf4167e4d88598d9a8c79720d2e43d2c5"
+  },
+  {
+   "path": "datasheets/sample_sensor-fixture-clamp-adapter.stl.json",
+   "kind": "data",
+   "bytes": 2481,
+   "sha256": "9564b249d4cfb4f4a93f7ce3d5909cfcf0be4a18dc2c4587398a2f1683d73cff"
+  },
+  {
+   "path": "datasheets/sample_sensor-fixture-clamp-adapter.stl.pdf",
+   "kind": "pdf",
+   "bytes": 5366,
+   "sha256": "c67d0ec4218dd2cd50f4898b2dbecaf8a7cb88e5e6ce2d499a9f1d564f309930"
+  },
+  {
+   "path": "datasheets/sample_sensor-fixture-nest.stl.html",
+   "kind": "page",
+   "bytes": 19513,
+   "sha256": "6a61500069e3b492c8df2ab34e5ad364974f14c55d79b53133874692d7ed5b5f"
+  },
+  {
+   "path": "datasheets/sample_sensor-fixture-nest.stl.json",
+   "kind": "data",
+   "bytes": 2408,
+   "sha256": "dfaf705a6492d2e545c8af8f90b64abc9c39b8a8b124bace4cc52afa781a3e7d"
+  },
+  {
+   "path": "datasheets/sample_sensor-fixture-nest.stl.pdf",
+   "kind": "pdf",
+   "bytes": 6743,
+   "sha256": "28fcdbb8a985aa7781084a6fc028a47988c200f420b1601301aaa47d5e606c34"
+  },
+  {
+   "path": "datasheets/sample_sensor-fixture-press-plate.stl.html",
+   "kind": "page",
+   "bytes": 19638,
+   "sha256": "e57c0b26043ad340725392284f9136ed960e04cb223146d29ff44f9af733411d"
+  },
+  {
+   "path": "datasheets/sample_sensor-fixture-press-plate.stl.json",
+   "kind": "data",
+   "bytes": 2457,
+   "sha256": "a965324eddf17711269c77002b5e0f586ff529c59d64f63bc5f88900e7a070f9"
+  },
+  {
+   "path": "datasheets/sample_sensor-fixture-press-plate.stl.pdf",
+   "kind": "pdf",
+   "bytes": 5662,
+   "sha256": "57e020e6d6874bb0ea86228a609b1a8085ef6a1666d7fe4def0e98f7f68fa453"
+  },
+  {
+   "path": "datasheets/sample_sensor-fixture.kicad_pcb.html",
+   "kind": "page",
+   "bytes": 36380,
+   "sha256": "73b24b3932248bb63d9419b5dbda8e723b36bc113dbcae3a5eca465dfd06a344"
+  },
+  {
+   "path": "datasheets/sample_sensor-fixture.kicad_pcb.json",
+   "kind": "data",
+   "bytes": 19004,
+   "sha256": "0f9870cdcb82f9eec5701ed643e29bd1fa98137c7a087b0d5fb5a082d7dd5e9a"
+  },
+  {
+   "path": "datasheets/sample_sensor-fixture.kicad_pcb.pdf",
+   "kind": "pdf",
+   "bytes": 574557,
+   "sha256": "7f7e7a56670b73bfb89368eb99d3ffac335e72b72f8535ea739ec855e1c6769a"
+  },
+  {
+   "path": "datasheets/sample_sensor-jig-placement.stl.html",
+   "kind": "page",
+   "bytes": 19977,
+   "sha256": "a403be2637abbb39ab94064ac1724054d098a4c4a423c0f36bc1bef70487ccaf"
+  },
+  {
+   "path": "datasheets/sample_sensor-jig-placement.stl.json",
+   "kind": "data",
+   "bytes": 2738,
+   "sha256": "223ae221984199f900b8a984490edefd1af3941a4f663541afbb273273fc3c53"
+  },
+  {
+   "path": "datasheets/sample_sensor-jig-placement.stl.pdf",
+   "kind": "pdf",
+   "bytes": 14307,
+   "sha256": "fe9b016d621f55ddc30bb70fc18dedc2fbe55cdd2d03e84beac403cc7e95cc96"
+  },
+  {
+   "path": "datasheets/sample_sensor-jig.stl.html",
+   "kind": "page",
+   "bytes": 22189,
+   "sha256": "5c413d733ad92fc271ccad3983c710d431ec72271b48db02079cdb8606479676"
+  },
+  {
+   "path": "datasheets/sample_sensor-jig.stl.json",
+   "kind": "data",
+   "bytes": 4926,
+   "sha256": "16a310c263ec878d13efc1e65ee5cd718475bced463759910fd5f4f0b328ca6c"
+  },
+  {
+   "path": "datasheets/sample_sensor-jig.stl.pdf",
+   "kind": "pdf",
+   "bytes": 22302,
+   "sha256": "19ee7fb09bdd654fb0e963be91175380d04eca89f921588f137918f88a1e1e1e"
+  },
+  {
+   "path": "datasheets/sample_sensor-paste-nest-bottom.stl.html",
+   "kind": "page",
+   "bytes": 19704,
+   "sha256": "641fc5cc875e3018c1878dc53f60db3cbb3b76d8b106adaa75be757fc53bbc57"
+  },
+  {
+   "path": "datasheets/sample_sensor-paste-nest-bottom.stl.json",
+   "kind": "data",
+   "bytes": 2523,
+   "sha256": "1c13a13053c29812493261829cf37e4484af3d5981ff1006b060e74de50dd82a"
+  },
+  {
+   "path": "datasheets/sample_sensor-paste-nest-bottom.stl.pdf",
+   "kind": "pdf",
+   "bytes": 11015,
+   "sha256": "d9231e4170cc53c05f999958c893dabd0609cb08acf59920cdafe310d8bda26c"
+  },
+  {
+   "path": "datasheets/sample_sensor-paste-nest-top.stl.html",
+   "kind": "page",
+   "bytes": 19668,
+   "sha256": "d027f18cc96073c527387b8c35a2a0bc14c7f4e8a885bea916a86f6b9ccd6e00"
+  },
+  {
+   "path": "datasheets/sample_sensor-paste-nest-top.stl.json",
+   "kind": "data",
+   "bytes": 2499,
+   "sha256": "4c7bb1aa83e2bf1a4d032b11025daf3e67be9e330f8170cdabc95508b49219b6"
+  },
+  {
+   "path": "datasheets/sample_sensor-paste-nest-top.stl.pdf",
+   "kind": "pdf",
+   "bytes": 10995,
+   "sha256": "70e6306716fd35813e611b7341846c550ecb796b80c12446a8cf04361c953306"
+  },
+  {
+   "path": "datasheets/sample_sensor-placer-smd-top-magazines.stl.html",
+   "kind": "page",
+   "bytes": 21276,
+   "sha256": "849715c554dab9823316ffec9fa481b6d06095b5136554d94aafb7d786604471"
+  },
+  {
+   "path": "datasheets/sample_sensor-placer-smd-top-magazines.stl.json",
+   "kind": "data",
+   "bytes": 4012,
+   "sha256": "5d3d831c17ccc54a3cd40f8b9ad6350d2584ac833dbf73afb333d050d0e62dbb"
+  },
+  {
+   "path": "datasheets/sample_sensor-placer-smd-top-magazines.stl.pdf",
+   "kind": "pdf",
+   "bytes": 5553,
+   "sha256": "9c5a9dd63dae0ce5cfa079c4f5de4303ea0d2ff7aa8d6e790253c53df9dac220"
+  },
+  {
+   "path": "datasheets/sample_sensor-placer-smd-top-rod.stl.html",
+   "kind": "page",
+   "bytes": 20956,
+   "sha256": "3062324819875d3ff927b7520457eebd78ca6aeb1e22b6b8447493cbf67b1449"
+  },
+  {
+   "path": "datasheets/sample_sensor-placer-smd-top-rod.stl.json",
+   "kind": "data",
+   "bytes": 3852,
+   "sha256": "e88cdc31a8f6a7e289f332fd52bca2039a31ccfc159508c37e6654dfb065b805"
+  },
+  {
+   "path": "datasheets/sample_sensor-placer-smd-top-rod.stl.pdf",
+   "kind": "pdf",
+   "bytes": 5389,
+   "sha256": "99af65dca7a2b365605dcc47225961f447e52f5fbd27f86f312dfa10565b9f9f"
+  },
+  {
+   "path": "datasheets/sample_sensor-placer-smd-top-shuttle.stl.html",
+   "kind": "page",
+   "bytes": 20914,
+   "sha256": "f898260a4c3c59c328852c3bf0c566fb184324dbc3b259bd9c84c62e6780a4b6"
+  },
+  {
+   "path": "datasheets/sample_sensor-placer-smd-top-shuttle.stl.json",
+   "kind": "data",
+   "bytes": 3828,
+   "sha256": "63ad7dafd117fa1d588f3d2d0f04954387020bc9c8c12d037ea0aa722ccb0e30"
+  },
+  {
+   "path": "datasheets/sample_sensor-placer-smd-top-shuttle.stl.pdf",
+   "kind": "pdf",
+   "bytes": 5338,
+   "sha256": "ef0fe850b833aa4b813baa85536a9377156673ebca36e5f23280ed6b26d8662a"
+  },
+  {
+   "path": "datasheets/sample_sensor-placer-smd-top-slides.stl.html",
+   "kind": "page",
+   "bytes": 20990,
+   "sha256": "a1cff7bf0128174c2330128a077061b91c4579dab850e66584719ad460dea208"
+  },
+  {
+   "path": "datasheets/sample_sensor-placer-smd-top-slides.stl.json",
+   "kind": "data",
+   "bytes": 3920,
+   "sha256": "6f3cf1e69b5fd3e45a513a8ba5269c80cb6b30e07ecdaefa40d06babea04c9c1"
+  },
+  {
+   "path": "datasheets/sample_sensor-placer-smd-top-slides.stl.pdf",
+   "kind": "pdf",
+   "bytes": 5432,
+   "sha256": "7cb8005966c916e2c3be09bc843861a7a803fc5097ec08793b32194cde9ab05f"
+  },
+  {
+   "path": "datasheets/sample_sensor-placer-tht-top-gate.stl.html",
+   "kind": "page",
+   "bytes": 19801,
+   "sha256": "b714252476fca982046aae95e8461cbbf3d4a4b0fd077b4228926a7e59e60e7a"
+  },
+  {
+   "path": "datasheets/sample_sensor-placer-tht-top-gate.stl.json",
+   "kind": "data",
+   "bytes": 2837,
+   "sha256": "e3bc768d2b238a22a7364f088d88afca701a8a823445d0719d63991fe20b889d"
+  },
+  {
+   "path": "datasheets/sample_sensor-placer-tht-top-gate.stl.pdf",
+   "kind": "pdf",
+   "bytes": 4783,
+   "sha256": "16f4c5371da6b1d3db1f6949ab277205dd025f395f1527a77fe9aa01aa7074b0"
+  },
+  {
+   "path": "datasheets/sample_sensor-placer-tht-top-rod.stl.html",
+   "kind": "page",
+   "bytes": 19932,
+   "sha256": "c94fb27eb2c30338bff317808d3ab3d1f6e443923cad4269cf9e95c90d210cc1"
+  },
+  {
+   "path": "datasheets/sample_sensor-placer-tht-top-rod.stl.json",
+   "kind": "data",
+   "bytes": 2923,
+   "sha256": "b7c84ca6bcfee519d193f63ebb3b1bd1051a89304877b829c0a4b8e3049f181e"
+  },
+  {
+   "path": "datasheets/sample_sensor-placer-tht-top-rod.stl.pdf",
+   "kind": "pdf",
+   "bytes": 4869,
+   "sha256": "ffb6d2f5c2e432d1b323382a70d72154c6556a095ba7d58a39310755c3d312c8"
+  },
+  {
+   "path": "datasheets/sample_sensor-placer-tht-top-slides.stl.html",
+   "kind": "page",
+   "bytes": 19974,
+   "sha256": "a8936b28e8e8516f2c943f4002a0c0d2914d563a76c274c7142565181e9ef426"
+  },
+  {
+   "path": "datasheets/sample_sensor-placer-tht-top-slides.stl.json",
+   "kind": "data",
+   "bytes": 3000,
+   "sha256": "4834ff4bf373a662f0e9f8ebfb85f5db737603084ac8f5aa675f6227a5182495"
+  },
+  {
+   "path": "datasheets/sample_sensor-placer-tht-top-slides.stl.pdf",
+   "kind": "pdf",
+   "bytes": 4919,
+   "sha256": "f56b75f4461b2d30821eaecd14d21f4ab5532e3b3f6a0796852844cdd21ebd78"
+  },
+  {
+   "path": "datasheets/sample_sensor-placer-tht-top-tray.stl.html",
+   "kind": "page",
+   "bytes": 20024,
+   "sha256": "d55d50bca31ef6e9c4f4810d28593b9ff78c48d33118521ca4c73999a69111cb"
+  },
+  {
+   "path": "datasheets/sample_sensor-placer-tht-top-tray.stl.json",
+   "kind": "data",
+   "bytes": 2913,
+   "sha256": "a7ad3ad02cc682b7248a7e390307b1cf5f2cd5fd1f58c4ed47694af95f1759a5"
+  },
+  {
+   "path": "datasheets/sample_sensor-placer-tht-top-tray.stl.pdf",
+   "kind": "pdf",
+   "bytes": 4900,
+   "sha256": "f527a60202d701b666db132542eea10e1816239bf1852c62b626317a67d9ceec"
+  },
+  {
+   "path": "datasheets/sample_sensor-stencil-bottom.stl.html",
+   "kind": "page",
+   "bytes": 20150,
+   "sha256": "c97a71b73d87f007189b7076f307cdb717088e720b38936a5c2f45220688a2f7"
+  },
+  {
+   "path": "datasheets/sample_sensor-stencil-bottom.stl.json",
+   "kind": "data",
+   "bytes": 2844,
+   "sha256": "ae94a26b5bd38a4ea09d5058a8aba91b087246faefcadb3bdbce518ad96aa656"
+  },
+  {
+   "path": "datasheets/sample_sensor-stencil-bottom.stl.pdf",
+   "kind": "pdf",
+   "bytes": 4567,
+   "sha256": "d51debc425b4c19f069a5fb2529ceeb8d52f1f832bfa978f91f9b4d5dd90c2f4"
+  },
+  {
+   "path": "datasheets/sample_sensor-stencil-top.stl.html",
+   "kind": "page",
+   "bytes": 20114,
+   "sha256": "91312e6fc27e0ef59700cbf4ab1574f392da579f639aec66b14db946398582ee"
+  },
+  {
+   "path": "datasheets/sample_sensor-stencil-top.stl.json",
+   "kind": "data",
+   "bytes": 2823,
+   "sha256": "70f94ae19255d60a18a5861827a37dcb967490153dcb2304125c1dbb90843679"
+  },
+  {
+   "path": "datasheets/sample_sensor-stencil-top.stl.pdf",
+   "kind": "pdf",
+   "bytes": 4562,
+   "sha256": "0fbb5268efdb3fce820f95e122f31a81a8949b31907e6f9288270d23c4a6fff0"
+  },
+  {
+   "path": "jig-fit-check/README.txt",
+   "kind": "text",
+   "bytes": 973,
+   "sha256": "2522e1119b5d75b56a972197937fc8e074b315a83161238e39067597829831a8"
+  },
+  {
+   "path": "jig-fit-check/sample_sensor-paste-nest-bottom-board.stl",
+   "kind": "stl",
+   "bytes": 90484,
+   "sha256": "98fe6ce70827a7e0110f78ed72a919b19a62a00643ab5156820c98c9dea159f9"
+  },
+  {
+   "path": "jig-fit-check/sample_sensor-paste-nest-bottom-nest.stl",
+   "kind": "stl",
+   "bytes": 1597084,
+   "sha256": "bbbedb00ccd789ff78d5b5619c784ed475ab2a70a12fa75e918cb62b3c07f70b"
+  },
+  {
+   "path": "jig-fit-check/sample_sensor-paste-nest-top-board.stl",
+   "kind": "stl",
+   "bytes": 99884,
+   "sha256": "5272cab208d10f33f8f7e910c2ad7c60ee2be6376c06c2c34fd149819afd3e7c"
+  },
+  {
+   "path": "jig-fit-check/sample_sensor-paste-nest-top-nest.stl",
+   "kind": "stl",
+   "bytes": 1600284,
+   "sha256": "162fa51a4500febe76c0967e83f4f540866d542dfda166f4e9fae63e168aafc0"
+  },
+  {
+   "path": "jig-fit-check/sample_sensor-top-board.stl",
+   "kind": "stl",
+   "bytes": 642684,
+   "sha256": "1642d508d0f2fb1d37ca5f1d9a5b32f36b4b4306d5ad8723fda29e7274e57677"
+  },
+  {
+   "path": "jig-fit-check/sample_sensor-top-holding-jig.stl",
+   "kind": "stl",
+   "bytes": 4376484,
+   "sha256": "8937358ab5fa19814b05c90e19b3bd97b3b1dabcdd34cffa2921b68b3786c42e"
+  },
+  {
+   "path": "jig-fit-check/sample_sensor-top-placement-jig.stl",
+   "kind": "stl",
+   "bytes": 3131784,
+   "sha256": "7659fa7b89ee8ed907ebe0d0a20bd89fb371fdeb6101824f0b071d70978d8fc3"
+  },
+  {
+   "path": "pcbtestkit-models/clamp_sample_sensor.wrl",
+   "kind": "3d-model",
+   "bytes": 66097,
+   "sha256": "a62f417798ca8e23e9d38934243c191610c42fea3db1e602d1b6ca5adfe77ee7",
+   "datasheet": "datasheets/sample_sensor-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/nest_post_sample_sensor.wrl",
+   "kind": "3d-model",
+   "bytes": 15349,
+   "sha256": "f84a39b6ee6f607ecd221db48cb097176ac92eb3ca3d64069727fe4b520f906f",
+   "datasheet": "datasheets/sample_sensor-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/nest_sample_sensor.wrl",
+   "kind": "3d-model",
+   "bytes": 83468,
+   "sha256": "d08075564af62c7ebc2048b9bb7fb21b6678207c21eabdf9e949bc098f0bf7fe",
+   "datasheet": "datasheets/sample_sensor-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/pogo_P75_crown.wrl",
+   "kind": "3d-model",
+   "bytes": 11800,
+   "sha256": "0f693a758367688246fa7bed3d2ccfa61a7d0aa97dc52fe75d485694b5bbe426",
+   "datasheet": "datasheets/sample_sensor-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/pogo_P75_spear.wrl",
+   "kind": "3d-model",
+   "bytes": 10022,
+   "sha256": "02afd3f357a3ed7caf684c142dfa373c0c12f7e68ba35942f81c7de934ea9c3e",
+   "datasheet": "datasheets/sample_sensor-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "runner/README.md",
+   "kind": "text",
+   "bytes": 5644,
+   "sha256": "46c428b734babcdc48c37c7b830383f05169942f977086e84cb45c5fb0b13b52"
+  },
+  {
+   "path": "runner/hardware.json",
+   "kind": "data",
+   "bytes": 1855,
+   "sha256": "6ca563a92a1200a4430d827c98d41858701176c08e12cb643947c21ac79dfc7e"
+  },
+  {
+   "path": "runner/hw.py",
+   "kind": "program",
+   "bytes": 20694,
+   "sha256": "6a9b38102edf2ad62a8a15eae3f0a6a5366068eefb62cf2554aad30eb863b7fa"
+  },
+  {
+   "path": "runner/pcbtest_runner.py",
+   "kind": "program",
+   "bytes": 35108,
+   "sha256": "4823a00074779472d308e1e7e0d74d0d9389953af39e11102a206a46d10d6ebe"
+  },
+  {
+   "path": "runner/testplan.json",
+   "kind": "data",
+   "bytes": 15133,
+   "sha256": "b53c72cfc36cb697076626e9bba2768dbdbf46a11e50fcf65382f924d0b5a633"
+  },
+  {
+   "path": "runner/firmware/probe_fw.py",
+   "kind": "program",
+   "bytes": 2990,
+   "sha256": "d0cdd5fbe053efd97a67a714f5ac244787192bbe2ba3ae62da60c6e3c33fb9e0"
+  },
+  {
+   "path": "visuals/.render-hashes.json",
+   "kind": "data",
+   "bytes": 1495,
+   "sha256": "1ed1192653b4a9edd1d1db5bf93ff071b2f8aa199ba2abaed518843dd1b92302"
+  },
+  {
+   "path": "visuals/dut_bottom.png",
+   "kind": "image",
+   "bytes": 66779,
+   "sha256": "c36a2e6ab4f60b13e0ec810d837660337c1938670ed26bae6db19071624ec0ba"
+  },
+  {
+   "path": "visuals/dut_iso.png",
+   "kind": "image",
+   "bytes": 452275,
+   "sha256": "147233cffcaa89033399cdbcc341a3d0365a6bef0f88b3572494716d2f1f5805"
+  },
+  {
+   "path": "visuals/dut_top.png",
+   "kind": "image",
+   "bytes": 160651,
+   "sha256": "333b7f5a1a4a697425b5e0f9675801b0be27a3b55bea78e1377b72c0522fca0f"
+  },
+  {
+   "path": "visuals/fixture_dut_exploded.png",
+   "kind": "image",
+   "bytes": 285440,
+   "sha256": "7615e1073cc8869bd8480d5e6a70464c9962f6f53c8e9d07a82893b399bef8ab"
+  },
+  {
+   "path": "visuals/fixture_dut_loaded.png",
+   "kind": "image",
+   "bytes": 465894,
+   "sha256": "7fb4b180d3cc0b3405950dd0310927ecc14ec3a89a58eabfeb5d516e80eedad8"
+  },
+  {
+   "path": "visuals/fixture_dut_seated.png",
+   "kind": "image",
+   "bytes": 329634,
+   "sha256": "381c6bf46ce65b19a99616ecf956077aae898a457c67403953af4725799f752e"
+  },
+  {
+   "path": "visuals/fixture_iso.png",
+   "kind": "image",
+   "bytes": 610964,
+   "sha256": "d406423606778d577e9f1bf03580a3440099887571b943721ecdd04104a8ce20"
+  },
+  {
+   "path": "visuals/jig2_cover.png",
+   "kind": "image",
+   "bytes": 99757,
+   "sha256": "85954f714b776513fdd2053c63f2de058e4e815e5060f437d323d395ef21309c"
+  },
+  {
+   "path": "visuals/jig2_fit.png",
+   "kind": "image",
+   "bytes": 409687,
+   "sha256": "9afb14bb6dfb0bf03a62bdc93b3b84fba4d34e7628b2c00438aba75feafc37a2"
+  },
+  {
+   "path": "visuals/jig2_print.png",
+   "kind": "image",
+   "bytes": 325040,
+   "sha256": "ba97c595cb9acb07c6a66beb28754dca50ababc838b895febeed2645462849d9"
+  },
+  {
+   "path": "visuals/jig2_solder.png",
+   "kind": "image",
+   "bytes": 937747,
+   "sha256": "07e792963bd7784b3e742469749e2d1f61b23520b5f63d6ddb3e2af373b5d56d"
+  },
+  {
+   "path": "visuals/jig2_unload.png",
+   "kind": "image",
+   "bytes": 267002,
+   "sha256": "4c91a6b99f9821d63293d40bb536cffc0fd6ccc9dff43ee2cd2d2932347dc948"
+  },
+  {
+   "path": "visuals/jig_assembled.png",
+   "kind": "image",
+   "bytes": 633864,
+   "sha256": "60053bc43d9879bf64b08a4736e4c306e15abe7ca957e1f46e75a17adcf8b7e4"
+  },
+  {
+   "path": "visuals/jig_exploded.png",
+   "kind": "image",
+   "bytes": 776235,
+   "sha256": "f70e956f920a458f52b430d8028c4da1863ab5ad0fefa75a76d2257fcec78e46"
+  },
+  {
+   "path": "visuals/jig_iso.png",
+   "kind": "image",
+   "bytes": 481560,
+   "sha256": "4fd5bb506d25d789f7b66d7211cac36b115e5d9ae17de6096f64da5cc9e3dc07"
+  },
+  {
+   "path": "visuals/placer_smd_top.png",
+   "kind": "image",
+   "bytes": 117711,
+   "sha256": "ba9a68d3604bd232c9d8f2ce61daeda3cbd31b8171e7f279762f925c094da328"
+  },
+  {
+   "path": "visuals/placer_tht_top.png",
+   "kind": "image",
+   "bytes": 92935,
+   "sha256": "a7e2e66c66c898d1a82da5ddeabe8f1d8192dc55c9dcd1bc970978b55322ca4f"
+  },
+  {
+   "path": "visuals/render.log",
+   "kind": "file",
+   "bytes": 91,
+   "sha256": "c81d5f89c798d305cc01a09b4f7677552e00d1c8028d4b9ebe65162846fde39c"
+  }
+ ]
+}

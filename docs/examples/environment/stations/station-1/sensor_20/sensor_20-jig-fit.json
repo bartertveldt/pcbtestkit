@@ -1,0 +1,63 @@
+{
+  "bands_mm": [
+    0.2,
+    0.5,
+    1.0
+  ],
+  "jigs": {
+    "hand_top": {
+      "bands": [
+        0.2,
+        0.5,
+        1.0
+      ],
+      "holding": {
+        "J1": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 3.82,
+          "cells": 1489,
+          "share_pct": [
+            49.8,
+            34.0,
+            16.1,
+            0.1
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "J2": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 5.96,
+          "cells": 449,
+          "share_pct": [
+            86.4,
+            0.0,
+            0.0,
+            13.6
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        }
+      },
+      "loose": [],
+      "placement": {
+        "min_gap_mm": 0.0,
+        "max_gap_mm": 0.0,
+        "share_pct": [
+          100.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "intentional_cells": 3762
+      },
+      "png": {
+        "holding": "sensor_20-jig-fit-top.png",
+        "placement": "sensor_20-jig-fit-top-placement.png"
+      }
+    }
+  },
+  "how": "gap between each held part's faces and its pocket (holding jig), and under the board (placement jig); see the guide's 'How snug every part sits'"
+}

@@ -2,7 +2,7 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org).
 
-## 1.3.0 (2026-12-06)
+## 1.3.0 (2026-12-10)
 
 1.3.0 is built against [docs/roadmap/v1.3.0.md](docs/roadmap/v1.3.0.md); the item ids (E, F, A, B) are that document's.
 It includes the 1.2.1 fixes below (1.2.1 was never released on its own).

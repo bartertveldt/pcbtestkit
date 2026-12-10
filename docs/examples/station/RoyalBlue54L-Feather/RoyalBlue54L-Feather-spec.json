@@ -1,7 +1,7 @@
 {
   "schema": "pcbtestkit/spec@1",
-  "generator": "PCB TestKit 1.2.0",
-  "generated": "2026-11-27T18:39:57",
+  "generator": "PCB TestKit 1.3.0",
+  "generated": "2026-12-10T00:16:25",
   "source": {
     "board": "RoyalBlue54L-Feather.kicad_pcb",
     "schematic": "RoyalBlue54L-Feather.kicad_sch",
@@ -5038,5 +5038,6 @@
     "waived": 0
   },
   "decision_log": [],
-  "warnings": []
+  "warnings": [],
+  "environment": null
 }

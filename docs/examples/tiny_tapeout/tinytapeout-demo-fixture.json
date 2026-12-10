@@ -742,8 +742,17 @@
     "grid_mm": 0.3175,
     "passes": 1,
     "best_pass": 1,
+    "ripups": 0,
+    "copied_nets": [],
+    "longest_net": {
+      "net": "GND",
+      "length_mm": 893.6
+    },
+    "planes": {},
+    "unrouted": {},
     "track_mm": 0.25,
-    "power_track_mm": 0.5
+    "power_track_mm": 0.5,
+    "reused": false
   },
   "batch": {
     "count": 4,

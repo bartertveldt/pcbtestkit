@@ -77,13 +77,13 @@
           {
             "pin": 3,
             "function": "AIN1",
-            "signal": "CH01",
+            "signal": "CH02",
             "site": 1
           },
           {
             "pin": 4,
             "function": "AIN2",
-            "signal": "CH02",
+            "signal": "CH01",
             "site": 1
           },
           {
@@ -95,13 +95,13 @@
           {
             "pin": 6,
             "function": "AIN4",
-            "signal": "CH01",
+            "signal": "CH02",
             "site": 2
           },
           {
             "pin": 7,
             "function": "AIN5",
-            "signal": "CH02",
+            "signal": "CH01",
             "site": 2
           },
           {
@@ -119,13 +119,13 @@
           {
             "pin": 10,
             "function": "AIN7",
-            "signal": "CH01",
+            "signal": "CH02",
             "site": 3
           },
           {
             "pin": 11,
             "function": "AIN8",
-            "signal": "CH02",
+            "signal": "CH01",
             "site": 3
           },
           {
@@ -137,13 +137,13 @@
           {
             "pin": 13,
             "function": "AIN10",
-            "signal": "CH01",
+            "signal": "CH02",
             "site": 4
           },
           {
             "pin": 14,
             "function": "AIN11",
-            "signal": "CH02",
+            "signal": "CH01",
             "site": 4
           },
           {
@@ -161,13 +161,13 @@
           {
             "pin": 17,
             "function": "AIN13",
-            "signal": "CH01",
+            "signal": "CH02",
             "site": 5
           },
           {
             "pin": 18,
             "function": "AIN14",
-            "signal": "CH02",
+            "signal": "CH01",
             "site": 5
           },
           {
@@ -179,13 +179,13 @@
           {
             "pin": 20,
             "function": "AIN16",
-            "signal": "CH01",
+            "signal": "CH02",
             "site": 6
           },
           {
             "pin": 21,
             "function": "AIN17",
-            "signal": "CH02",
+            "signal": "CH01",
             "site": 6
           },
           {
@@ -203,13 +203,13 @@
           {
             "pin": 24,
             "function": "AIN19",
-            "signal": "CH01",
+            "signal": "CH02",
             "site": 7
           },
           {
             "pin": 25,
             "function": "AIN20",
-            "signal": "CH02",
+            "signal": "CH01",
             "site": 7
           },
           {
@@ -221,13 +221,13 @@
           {
             "pin": 27,
             "function": "AIN22",
-            "signal": "CH01",
+            "signal": "CH02",
             "site": 8
           },
           {
             "pin": 28,
             "function": "AIN23",
-            "signal": "CH02",
+            "signal": "CH01",
             "site": 8
           },
           {
@@ -917,7 +917,7 @@
       "target_mm": 1.5,
       "tip": "spear",
       "channel": "CH01",
-      "header_pin": 3,
+      "header_pin": 4,
       "divider": null,
       "expected": {
         "nominal_v": 5.0,
@@ -990,7 +990,7 @@
       "target_mm": 1.5,
       "tip": "spear",
       "channel": "CH02",
-      "header_pin": 4,
+      "header_pin": 3,
       "divider": null,
       "expected": {
         "nominal_v": 3.3,
@@ -1061,15 +1061,15 @@
   "header": [
     {
       "pin": 3,
-      "signal": "CH01",
+      "signal": "CH02",
       "function": "AIN1",
-      "net": "VIN_5V"
+      "net": "+3V3"
     },
     {
       "pin": 4,
-      "signal": "CH02",
+      "signal": "CH01",
       "function": "AIN2",
-      "net": "+3V3"
+      "net": "VIN_5V"
     },
     {
       "pin": 5,
@@ -1304,6 +1304,7 @@
     "firmware_nets": []
   },
   "warnings": [],
+  "mux": null,
   "timing": {
     "assumptions": {
       "board_handling_s": 8.0,
@@ -1315,6 +1316,9 @@
       "place_part_s": 6.0,
       "solder_joint_s": 2.5,
       "jig_cycle_s": 45.0,
+      "fold_s": 3.0,
+      "latch_s": 4.0,
+      "swing_s": 3.0,
       "program_s": 30.0
     },
     "batch": 8,
@@ -1535,65 +1539,103 @@
       }
     },
     "assembly": {
-      "per_board_s": 35.1,
-      "batch_s": 281.0,
+      "per_board_s": 432.1,
+      "batch_s": 3457.0,
       "parts": 2,
       "joints": 7,
       "jig_loads": 1,
-      "boards_per_jig": 8
+      "boards_per_jig": 8,
+      "smd_per_board_s": 397.0,
+      "smd_batch_s": 3176.0,
+      "hand_per_board_s": 35.1,
+      "hand_batch_s": 281.0
     },
-    "per_board_s": 66.8,
+    "per_board_s": 463.8,
     "by_batch_size": [
       {
         "boards": 1,
         "test_per_board_s": 58.0,
-        "assembly_per_board_s": 74.5,
-        "per_board_s": 132.5
+        "assembly_per_board_s": 471.5,
+        "per_board_s": 529.5
       },
       {
         "boards": 2,
         "test_per_board_s": 43.0,
-        "assembly_per_board_s": 52.0,
-        "per_board_s": 95.0
+        "assembly_per_board_s": 449.0,
+        "per_board_s": 492.0
       },
       {
         "boards": 3,
         "test_per_board_s": 38.0,
-        "assembly_per_board_s": 44.5,
-        "per_board_s": 82.5
+        "assembly_per_board_s": 441.5,
+        "per_board_s": 479.5
       },
       {
         "boards": 4,
         "test_per_board_s": 35.5,
-        "assembly_per_board_s": 40.8,
-        "per_board_s": 76.3
+        "assembly_per_board_s": 437.8,
+        "per_board_s": 473.3
       },
       {
         "boards": 5,
         "test_per_board_s": 34.0,
-        "assembly_per_board_s": 38.5,
-        "per_board_s": 72.5
+        "assembly_per_board_s": 435.5,
+        "per_board_s": 469.5
       },
       {
         "boards": 6,
         "test_per_board_s": 33.0,
-        "assembly_per_board_s": 37.0,
-        "per_board_s": 70.0
+        "assembly_per_board_s": 434.0,
+        "per_board_s": 467.0
       },
       {
         "boards": 7,
         "test_per_board_s": 32.3,
-        "assembly_per_board_s": 35.9,
-        "per_board_s": 68.2
+        "assembly_per_board_s": 432.9,
+        "per_board_s": 465.2
       },
       {
         "boards": 8,
         "test_per_board_s": 31.7,
-        "assembly_per_board_s": 35.1,
-        "per_board_s": 66.8
+        "assembly_per_board_s": 432.1,
+        "per_board_s": 463.8
       }
     ],
-    "suggested_batch": 6,
+    "suggested_batch": 3,
     "note": "Estimates; set your own durations in 'timing' in pcbtestkit.json. The runner records the real ones in every result file."
+  },
+  "assembly": {
+    "phases": [
+      {
+        "kind": "smd",
+        "side": "top",
+        "pass": 1,
+        "by": "house",
+        "parts": 4
+      },
+      {
+        "kind": "hand",
+        "side": "top",
+        "pass": 2,
+        "parts": 2
+      }
+    ],
+    "smd": true,
+    "hand": true,
+    "smd_by": "house"
+  },
+  "wear": {
+    "warn_at": 0.9,
+    "fixture": {
+      "rated_cycles": 250000,
+      "pins": 8,
+      "family": "P75",
+      "replace": "about EUR 8 for 8 P75 pins per site"
+    },
+    "jigs": {
+      "rated_cycles": 3000,
+      "why": "PLA jigs",
+      "replace": "about EUR 28 to print the set again"
+    }
   }
 }

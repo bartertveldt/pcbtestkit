@@ -1,6 +1,6 @@
 {
   "schema": "pcbtestkit-station/1",
-  "generator": "PCB TestKit 1.2.0",
+  "generator": "PCB TestKit 1.3.0",
   "station": {
     "id": "station-2",
     "name": "PCB TestKit catalog station 2",
@@ -174,7 +174,7 @@
       "supplies_used": 0,
       "supplies_total": 0,
       "buses": {},
-      "seconds": 6.4,
+      "seconds": 10.1,
       "station": "station-2",
       "project": "video",
       "folder": "video",
@@ -191,6 +191,8 @@
         "fixture_project": "video/video-fixture.kicad_pro",
         "fixture_probes": "video/video-fixture-probes.csv",
         "fixture_meta": "video/video-fixture.json",
+        "pos_top": "video/video-pos-top.csv",
+        "pos_bottom": "video/video-pos-bottom.csv",
         "jig_stl": "video/video-jig.stl",
         "jig_scad": "video/video-jig.scad",
         "jig_preview": "video/video-jig.png",
@@ -199,10 +201,26 @@
         "jig_nest_bottom_stl": "video/video-paste-nest-bottom.stl",
         "jig_nest_bottom_preview": "video/video-paste-nest-bottom.png",
         "jig_meta": "video/video-jig.json",
+        "jig_fit_hand_top_holding_png": "video/video-jig-fit-top.png",
+        "jig_fit_hand_top_placement_png": "video/video-jig-fit-top-placement.png",
+        "jig_fit": "video/video-jig-fit.json",
+        "costs_json": "video/video-costs.json",
+        "costs_csv": "video/video-costs.csv",
+        "beds": "video/video-beds.json",
+        "bed_1": "video/video-bed-1.3mf",
+        "bed_2": "video/video-bed-2.3mf",
+        "bed_3": "video/video-bed-3.3mf",
+        "bed_4": "video/video-bed-4.3mf",
+        "bed_5": "video/video-bed-5.3mf",
+        "bed_6": "video/video-bed-6.3mf",
         "runner": "video/runner",
+        "render_log": "video/visuals/render.log",
         "video": "video/video-explainer.mp4",
+        "datasheets": "video/datasheets/index.html",
+        "datasheets_pdf": "video/datasheets/video-datasheets.pdf",
         "report": "video/video-report.html",
-        "guide": "video/video-guide.html"
+        "guide": "video/video-guide.html",
+        "manifest": "video/MANIFEST.json"
       },
       "warnings": [],
       "fixture": {
@@ -231,10 +249,15 @@
             "shared": true
           }
         ],
-        "drc": null,
+        "drc": {
+          "violations": {
+            "starved_thermal": 5
+          },
+          "unconnected": 0
+        },
         "routing": {
-          "connections": 42,
-          "unrouted_connections": 8
+          "connections": 35,
+          "unrouted_connections": 1
         }
       },
       "nest": {
@@ -275,37 +298,37 @@
         {
           "pin": 3,
           "function": "AIN1",
-          "signal": "CH01",
+          "signal": "CH02",
           "site": 1
         },
         {
           "pin": 4,
           "function": "AIN2",
-          "signal": "CH02",
+          "signal": "CH11",
           "site": 1
         },
         {
           "pin": 5,
           "function": "AIN3",
-          "signal": "CH03",
+          "signal": "CH30",
           "site": 1
         },
         {
           "pin": 6,
           "function": "AIN4",
-          "signal": "CH04",
+          "signal": "CH31",
           "site": 1
         },
         {
           "pin": 7,
           "function": "AIN5",
-          "signal": "CH05",
+          "signal": "CH32",
           "site": 1
         },
         {
           "pin": 8,
           "function": "AIN6",
-          "signal": "CH06",
+          "signal": "CH13",
           "site": 1
         },
         {
@@ -317,37 +340,37 @@
         {
           "pin": 10,
           "function": "AIN7",
-          "signal": "CH07",
+          "signal": "CH17",
           "site": 1
         },
         {
           "pin": 11,
           "function": "AIN8",
-          "signal": "CH08",
+          "signal": "CH10",
           "site": 1
         },
         {
           "pin": 12,
           "function": "AIN9",
-          "signal": "CH09",
+          "signal": "CH16",
           "site": 1
         },
         {
           "pin": 13,
           "function": "AIN10",
-          "signal": "CH10",
+          "signal": "CH19",
           "site": 1
         },
         {
           "pin": 14,
           "function": "AIN11",
-          "signal": "CH11",
+          "signal": "CH15",
           "site": 1
         },
         {
           "pin": 15,
           "function": "AIN12",
-          "signal": "CH12",
+          "signal": "CH18",
           "site": 1
         },
         {
@@ -359,37 +382,37 @@
         {
           "pin": 17,
           "function": "AIN13",
-          "signal": "CH13",
+          "signal": "CH14",
           "site": 1
         },
         {
           "pin": 18,
           "function": "AIN14",
-          "signal": "CH14",
+          "signal": "CH12",
           "site": 1
         },
         {
           "pin": 19,
           "function": "AIN15",
-          "signal": "CH15",
+          "signal": "CH01",
           "site": 1
         },
         {
           "pin": 20,
           "function": "AIN16",
-          "signal": "CH16",
+          "signal": "CH24",
           "site": 1
         },
         {
           "pin": 21,
           "function": "AIN17",
-          "signal": "CH17",
+          "signal": "CH27",
           "site": 1
         },
         {
           "pin": 22,
           "function": "AIN18",
-          "signal": "CH18",
+          "signal": "CH07",
           "site": 1
         },
         {
@@ -401,19 +424,19 @@
         {
           "pin": 24,
           "function": "AIN19",
-          "signal": "CH19",
+          "signal": "CH23",
           "site": 1
         },
         {
           "pin": 25,
           "function": "AIN20",
-          "signal": "CH20",
+          "signal": "CH06",
           "site": 1
         },
         {
           "pin": 26,
           "function": "AIN21",
-          "signal": "CH21",
+          "signal": "CH08",
           "site": 1
         },
         {
@@ -425,13 +448,13 @@
         {
           "pin": 28,
           "function": "AIN23",
-          "signal": "CH23",
+          "signal": "CH21",
           "site": 1
         },
         {
           "pin": 29,
           "function": "AIN24",
-          "signal": "CH24",
+          "signal": "CH25",
           "site": 1
         },
         {
@@ -443,37 +466,37 @@
         {
           "pin": 31,
           "function": "AIN25",
-          "signal": "CH25",
+          "signal": "CH09",
           "site": 1
         },
         {
           "pin": 32,
           "function": "AIN26",
-          "signal": "CH26",
+          "signal": "CH20",
           "site": 1
         },
         {
           "pin": 33,
           "function": "AIN27",
-          "signal": "CH27",
+          "signal": "CH26",
           "site": 1
         },
         {
           "pin": 34,
           "function": "AIN28",
-          "signal": "CH28",
+          "signal": "CH03",
           "site": 1
         },
         {
           "pin": 35,
           "function": "AIN29",
-          "signal": "CH29",
+          "signal": "CH04",
           "site": 1
         },
         {
           "pin": 36,
           "function": "AIN30",
-          "signal": "CH30",
+          "signal": "CH29",
           "site": 1
         },
         {
@@ -485,13 +508,13 @@
         {
           "pin": 38,
           "function": "AIN31",
-          "signal": "CH31",
+          "signal": "CH28",
           "site": 1
         },
         {
           "pin": 39,
           "function": "AIN32",
-          "signal": "CH32",
+          "signal": "CH05",
           "site": 1
         },
         {
@@ -554,37 +577,37 @@
           {
             "pin": 3,
             "function": "AIN1",
-            "signal": "CH01",
+            "signal": "CH02",
             "site": 1
           },
           {
             "pin": 4,
             "function": "AIN2",
-            "signal": "CH02",
+            "signal": "CH11",
             "site": 1
           },
           {
             "pin": 5,
             "function": "AIN3",
-            "signal": "CH03",
+            "signal": "CH30",
             "site": 1
           },
           {
             "pin": 6,
             "function": "AIN4",
-            "signal": "CH04",
+            "signal": "CH31",
             "site": 1
           },
           {
             "pin": 7,
             "function": "AIN5",
-            "signal": "CH05",
+            "signal": "CH32",
             "site": 1
           },
           {
             "pin": 8,
             "function": "AIN6",
-            "signal": "CH06",
+            "signal": "CH13",
             "site": 1
           },
           {
@@ -596,37 +619,37 @@
           {
             "pin": 10,
             "function": "AIN7",
-            "signal": "CH07",
+            "signal": "CH17",
             "site": 1
           },
           {
             "pin": 11,
             "function": "AIN8",
-            "signal": "CH08",
+            "signal": "CH10",
             "site": 1
           },
           {
             "pin": 12,
             "function": "AIN9",
-            "signal": "CH09",
+            "signal": "CH16",
             "site": 1
           },
           {
             "pin": 13,
             "function": "AIN10",
-            "signal": "CH10",
+            "signal": "CH19",
             "site": 1
           },
           {
             "pin": 14,
             "function": "AIN11",
-            "signal": "CH11",
+            "signal": "CH15",
             "site": 1
           },
           {
             "pin": 15,
             "function": "AIN12",
-            "signal": "CH12",
+            "signal": "CH18",
             "site": 1
           },
           {
@@ -638,37 +661,37 @@
           {
             "pin": 17,
             "function": "AIN13",
-            "signal": "CH13",
+            "signal": "CH14",
             "site": 1
           },
           {
             "pin": 18,
             "function": "AIN14",
-            "signal": "CH14",
+            "signal": "CH12",
             "site": 1
           },
           {
             "pin": 19,
             "function": "AIN15",
-            "signal": "CH15",
+            "signal": "CH01",
             "site": 1
           },
           {
             "pin": 20,
             "function": "AIN16",
-            "signal": "CH16",
+            "signal": "CH24",
             "site": 1
           },
           {
             "pin": 21,
             "function": "AIN17",
-            "signal": "CH17",
+            "signal": "CH27",
             "site": 1
           },
           {
             "pin": 22,
             "function": "AIN18",
-            "signal": "CH18",
+            "signal": "CH07",
             "site": 1
           },
           {
@@ -680,19 +703,19 @@
           {
             "pin": 24,
             "function": "AIN19",
-            "signal": "CH19",
+            "signal": "CH23",
             "site": 1
           },
           {
             "pin": 25,
             "function": "AIN20",
-            "signal": "CH20",
+            "signal": "CH06",
             "site": 1
           },
           {
             "pin": 26,
             "function": "AIN21",
-            "signal": "CH21",
+            "signal": "CH08",
             "site": 1
           },
           {
@@ -704,13 +727,13 @@
           {
             "pin": 28,
             "function": "AIN23",
-            "signal": "CH23",
+            "signal": "CH21",
             "site": 1
           },
           {
             "pin": 29,
             "function": "AIN24",
-            "signal": "CH24",
+            "signal": "CH25",
             "site": 1
           },
           {
@@ -722,37 +745,37 @@
           {
             "pin": 31,
             "function": "AIN25",
-            "signal": "CH25",
+            "signal": "CH09",
             "site": 1
           },
           {
             "pin": 32,
             "function": "AIN26",
-            "signal": "CH26",
+            "signal": "CH20",
             "site": 1
           },
           {
             "pin": 33,
             "function": "AIN27",
-            "signal": "CH27",
+            "signal": "CH26",
             "site": 1
           },
           {
             "pin": 34,
             "function": "AIN28",
-            "signal": "CH28",
+            "signal": "CH03",
             "site": 1
           },
           {
             "pin": 35,
             "function": "AIN29",
-            "signal": "CH29",
+            "signal": "CH04",
             "site": 1
           },
           {
             "pin": 36,
             "function": "AIN30",
-            "signal": "CH30",
+            "signal": "CH29",
             "site": 1
           },
           {
@@ -764,13 +787,13 @@
           {
             "pin": 38,
             "function": "AIN31",
-            "signal": "CH31",
+            "signal": "CH28",
             "site": 1
           },
           {
             "pin": 39,
             "function": "AIN32",
-            "signal": "CH32",
+            "signal": "CH05",
             "site": 1
           },
           {

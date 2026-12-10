@@ -3734,6 +3734,7 @@
     "programming header J7: no probe fits pin(s) 1 (SWDIO), 2 (SWCLK); program through test points on those nets or probe the other side",
     "programming header J7 is fitted on the probed side: the pogo pins land on its pads, under the connector. Leave it unfitted in production (DNP) or probe from the other side"
   ],
+  "mux": null,
   "timing": {
     "assumptions": {
       "board_handling_s": 8.0,
@@ -3745,6 +3746,9 @@
       "place_part_s": 6.0,
       "solder_joint_s": 2.5,
       "jig_cycle_s": 45.0,
+      "fold_s": 3.0,
+      "latch_s": 4.0,
+      "swing_s": 3.0,
       "program_s": 25.0
     },
     "batch": 4,
@@ -3866,65 +3870,103 @@
       }
     },
     "assembly": {
-      "per_board_s": 326.5,
-      "batch_s": 1306.0,
+      "per_board_s": 1603.5,
+      "batch_s": 6414.0,
       "parts": 14,
       "joints": 88,
       "jig_loads": 2,
-      "boards_per_jig": 2
+      "boards_per_jig": 2,
+      "smd_per_board_s": 1277.0,
+      "smd_batch_s": 5108.0,
+      "hand_per_board_s": 326.5,
+      "hand_batch_s": 1306.0
     },
-    "per_board_s": 362.1,
+    "per_board_s": 1639.1,
     "by_batch_size": [
       {
         "boards": 1,
         "test_per_board_s": 54.3,
-        "assembly_per_board_s": 349.0,
-        "per_board_s": 403.3
+        "assembly_per_board_s": 1626.0,
+        "per_board_s": 1680.3
       },
       {
         "boards": 2,
         "test_per_board_s": 41.8,
-        "assembly_per_board_s": 326.5,
-        "per_board_s": 368.3
+        "assembly_per_board_s": 1603.5,
+        "per_board_s": 1645.3
       },
       {
         "boards": 3,
         "test_per_board_s": 37.7,
-        "assembly_per_board_s": 334.0,
-        "per_board_s": 371.7
+        "assembly_per_board_s": 1611.0,
+        "per_board_s": 1648.7
       },
       {
         "boards": 4,
         "test_per_board_s": 35.6,
-        "assembly_per_board_s": 326.5,
-        "per_board_s": 362.1
+        "assembly_per_board_s": 1603.5,
+        "per_board_s": 1639.1
       },
       {
         "boards": 5,
         "test_per_board_s": 34.4,
-        "assembly_per_board_s": 331.0,
-        "per_board_s": 365.4
+        "assembly_per_board_s": 1608.0,
+        "per_board_s": 1642.4
       },
       {
         "boards": 6,
         "test_per_board_s": 33.5,
-        "assembly_per_board_s": 326.5,
-        "per_board_s": 360.0
+        "assembly_per_board_s": 1603.5,
+        "per_board_s": 1637.0
       },
       {
         "boards": 7,
         "test_per_board_s": 32.9,
-        "assembly_per_board_s": 329.7,
-        "per_board_s": 362.6
+        "assembly_per_board_s": 1606.7,
+        "per_board_s": 1639.6
       },
       {
         "boards": 8,
         "test_per_board_s": 32.5,
-        "assembly_per_board_s": 326.5,
-        "per_board_s": 359.0
+        "assembly_per_board_s": 1603.5,
+        "per_board_s": 1636.0
       }
     ],
-    "suggested_batch": 2,
+    "suggested_batch": 1,
     "note": "Estimates; set your own durations in 'timing' in pcbtestkit.json. The runner records the real ones in every result file."
+  },
+  "assembly": {
+    "phases": [
+      {
+        "kind": "smd",
+        "side": "top",
+        "pass": 1,
+        "by": "house",
+        "parts": 114
+      },
+      {
+        "kind": "hand",
+        "side": "top",
+        "pass": 2,
+        "parts": 14
+      }
+    ],
+    "smd": true,
+    "hand": true,
+    "smd_by": "house"
+  },
+  "wear": {
+    "warn_at": 0.9,
+    "fixture": {
+      "rated_cycles": 250000,
+      "pins": 13,
+      "family": "P75",
+      "replace": "about EUR 13 for 13 P75 pins per site"
+    },
+    "jigs": {
+      "rated_cycles": 3000,
+      "why": "PLA jigs",
+      "replace": "about EUR 29 to print the set again"
+    }
   }
 }

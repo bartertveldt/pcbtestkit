@@ -179,14 +179,8 @@ def one_board(name: str, board: str, a) -> str:
 
 def refresh_manifest(out: str) -> None:
     """MANIFEST.json again after the run's leftovers are cleared away (A9): it lists only the files published."""
-    from pcbtestkit.datasheets import MANIFEST, write_manifest
-    path = os.path.join(out, MANIFEST)
-    if not os.path.exists(path):
-        return
-    with open(path, encoding="utf-8") as fh:
-        old = json.load(fh)
-    by_file = {f["path"]: f["datasheet"] for f in old.get("files", []) if f.get("datasheet")}
-    write_manifest(out, by_file)
+    from pcbtestkit.datasheets import refresh_manifest as refresh
+    refresh(out)
 
 
 # the boards on the example station: four board types, each with the batch the station takes
@@ -212,6 +206,8 @@ def station(demos: str, no_video: bool) -> None:
     for prl in glob.glob(os.path.join(out, "*", "*.kicad_prl")) + glob.glob(os.path.join(out, "*", ".*.kicad_prl")) + \
             glob.glob(os.path.join(out, "*", ".pcbtestkit-station.json")):
         os.remove(prl)                          # KiCad's local settings, the run's resume stamps
+    for board_dir in glob.glob(os.path.join(out, "*", "")):
+        refresh_manifest(board_dir)             # every board's MANIFEST.json: only what is published
     print("== station", "OK" if r.returncode in (0, 1) else "FAILED (exit %d)" % r.returncode)
 
 
@@ -327,11 +323,14 @@ def publish_environment(src: str, out: str, keep) -> None:
             p = os.path.join(sdir, f)
             if os.path.isfile(p) and not f.endswith(".kicad_prl"):
                 shutil.copy2(p, os.path.join(odir, f))
+        if os.path.isdir(os.path.join(sdir, "datasheets")):    # A9: the station board's datasheet (page, JSON, PDF)
+            shutil.copytree(os.path.join(sdir, "datasheets"), os.path.join(odir, "datasheets"))
         for b in st["boards"]:
             if b in want and os.path.isdir(os.path.join(sdir, b)):
                 shutil.copytree(os.path.join(sdir, b), os.path.join(odir, b),
                                 ignore=shutil.ignore_patterns("*.kicad_prl", "results", "__pycache__", ".pcbtestkit*",
                                                               "scenes", "video-job.*"))
+                refresh_manifest(os.path.join(odir, b))        # only what is published
                 kept.add(b)
         with open(os.path.join(odir, "station.json"), encoding="utf-8") as fh:
             sj = json.load(fh)

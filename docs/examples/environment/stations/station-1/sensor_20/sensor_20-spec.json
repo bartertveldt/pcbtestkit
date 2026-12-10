@@ -1,7 +1,7 @@
 {
   "schema": "pcbtestkit/spec@1",
-  "generator": "PCB TestKit 1.2.0",
-  "generated": "2026-11-27T22:00:35",
+  "generator": "PCB TestKit 1.3.0",
+  "generated": "2026-12-10T03:05:35",
   "source": {
     "board": "sensor_20.kicad_pcb",
     "schematic": null,
@@ -815,5 +815,6 @@
   "decision_log": [],
   "warnings": [
     "no schematic found next to the board; schematic-based checks are skipped"
-  ]
+  ],
+  "environment": null
 }

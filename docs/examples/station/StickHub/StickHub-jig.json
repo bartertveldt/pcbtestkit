@@ -1,17 +1,17 @@
 {
   "jig_size_mm": [
-    52.0,
-    116.25,
-    13.2
+    78.5,
+    129.5,
+    15.6
   ],
   "support_height_mm": 12.0,
   "floor_mm": 2.0,
   "resolution_mm": 0.25,
   "board_bbox_in_jig_mm": [
-    3.3,
-    3.3,
-    19.8,
-    43.3
+    11.3,
+    11.3,
+    27.8,
+    51.3
   ],
   "side": "bottom",
   "orientation": "PCB bottom side faces down into the jig; jig X = board X, jig Y = -board Y (view from above shows the board's top side)",
@@ -23,8 +23,8 @@
       "ref": "J9",
       "type": "hold",
       "center": [
-        18.75,
-        23.0
+        26.75,
+        31.0
       ],
       "size_mm": [
         2.5,
@@ -40,8 +40,8 @@
       "ref": "C1",
       "type": "relief",
       "center": [
-        17.562,
-        28.312
+        25.562,
+        36.312
       ],
       "size_mm": [
         3.79,
@@ -57,8 +57,8 @@
       "ref": "C2",
       "type": "relief",
       "center": [
-        5.75,
-        26.75
+        13.75,
+        34.75
       ],
       "size_mm": [
         3.79,
@@ -74,8 +74,8 @@
       "ref": "C3",
       "type": "relief",
       "center": [
-        18.062,
-        27.812
+        26.062,
+        35.812
       ],
       "size_mm": [
         3.79,
@@ -91,8 +91,8 @@
       "ref": "C4",
       "type": "relief",
       "center": [
-        10.312,
-        18.062
+        18.312,
+        26.062
       ],
       "size_mm": [
         3.79,
@@ -108,8 +108,8 @@
       "ref": "C5",
       "type": "relief",
       "center": [
-        9.812,
-        18.562
+        17.812,
+        26.562
       ],
       "size_mm": [
         3.79,
@@ -125,8 +125,8 @@
       "ref": "C6",
       "type": "relief",
       "center": [
-        7.562,
-        20.812
+        15.562,
+        28.812
       ],
       "size_mm": [
         3.79,
@@ -142,8 +142,8 @@
       "ref": "C7",
       "type": "relief",
       "center": [
-        6.125,
-        22.25
+        14.125,
+        30.25
       ],
       "size_mm": [
         3.61,
@@ -159,8 +159,8 @@
       "ref": "C8",
       "type": "relief",
       "center": [
-        17.312,
-        21.688
+        25.313,
+        29.688
       ],
       "size_mm": [
         3.26,
@@ -176,8 +176,8 @@
       "ref": "C9",
       "type": "relief",
       "center": [
-        7.875,
-        28.875
+        15.875,
+        36.875
       ],
       "size_mm": [
         3.79,
@@ -193,8 +193,8 @@
       "ref": "C10",
       "type": "relief",
       "center": [
-        16.188,
-        19.938
+        24.187,
+        27.938
       ],
       "size_mm": [
         3.26,
@@ -210,8 +210,8 @@
       "ref": "C11",
       "type": "relief",
       "center": [
-        16.5,
-        29.375
+        24.5,
+        37.375
       ],
       "size_mm": [
         3.61,
@@ -227,8 +227,8 @@
       "ref": "C12",
       "type": "relief",
       "center": [
-        15.125,
-        18.875
+        23.125,
+        26.875
       ],
       "size_mm": [
         3.25,
@@ -244,8 +244,8 @@
       "ref": "C13",
       "type": "relief",
       "center": [
-        8.812,
-        19.562
+        16.812,
+        27.562
       ],
       "size_mm": [
         3.79,
@@ -261,8 +261,8 @@
       "ref": "C21",
       "type": "relief",
       "center": [
-        18.75,
-        20.75
+        26.75,
+        28.75
       ],
       "size_mm": [
         4.0,
@@ -278,8 +278,8 @@
       "ref": "C22",
       "type": "relief",
       "center": [
-        15.312,
-        16.312
+        23.312,
+        24.313
       ],
       "size_mm": [
         3.96,
@@ -295,8 +295,8 @@
       "ref": "C23",
       "type": "relief",
       "center": [
-        10.625,
-        34.125
+        18.625,
+        42.125
       ],
       "size_mm": [
         4.14,
@@ -312,8 +312,8 @@
       "ref": "C24",
       "type": "relief",
       "center": [
-        11.375,
-        33.375
+        19.375,
+        41.375
       ],
       "size_mm": [
         4.14,
@@ -329,8 +329,8 @@
       "ref": "C25",
       "type": "relief",
       "center": [
-        12.062,
-        32.688
+        20.062,
+        40.688
       ],
       "size_mm": [
         3.96,
@@ -346,8 +346,8 @@
       "ref": "C26",
       "type": "relief",
       "center": [
-        12.75,
-        32.0
+        20.75,
+        40.0
       ],
       "size_mm": [
         4.14,
@@ -363,8 +363,8 @@
       "ref": "C27",
       "type": "relief",
       "center": [
-        13.5,
-        31.25
+        21.5,
+        39.25
       ],
       "size_mm": [
         4.14,
@@ -380,8 +380,8 @@
       "ref": "C28",
       "type": "relief",
       "center": [
-        14.125,
-        15.625
+        22.125,
+        23.625
       ],
       "size_mm": [
         3.25,
@@ -397,8 +397,8 @@
       "ref": "C29",
       "type": "relief",
       "center": [
-        5.75,
-        16.625
+        13.75,
+        24.625
       ],
       "size_mm": [
         3.75,
@@ -414,8 +414,8 @@
       "ref": "C30",
       "type": "relief",
       "center": [
-        6.75,
-        16.625
+        14.75,
+        24.625
       ],
       "size_mm": [
         3.75,
@@ -431,8 +431,8 @@
       "ref": "C31",
       "type": "relief",
       "center": [
-        4.75,
-        16.625
+        12.75,
+        24.625
       ],
       "size_mm": [
         3.75,
@@ -448,8 +448,8 @@
       "ref": "C32",
       "type": "relief",
       "center": [
-        4.25,
-        18.625
+        12.25,
+        26.625
       ],
       "size_mm": [
         3.75,
@@ -465,8 +465,8 @@
       "ref": "C33",
       "type": "relief",
       "center": [
-        5.25,
-        18.625
+        13.25,
+        26.625
       ],
       "size_mm": [
         3.75,
@@ -482,8 +482,8 @@
       "ref": "C34",
       "type": "relief",
       "center": [
-        14.375,
-        33.625
+        22.375,
+        41.625
       ],
       "size_mm": [
         4.14,
@@ -499,8 +499,8 @@
       "ref": "C35",
       "type": "relief",
       "center": [
-        13.688,
-        34.312
+        21.687,
+        42.312
       ],
       "size_mm": [
         3.96,
@@ -516,8 +516,8 @@
       "ref": "C36",
       "type": "relief",
       "center": [
-        13.0,
-        35.0
+        21.0,
+        43.0
       ],
       "size_mm": [
         4.14,
@@ -533,8 +533,8 @@
       "ref": "C37",
       "type": "relief",
       "center": [
-        12.312,
-        35.688
+        20.312,
+        43.688
       ],
       "size_mm": [
         3.96,
@@ -550,8 +550,8 @@
       "ref": "C38",
       "type": "relief",
       "center": [
-        16.5,
-        47.875
+        24.5,
+        55.875
       ],
       "size_mm": [
         8.5,
@@ -567,8 +567,8 @@
       "ref": "D22",
       "type": "relief",
       "center": [
-        8.625,
-        16.125
+        16.625,
+        24.125
       ],
       "size_mm": [
         3.25,
@@ -584,8 +584,8 @@
       "ref": "D23",
       "type": "relief",
       "center": [
-        7.75,
-        16.125
+        15.75,
+        24.125
       ],
       "size_mm": [
         3.25,
@@ -601,8 +601,8 @@
       "ref": "D24",
       "type": "relief",
       "center": [
-        17.5,
-        20.25
+        25.5,
+        28.25
       ],
       "size_mm": [
         3.0,
@@ -618,8 +618,8 @@
       "ref": "D25",
       "type": "relief",
       "center": [
-        10.688,
-        35.688
+        18.688,
+        43.688
       ],
       "size_mm": [
         3.79,
@@ -635,8 +635,8 @@
       "ref": "JP1",
       "type": "relief",
       "center": [
-        18.875,
-        17.375
+        26.875,
+        25.375
       ],
       "size_mm": [
         6.25,
@@ -652,8 +652,8 @@
       "ref": "R1",
       "type": "relief",
       "center": [
-        7.312,
-        28.312
+        15.312,
+        36.312
       ],
       "size_mm": [
         3.61,
@@ -669,8 +669,8 @@
       "ref": "R2",
       "type": "relief",
       "center": [
-        6.25,
-        27.25
+        14.25,
+        35.25
       ],
       "size_mm": [
         3.79,
@@ -686,8 +686,8 @@
       "ref": "R3",
       "type": "relief",
       "center": [
-        6.75,
-        27.75
+        14.75,
+        35.75
       ],
       "size_mm": [
         3.79,
@@ -703,8 +703,8 @@
       "ref": "R4",
       "type": "relief",
       "center": [
-        8.875,
-        29.875
+        16.875,
+        37.875
       ],
       "size_mm": [
         3.79,
@@ -720,8 +720,8 @@
       "ref": "R5",
       "type": "relief",
       "center": [
-        8.375,
-        29.375
+        16.375,
+        37.375
       ],
       "size_mm": [
         3.79,
@@ -737,8 +737,8 @@
       "ref": "R6",
       "type": "relief",
       "center": [
-        9.312,
-        19.062
+        17.312,
+        27.062
       ],
       "size_mm": [
         3.79,
@@ -754,8 +754,8 @@
       "ref": "R7",
       "type": "relief",
       "center": [
-        14.937,
-        30.937
+        22.938,
+        38.938
       ],
       "size_mm": [
         3.79,
@@ -771,8 +771,8 @@
       "ref": "R8",
       "type": "relief",
       "center": [
-        15.437,
-        30.437
+        23.438,
+        38.438
       ],
       "size_mm": [
         3.79,
@@ -788,8 +788,8 @@
       "ref": "R9",
       "type": "relief",
       "center": [
-        15.938,
-        29.938
+        23.938,
+        37.938
       ],
       "size_mm": [
         3.79,
@@ -805,8 +805,8 @@
       "ref": "R10",
       "type": "relief",
       "center": [
-        17.062,
-        28.812
+        25.062,
+        36.812
       ],
       "size_mm": [
         3.79,
@@ -822,8 +822,8 @@
       "ref": "R11",
       "type": "relief",
       "center": [
-        10.5,
-        31.5
+        18.5,
+        39.5
       ],
       "size_mm": [
         3.79,
@@ -839,8 +839,8 @@
       "ref": "R12",
       "type": "relief",
       "center": [
-        10.0,
-        31.0
+        18.0,
+        39.0
       ],
       "size_mm": [
         3.79,
@@ -856,8 +856,8 @@
       "ref": "R13",
       "type": "relief",
       "center": [
-        9.437,
-        30.438
+        17.438,
+        38.438
       ],
       "size_mm": [
         3.61,
@@ -873,8 +873,8 @@
       "ref": "U1",
       "type": "relief",
       "center": [
-        12.312,
-        24.562
+        20.313,
+        32.562
       ],
       "size_mm": [
         11.56,
@@ -890,8 +890,8 @@
       "ref": "U2",
       "type": "relief",
       "center": [
-        16.438,
-        17.437
+        24.438,
+        25.437
       ],
       "size_mm": [
         5.2,
@@ -907,8 +907,8 @@
       "ref": "Y1",
       "type": "relief",
       "center": [
-        12.562,
-        17.312
+        20.562,
+        25.312
       ],
       "size_mm": [
         5.2,
@@ -924,31 +924,87 @@
   "posts": [],
   "pocket_floor": "shaped",
   "room": {},
+  "engraved": {
+    "label": {
+      "text": "STICKHUB H-B",
+      "at_cells": [
+        10,
+        10
+      ],
+      "size_mm": [
+        17.75,
+        1.75
+      ],
+      "cells": 158,
+      "level_mm": 13.2
+    },
+    "marks": [
+      {
+        "ref": "J9",
+        "mark": "*"
+      }
+    ]
+  },
   "ignored": {},
   "notes": [
     "Shape estimated as a box for 3 part(s): J1, J9, JP1. Their fit can't be guaranteed: add a 3D model, set jig.heights, or leave them out with jig.ignore.",
     "Pockets follow each part's 3D shape; a hold pocket's floor is the part's own top, so every part touches its pocket as the board lands (jig.hold_depth_offset_mm +0.00 mm).",
+    "the frame was widened to 39.2 x 64.8 mm so the locating pins fit beside the board",
+    "Matched pair: both jigs are 39.2 x 64.8 mm; the holding jig's lip slides over the placement jig's frame and two tapered pins find their sockets (one round, one slot), so the stack closes in one position only (jig.pair matched).",
     "Two-jig workflow: put the PCB bottom side up in the placement jig, fit the parts, put this holding jig on top (pockets down), turn the stack over, lift off the placement jig and solder from above.",
     "Fit check (89 parts, their 3D shapes): nothing touches on the way in; all 1 hand-soldered parts touch their pockets as the board lands on the support (within 0.01 mm) and are held on all four sides (0.23 to 0.23 mm of play); held by the part beside it, too close for a jig wall between them: J9 -x against C8 (0.19 mm), J9 -y against C8 (0.19 mm); the holding jig closes over the placement jig without touching it. Estimated (box) shapes: J1, J9, JP1.",
     "Batch of 4 boards: every jig holds all of them (2 x 2)."
   ],
   "scad": "StickHub-jig.scad",
+  "pair": {
+    "mode": "matched",
+    "registration": "lip+pins",
+    "outline_mm": [
+      39.25,
+      64.75
+    ],
+    "pins": [
+      {
+        "corner": "nw",
+        "at": [
+          137.45,
+          -73.55
+        ],
+        "socket": "round"
+      },
+      {
+        "corner": "se",
+        "at": [
+          162.7,
+          -124.3
+        ],
+        "socket": "slot"
+      }
+    ],
+    "mate_clearance_mm": 0.25,
+    "lip_mm": [
+      2.0,
+      2.0
+    ],
+    "pin_diameter_mm": 4.0,
+    "frame_style": "ribbed"
+  },
   "workflow": "two_jig",
   "placement": {
     "jig_size_mm": [
-      57.5,
-      119.0,
-      12.0
+      78.5,
+      129.5,
+      15.0
     ],
     "pcb_rest_height_mm": 12.0,
     "lead_clearance_mm": 10.0,
     "floor_mm": 2.0,
     "resolution_mm": 0.25,
     "board_bbox_in_jig_mm": [
-      6.0,
-      72.8,
-      22.5,
-      112.8
+      11.3,
+      78.2,
+      27.8,
+      118.2
     ],
     "orientation": "PCB bottom side up; jig X = board X, jig Y = board Y (the board turned over about its X axis)",
     "stops": [],
@@ -991,6 +1047,21 @@
       "J7",
       "J8"
     ],
+    "engraved": {
+      "label": {
+        "text": "STICKHUB P-B",
+        "at_cells": [
+          11,
+          11
+        ],
+        "size_mm": [
+          17.75,
+          1.75
+        ],
+        "cells": 156,
+        "level_mm": 12.0
+      }
+    },
     "notes": [
       "only 0 locating stop(s) fit around this outline; place the PCB carefully",
       "Trim the leads to at most 10 mm below the board, or raise jig.placement_clearance_mm."
@@ -1000,8 +1071,8 @@
       "cols": 2,
       "rows": 2,
       "pitch_mm": [
-        28.75,
-        59.5
+        39.25,
+        64.75
       ],
       "board_offsets_mm": [
         [
@@ -1009,16 +1080,16 @@
           0.0
         ],
         [
-          28.75,
+          39.25,
           0.0
         ],
         [
           0.0,
-          59.5
+          64.75
         ],
         [
-          28.75,
-          59.5
+          39.25,
+          64.75
         ]
       ],
       "sets": 1,
@@ -1026,9 +1097,9 @@
     },
     "preview_png": "StickHub-jig-placement.png",
     "mesh": {
-      "triangles": 52802,
+      "triangles": 94396,
       "unmatched_edges": 0,
-      "volume_mm3": 66916.2,
+      "volume_mm3": 101048.7,
       "watertight": true
     },
     "stl": "StickHub-jig-placement.stl"
@@ -1042,6 +1113,7 @@
       "box (default for SMD height)": 1
     },
     "room": {},
+    "room_xy": {},
     "holding_collisions": {},
     "touching": [
       "J9"
@@ -1061,6 +1133,45 @@
       "J9": {
         "-x": "C8 0.19 mm",
         "-y": "C8 0.19 mm"
+      }
+    },
+    "snug": {
+      "bands": [
+        0.2,
+        0.5,
+        1.0
+      ],
+      "holding": {
+        "J9": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.0,
+          "cells": 49,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        }
+      },
+      "loose": [],
+      "placement": {
+        "min_gap_mm": 0.0,
+        "max_gap_mm": 1.0,
+        "share_pct": [
+          97.9,
+          0.0,
+          2.1,
+          0.0
+        ],
+        "intentional_cells": 9229
+      },
+      "png": {
+        "holding": "StickHub-jig-fit-bottom.png",
+        "placement": "StickHub-jig-fit-bottom-placement.png"
       }
     },
     "placement_collisions": {},
@@ -1122,6 +1233,21 @@
       ],
       "orientation": "PCB bottom side up; jig X = board X, jig Y = board Y (the board turned over about its X axis)",
       "stops": [],
+      "engraved": {
+        "label": {
+          "text": "STICKHUB N-B",
+          "at_cells": [
+            2,
+            2
+          ],
+          "size_mm": [
+            35.5,
+            3.5
+          ],
+          "cells": 632,
+          "level_mm": 7.36
+        }
+      },
       "notes": [
         "Rest the PCB bottom side up in the nest; the frame is flush with the board, so the stencil lies flat. Print it in PLA or PETG: it does not go into the reflow oven.",
         "Fit check (35 parts, their 3D shapes): the board lies flat on the nest and no part touches it."
@@ -1210,9 +1336,9 @@
       },
       "preview_png": "StickHub-paste-nest-bottom.png",
       "mesh": {
-        "triangles": 51964,
+        "triangles": 85644,
         "unmatched_edges": 0,
-        "volume_mm3": 77015.6,
+        "volume_mm3": 76947.2,
         "watertight": true
       },
       "stl": "StickHub-paste-nest-bottom.stl"
@@ -1231,10 +1357,11 @@
   },
   "preview_png": "StickHub-jig.png",
   "mesh": {
-    "triangles": 99964,
+    "triangles": 162368,
     "unmatched_edges": 0,
-    "volume_mm3": 60535.0,
+    "volume_mm3": 121039.3,
     "watertight": true
   },
-  "stl": "StickHub-jig.stl"
+  "stl": "StickHub-jig.stl",
+  "needs": []
 }

@@ -1,0 +1,659 @@
+{
+ "schema": "pcbtestkit-manifest/1",
+ "files": [
+  {
+   "path": "video-bed-1.3mf",
+   "kind": "3mf",
+   "bytes": 1234990,
+   "sha256": "a9b590f633de02e5683a257ec64afcbdcb68c3661134425c454cb81f6675d5a6",
+   "datasheet": "datasheets/video-bed-1.3mf.html"
+  },
+  {
+   "path": "video-bed-2.3mf",
+   "kind": "3mf",
+   "bytes": 1396054,
+   "sha256": "aacd74d6941445f11e5f2011efdf4175bd044ef747f52a0efee61d7b1711b15c",
+   "datasheet": "datasheets/video-bed-2.3mf.html"
+  },
+  {
+   "path": "video-bed-3.3mf",
+   "kind": "3mf",
+   "bytes": 2965291,
+   "sha256": "bd832f2b7629af705be41b7678e9876e091df62aa550b3a009aecf2e94408cd4",
+   "datasheet": "datasheets/video-bed-3.3mf.html"
+  },
+  {
+   "path": "video-bed-4.3mf",
+   "kind": "3mf",
+   "bytes": 2107610,
+   "sha256": "88b86dd677461f29f23910f583aa388319eae67828d3a3435faf1f82c069b274",
+   "datasheet": "datasheets/video-bed-4.3mf.html"
+  },
+  {
+   "path": "video-bed-5.3mf",
+   "kind": "3mf",
+   "bytes": 851610,
+   "sha256": "21ac127b56c847beeb8069428a2df730e540fe88aad7e4e3552d3baade17b2dc",
+   "datasheet": "datasheets/video-bed-5.3mf.html"
+  },
+  {
+   "path": "video-bed-6.3mf",
+   "kind": "3mf",
+   "bytes": 98775,
+   "sha256": "116b9979cf7b7d0697e5022a812826036ca960b37b01a7f44b4ad9936494ec0b",
+   "datasheet": "datasheets/video-bed-6.3mf.html"
+  },
+  {
+   "path": "video-beds.json",
+   "kind": "data",
+   "bytes": 1351,
+   "sha256": "4147b502bd929a604ea826c8554f037f6ac1c44270cd65ea142f59f0c1ca2ee1"
+  },
+  {
+   "path": "video-costs.csv",
+   "kind": "table",
+   "bytes": 2440,
+   "sha256": "6f674bdd0a6a758452120ca79dc5611e23d0c3010580301a816bc9b5509419b8"
+  },
+  {
+   "path": "video-costs.json",
+   "kind": "data",
+   "bytes": 7281,
+   "sha256": "d37218d0723cce107811c8dbc16f1b7098970c8519b8c5fc82c1926b99df6f08"
+  },
+  {
+   "path": "video-explainer.mp4",
+   "kind": "video",
+   "bytes": 11891174,
+   "sha256": "3f18f80a16cf4b13101507e6766a0e902caee9af6c390a2fe1552317b2779df9"
+  },
+  {
+   "path": "video-fixture-clamp-adapter.png",
+   "kind": "image",
+   "bytes": 793,
+   "sha256": "3b7876a9251c61e265e9ae5f3017f478f91b59512e396ab8a6fd221798649561",
+   "datasheet": "datasheets/video-fixture-clamp-adapter.stl.html"
+  },
+  {
+   "path": "video-fixture-clamp-adapter.stl",
+   "kind": "stl",
+   "bytes": 635484,
+   "sha256": "f16c840546f01962446a46302b2bae4b7eef83d1c84268b637002a143d50f20d",
+   "datasheet": "datasheets/video-fixture-clamp-adapter.stl.html"
+  },
+  {
+   "path": "video-fixture-nest.png",
+   "kind": "image",
+   "bytes": 2815,
+   "sha256": "4234d0884f8ee7950ccbfad3e038bf8c9fa7ce70d7119b28296de573fe3d98fc",
+   "datasheet": "datasheets/video-fixture-nest.stl.html"
+  },
+  {
+   "path": "video-fixture-nest.stl",
+   "kind": "stl",
+   "bytes": 9897484,
+   "sha256": "d8d8366b4fa392b88739f08c3878f42b772622efc49017e3fb289eef74427e84",
+   "datasheet": "datasheets/video-fixture-nest.stl.html"
+  },
+  {
+   "path": "video-fixture-press-plate.png",
+   "kind": "image",
+   "bytes": 1890,
+   "sha256": "80701f38b863a5c252fc8e43d26ce69b701f779c083fb5465333444fb0c5159e",
+   "datasheet": "datasheets/video-fixture-press-plate.stl.html"
+  },
+  {
+   "path": "video-fixture-press-plate.stl",
+   "kind": "stl",
+   "bytes": 6146784,
+   "sha256": "0c23b4011f9a60cd2b173051a3bf1e131e110463e2a61905a3d89a3a0a4606a1",
+   "datasheet": "datasheets/video-fixture-press-plate.stl.html"
+  },
+  {
+   "path": "video-fixture-probes.csv",
+   "kind": "table",
+   "bytes": 2449,
+   "sha256": "338d9548fdba776867c60c7b2925e09eda47f2264ae57be43bd57ae1ba156b44",
+   "datasheet": "datasheets/video-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "video-fixture.json",
+   "kind": "data",
+   "bytes": 15555,
+   "sha256": "02f4bc2bea8086ef483646ec62b72efa097a31c09ddc287775c3403f86afdb86",
+   "datasheet": "datasheets/video-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "video-fixture.kicad_pcb",
+   "kind": "kicad",
+   "bytes": 429084,
+   "sha256": "5aa0cea38d18acdc8ad85671ee9c17455de19114cc94991e502926fa0a24ac13",
+   "datasheet": "datasheets/video-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "video-fixture.kicad_pro",
+   "kind": "kicad",
+   "bytes": 249,
+   "sha256": "d697f79376a2d7927f42ac3ef9c460888db07ddb533a4bb7cf542dd69175b3e1",
+   "datasheet": "datasheets/video-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "video-guide.html",
+   "kind": "page",
+   "bytes": 4677504,
+   "sha256": "cb64dddb0ffee579147c6bcd09606edce7dc45a1f8d138c7da813eec64490c24"
+  },
+  {
+   "path": "video-jig-fit-top-placement.png",
+   "kind": "image",
+   "bytes": 17679,
+   "sha256": "c793598d4a3282ac0a11d09012d355b3e00349eea206de7a3baa77dbc61e214d"
+  },
+  {
+   "path": "video-jig-fit-top.png",
+   "kind": "image",
+   "bytes": 11146,
+   "sha256": "f3aeb21308b608095133f3991137e852752670a33ea99d2ceb8bb477b4263baf"
+  },
+  {
+   "path": "video-jig-fit.json",
+   "kind": "data",
+   "bytes": 15050,
+   "sha256": "b654dda204b9be2619cf971237242a0ec4d2b9a9fe4258a9fd13f4b102f428a7"
+  },
+  {
+   "path": "video-jig-placement.png",
+   "kind": "image",
+   "bytes": 7869,
+   "sha256": "3b328611bf9c53dd2ef637cbd74e6a73336109acb91a11181dec99a4de9c7431",
+   "datasheet": "datasheets/video-jig-placement.stl.html"
+  },
+  {
+   "path": "video-jig-placement.stl",
+   "kind": "stl",
+   "bytes": 19741684,
+   "sha256": "f24c759cb24d8a8c5d7f25c0957f3172341a26e6d91442541ae7aeee8ae26a94",
+   "datasheet": "datasheets/video-jig-placement.stl.html"
+  },
+  {
+   "path": "video-jig.json",
+   "kind": "data",
+   "bytes": 75001,
+   "sha256": "f4e3a2d7a0d0927d9f2297a1f1895fc22a91acbda028cb4c0df0764cd3af2ddb",
+   "datasheet": "datasheets/video-jig.stl.html"
+  },
+  {
+   "path": "video-jig.png",
+   "kind": "image",
+   "bytes": 8528,
+   "sha256": "880f5ab4caed497b18f01b7f5376945bb3b2b972c7cafe152eeaa69848b8c3ff",
+   "datasheet": "datasheets/video-jig.stl.html"
+  },
+  {
+   "path": "video-jig.scad",
+   "kind": "openscad",
+   "bytes": 66953,
+   "sha256": "02e7c943a6ac497b82fbb446eb6f0d2ae5675db87fc2ddf798e1051ebaabe88c",
+   "datasheet": "datasheets/video-jig.stl.html"
+  },
+  {
+   "path": "video-jig.stl",
+   "kind": "stl",
+   "bytes": 13713284,
+   "sha256": "04aac5d4fa8cdc3eca64feb29267620d8d4ea958130f07952cfb14a3a066fe7e",
+   "datasheet": "datasheets/video-jig.stl.html"
+  },
+  {
+   "path": "video-paste-nest-bottom.png",
+   "kind": "image",
+   "bytes": 4134,
+   "sha256": "8f765d9fdd2f72a16d375002ac81fe47f9be1231e9c8e1d5f1322f3a4e662d13",
+   "datasheet": "datasheets/video-paste-nest-bottom.stl.html"
+  },
+  {
+   "path": "video-paste-nest-bottom.stl",
+   "kind": "stl",
+   "bytes": 8420684,
+   "sha256": "27c09db392c498b7e64931b797704a4165b18f51b81e40227519ba4702ceab65",
+   "datasheet": "datasheets/video-paste-nest-bottom.stl.html"
+  },
+  {
+   "path": "video-pos-bottom.csv",
+   "kind": "table",
+   "bytes": 9957,
+   "sha256": "29e90d4ba068eb6bce20668434abfcf7d200581d6662b5f8ad499cc93a6f7bc7"
+  },
+  {
+   "path": "video-pos-top.csv",
+   "kind": "table",
+   "bytes": 3684,
+   "sha256": "32b344f6c6d3f186a535a78aae8dfa847f32da9595a40eb876f153d953b2414e"
+  },
+  {
+   "path": "video-report.html",
+   "kind": "page",
+   "bytes": 420298,
+   "sha256": "f0d0074eab689c5cb105cc55aa86a3ef2eed65016f04e92d5d6802fec8568043"
+  },
+  {
+   "path": "video-spec.json",
+   "kind": "data",
+   "bytes": 277025,
+   "sha256": "749408f56e85fb85149e1e7f04980fb103e29cf767251c912976db53d09b162a"
+  },
+  {
+   "path": "video-testplan.json",
+   "kind": "data",
+   "bytes": 68766,
+   "sha256": "36813c38a2495da03be97f8141cd381df154467b94a710d3a697fca1ff2a4128",
+   "datasheet": "datasheets/video-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "datasheets/index.html",
+   "kind": "page",
+   "bytes": 21163,
+   "sha256": "51f8fc7fa33ef038d8c1379e4795b3860c6750523880bcae2c164556696997c4"
+  },
+  {
+   "path": "datasheets/video-bed-1.3mf.html",
+   "kind": "page",
+   "bytes": 17878,
+   "sha256": "0c39139c2ebed360d4578c9a9b8b664c23e5b265f4000172c947c36cd08a5c81"
+  },
+  {
+   "path": "datasheets/video-bed-1.3mf.json",
+   "kind": "data",
+   "bytes": 1056,
+   "sha256": "137a96580cb103b481ab215a9db78fdcf8ec152568bbde5a128e0c58d06572c9"
+  },
+  {
+   "path": "datasheets/video-bed-1.3mf.pdf",
+   "kind": "pdf",
+   "bytes": 2524,
+   "sha256": "06fc3125c0734567f37f249155b92479752a9238d9fda9c974908a99d0e7786b"
+  },
+  {
+   "path": "datasheets/video-bed-2.3mf.html",
+   "kind": "page",
+   "bytes": 17823,
+   "sha256": "ad0ef62f6835e69e34382e648a2213b754cfe291bca09707780599884ab4830d"
+  },
+  {
+   "path": "datasheets/video-bed-2.3mf.json",
+   "kind": "data",
+   "bytes": 1018,
+   "sha256": "59938c0c39efd27cf4d15dd2bda5c8168805b3ce80afce6a88329ea818cc4031"
+  },
+  {
+   "path": "datasheets/video-bed-2.3mf.pdf",
+   "kind": "pdf",
+   "bytes": 2486,
+   "sha256": "e6aa659e501f1c9c01a783c01236e59453194f9968edcb52bdae0faa4ec47e1c"
+  },
+  {
+   "path": "datasheets/video-bed-3.3mf.html",
+   "kind": "page",
+   "bytes": 17860,
+   "sha256": "13fc5c0b96f9ef87922a458e594cffb9a06a18d924869d897e0fa5c15de25f83"
+  },
+  {
+   "path": "datasheets/video-bed-3.3mf.json",
+   "kind": "data",
+   "bytes": 1044,
+   "sha256": "4817d12fbaf5e4e89636191fef0f84bfcb53b774ed7ecab91af07df6f8c330eb"
+  },
+  {
+   "path": "datasheets/video-bed-3.3mf.pdf",
+   "kind": "pdf",
+   "bytes": 2515,
+   "sha256": "1e5289e4e8d0da255957daad88b263302f7e5077cdd56e5cd4025991f6175e3f"
+  },
+  {
+   "path": "datasheets/video-bed-4.3mf.html",
+   "kind": "page",
+   "bytes": 17855,
+   "sha256": "5583f14bb40f39b77e3747515a3a7abcb80442a8d7cbb8ad19622e733628bd66"
+  },
+  {
+   "path": "datasheets/video-bed-4.3mf.json",
+   "kind": "data",
+   "bytes": 1042,
+   "sha256": "70c34f078c5a0468d598bd9e8e7872b13e4cd9ded384b03cb0a5d023b93298cd"
+  },
+  {
+   "path": "datasheets/video-bed-4.3mf.pdf",
+   "kind": "pdf",
+   "bytes": 2513,
+   "sha256": "917189a00c2e9447483fe305671a0ab0fc425f408cd6e7131ce3643df8b33060"
+  },
+  {
+   "path": "datasheets/video-bed-5.3mf.html",
+   "kind": "page",
+   "bytes": 17845,
+   "sha256": "2f8c875b0ac65037836991764373c46be6302afd31c6c20106aba4b5e5f0256e"
+  },
+  {
+   "path": "datasheets/video-bed-5.3mf.json",
+   "kind": "data",
+   "bytes": 1034,
+   "sha256": "14a3c3b893823e9b8f4cdc1edfb8abb8c9fe56a904f10df3283a571b297f81a8"
+  },
+  {
+   "path": "datasheets/video-bed-5.3mf.pdf",
+   "kind": "pdf",
+   "bytes": 2497,
+   "sha256": "3cfadda59eeb4a78e026358526031b928c99131e47a0a443f34962a46a1f2dca"
+  },
+  {
+   "path": "datasheets/video-bed-6.3mf.html",
+   "kind": "page",
+   "bytes": 17819,
+   "sha256": "293cc20ad0c0373717a0ed54dfea5c0e634cb0fa791c05a3fa614d2764f65fad"
+  },
+  {
+   "path": "datasheets/video-bed-6.3mf.json",
+   "kind": "data",
+   "bytes": 1005,
+   "sha256": "8c80cbf4b912077e88686a68deb78f9c894943500d904feccc4d6947056593f5"
+  },
+  {
+   "path": "datasheets/video-bed-6.3mf.pdf",
+   "kind": "pdf",
+   "bytes": 2490,
+   "sha256": "8ec9059937cd4bc91297614535c5bf5f6c15d4a07331fccf4eb14b3a0ce1743b"
+  },
+  {
+   "path": "datasheets/video-datasheets.pdf",
+   "kind": "pdf",
+   "bytes": 896491,
+   "sha256": "9f4879045552d14ede16f019918ec07eac6a5d583670999fe3ccd5e1137d47ca"
+  },
+  {
+   "path": "datasheets/video-fixture-clamp-adapter.stl.html",
+   "kind": "page",
+   "bytes": 19576,
+   "sha256": "1032cffba9a1045a74575a75fd1f74208c58db0e533242b5916be738009d94d0"
+  },
+  {
+   "path": "datasheets/video-fixture-clamp-adapter.stl.json",
+   "kind": "data",
+   "bytes": 2420,
+   "sha256": "587f3347b00de87c0ef473f4b33e57308170e99ca634f35905e6bc6718fe829e"
+  },
+  {
+   "path": "datasheets/video-fixture-clamp-adapter.stl.pdf",
+   "kind": "pdf",
+   "bytes": 5371,
+   "sha256": "f0881eca72f1f5d60ae998a94affd00d7bf4245c0401ff39656425f4e20c53cd"
+  },
+  {
+   "path": "datasheets/video-fixture-nest.stl.html",
+   "kind": "page",
+   "bytes": 19440,
+   "sha256": "f53a9e6b1acd97cf7af6538c0b0af121fbcd45ebef2b14a64a77c317e5a81c27"
+  },
+  {
+   "path": "datasheets/video-fixture-nest.stl.json",
+   "kind": "data",
+   "bytes": 2358,
+   "sha256": "5ccf1dae47197df736158ba63a7b56f583975f6e3db09612a3bcd6bf3adfc88b"
+  },
+  {
+   "path": "datasheets/video-fixture-nest.stl.pdf",
+   "kind": "pdf",
+   "bytes": 7356,
+   "sha256": "f385fe4ad07d7865710dfcea807fd89688f9602989cd0e22a8521fa4f2a93a2a"
+  },
+  {
+   "path": "datasheets/video-fixture-press-plate.stl.html",
+   "kind": "page",
+   "bytes": 19567,
+   "sha256": "391df7080d2951d51df256ad48dab9b1b86d6466518f29e57943eae7d9579af5"
+  },
+  {
+   "path": "datasheets/video-fixture-press-plate.stl.json",
+   "kind": "data",
+   "bytes": 2408,
+   "sha256": "40192294206a794d55d5d867ed9ca3efdaf4998bb2edfd544fc25fa5b3dd02fc"
+  },
+  {
+   "path": "datasheets/video-fixture-press-plate.stl.pdf",
+   "kind": "pdf",
+   "bytes": 6473,
+   "sha256": "d1fe364d382cb62ebcf6e8d15df699b804dc2bea7765d1bfc406a597109349c3"
+  },
+  {
+   "path": "datasheets/video-fixture.kicad_pcb.html",
+   "kind": "page",
+   "bytes": 39679,
+   "sha256": "add795fcd4c8580fe848e5ea1fc659bf77d93959f49450d838af9f11710652b7"
+  },
+  {
+   "path": "datasheets/video-fixture.kicad_pcb.json",
+   "kind": "data",
+   "bytes": 22710,
+   "sha256": "c96393bb6c6b7e31048e41d1fd701a6793ddabc896f27a97e9395dc868202e74"
+  },
+  {
+   "path": "datasheets/video-fixture.kicad_pcb.pdf",
+   "kind": "pdf",
+   "bytes": 472506,
+   "sha256": "41a6c8e9c0dbb00bdcc9847f62743287235bac631c5c2b662d1eaeebda3b2f8a"
+  },
+  {
+   "path": "datasheets/video-jig-placement.stl.html",
+   "kind": "page",
+   "bytes": 19898,
+   "sha256": "91d9f7dfd3f82a114cb32b916638bc8aa75d8fa40edd5126d534e21fe81af9b0"
+  },
+  {
+   "path": "datasheets/video-jig-placement.stl.json",
+   "kind": "data",
+   "bytes": 2680,
+   "sha256": "514a57e3cf2f366f666d022cf8469060f6e96eaf2c8d6d2a45146b077723254d"
+  },
+  {
+   "path": "datasheets/video-jig-placement.stl.pdf",
+   "kind": "pdf",
+   "bytes": 12800,
+   "sha256": "8d5b9ea5734494628e154ddc6520cf19c3f326193dd8008b9483ed3cf5c92dfe"
+  },
+  {
+   "path": "datasheets/video-jig.stl.html",
+   "kind": "page",
+   "bytes": 27076,
+   "sha256": "03b98b418832ec767e838aeb085b37b089ff882cb95d4550b621b609ddfec760"
+  },
+  {
+   "path": "datasheets/video-jig.stl.json",
+   "kind": "data",
+   "bytes": 10532,
+   "sha256": "1e1e7d484bd8631963cbd9e785bea46a88e46ec91614bd96daa0696c768a101c"
+  },
+  {
+   "path": "datasheets/video-jig.stl.pdf",
+   "kind": "pdf",
+   "bytes": 18905,
+   "sha256": "4ee5c410b330b0d46d8bc083876c2697f6c43c4acc12561315e75ce4d8721419"
+  },
+  {
+   "path": "datasheets/video-paste-nest-bottom.stl.html",
+   "kind": "page",
+   "bytes": 19627,
+   "sha256": "2097cf80b0b4f57611a1af57c0f1f65274f2fb4861d878cf28c8fa7efabbad38"
+  },
+  {
+   "path": "datasheets/video-paste-nest-bottom.stl.json",
+   "kind": "data",
+   "bytes": 2468,
+   "sha256": "a79477639ed073b7d0ecfb93467f1fef449f9bdbea93a188fabc438de0550f2a"
+  },
+  {
+   "path": "datasheets/video-paste-nest-bottom.stl.pdf",
+   "kind": "pdf",
+   "bytes": 8891,
+   "sha256": "bf8e044cb46557179c40226522dc776ed3d5f53d919fab6842dc765bff26b8a6"
+  },
+  {
+   "path": "pcbtestkit-models/clamp_video.wrl",
+   "kind": "3d-model",
+   "bytes": 129819,
+   "sha256": "ad6b00bed4a279e8b5efbf49a689dfc4d079d5c20009324d157d4c798ffb46db",
+   "datasheet": "datasheets/video-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/nest_post_video.wrl",
+   "kind": "3d-model",
+   "bytes": 15349,
+   "sha256": "80590f6ba19c4af15c880a9987177cc1aa117ec90c4b3182b116dfcefa428587",
+   "datasheet": "datasheets/video-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/nest_video.wrl",
+   "kind": "3d-model",
+   "bytes": 120158,
+   "sha256": "723f826eee0357e5134199b18d7548c4075755948f4b0599dd2c6f2e77f8855c",
+   "datasheet": "datasheets/video-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/pogo_P75_crown.wrl",
+   "kind": "3d-model",
+   "bytes": 11800,
+   "sha256": "0f693a758367688246fa7bed3d2ccfa61a7d0aa97dc52fe75d485694b5bbe426",
+   "datasheet": "datasheets/video-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/pogo_P75_spear.wrl",
+   "kind": "3d-model",
+   "bytes": 10022,
+   "sha256": "02afd3f357a3ed7caf684c142dfa373c0c12f7e68ba35942f81c7de934ea9c3e",
+   "datasheet": "datasheets/video-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "runner/README.md",
+   "kind": "text",
+   "bytes": 5644,
+   "sha256": "46c428b734babcdc48c37c7b830383f05169942f977086e84cb45c5fb0b13b52"
+  },
+  {
+   "path": "runner/hardware.json",
+   "kind": "data",
+   "bytes": 2735,
+   "sha256": "23dff9b7a30dcbefed692b293a8643375a996d747817535491ed0dd67b2fd1d1"
+  },
+  {
+   "path": "runner/hw.py",
+   "kind": "program",
+   "bytes": 20694,
+   "sha256": "6a9b38102edf2ad62a8a15eae3f0a6a5366068eefb62cf2554aad30eb863b7fa"
+  },
+  {
+   "path": "runner/pcbtest_runner.py",
+   "kind": "program",
+   "bytes": 35108,
+   "sha256": "4823a00074779472d308e1e7e0d74d0d9389953af39e11102a206a46d10d6ebe"
+  },
+  {
+   "path": "runner/testplan.json",
+   "kind": "data",
+   "bytes": 68766,
+   "sha256": "36813c38a2495da03be97f8141cd381df154467b94a710d3a697fca1ff2a4128"
+  },
+  {
+   "path": "runner/firmware/probe_fw.py",
+   "kind": "program",
+   "bytes": 2990,
+   "sha256": "d0cdd5fbe053efd97a67a714f5ac244787192bbe2ba3ae62da60c6e3c33fb9e0"
+  },
+  {
+   "path": "visuals/.render-hashes.json",
+   "kind": "data",
+   "bytes": 1138,
+   "sha256": "927eaba7f91334f48a6ae85d3f4dd2cf6c5393d179fa30fc735f3ed74965c284"
+  },
+  {
+   "path": "visuals/dut_bottom.png",
+   "kind": "image",
+   "bytes": 196337,
+   "sha256": "e3d7adb811115acd07b5b91614c5fe8b01184d09a47297d973d01fd3b573d106"
+  },
+  {
+   "path": "visuals/dut_iso.png",
+   "kind": "image",
+   "bytes": 381014,
+   "sha256": "bb3ed396c354259f55b97762a7cd60e50f03f9ca6977aac665640c9b705ebd04"
+  },
+  {
+   "path": "visuals/dut_top.png",
+   "kind": "image",
+   "bytes": 223564,
+   "sha256": "5e742626194f28cc4e0947325397905b8da9460e1d17b33b86a6de49eb5b8058"
+  },
+  {
+   "path": "visuals/fixture_dut_exploded.png",
+   "kind": "image",
+   "bytes": 295467,
+   "sha256": "e5dfafca3aaa86c7332e0acc52fa069a7916756023cf7ce511e2fbdad4f3d57a"
+  },
+  {
+   "path": "visuals/fixture_dut_loaded.png",
+   "kind": "image",
+   "bytes": 435768,
+   "sha256": "3faaac2ea8e9ba0633f7075f1fdf8f8455264dfae1ad430699d94f0217d1533b"
+  },
+  {
+   "path": "visuals/fixture_dut_seated.png",
+   "kind": "image",
+   "bytes": 232512,
+   "sha256": "9c38b09e7ec7cf59b2b668bcfd65ceb1f1050943ead0fb54eba1e0c622928466"
+  },
+  {
+   "path": "visuals/fixture_iso.png",
+   "kind": "image",
+   "bytes": 466376,
+   "sha256": "d13f64ac2a17bc3cf60d6bbd5d635fcc745888e69e866279308a019c7c27d32c"
+  },
+  {
+   "path": "visuals/jig2_cover.png",
+   "kind": "image",
+   "bytes": 129015,
+   "sha256": "9b8a60bd8cc1fccbbb30fd438ae3bcf8f5b4cd424c4c52b314091f87b6125a09"
+  },
+  {
+   "path": "visuals/jig2_fit.png",
+   "kind": "image",
+   "bytes": 231926,
+   "sha256": "03e92657e6cf60f3d05ba0cddd5259b33b6137c47bc6f060d8186a3fadae0e98"
+  },
+  {
+   "path": "visuals/jig2_print.png",
+   "kind": "image",
+   "bytes": 153593,
+   "sha256": "caaf424061a5c65132cce75aec2453d2f7498faeaeae9cc152edeb0ddb739b5c"
+  },
+  {
+   "path": "visuals/jig2_solder.png",
+   "kind": "image",
+   "bytes": 417657,
+   "sha256": "05d75078bc764613da2dbdcdbdb826b4f7d98eaa15394e10693da17e24ca6531"
+  },
+  {
+   "path": "visuals/jig2_unload.png",
+   "kind": "image",
+   "bytes": 125826,
+   "sha256": "9d2243a6dd7648ece0e55fe56a40ee4dd2367f1aa8d8bf6405674e8765767ad6"
+  },
+  {
+   "path": "visuals/jig_iso.png",
+   "kind": "image",
+   "bytes": 208447,
+   "sha256": "de50d2262f25577437de7c0afa8d7ef2566c3c761f1872620284c18e349d09d1"
+  },
+  {
+   "path": "visuals/render.log",
+   "kind": "file",
+   "bytes": 746,
+   "sha256": "09ef67ed908ef07dfcf5291616e0bc5ee68bb475339d668f00ac56f58a920e1c"
+  }
+ ]
+}

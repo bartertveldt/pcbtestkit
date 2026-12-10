@@ -1,0 +1,152 @@
+{
+ "board": "jetson-agx-thor-baseboard",
+ "facts": {
+  "layer_mm": 0.2,
+  "material": "pla",
+  "size_mm": [
+   202.75,
+   122.75,
+   15.0
+  ],
+  "volume_mm3": 264946.0
+ },
+ "file": "jetson-agx-thor-baseboard-jig-placement.stl",
+ "files": [
+  "jetson-agx-thor-baseboard-jig-placement.stl",
+  "jetson-agx-thor-baseboard-jig-placement.png"
+ ],
+ "generator": "PCB TestKit 1.3.0",
+ "id": "jetson-agx-thor-baseboard-jig-placement.stl",
+ "image": "../jetson-agx-thor-baseboard-jig-placement.png",
+ "kind": "printed",
+ "pdf": "jetson-agx-thor-baseboard-jig-placement.stl.pdf",
+ "rev": 2,
+ "revision": "1.1.0",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Used for",
+     "Hand-soldering: placing the parts"
+    ],
+    [
+     "File",
+     "jetson-agx-thor-baseboard-jig-placement.stl"
+    ]
+   ],
+   "text": "Holds the board with its pass's parts placed (leads through their holes) before the holding jig goes on; registers on the holding jig.",
+   "title": "What it is"
+  },
+  {
+   "rows": [
+    [
+     "Size (X x Y x Z, as printed)",
+     "202.8 x 122.8 x 15.0 mm"
+    ],
+    [
+     "Volume",
+     "264.9 cm3"
+    ],
+    [
+     "Triangles",
+     "231854"
+    ],
+    [
+     "Jig size (from the jig plan)",
+     "202.8 x 122.8 x 15.0 mm"
+    ]
+   ],
+   "title": "Dimensions"
+  },
+  {
+   "rows": [
+    [
+     "Board rests at",
+     "12.00 mm"
+    ],
+    [
+     "Floor under the pockets",
+     "2.00 mm"
+    ],
+    [
+     "Room for the leads",
+     "10.00 mm"
+    ],
+    [
+     "Model resolution",
+     "0.25 mm"
+    ]
+   ],
+   "title": "Fits and tolerances"
+  },
+  {
+   "rows": [
+    [
+     "Material",
+     "PLA (or any rigid filament that holds 50 C)"
+    ],
+    [
+     "Mass",
+     "164 g (115 to 263 g with the walls and infill a slicer chooses)"
+    ],
+    [
+     "Print time",
+     "about 6.7 h (3.5 to 14.7 h)"
+    ],
+    [
+     "Cost",
+     "\u20ac13.3 (5.09 to 49.3)"
+    ],
+    [
+     "Layer height",
+     "0.20 mm"
+    ],
+    [
+     "Walls / infill",
+     "4 walls, 40 % infill"
+    ],
+    [
+     "Orientation",
+     "as in the file: its flat face on the bed"
+    ],
+    [
+     "Nozzle / bed",
+     "210 C / 60 C"
+    ],
+    [
+     "Supports",
+     "none needed"
+    ]
+   ],
+   "title": "Material and printing"
+  },
+  {
+   "rows": [
+    [
+     "Mesh",
+     "watertight"
+    ],
+    [
+     "Fit check",
+     "997 parts checked against their 3D shapes; collisions: none"
+    ]
+   ],
+   "title": "Checks passed"
+  },
+  {
+   "rows": [
+    [
+     "Rated life",
+     "about 3000 cycles in PLA (wear counter in the runner)"
+    ],
+    [
+     "Care",
+     "keep it below 50 C; clean flux and paste off with isopropyl alcohol"
+    ]
+   ],
+   "title": "Life and care"
+  }
+ ],
+ "summary": "Holds the board with its pass's parts placed (leads through their holes) before the holding jig goes on; registers on the holding jig.",
+ "title": "Placement jig"
+}

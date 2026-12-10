@@ -1,0 +1,507 @@
+{
+ "currency": "EUR",
+ "one_off": [
+  352.81,
+  851.72,
+  2068.37
+ ],
+ "groups": {
+  "printed": [
+   15.65,
+   43.76,
+   163.57
+  ],
+  "smd": [
+   5.0,
+   15.0,
+   40.0
+  ],
+  "fixture": [
+   151.16,
+   336.96,
+   752.8
+  ],
+  "tester": [
+   181.0,
+   456.0,
+   1112.0
+  ]
+ },
+ "items": [
+  {
+   "item": "Top side holding jig",
+   "group": "printed",
+   "qty": 1,
+   "unit": [
+    6.31,
+    16.49,
+    61.03
+   ],
+   "total": [
+    6.31,
+    16.49,
+    61.03
+   ],
+   "how": "329 cm3, PLA, about 204 g and 8.3 h to print",
+   "grams": [
+    142.7,
+    203.9,
+    326.3
+   ],
+   "print_h": [
+    4.31,
+    8.27,
+    18.17
+   ],
+   "material": "pla"
+  },
+  {
+   "item": "Top side placement jig",
+   "group": "printed",
+   "qty": 1,
+   "unit": [
+    4.4,
+    11.54,
+    42.74
+   ],
+   "total": [
+    4.4,
+    11.54,
+    42.74
+   ],
+   "how": "229 cm3, PLA, about 142 g and 5.8 h to print",
+   "grams": [
+    99.3,
+    141.9,
+    227.1
+   ],
+   "print_h": [
+    3.02,
+    5.8,
+    12.73
+   ],
+   "material": "pla"
+  },
+  {
+   "item": "Stencil, top side (0.15 mm)",
+   "group": "smd",
+   "qty": 1,
+   "unit": [
+    5.0,
+    15.0,
+    40.0
+   ],
+   "total": [
+    5.0,
+    15.0,
+    40.0
+   ],
+   "how": "laser-cut, from the fab with the boards"
+  },
+  {
+   "item": "Fixture board (300 x 220 mm, 2 layers)",
+   "group": "fixture",
+   "qty": 1,
+   "unit": [
+    28.4,
+    57.8,
+    117.6
+   ],
+   "total": [
+    28.4,
+    57.8,
+    117.6
+   ],
+   "how": "pool price curve, 660 cm2, shared setup over the minimum order"
+  },
+  {
+   "item": "Pogo pins P75",
+   "group": "fixture",
+   "qty": 64,
+   "unit": [
+    0.5,
+    1.0,
+    2.5
+   ],
+   "total": [
+    32.0,
+    64.0,
+    160.0
+   ],
+   "how": "one per probe"
+  },
+  {
+   "item": "Pogo receptacles P75",
+   "group": "fixture",
+   "qty": 64,
+   "unit": [
+    0.3,
+    0.6,
+    1.2
+   ],
+   "total": [
+    19.2,
+    38.4,
+    76.8
+   ],
+   "how": "pins are swapped without soldering"
+  },
+  {
+   "item": "Wiring",
+   "group": "fixture",
+   "qty": 64,
+   "unit": [
+    0.05,
+    0.1,
+    0.2
+   ],
+   "total": [
+    3.2,
+    6.4,
+    12.8
+   ],
+   "how": "per connection"
+  },
+  {
+   "item": "Nest (fixture)",
+   "group": "printed",
+   "qty": 8,
+   "unit": [
+    0.12,
+    0.43,
+    1.66
+   ],
+   "total": [
+    0.96,
+    3.45,
+    13.3
+   ],
+   "how": "4 cm3, PLA, about 3 g and 0.3 h to print",
+   "grams": [
+    1.8,
+    2.6,
+    4.1
+   ],
+   "print_h": [
+    0.1,
+    0.25,
+    0.53
+   ],
+   "material": "pla"
+  },
+  {
+   "item": "Press plate (fixture)",
+   "group": "printed",
+   "qty": 8,
+   "unit": [
+    0.15,
+    0.51,
+    1.95
+   ],
+   "total": [
+    1.19,
+    4.06,
+    15.56
+   ],
+   "how": "6 cm3, PLA, about 4 g and 0.3 h to print",
+   "grams": [
+    2.5,
+    3.5,
+    5.7
+   ],
+   "print_h": [
+    0.12,
+    0.29,
+    0.61
+   ],
+   "material": "pla"
+  },
+  {
+   "item": "Clamp adapter (fixture)",
+   "group": "printed",
+   "qty": 8,
+   "unit": [
+    0.35,
+    1.03,
+    3.87
+   ],
+   "total": [
+    2.79,
+    8.22,
+    30.94
+   ],
+   "how": "16 cm3, PLA, about 10 g and 0.6 h to print",
+   "grams": [
+    7.0,
+    10.1,
+    16.1
+   ],
+   "print_h": [
+    0.26,
+    0.55,
+    1.18
+   ],
+   "material": "pla"
+  },
+  {
+   "item": "M3 hex standoff, female-female, 15 mm",
+   "group": "fixture",
+   "qty": 32,
+   "unit": [
+    0.1,
+    0.25,
+    0.6
+   ],
+   "total": [
+    3.2,
+    8.0,
+    19.2
+   ],
+   "how": "nest and clamp"
+  },
+  {
+   "item": "M3 x 6 screw + M3 large washer (DIN 9021, 9 mm), on top of e",
+   "group": "fixture",
+   "qty": 32,
+   "unit": [
+    0.1,
+    0.25,
+    0.6
+   ],
+   "total": [
+    3.2,
+    8.0,
+    19.2
+   ],
+   "how": "nest and clamp"
+  },
+  {
+   "item": "M3 x 6 screw + M3 nylon washer, standoff to fixture board (f",
+   "group": "fixture",
+   "qty": 32,
+   "unit": [
+    0.1,
+    0.25,
+    0.6
+   ],
+   "total": [
+    3.2,
+    8.0,
+    19.2
+   ],
+   "how": "nest and clamp"
+  },
+  {
+   "item": "compression spring, outer 8 mm, wire 0.5 mm, free length 10 ",
+   "group": "fixture",
+   "qty": 32,
+   "unit": [
+    0.1,
+    0.3,
+    0.8
+   ],
+   "total": [
+    3.2,
+    9.6,
+    25.6
+   ],
+   "how": "nest and clamp"
+  },
+  {
+   "item": "vertical toggle clamp, about 25 kg, flanged base (e.g. GH-10",
+   "group": "fixture",
+   "qty": 8,
+   "unit": [
+    5.0,
+    12.0,
+    25.0
+   ],
+   "total": [
+    40.0,
+    96.0,
+    200.0
+   ],
+   "how": "nest and clamp"
+  },
+  {
+   "item": "M4 x 12 screw + M4 nut, clamp to adapter (nuts in the adapte",
+   "group": "fixture",
+   "qty": 32,
+   "unit": [
+    0.05,
+    0.1,
+    0.25
+   ],
+   "total": [
+    1.6,
+    3.2,
+    8.0
+   ],
+   "how": "nest and clamp"
+  },
+  {
+   "item": "M3 x 10 screw + M3 nylon washer, adapter to fixture board fr",
+   "group": "fixture",
+   "qty": 32,
+   "unit": [
+    0.03,
+    0.08,
+    0.2
+   ],
+   "total": [
+    0.96,
+    2.56,
+    6.4
+   ],
+   "how": "nest and clamp"
+  },
+  {
+   "item": "Programming connectors",
+   "group": "fixture",
+   "qty": 8,
+   "unit": [
+    1.5,
+    4.0,
+    10.0
+   ],
+   "total": [
+    12.0,
+    32.0,
+    80.0
+   ],
+   "how": "one per board of the batch"
+  },
+  {
+   "item": "Connector to the tester",
+   "group": "fixture",
+   "qty": 1,
+   "unit": [
+    1.0,
+    3.0,
+    8.0
+   ],
+   "total": [
+    1.0,
+    3.0,
+    8.0
+   ],
+   "how": "fixture header"
+  },
+  {
+   "item": "ADC boards (4 channels)",
+   "group": "tester",
+   "qty": 1,
+   "unit": [
+    3.0,
+    8.0,
+    15.0
+   ],
+   "total": [
+    3.0,
+    8.0,
+    15.0
+   ],
+   "how": "3 analog channels"
+  },
+  {
+   "item": "Runner computer (Raspberry Pi or similar)",
+   "group": "tester",
+   "qty": 1,
+   "unit": [
+    45.0,
+    65.0,
+    95.0
+   ],
+   "total": [
+    45.0,
+    65.0,
+    95.0
+   ],
+   "how": "runs the test; one per tester"
+  },
+  {
+   "item": "SD card",
+   "group": "tester",
+   "qty": 1,
+   "unit": [
+    5.0,
+    8.0,
+    12.0
+   ],
+   "total": [
+    5.0,
+    8.0,
+    12.0
+   ],
+   "how": "for the runner"
+  },
+  {
+   "item": "Bench supply or adapter",
+   "group": "tester",
+   "qty": 1,
+   "unit": [
+    8.0,
+    15.0,
+    30.0
+   ],
+   "total": [
+    8.0,
+    15.0,
+    30.0
+   ],
+   "how": "DUT power"
+  },
+  {
+   "item": "Programmer",
+   "group": "tester",
+   "qty": 8,
+   "unit": [
+    15.0,
+    45.0,
+    120.0
+   ],
+   "total": [
+    120.0,
+    360.0,
+    960.0
+   ],
+   "how": "one per board programmed at the same time"
+  }
+ ],
+ "per_tested_board": {
+  "volume": 0,
+  "per_board": null,
+  "examples": {
+   "10": [
+    37.91,
+    89.16,
+    213.03
+   ],
+   "100": [
+    6.15,
+    12.5,
+    26.88
+   ],
+   "1000": [
+    2.98,
+    4.84,
+    8.27
+   ]
+  },
+  "running": [
+   2.63,
+   3.98,
+   6.2
+  ],
+  "how": "one-off costs over the volume, plus 464 s of assembly and test at the operator rate, plus consumables"
+ },
+ "on_environment": false,
+ "prices": {
+  "source": "rough generic list prices: set your own in pcbtestkit.json costs or settings.json",
+  "verified": null,
+  "own_prices": true,
+  "fab_table": "pool",
+  "labour": false,
+  "note": "rough list prices: set your own in pcbtestkit.json costs or settings.json"
+ }
+}

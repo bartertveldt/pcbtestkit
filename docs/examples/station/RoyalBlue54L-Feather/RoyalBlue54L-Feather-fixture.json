@@ -201,89 +201,73 @@
   "channel_map": [
     {
       "site": 1,
-      "channel": "CH01",
+      "channel": "CH03",
       "header": "J1",
       "pin": 3,
-      "dut_net": "/Debugger/USB.VBUS",
+      "dut_net": "Net-(JP1-A)",
       "divider_ratio": 1.82
     },
     {
       "site": 1,
-      "channel": "CH02",
+      "channel": "CH04",
       "header": "J1",
       "pin": 4,
-      "dut_net": "+BATT",
+      "dut_net": "VSYS",
       "divider_ratio": 1.82
     },
     {
       "site": 1,
-      "channel": "CH03",
+      "channel": "CH01",
       "header": "J1",
       "pin": 5,
-      "dut_net": "Net-(JP1-A)",
+      "dut_net": "/Debugger/USB.VBUS",
       "divider_ratio": 1.82
     },
     {
       "site": 1,
-      "channel": "CH04",
+      "channel": "CH02",
       "header": "J1",
       "pin": 6,
-      "dut_net": "VSYS",
+      "dut_net": "+BATT",
       "divider_ratio": 1.82
     },
     {
       "site": 2,
-      "channel": "CH01",
+      "channel": "CH03",
       "header": "J1",
       "pin": 7,
-      "dut_net": "/Debugger/USB.VBUS",
+      "dut_net": "Net-(JP1-A)",
       "divider_ratio": 1.82
     },
     {
       "site": 2,
-      "channel": "CH02",
+      "channel": "CH04",
       "header": "J1",
       "pin": 8,
-      "dut_net": "+BATT",
+      "dut_net": "VSYS",
       "divider_ratio": 1.82
     },
     {
       "site": 2,
-      "channel": "CH03",
+      "channel": "CH01",
       "header": "J1",
       "pin": 9,
-      "dut_net": "Net-(JP1-A)",
+      "dut_net": "/Debugger/USB.VBUS",
       "divider_ratio": 1.82
     },
     {
       "site": 2,
-      "channel": "CH04",
+      "channel": "CH02",
       "header": "J1",
       "pin": 10,
-      "dut_net": "VSYS",
+      "dut_net": "+BATT",
       "divider_ratio": 1.82
     },
     {
       "site": 3,
-      "channel": "CH01",
+      "channel": "CH03",
       "header": "J1",
       "pin": 11,
-      "dut_net": "/Debugger/USB.VBUS",
-      "divider_ratio": 1.82
-    },
-    {
-      "site": 3,
-      "channel": "CH02",
-      "header": "J1",
-      "pin": 12,
-      "dut_net": "+BATT",
-      "divider_ratio": 1.82
-    },
-    {
-      "site": 3,
-      "channel": "CH03",
-      "header": "J1",
-      "pin": 13,
       "dut_net": "Net-(JP1-A)",
       "divider_ratio": 1.82
     },
@@ -291,7 +275,39 @@
       "site": 3,
       "channel": "CH04",
       "header": "J1",
+      "pin": 12,
+      "dut_net": "VSYS",
+      "divider_ratio": 1.82
+    },
+    {
+      "site": 3,
+      "channel": "CH01",
+      "header": "J1",
+      "pin": 13,
+      "dut_net": "/Debugger/USB.VBUS",
+      "divider_ratio": 1.82
+    },
+    {
+      "site": 3,
+      "channel": "CH02",
+      "header": "J1",
       "pin": 14,
+      "dut_net": "+BATT",
+      "divider_ratio": 1.82
+    },
+    {
+      "site": 4,
+      "channel": "CH03",
+      "header": "J1",
+      "pin": 15,
+      "dut_net": "Net-(JP1-A)",
+      "divider_ratio": 1.82
+    },
+    {
+      "site": 4,
+      "channel": "CH04",
+      "header": "J1",
+      "pin": 16,
       "dut_net": "VSYS",
       "divider_ratio": 1.82
     },
@@ -299,7 +315,7 @@
       "site": 4,
       "channel": "CH01",
       "header": "J1",
-      "pin": 15,
+      "pin": 17,
       "dut_net": "/Debugger/USB.VBUS",
       "divider_ratio": 1.82
     },
@@ -307,24 +323,8 @@
       "site": 4,
       "channel": "CH02",
       "header": "J1",
-      "pin": 16,
-      "dut_net": "+BATT",
-      "divider_ratio": 1.82
-    },
-    {
-      "site": 4,
-      "channel": "CH03",
-      "header": "J1",
-      "pin": 17,
-      "dut_net": "Net-(JP1-A)",
-      "divider_ratio": 1.82
-    },
-    {
-      "site": 4,
-      "channel": "CH04",
-      "header": "J1",
       "pin": 18,
-      "dut_net": "VSYS",
+      "dut_net": "+BATT",
       "divider_ratio": 1.82
     }
   ],
@@ -345,13 +345,29 @@
     "unrouted_nets": [],
     "connections": 87,
     "unrouted_connections": 0,
-    "length_mm": 3737.7,
-    "vias": 90,
+    "length_mm": 3952.1,
+    "vias": 79,
     "grid_mm": 0.254,
     "passes": 2,
     "best_pass": 2,
+    "ripups": 0,
+    "copied_nets": [
+      "S2_TP_+BATT",
+      "S2_TP_Net-_JP1-A",
+      "S2_TP_VSYS",
+      "S4_TP_+BATT",
+      "S4_TP_Net-_JP1-A",
+      "S4_TP_VSYS"
+    ],
+    "longest_net": {
+      "net": "GND",
+      "length_mm": 820.5
+    },
+    "planes": {},
+    "unrouted": {},
     "track_mm": 0.25,
-    "power_track_mm": 0.5
+    "power_track_mm": 0.5,
+    "reused": true
   },
   "batch": {
     "count": 4,

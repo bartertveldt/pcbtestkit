@@ -1,0 +1,136 @@
+{
+ "board": "sample_sensor",
+ "facts": {
+  "layer_mm": 0.2,
+  "material": "pla",
+  "size_mm": [
+   180.5,
+   150.5,
+   6.9
+  ],
+  "volume_mm3": 110022.0
+ },
+ "file": "sample_sensor-paste-nest-top.stl",
+ "files": [
+  "sample_sensor-paste-nest-top.stl",
+  "sample_sensor-paste-nest-top.png"
+ ],
+ "generator": "PCB TestKit 1.3.0",
+ "id": "sample_sensor-paste-nest-top.stl",
+ "image": "../sample_sensor-paste-nest-top.png",
+ "kind": "printed",
+ "pdf": "sample_sensor-paste-nest-top.stl.pdf",
+ "rev": 2,
+ "revision": "",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Used for",
+     "SMD phase: paste, place, before the reflow"
+    ],
+    [
+     "File",
+     "sample_sensor-paste-nest-top.stl"
+    ]
+   ],
+   "text": "Holds every board of the batch flush with its frame while the paste is printed: the stencil lies flat on board and frame, and drops over the frame's two pins. The SMD parts go on in it too.",
+   "title": "What it is"
+  },
+  {
+   "rows": [
+    [
+     "Size (X x Y x Z, as printed)",
+     "180.5 x 150.5 x 6.9 mm"
+    ],
+    [
+     "Volume",
+     "110.0 cm3"
+    ],
+    [
+     "Triangles",
+     "121352"
+    ],
+    [
+     "Nest size",
+     "180.5 x 150.5 x 6.9 mm"
+    ]
+   ],
+   "title": "Dimensions"
+  },
+  {
+   "rows": [
+    [
+     "Board rests at",
+     "3.30 mm (flush with the frame)"
+    ]
+   ],
+   "title": "Fits and tolerances"
+  },
+  {
+   "rows": [
+    [
+     "Material",
+     "PLA (or any rigid filament that holds 50 C)"
+    ],
+    [
+     "Mass",
+     "68 g (48 to 109 g with the walls and infill a slicer chooses)"
+    ],
+    [
+     "Print time",
+     "about 2.9 h (1.5 to 6.3 h)"
+    ],
+    [
+     "Cost",
+     "\u20ac5.66 (2.14 to 21.0)"
+    ],
+    [
+     "Layer height",
+     "0.20 mm"
+    ],
+    [
+     "Walls / infill",
+     "4 walls, 40 % infill"
+    ],
+    [
+     "Orientation",
+     "as in the file: its flat face on the bed"
+    ],
+    [
+     "Nozzle / bed",
+     "210 C / 60 C"
+    ],
+    [
+     "Supports",
+     "none needed"
+    ]
+   ],
+   "title": "Material and printing"
+  },
+  {
+   "rows": [
+    [
+     "Mesh",
+     "watertight"
+    ]
+   ],
+   "title": "Checks passed"
+  },
+  {
+   "rows": [
+    [
+     "Rated life",
+     "about 3000 cycles in PLA (wear counter in the runner)"
+    ],
+    [
+     "Care",
+     "keep it below 50 C; clean flux and paste off with isopropyl alcohol"
+    ]
+   ],
+   "title": "Life and care"
+  }
+ ],
+ "summary": "Holds every board of the batch flush with its frame while the paste is printed.",
+ "title": "Paste-print nest (top side)"
+}

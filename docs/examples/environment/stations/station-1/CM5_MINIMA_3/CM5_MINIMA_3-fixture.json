@@ -188,73 +188,57 @@
   "channel_map": [
     {
       "site": 1,
-      "channel": "CH01",
+      "channel": "CH03",
       "header": "J1",
       "pin": 3,
-      "dut_net": "VBUS_USB2.0",
+      "dut_net": "+5V",
       "divider_ratio": 1.0
     },
     {
       "site": 1,
-      "channel": "CH02",
+      "channel": "CH04",
       "header": "J1",
       "pin": 4,
-      "dut_net": "+3V3_PI",
+      "dut_net": "M2_3V3",
       "divider_ratio": 1.0
     },
     {
       "site": 1,
-      "channel": "CH03",
+      "channel": "CH05",
       "header": "J1",
       "pin": 5,
-      "dut_net": "+5V",
+      "dut_net": "/PCIe-M2/M2_LX",
       "divider_ratio": 1.0
     },
     {
       "site": 1,
-      "channel": "CH04",
+      "channel": "CH06",
       "header": "J1",
       "pin": 6,
-      "dut_net": "M2_3V3",
+      "dut_net": "Net-(J701-SUSCLK)",
       "divider_ratio": 1.0
     },
     {
       "site": 1,
-      "channel": "CH05",
+      "channel": "CH02",
       "header": "J1",
       "pin": 7,
-      "dut_net": "/PCIe-M2/M2_LX",
+      "dut_net": "+3V3_PI",
       "divider_ratio": 1.0
     },
     {
       "site": 1,
-      "channel": "CH06",
+      "channel": "CH01",
       "header": "J1",
       "pin": 8,
-      "dut_net": "Net-(J701-SUSCLK)",
+      "dut_net": "VBUS_USB2.0",
       "divider_ratio": 1.0
     },
     {
       "site": 2,
-      "channel": "CH01",
+      "channel": "CH03",
       "header": "J1",
       "pin": 10,
-      "dut_net": "VBUS_USB2.0",
-      "divider_ratio": 1.0
-    },
-    {
-      "site": 2,
-      "channel": "CH02",
-      "header": "J1",
-      "pin": 11,
-      "dut_net": "+3V3_PI",
-      "divider_ratio": 1.0
-    },
-    {
-      "site": 2,
-      "channel": "CH03",
-      "header": "J1",
-      "pin": 12,
       "dut_net": "+5V",
       "divider_ratio": 1.0
     },
@@ -262,7 +246,7 @@
       "site": 2,
       "channel": "CH04",
       "header": "J1",
-      "pin": 13,
+      "pin": 11,
       "dut_net": "M2_3V3",
       "divider_ratio": 1.0
     },
@@ -270,7 +254,7 @@
       "site": 2,
       "channel": "CH05",
       "header": "J1",
-      "pin": 14,
+      "pin": 12,
       "dut_net": "/PCIe-M2/M2_LX",
       "divider_ratio": 1.0
     },
@@ -278,56 +262,72 @@
       "site": 2,
       "channel": "CH06",
       "header": "J1",
-      "pin": 15,
+      "pin": 13,
       "dut_net": "Net-(J701-SUSCLK)",
+      "divider_ratio": 1.0
+    },
+    {
+      "site": 2,
+      "channel": "CH02",
+      "header": "J1",
+      "pin": 14,
+      "dut_net": "+3V3_PI",
+      "divider_ratio": 1.0
+    },
+    {
+      "site": 2,
+      "channel": "CH01",
+      "header": "J1",
+      "pin": 15,
+      "dut_net": "VBUS_USB2.0",
+      "divider_ratio": 1.0
+    },
+    {
+      "site": 3,
+      "channel": "CH03",
+      "header": "J1",
+      "pin": 17,
+      "dut_net": "+5V",
+      "divider_ratio": 1.0
+    },
+    {
+      "site": 3,
+      "channel": "CH04",
+      "header": "J1",
+      "pin": 18,
+      "dut_net": "M2_3V3",
+      "divider_ratio": 1.0
+    },
+    {
+      "site": 3,
+      "channel": "CH05",
+      "header": "J1",
+      "pin": 19,
+      "dut_net": "/PCIe-M2/M2_LX",
+      "divider_ratio": 1.0
+    },
+    {
+      "site": 3,
+      "channel": "CH06",
+      "header": "J1",
+      "pin": 20,
+      "dut_net": "Net-(J701-SUSCLK)",
+      "divider_ratio": 1.0
+    },
+    {
+      "site": 3,
+      "channel": "CH02",
+      "header": "J1",
+      "pin": 21,
+      "dut_net": "+3V3_PI",
       "divider_ratio": 1.0
     },
     {
       "site": 3,
       "channel": "CH01",
       "header": "J1",
-      "pin": 17,
-      "dut_net": "VBUS_USB2.0",
-      "divider_ratio": 1.0
-    },
-    {
-      "site": 3,
-      "channel": "CH02",
-      "header": "J1",
-      "pin": 18,
-      "dut_net": "+3V3_PI",
-      "divider_ratio": 1.0
-    },
-    {
-      "site": 3,
-      "channel": "CH03",
-      "header": "J1",
-      "pin": 19,
-      "dut_net": "+5V",
-      "divider_ratio": 1.0
-    },
-    {
-      "site": 3,
-      "channel": "CH04",
-      "header": "J1",
-      "pin": 20,
-      "dut_net": "M2_3V3",
-      "divider_ratio": 1.0
-    },
-    {
-      "site": 3,
-      "channel": "CH05",
-      "header": "J1",
-      "pin": 21,
-      "dut_net": "/PCIe-M2/M2_LX",
-      "divider_ratio": 1.0
-    },
-    {
-      "site": 3,
-      "channel": "CH06",
-      "header": "J1",
       "pin": 22,
-      "dut_net": "Net-(J701-SUSCLK)",
+      "dut_net": "VBUS_USB2.0",
       "divider_ratio": 1.0
     }
   ],
@@ -348,13 +348,22 @@
     "unrouted_nets": [],
     "connections": 50,
     "unrouted_connections": 0,
-    "length_mm": 3205.0,
-    "vias": 26,
+    "length_mm": 3143.8,
+    "vias": 27,
     "grid_mm": 0.254,
     "passes": 1,
     "best_pass": 1,
+    "ripups": 0,
+    "copied_nets": [],
+    "longest_net": {
+      "net": "GND",
+      "length_mm": 610.1
+    },
+    "planes": {},
+    "unrouted": {},
     "track_mm": 0.25,
-    "power_track_mm": 0.5
+    "power_track_mm": 0.5,
+    "reused": true
   },
   "batch": {
     "count": 3,

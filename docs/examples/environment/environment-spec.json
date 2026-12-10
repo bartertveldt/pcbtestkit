@@ -41,15 +41,14 @@
   "priorities": {},
   "nest": true,
   "router": {
-    "weight": 1.6,
-    "max_passes": 2,
-    "last_resort_expansions": 500000
+    "effort": "balanced"
   },
   "visuals": {
     "quality": "best"
   },
   "video_quality": null,
   "exclude": [],
+  "batch_caps": {},
   "layout": "auto",
   "coverage_first": true,
   "costs": {

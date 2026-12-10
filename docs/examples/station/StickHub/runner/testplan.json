@@ -864,6 +864,7 @@
   "warnings": [
     "only 1 of 2 ground probes placed for GND"
   ],
+  "mux": null,
   "timing": {
     "assumptions": {
       "board_handling_s": 8.0,
@@ -875,6 +876,9 @@
       "place_part_s": 6.0,
       "solder_joint_s": 2.5,
       "jig_cycle_s": 45.0,
+      "fold_s": 3.0,
+      "latch_s": 4.0,
+      "swing_s": 3.0,
       "program_s": 30.0
     },
     "batch": 4,
@@ -953,65 +957,110 @@
       }
     },
     "assembly": {
-      "per_board_s": 17.2,
-      "batch_s": 69.0,
+      "per_board_s": 1037.2,
+      "batch_s": 4149.0,
       "parts": 1,
       "joints": 0,
       "jig_loads": 1,
-      "boards_per_jig": 4
+      "boards_per_jig": 4,
+      "smd_per_board_s": 1020.0,
+      "smd_batch_s": 4080.0,
+      "hand_per_board_s": 17.2,
+      "hand_batch_s": 69.0
     },
-    "per_board_s": 44.2,
+    "per_board_s": 1064.2,
     "by_batch_size": [
       {
         "boards": 1,
         "test_per_board_s": 27.0,
-        "assembly_per_board_s": 51.0,
-        "per_board_s": 78.0
+        "assembly_per_board_s": 1701.0,
+        "per_board_s": 1728.0
       },
       {
         "boards": 2,
         "test_per_board_s": 27.0,
-        "assembly_per_board_s": 28.5,
-        "per_board_s": 55.5
+        "assembly_per_board_s": 1258.5,
+        "per_board_s": 1285.5
       },
       {
         "boards": 3,
         "test_per_board_s": 27.0,
-        "assembly_per_board_s": 21.0,
-        "per_board_s": 48.0
+        "assembly_per_board_s": 1111.0,
+        "per_board_s": 1138.0
       },
       {
         "boards": 4,
         "test_per_board_s": 27.0,
-        "assembly_per_board_s": 17.2,
-        "per_board_s": 44.2
+        "assembly_per_board_s": 1037.2,
+        "per_board_s": 1064.2
       },
       {
         "boards": 5,
         "test_per_board_s": 27.0,
-        "assembly_per_board_s": 24.0,
-        "per_board_s": 51.0
+        "assembly_per_board_s": 1002.0,
+        "per_board_s": 1029.0
       },
       {
         "boards": 6,
         "test_per_board_s": 27.0,
-        "assembly_per_board_s": 21.0,
-        "per_board_s": 48.0
+        "assembly_per_board_s": 971.0,
+        "per_board_s": 998.0
       },
       {
         "boards": 7,
         "test_per_board_s": 27.0,
-        "assembly_per_board_s": 18.9,
-        "per_board_s": 45.9
+        "assembly_per_board_s": 948.9,
+        "per_board_s": 975.9
       },
       {
         "boards": 8,
         "test_per_board_s": 27.0,
-        "assembly_per_board_s": 17.2,
-        "per_board_s": 44.2
+        "assembly_per_board_s": 932.2,
+        "per_board_s": 959.2
       }
     ],
-    "suggested_batch": 4,
+    "suggested_batch": 6,
     "note": "Estimates; set your own durations in 'timing' in pcbtestkit.json. The runner records the real ones in every result file."
+  },
+  "assembly": {
+    "phases": [
+      {
+        "kind": "smd",
+        "side": "top",
+        "pass": 1,
+        "by": "house",
+        "parts": 35
+      },
+      {
+        "kind": "smd",
+        "side": "bottom",
+        "pass": 2,
+        "by": "house",
+        "parts": 50
+      },
+      {
+        "kind": "hand",
+        "side": "bottom",
+        "pass": 3,
+        "parts": 1
+      }
+    ],
+    "smd": true,
+    "hand": true,
+    "smd_by": "house"
+  },
+  "wear": {
+    "warn_at": 0.9,
+    "fixture": {
+      "rated_cycles": 250000,
+      "pins": 1,
+      "family": "P75",
+      "replace": "about EUR 1 for 1 P75 pins per site"
+    },
+    "jigs": {
+      "rated_cycles": 3000,
+      "why": "PLA jigs",
+      "replace": "about EUR 15 to print the set again"
+    }
   }
 }

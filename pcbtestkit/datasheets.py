@@ -863,7 +863,8 @@ def station_sheet(path: str, station: Dict[str, Any], generator: str = "PCB Test
                     book=False)
         _write_item(ddir, item, sname, generator)
         with open(os.path.join(ddir, "index.html"), "w", encoding="utf-8") as fh:
-            fh.write(index_page([item], sname, generator, pdf.get("errors", []), None, pdf.get("style", "")))
+            fh.write(index_page([item], sname, generator, pdf.get("errors", []), None, pdf.get("style", ""),
+                                manifest=False))
         return os.path.join(ddir, item["id"] + ".html")
     except Exception:  # noqa: BLE001 - a datasheet never stops a station build
         return None
@@ -885,7 +886,8 @@ class _StyleOnly:
 
 
 def index_page(items: List[Dict[str, Any]], name: str, gen: str, errors: Sequence[str], book: Optional[str] = None,
-               style: str = "") -> str:
+               style: str = "", manifest: bool = True) -> str:
+    """The list of the datasheets (``manifest``: the folder has a MANIFEST.json to link to; a station's has none)."""
     order = {"pcb": 0, "printed": 1, "stencil": 2, "bed": 3}
     items = sorted(items, key=lambda it: (order.get(it["kind"], 9), it["title"]))
     pdfs = any(it.get("pdf") for it in items)
@@ -910,8 +912,9 @@ def index_page(items: List[Dict[str, Any]], name: str, gen: str, errors: Sequenc
                                          else "the default datasheet style"))
     if errors:
         h.append("<div class='callout warn'><p>Not made: %s</p></div>" % K.esc("; ".join(errors)))
-    h.append("<p class='small muted'>Every file of the folder, with its size and SHA-256: <a href='../%s'>%s</a>."
-             "</p>" % (MANIFEST, MANIFEST))
+    if manifest:
+        h.append("<p class='small muted'>Every file of the folder, with its size and SHA-256: <a href='../%s'>%s</a>."
+                 "</p>" % (MANIFEST, MANIFEST))
     h.append(K.footer(gen, script=True))
     return "".join(h)
 
@@ -921,6 +924,20 @@ KINDS = [(r"\.kicad_(pcb|pro|prl)$", "kicad"), (r"\.stl$", "stl"), (r"\.3mf$", "
          (r"\.svg$", "svg"), (r"\.scad$", "openscad"), (r"\.png$", "image"), (r"\.mp4$", "video"),
          (r"\.html$", "page"), (r"\.json$", "data"), (r"\.csv$", "table"), (r"\.wrl$", "3d-model"),
          (r"\.py$", "program"), (r"\.(md|txt)$", "text")]
+
+
+def refresh_manifest(out_dir: str) -> Optional[str]:
+    """``MANIFEST.json`` again (keeping its datasheet links) after files of the folder changed: a station or
+    environment build puts breadcrumbs into every board's guide and report after the board's run. None if the
+    folder has no manifest."""
+    path = os.path.join(out_dir, MANIFEST)
+    try:
+        with open(path, encoding="utf-8") as fh:
+            old = json.load(fh)
+    except (OSError, ValueError):
+        return None
+    by_file = {f["path"]: f["datasheet"] for f in old.get("files", []) if isinstance(f, dict) and f.get("datasheet")}
+    return write_manifest(out_dir, by_file)
 
 
 def write_manifest(out_dir: str, by_file: Optional[Dict[str, str]] = None) -> str:

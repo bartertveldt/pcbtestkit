@@ -1,6 +1,6 @@
 {
  "schema": "pcbtestkit-environment/1",
- "generator": "PCB TestKit 1.2.0",
+ "generator": "PCB TestKit 1.3.0",
  "name": "PCB TestKit catalog",
  "spec": {
   "schema": "pcbtestkit-environment-spec/1",
@@ -45,15 +45,14 @@
   "priorities": {},
   "nest": true,
   "router": {
-   "weight": 1.6,
-   "max_passes": 2,
-   "last_resort_expansions": 500000
+   "effort": "balanced"
   },
   "visuals": {
    "quality": "best"
   },
   "video_quality": null,
   "exclude": [],
+  "batch_caps": {},
   "layout": "auto",
   "coverage_first": true,
   "costs": {
@@ -762,7 +761,7 @@
    "cols": null,
    "routing": {
     "connections": 115,
-    "unrouted_connections": 5
+    "unrouted_connections": 1
    }
   },
   {
@@ -831,7 +830,7 @@
    "cols": null,
    "routing": {
     "connections": 95,
-    "unrouted_connections": 8
+    "unrouted_connections": 1
    }
   },
   {
@@ -900,7 +899,7 @@
    "cols": null,
    "routing": {
     "connections": 107,
-    "unrouted_connections": 2
+    "unrouted_connections": 0
    }
   },
   {
@@ -1040,7 +1039,7 @@
    "cols": 3,
    "routing": {
     "connections": 86,
-    "unrouted_connections": 3
+    "unrouted_connections": 0
    }
   },
   {
@@ -1109,9 +1108,15 @@
    "limit": "i2c buses = plate = uart buses",
    "entry": "left",
    "cols": null,
+   "drc": {
+    "violations": {
+     "starved_thermal": 7
+    },
+    "unconnected": 4
+   },
    "routing": {
-    "connections": 115,
-    "unrouted_connections": 8
+    "connections": 94,
+    "unrouted_connections": 1
    }
   },
   {
@@ -1182,7 +1187,7 @@
    "cols": null,
    "routing": {
     "connections": 103,
-    "unrouted_connections": 6
+    "unrouted_connections": 5
    }
   },
   {
@@ -1254,7 +1259,7 @@
    "cols": 3,
    "routing": {
     "connections": 89,
-    "unrouted_connections": 2
+    "unrouted_connections": 0
    }
   },
   {
@@ -1324,7 +1329,7 @@
    "cols": 3,
    "routing": {
     "connections": 83,
-    "unrouted_connections": 2
+    "unrouted_connections": 0
    }
   },
   {
@@ -1393,7 +1398,7 @@
    "cols": null,
    "routing": {
     "connections": 103,
-    "unrouted_connections": 5
+    "unrouted_connections": 1
    }
   },
   {
@@ -1462,9 +1467,15 @@
    "limit": "can buses = plate = uart buses",
    "entry": "left",
    "cols": null,
+   "drc": {
+    "violations": {
+     "starved_thermal": 12
+    },
+    "unconnected": 5
+   },
    "routing": {
-    "connections": 111,
-    "unrouted_connections": 7
+    "connections": 88,
+    "unrouted_connections": 0
    }
   },
   {
@@ -1536,7 +1547,7 @@
    "cols": 3,
    "routing": {
     "connections": 89,
-    "unrouted_connections": 1
+    "unrouted_connections": 0
    }
   },
   {
@@ -1607,7 +1618,7 @@
    "cols": null,
    "routing": {
     "connections": 111,
-    "unrouted_connections": 4
+    "unrouted_connections": 0
    }
   },
   {
@@ -1679,7 +1690,7 @@
    "cols": 3,
    "routing": {
     "connections": 89,
-    "unrouted_connections": 4
+    "unrouted_connections": 0
    }
   },
   {
@@ -1748,7 +1759,7 @@
    "cols": null,
    "routing": {
     "connections": 103,
-    "unrouted_connections": 5
+    "unrouted_connections": 0
    }
   },
   {
@@ -1818,7 +1829,7 @@
    "cols": 3,
    "routing": {
     "connections": 83,
-    "unrouted_connections": 1
+    "unrouted_connections": 0
    }
   },
   {
@@ -1888,7 +1899,7 @@
    "cols": 3,
    "routing": {
     "connections": 83,
-    "unrouted_connections": 1
+    "unrouted_connections": 0
    }
   },
   {
@@ -1959,7 +1970,7 @@
    "cols": null,
    "routing": {
     "connections": 111,
-    "unrouted_connections": 4
+    "unrouted_connections": 1
    }
   },
   {
@@ -2028,9 +2039,15 @@
    "limit": "can buses = plate = uart buses",
    "entry": "left",
    "cols": null,
+   "drc": {
+    "violations": {
+     "starved_thermal": 9
+    },
+    "unconnected": 8
+   },
    "routing": {
-    "connections": 111,
-    "unrouted_connections": 3
+    "connections": 89,
+    "unrouted_connections": 6
    }
   },
   {
@@ -2099,7 +2116,7 @@
    "cols": null,
    "routing": {
     "connections": 103,
-    "unrouted_connections": 4
+    "unrouted_connections": 0
    }
   },
   {
@@ -2170,7 +2187,7 @@
    "cols": null,
    "routing": {
     "connections": 111,
-    "unrouted_connections": 6
+    "unrouted_connections": 1
    }
   },
   {
@@ -2239,9 +2256,15 @@
    "limit": "can buses = plate = uart buses",
    "entry": "left",
    "cols": null,
+   "drc": {
+    "violations": {
+     "starved_thermal": 11
+    },
+    "unconnected": 1
+   },
    "routing": {
-    "connections": 111,
-    "unrouted_connections": 8
+    "connections": 82,
+    "unrouted_connections": 1
    }
   },
   {
@@ -2379,7 +2402,7 @@
    "cols": null,
    "routing": {
     "connections": 111,
-    "unrouted_connections": 3
+    "unrouted_connections": 0
    }
   },
   {
@@ -2448,9 +2471,15 @@
    "limit": "can buses = plate = uart buses",
    "entry": "left",
    "cols": null,
+   "drc": {
+    "violations": {
+     "starved_thermal": 6
+    },
+    "unconnected": 3
+   },
    "routing": {
-    "connections": 111,
-    "unrouted_connections": 2
+    "connections": 85,
+    "unrouted_connections": 0
    }
   },
   {
@@ -2521,7 +2550,7 @@
    "cols": null,
    "routing": {
     "connections": 111,
-    "unrouted_connections": 6
+    "unrouted_connections": 0
    }
   },
   {
@@ -2597,7 +2626,7 @@
    "cols": null,
    "routing": {
     "connections": 66,
-    "unrouted_connections": 1
+    "unrouted_connections": 0
    }
   },
   {
@@ -2673,7 +2702,7 @@
    "cols": null,
    "routing": {
     "connections": 64,
-    "unrouted_connections": 5
+    "unrouted_connections": 0
    }
   },
   {
@@ -2745,7 +2774,7 @@
    "cols": null,
    "routing": {
     "connections": 58,
-    "unrouted_connections": 2
+    "unrouted_connections": 0
    }
   },
   {
@@ -2897,7 +2926,7 @@
    "cols": null,
    "routing": {
     "connections": 62,
-    "unrouted_connections": 2
+    "unrouted_connections": 0
    }
   },
   {
@@ -3045,7 +3074,7 @@
    "cols": null,
    "routing": {
     "connections": 64,
-    "unrouted_connections": 1
+    "unrouted_connections": 0
    }
   },
   {
@@ -3356,7 +3385,7 @@
    "cols": 2,
    "routing": {
     "connections": 77,
-    "unrouted_connections": 1
+    "unrouted_connections": 0
    }
   },
   {
@@ -3429,7 +3458,7 @@
    "cols": 2,
    "routing": {
     "connections": 77,
-    "unrouted_connections": 4
+    "unrouted_connections": 0
    }
   },
   {
@@ -3502,7 +3531,7 @@
    "cols": 2,
    "routing": {
     "connections": 77,
-    "unrouted_connections": 3
+    "unrouted_connections": 0
    }
   },
   {
@@ -3992,7 +4021,7 @@
    "cols": 2,
    "routing": {
     "connections": 75,
-    "unrouted_connections": 0
+    "unrouted_connections": 1
    }
   },
   {
@@ -4222,7 +4251,7 @@
    "cols": 2,
    "routing": {
     "connections": 73,
-    "unrouted_connections": 2
+    "unrouted_connections": 0
    }
   },
   {
@@ -4286,9 +4315,15 @@
    "limit": "inputs = plate",
    "entry": null,
    "cols": 3,
+   "drc": {
+    "violations": {
+     "starved_thermal": 10
+    },
+    "unconnected": 0
+   },
    "routing": {
-    "connections": 131,
-    "unrouted_connections": 5
+    "connections": 106,
+    "unrouted_connections": 0
    }
   },
   {
@@ -4355,7 +4390,7 @@
    "cols": 2,
    "routing": {
     "connections": 91,
-    "unrouted_connections": 5
+    "unrouted_connections": 0
    }
   },
   {
@@ -4423,7 +4458,7 @@
    "cols": 2,
    "routing": {
     "connections": 73,
-    "unrouted_connections": 1
+    "unrouted_connections": 0
    }
   },
   {
@@ -4488,7 +4523,7 @@
    "cols": 2,
    "routing": {
     "connections": 71,
-    "unrouted_connections": 2
+    "unrouted_connections": 0
    }
   },
   {
@@ -4618,7 +4653,7 @@
    "cols": 2,
    "routing": {
     "connections": 69,
-    "unrouted_connections": 1
+    "unrouted_connections": 0
    }
   },
   {
@@ -4687,7 +4722,7 @@
    "cols": 3,
    "routing": {
     "connections": 128,
-    "unrouted_connections": 8
+    "unrouted_connections": 0
    }
   },
   {
@@ -4755,7 +4790,7 @@
    "cols": 3,
    "routing": {
     "connections": 92,
-    "unrouted_connections": 5
+    "unrouted_connections": 0
    }
   },
   {
@@ -4820,7 +4855,7 @@
    "cols": 2,
    "routing": {
     "connections": 71,
-    "unrouted_connections": 3
+    "unrouted_connections": 0
    }
   },
   {
@@ -4885,7 +4920,7 @@
    "cols": 2,
    "routing": {
     "connections": 65,
-    "unrouted_connections": 7
+    "unrouted_connections": 1
    }
   },
   {
@@ -4954,7 +4989,7 @@
    "cols": null,
    "routing": {
     "connections": 67,
-    "unrouted_connections": 3
+    "unrouted_connections": 0
    }
   },
   {
@@ -5303,7 +5338,7 @@
    "cols": null,
    "routing": {
     "connections": 67,
-    "unrouted_connections": 1
+    "unrouted_connections": 0
    }
   },
   {
@@ -5443,7 +5478,7 @@
    "cols": null,
    "routing": {
     "connections": 67,
-    "unrouted_connections": 3
+    "unrouted_connections": 0
    }
   },
   {
@@ -5583,7 +5618,7 @@
    "cols": null,
    "routing": {
     "connections": 67,
-    "unrouted_connections": 1
+    "unrouted_connections": 0
    }
   },
   {
@@ -5654,7 +5689,7 @@
    "cols": 2,
    "routing": {
     "connections": 67,
-    "unrouted_connections": 0
+    "unrouted_connections": 1
    }
   },
   {
@@ -5725,7 +5760,7 @@
    "cols": null,
    "routing": {
     "connections": 95,
-    "unrouted_connections": 5
+    "unrouted_connections": 0
    }
   },
   {
@@ -5794,9 +5829,15 @@
    "limit": "i2c buses = uart buses",
    "entry": "left",
    "cols": null,
+   "drc": {
+    "violations": {
+     "starved_thermal": 9
+    },
+    "unconnected": 5
+   },
    "routing": {
-    "connections": 95,
-    "unrouted_connections": 3
+    "connections": 75,
+    "unrouted_connections": 5
    }
   },
   {
@@ -5932,7 +5973,7 @@
    "cols": null,
    "routing": {
     "connections": 75,
-    "unrouted_connections": 1
+    "unrouted_connections": 0
    }
   },
   {
@@ -6068,7 +6109,7 @@
    "cols": null,
    "routing": {
     "connections": 71,
-    "unrouted_connections": 4
+    "unrouted_connections": 1
    }
   },
   {
@@ -6135,7 +6176,7 @@
    "cols": null,
    "routing": {
     "connections": 111,
-    "unrouted_connections": 13
+    "unrouted_connections": 4
    }
   },
   {
@@ -6202,7 +6243,7 @@
    "cols": 3,
    "routing": {
     "connections": 107,
-    "unrouted_connections": 6
+    "unrouted_connections": 1
    }
   },
   {
@@ -6344,7 +6385,7 @@
    "cols": null,
    "routing": {
     "connections": 79,
-    "unrouted_connections": 3
+    "unrouted_connections": 1
    }
   },
   {
@@ -6410,7 +6451,7 @@
    "cols": 4,
    "routing": {
     "connections": 127,
-    "unrouted_connections": 2
+    "unrouted_connections": 0
    }
   },
   {
@@ -6476,7 +6517,7 @@
    "cols": 4,
    "routing": {
     "connections": 127,
-    "unrouted_connections": 5
+    "unrouted_connections": 0
    }
   },
   {
@@ -6545,7 +6586,7 @@
    "cols": null,
    "routing": {
     "connections": 91,
-    "unrouted_connections": 3
+    "unrouted_connections": 1
    }
   },
   {
@@ -6614,7 +6655,7 @@
    "cols": null,
    "routing": {
     "connections": 87,
-    "unrouted_connections": 3
+    "unrouted_connections": 0
    }
   },
   {
@@ -6683,7 +6724,7 @@
    "cols": null,
    "routing": {
     "connections": 87,
-    "unrouted_connections": 3
+    "unrouted_connections": 1
    }
   },
   {
@@ -6817,9 +6858,15 @@
    "limit": "i2c buses",
    "entry": null,
    "cols": null,
+   "drc": {
+    "violations": {
+     "starved_thermal": 14
+    },
+    "unconnected": 1
+   },
    "routing": {
-    "connections": 63,
-    "unrouted_connections": 4
+    "connections": 37,
+    "unrouted_connections": 0
    }
   },
   {
@@ -6884,9 +6931,15 @@
    "limit": "plate",
    "entry": "left",
    "cols": 3,
+   "drc": {
+    "violations": {
+     "starved_thermal": 15
+    },
+    "unconnected": 5
+   },
    "routing": {
-    "connections": 107,
-    "unrouted_connections": 16
+    "connections": 68,
+    "unrouted_connections": 1
    }
   },
   {
@@ -7023,7 +7076,7 @@
    "outputs_dir": "stations/station-1/sensor_20",
    "routing": {
     "connections": 119,
-    "unrouted_connections": 10
+    "unrouted_connections": 1
    }
   },
   {
@@ -7092,7 +7145,7 @@
    "cols": null,
    "routing": {
     "connections": 87,
-    "unrouted_connections": 1
+    "unrouted_connections": 0
    }
   },
   {
@@ -7157,8 +7210,14 @@
    "limit": "plate",
    "entry": null,
    "cols": 3,
+   "drc": {
+    "violations": {
+     "starved_thermal": 12
+    },
+    "unconnected": 12
+   },
    "routing": {
-    "connections": 111,
+    "connections": 82,
     "unrouted_connections": 12
    }
   },
@@ -7226,7 +7285,7 @@
    "cols": null,
    "routing": {
     "connections": 67,
-    "unrouted_connections": 2
+    "unrouted_connections": 1
    }
   },
   {
@@ -7360,7 +7419,7 @@
    "cols": null,
    "routing": {
     "connections": 79,
-    "unrouted_connections": 1
+    "unrouted_connections": 0
    }
   },
   {
@@ -7495,7 +7554,7 @@
    "cols": null,
    "routing": {
     "connections": 53,
-    "unrouted_connections": 3
+    "unrouted_connections": 0
    }
   },
   {
@@ -7564,7 +7623,7 @@
    "cols": null,
    "routing": {
     "connections": 55,
-    "unrouted_connections": 1
+    "unrouted_connections": 0
    }
   },
   {
@@ -7700,7 +7759,7 @@
    "cols": 3,
    "routing": {
     "connections": 103,
-    "unrouted_connections": 14
+    "unrouted_connections": 9
    }
   },
   {
@@ -7767,7 +7826,7 @@
    "cols": null,
    "routing": {
     "connections": 37,
-    "unrouted_connections": 1
+    "unrouted_connections": 0
    }
   },
   {
@@ -7831,7 +7890,7 @@
    "cols": 4,
    "routing": {
     "connections": 65,
-    "unrouted_connections": 3
+    "unrouted_connections": 0
    }
   },
   {
@@ -7900,7 +7959,7 @@
    "cols": null,
    "routing": {
     "connections": 55,
-    "unrouted_connections": 5
+    "unrouted_connections": 0
    }
   },
   {
@@ -7966,7 +8025,7 @@
    "outputs_dir": "stations/station-1/usb_dongle_09",
    "routing": {
     "connections": 83,
-    "unrouted_connections": 6
+    "unrouted_connections": 0
    }
   },
   {
@@ -8035,7 +8094,7 @@
    "cols": null,
    "routing": {
     "connections": 53,
-    "unrouted_connections": 2
+    "unrouted_connections": 0
    }
   },
   {
@@ -8099,7 +8158,7 @@
    "cols": 3,
    "routing": {
     "connections": 70,
-    "unrouted_connections": 13
+    "unrouted_connections": 4
    }
   },
   {
@@ -8367,7 +8426,7 @@
    "cols": 2,
    "routing": {
     "connections": 95,
-    "unrouted_connections": 1
+    "unrouted_connections": 0
    }
   },
   {
@@ -8495,7 +8554,7 @@
    "cols": null,
    "routing": {
     "connections": 111,
-    "unrouted_connections": 6
+    "unrouted_connections": 2
    }
   },
   {
@@ -8556,9 +8615,15 @@
    "limit": "inputs",
    "entry": null,
    "cols": null,
+   "drc": {
+    "violations": {
+     "starved_thermal": 14
+    },
+    "unconnected": 9
+   },
    "routing": {
-    "connections": 153,
-    "unrouted_connections": 15
+    "connections": 137,
+    "unrouted_connections": 9
    }
   },
   {
@@ -8627,7 +8692,7 @@
    "outputs_dir": "stations/station-1/jetson-agx-thor-baseboard",
    "routing": {
     "connections": 338,
-    "unrouted_connections": 2
+    "unrouted_connections": 0
    }
   },
   {
@@ -8696,9 +8761,15 @@
    "limit": "inputs = plate",
    "entry": null,
    "cols": null,
+   "drc": {
+    "violations": {
+     "starved_thermal": 11
+    },
+    "unconnected": 3
+   },
    "routing": {
-    "connections": 69,
-    "unrouted_connections": 11
+    "connections": 51,
+    "unrouted_connections": 3
    }
   },
   {
@@ -8815,7 +8886,7 @@
    "cols": null,
    "routing": {
     "connections": 95,
-    "unrouted_connections": 2
+    "unrouted_connections": 0
    }
   },
   {
@@ -8882,7 +8953,7 @@
    "cols": 2,
    "routing": {
     "connections": 81,
-    "unrouted_connections": 8
+    "unrouted_connections": 2
    }
   },
   {
@@ -9012,7 +9083,7 @@
    "cols": 3,
    "routing": {
     "connections": 65,
-    "unrouted_connections": 13
+    "unrouted_connections": 6
    }
   },
   {
@@ -9128,9 +9199,15 @@
    "limit": "inputs = plate",
    "entry": "left",
    "cols": null,
+   "drc": {
+    "violations": {
+     "starved_thermal": 14
+    },
+    "unconnected": 5
+   },
    "routing": {
-    "connections": 151,
-    "unrouted_connections": 5
+    "connections": 107,
+    "unrouted_connections": 2
    }
   },
   {
@@ -9323,9 +9400,15 @@
    "cols": null,
    "guide": "stations/station-2/video/video-guide.html",
    "outputs_dir": "stations/station-2/video",
+   "drc": {
+    "violations": {
+     "starved_thermal": 5
+    },
+    "unconnected": 0
+   },
    "routing": {
-    "connections": 42,
-    "unrouted_connections": 8
+    "connections": 35,
+    "unrouted_connections": 1
    }
   },
   {
@@ -12373,7 +12456,7 @@
   }
  ],
  "warnings": [],
- "seconds": 113.5,
+ "seconds": 129.5,
  "added": [
   "CM5_MINIMA_3",
   "complex_hierarchy",
@@ -12897,5 +12980,14 @@
  ],
  "layout": "general",
  "layouts_note": "compared when the stations were designed; boards added or upgrades since are not compared again",
- "video": "test-environment.mp4"
+ "video": "test-environment.mp4",
+ "id": "29b20a83-13a0-4655-a2a4-2927b5624ba9",
+ "interfaces": {
+  "summary": "88 analog in, 8 digital I/O, 8 supplies, 4 CAN, 2 Ethernet, 2 USB, 4 UART, 2 RS-485, 4 I2C, 4 AVR_ISP, 4 JTAG, 3 PIC_ICSP, 8 SWD",
+  "derived": true,
+  "stations": {
+   "station-1": "56 analog in, 4 digital I/O, 8 supplies, 4 CAN, 2 Ethernet, 2 USB, 4 UART, 2 RS-485, 4 I2C, 4 AVR_ISP, 4 JTAG, 3 PIC_ICSP, 8 SWD",
+   "station-2": "32 analog in, 4 digital I/O"
+  }
+ }
 }

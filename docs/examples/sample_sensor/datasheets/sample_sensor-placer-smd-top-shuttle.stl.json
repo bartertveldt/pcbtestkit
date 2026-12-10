@@ -1,0 +1,207 @@
+{
+ "board": "sample_sensor",
+ "facts": {
+  "layer_mm": 0.1,
+  "material": "pla",
+  "size_mm": [
+   120.75,
+   69.25,
+   7.0
+  ],
+  "volume_mm3": 21311.0
+ },
+ "file": "sample_sensor-placer-smd-top-shuttle.stl",
+ "files": [
+  "sample_sensor-placer-smd-top-shuttle.stl"
+ ],
+ "generator": "PCB TestKit 1.3.0",
+ "id": "sample_sensor-placer-smd-top-shuttle.stl",
+ "image": null,
+ "kind": "printed",
+ "pdf": "sample_sensor-placer-smd-top-shuttle.stl.pdf",
+ "rev": 2,
+ "revision": "",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Used for",
+     "Placing one board's parts per press"
+    ],
+    [
+     "File",
+     "sample_sensor-placer-smd-top-shuttle.stl"
+    ]
+   ],
+   "text": "The magazine placer's shuttle: a pocket under every magazine, a little shallower than its part, carries the bottom part of every stack over its chute; a tongue squeezes the return spring; pressed by its button end.",
+   "title": "What it is"
+  },
+  {
+   "rows": [
+    [
+     "Size (X x Y x Z, as printed)",
+     "120.8 x 69.2 x 7.0 mm"
+    ],
+    [
+     "Volume",
+     "21.3 cm3"
+    ],
+    [
+     "Triangles",
+     "19994"
+    ]
+   ],
+   "title": "Dimensions"
+  },
+  {
+   "rows": [
+    [
+     "Shuttle travel",
+     "9.5 mm"
+    ],
+    [
+     "Boards per stack",
+     "4"
+    ],
+    [
+     "Print layer height",
+     "0.10 mm (the pockets are whole layers)"
+    ],
+    [
+     "Return spring",
+     "a compression spring about 5 mm wide and 16 mm long (or none: push and pull it by hand)"
+    ],
+    [
+     "Magazine C5 (1uF 16V)",
+     "4 parts, pocket 1.20 mm for a 1.25 mm part, exit gap 0.20 mm"
+    ],
+    [
+     "Magazine U2 (AMS1117-3.3)",
+     "4 parts, pocket 1.60 mm for a 1.70 mm part, exit gap 0.30 mm"
+    ],
+    [
+     "Magazine D1 (SS14)",
+     "4 parts, pocket 1.20 mm for a 1.26 mm part, exit gap 0.20 mm"
+    ],
+    [
+     "Magazine D3 (PESD5V0S1BL)",
+     "4 parts, pocket 1.00 mm for a 1.11 mm part, exit gap 0.30 mm"
+    ],
+    [
+     "Magazine C7 (10uF 10V)",
+     "4 parts, pocket 1.20 mm for a 1.25 mm part, exit gap 0.20 mm"
+    ],
+    [
+     "Height over the board",
+     "19.1 mm"
+    ],
+    [
+     "Parts it places",
+     "C5, U2, D1, D3, C7"
+    ]
+   ],
+   "title": "Fits and tolerances"
+  },
+  {
+   "rows": [
+    [
+     "Material",
+     "PLA (or any rigid filament that holds 50 C)"
+    ],
+    [
+     "Mass",
+     "13 g (9 to 21 g with the walls and infill a slicer chooses)"
+    ],
+    [
+     "Print time",
+     "about 0.7 h (0.3 to 1.5 h)"
+    ],
+    [
+     "Cost",
+     "\u20ac1.28 (0.45 to 4.80)"
+    ],
+    [
+     "Layer height",
+     "0.10 mm"
+    ],
+    [
+     "Walls / infill",
+     "4 walls, 40 % infill"
+    ],
+    [
+     "Orientation",
+     "as in the file: its flat face on the bed"
+    ],
+    [
+     "Nozzle / bed",
+     "210 C / 60 C"
+    ],
+    [
+     "Supports",
+     "none needed"
+    ]
+   ],
+   "title": "Material and printing"
+  },
+  {
+   "rows": [
+    [
+     "Chutes apart",
+     "yes"
+    ],
+    [
+     "Every slide at least its angle",
+     "yes"
+    ],
+    [
+     "Every exit on its spot within its allowance",
+     "yes"
+    ],
+    [
+     "Clears the paste",
+     "yes"
+    ],
+    [
+     "One part per pocket",
+     "yes"
+    ],
+    [
+     "Gate opens each step's slots only",
+     "yes"
+    ],
+    [
+     "Sits on the board's mounting holes",
+     "yes"
+    ],
+    [
+     "Every chute can be cleared",
+     "yes"
+    ],
+    [
+     "Fits the printer bed",
+     "yes"
+    ],
+    [
+     "Mesh",
+     "watertight"
+    ]
+   ],
+   "title": "Checks passed"
+  },
+  {
+   "rows": [
+    [
+     "Rated life",
+     "about 3000 cycles in PLA (wear counter in the runner)"
+    ],
+    [
+     "Care",
+     "keep it below 50 C; clean flux and paste off with isopropyl alcohol"
+    ]
+   ],
+   "title": "Life and care"
+  }
+ ],
+ "summary": "The magazine placer's shuttle.",
+ "title": "Drop-in placer shuttle (SMD, top)"
+}

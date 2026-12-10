@@ -1,7 +1,7 @@
 {
   "schema": "pcbtestkit/spec@1",
-  "generator": "PCB TestKit 1.2.0",
-  "generated": "2026-11-27T21:49:31",
+  "generator": "PCB TestKit 1.3.0",
+  "generated": "2026-12-10T02:53:16",
   "source": {
     "board": "usb_dongle_09.kicad_pcb",
     "schematic": null,
@@ -767,5 +767,6 @@
   "decision_log": [],
   "warnings": [
     "no schematic found next to the board; schematic-based checks are skipped"
-  ]
+  ],
+  "environment": null
 }

@@ -1,0 +1,339 @@
+{
+ "schema": "pcbtestkit-manifest/1",
+ "files": [
+  {
+   "path": "RoyalBlue54L-Feather-costs.csv",
+   "kind": "table",
+   "bytes": 1949,
+   "sha256": "5dff26ca286ac83eb256e2cbc56997c222bdac45cb7fa63b27d85f3ae125b68d"
+  },
+  {
+   "path": "RoyalBlue54L-Feather-costs.json",
+   "kind": "data",
+   "bytes": 5828,
+   "sha256": "90de6929c1816a42341e1bbe5c38ae07043771a753ea8c5e35222fcd094a6326"
+  },
+  {
+   "path": "RoyalBlue54L-Feather-explainer.mp4",
+   "kind": "video",
+   "bytes": 8889127,
+   "sha256": "9301de3408828f66738097cbb4dd610aa7024c969de316fff19260dc8a24df83"
+  },
+  {
+   "path": "RoyalBlue54L-Feather-fixture-clamp-adapter.png",
+   "kind": "image",
+   "bytes": 778,
+   "sha256": "3b236d67ee2e389cf9b72fdcba2b655065be71b65761d5566eddb390acb7f54b",
+   "datasheet": "datasheets/RoyalBlue54L-Feather-fixture-clamp-adapter.stl.html"
+  },
+  {
+   "path": "RoyalBlue54L-Feather-fixture-clamp-adapter.stl",
+   "kind": "stl",
+   "bytes": 635484,
+   "sha256": "02b08aa6a8334675b922368104e7c994ce5d18d54f1e002e599404d7127fe675",
+   "datasheet": "datasheets/RoyalBlue54L-Feather-fixture-clamp-adapter.stl.html"
+  },
+  {
+   "path": "RoyalBlue54L-Feather-fixture-nest.png",
+   "kind": "image",
+   "bytes": 2114,
+   "sha256": "30051511cc94db9c9c129b6d30a21f432303e9f5afb1cc63a7ba1d2b26d87955",
+   "datasheet": "datasheets/RoyalBlue54L-Feather-fixture-nest.stl.html"
+  },
+  {
+   "path": "RoyalBlue54L-Feather-fixture-nest.stl",
+   "kind": "stl",
+   "bytes": 2229984,
+   "sha256": "4df75eb8b28f2cb0223a6974e7b4791ae3f7bd3c253ec9b01062f37e4f2c266e",
+   "datasheet": "datasheets/RoyalBlue54L-Feather-fixture-nest.stl.html"
+  },
+  {
+   "path": "RoyalBlue54L-Feather-fixture-press-plate.png",
+   "kind": "image",
+   "bytes": 760,
+   "sha256": "567b41fd9c24301b8821d08405ae324e64fa53250ea1c19294b79f3ea1af9c61",
+   "datasheet": "datasheets/RoyalBlue54L-Feather-fixture-press-plate.stl.html"
+  },
+  {
+   "path": "RoyalBlue54L-Feather-fixture-press-plate.stl",
+   "kind": "stl",
+   "bytes": 765884,
+   "sha256": "58509cef625afa271de08f233d8fece8467ce2c3cdf79ee7c5bcf66f81800762",
+   "datasheet": "datasheets/RoyalBlue54L-Feather-fixture-press-plate.stl.html"
+  },
+  {
+   "path": "RoyalBlue54L-Feather-fixture-probes.csv",
+   "kind": "table",
+   "bytes": 1593,
+   "sha256": "229c790097cfe41ebe4fb89694ce705dd66159223c8d6b4cbff0f3bafcc0e207",
+   "datasheet": "datasheets/RoyalBlue54L-Feather-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "RoyalBlue54L-Feather-fixture.json",
+   "kind": "data",
+   "bytes": 12199,
+   "sha256": "39659887ba5ea382220d477fa5631e161645a615374ba751d63bbebffd71a7c6",
+   "datasheet": "datasheets/RoyalBlue54L-Feather-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "RoyalBlue54L-Feather-fixture.kicad_pcb",
+   "kind": "kicad",
+   "bytes": 478148,
+   "sha256": "2ef1d3a3cf3bf0a9ada935d7a05fa02592ac4cbd21afd6ed9314e311ee1963d9",
+   "datasheet": "datasheets/RoyalBlue54L-Feather-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "RoyalBlue54L-Feather-fixture.kicad_pro",
+   "kind": "kicad",
+   "bytes": 264,
+   "sha256": "96da1b21daeb018d32e34b173996afcc54f0662a580283dfcfc95ea07c86dcde",
+   "datasheet": "datasheets/RoyalBlue54L-Feather-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "RoyalBlue54L-Feather-guide.html",
+   "kind": "page",
+   "bytes": 2876276,
+   "sha256": "c886c74161322329037e3bfc90383a08db8a5d869123d6ad9106339651d28789"
+  },
+  {
+   "path": "RoyalBlue54L-Feather-pos-bottom.csv",
+   "kind": "table",
+   "bytes": 35,
+   "sha256": "7565b037b9375e5a5070ba77a93488768c56409db7c519ace55cc83bb2f74819"
+  },
+  {
+   "path": "RoyalBlue54L-Feather-pos-top.csv",
+   "kind": "table",
+   "bytes": 3955,
+   "sha256": "fdee444bbd272c18aa0cbafd56003dc8b96a2197afaa09f39877154179d6dbdc"
+  },
+  {
+   "path": "RoyalBlue54L-Feather-report.html",
+   "kind": "page",
+   "bytes": 145206,
+   "sha256": "e5cabce9ecd6f8088195f7c0071bb7b314159866b5200115b0cd083f8560181e"
+  },
+  {
+   "path": "RoyalBlue54L-Feather-spec.json",
+   "kind": "data",
+   "bytes": 120603,
+   "sha256": "505d683512780d15540a027d9862e66ae2406b96a79d68c8821bd40d361c8932"
+  },
+  {
+   "path": "RoyalBlue54L-Feather-testplan.json",
+   "kind": "data",
+   "bytes": 32315,
+   "sha256": "e54becb4cc8bd67ed144489812492dd6d4f0da8991d373669ccf899b0f76c04f",
+   "datasheet": "datasheets/RoyalBlue54L-Feather-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "datasheets/RoyalBlue54L-Feather-datasheets.pdf",
+   "kind": "pdf",
+   "bytes": 992996,
+   "sha256": "8b05cd40b1558283f8da4d2aed609755dc0f499d97543b5a3eeca7cca920b946"
+  },
+  {
+   "path": "datasheets/RoyalBlue54L-Feather-fixture-clamp-adapter.stl.html",
+   "kind": "page",
+   "bytes": 19722,
+   "sha256": "c08a9879919feca0eb167acec69544d25ac5c9ccc8b43f2d4997f34b69540245"
+  },
+  {
+   "path": "datasheets/RoyalBlue54L-Feather-fixture-clamp-adapter.stl.json",
+   "kind": "data",
+   "bytes": 2531,
+   "sha256": "11f82797cef279a31bdd0374119e790a06eb6ad8f3d48d50cb1a0013f0ccfc03"
+  },
+  {
+   "path": "datasheets/RoyalBlue54L-Feather-fixture-clamp-adapter.stl.pdf",
+   "kind": "pdf",
+   "bytes": 5376,
+   "sha256": "b2872a41bfd760a035f11bae78d9d1a45f1956d402fa40080a60e4b4136fbedb"
+  },
+  {
+   "path": "datasheets/RoyalBlue54L-Feather-fixture-nest.stl.html",
+   "kind": "page",
+   "bytes": 19584,
+   "sha256": "f98a43b4535c8f1c97d2299af39b7aad0bb5732545677a20e1c44b6830024a21"
+  },
+  {
+   "path": "datasheets/RoyalBlue54L-Feather-fixture-nest.stl.json",
+   "kind": "data",
+   "bytes": 2465,
+   "sha256": "24bbc2afa5f4cbbf3c163e09acc0c5c1b0f9ef1d3cf168e10e3b03208a43af6b"
+  },
+  {
+   "path": "datasheets/RoyalBlue54L-Feather-fixture-nest.stl.pdf",
+   "kind": "pdf",
+   "bytes": 6677,
+   "sha256": "1d2452173cd7a63880ee4811588ed54bb3a62a7d6a4aa431b6b30f3fc8a602b5"
+  },
+  {
+   "path": "datasheets/RoyalBlue54L-Feather-fixture-press-plate.stl.html",
+   "kind": "page",
+   "bytes": 19705,
+   "sha256": "a7ed72f5137b90a15bff627a1b397b4071808acb4c33c1e3e2ee79a5945e31d8"
+  },
+  {
+   "path": "datasheets/RoyalBlue54L-Feather-fixture-press-plate.stl.json",
+   "kind": "data",
+   "bytes": 2508,
+   "sha256": "3dce181f9302b399dcf2a4a6e450ecc84d21e84e247d1e1dd3a6e1c6b7096290"
+  },
+  {
+   "path": "datasheets/RoyalBlue54L-Feather-fixture-press-plate.stl.pdf",
+   "kind": "pdf",
+   "bytes": 5360,
+   "sha256": "534010964780ad042e29bf3be1e2facda22c0f87bbfae56c5a321f39017f3528"
+  },
+  {
+   "path": "datasheets/RoyalBlue54L-Feather-fixture.kicad_pcb.html",
+   "kind": "page",
+   "bytes": 33819,
+   "sha256": "ce59abfc7022cfa01661d2f1bba58d0d0fe8381c27f33f19eec60bfc5a3ec612"
+  },
+  {
+   "path": "datasheets/RoyalBlue54L-Feather-fixture.kicad_pcb.json",
+   "kind": "data",
+   "bytes": 16033,
+   "sha256": "eda7f05fe94d3f3ca44f841b8b39af91ec33eb8a0a014637ffd11486ccd181b4"
+  },
+  {
+   "path": "datasheets/RoyalBlue54L-Feather-fixture.kicad_pcb.pdf",
+   "kind": "pdf",
+   "bytes": 584011,
+   "sha256": "246636100613f79c0164ebcfd372569489aa702f9469cebe64a3f0b957c05b4f"
+  },
+  {
+   "path": "datasheets/index.html",
+   "kind": "page",
+   "bytes": 19123,
+   "sha256": "f4e6c8320727cf7ef18755abd09edc608036edfbece86de70b9134da1a703f66"
+  },
+  {
+   "path": "pcbtestkit-models/clamp_RoyalBlue54L-Feather.wrl",
+   "kind": "3d-model",
+   "bytes": 59846,
+   "sha256": "6c93f5f04f310d981f1f7c600f8672950b54e41583ef592125b27a8fdd9ac7ae",
+   "datasheet": "datasheets/RoyalBlue54L-Feather-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/nest_RoyalBlue54L-Feather.wrl",
+   "kind": "3d-model",
+   "bytes": 85293,
+   "sha256": "2775cce817e2ca173fbf38fb74903b5751a3fff62fed9bbbf7dd6ee3c4810d87",
+   "datasheet": "datasheets/RoyalBlue54L-Feather-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/nest_post_RoyalBlue54L-Feather.wrl",
+   "kind": "3d-model",
+   "bytes": 15349,
+   "sha256": "03881d5fa33092fac09ad6ade7e69f155aa0b7aa6c9a3aa6d6cf51a1e81296a0",
+   "datasheet": "datasheets/RoyalBlue54L-Feather-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/pogo_P75_crown.wrl",
+   "kind": "3d-model",
+   "bytes": 11800,
+   "sha256": "0f693a758367688246fa7bed3d2ccfa61a7d0aa97dc52fe75d485694b5bbe426",
+   "datasheet": "datasheets/RoyalBlue54L-Feather-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/pogo_P75_spear.wrl",
+   "kind": "3d-model",
+   "bytes": 10022,
+   "sha256": "02afd3f357a3ed7caf684c142dfa373c0c12f7e68ba35942f81c7de934ea9c3e",
+   "datasheet": "datasheets/RoyalBlue54L-Feather-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "runner/README.md",
+   "kind": "text",
+   "bytes": 5644,
+   "sha256": "46c428b734babcdc48c37c7b830383f05169942f977086e84cb45c5fb0b13b52"
+  },
+  {
+   "path": "runner/hardware.json",
+   "kind": "data",
+   "bytes": 1745,
+   "sha256": "2ab969a8b1574cbc33781cc9157f606445300a19caca7e987b71eb501dd90643"
+  },
+  {
+   "path": "runner/hw.py",
+   "kind": "program",
+   "bytes": 20694,
+   "sha256": "6a9b38102edf2ad62a8a15eae3f0a6a5366068eefb62cf2554aad30eb863b7fa"
+  },
+  {
+   "path": "runner/pcbtest_runner.py",
+   "kind": "program",
+   "bytes": 35108,
+   "sha256": "4823a00074779472d308e1e7e0d74d0d9389953af39e11102a206a46d10d6ebe"
+  },
+  {
+   "path": "runner/testplan.json",
+   "kind": "data",
+   "bytes": 32315,
+   "sha256": "e54becb4cc8bd67ed144489812492dd6d4f0da8991d373669ccf899b0f76c04f"
+  },
+  {
+   "path": "runner/firmware/probe_fw.py",
+   "kind": "program",
+   "bytes": 2990,
+   "sha256": "d0cdd5fbe053efd97a67a714f5ac244787192bbe2ba3ae62da60c6e3c33fb9e0"
+  },
+  {
+   "path": "visuals/.render-hashes.json",
+   "kind": "data",
+   "bytes": 625,
+   "sha256": "b201347ef0ee7c20b631d2a685463c77145ce3081173b6f980fa67e09dcb446d"
+  },
+  {
+   "path": "visuals/dut_bottom.png",
+   "kind": "image",
+   "bytes": 159937,
+   "sha256": "fa73e0dc113d0198cc5c18be863171558fbea3f9933ef46679732bcbb8a73127"
+  },
+  {
+   "path": "visuals/dut_iso.png",
+   "kind": "image",
+   "bytes": 436933,
+   "sha256": "d7537762fba6bc4ac22dee28ed26f5343b627c1b55ffc54b85288f41df76885c"
+  },
+  {
+   "path": "visuals/dut_top.png",
+   "kind": "image",
+   "bytes": 238108,
+   "sha256": "2a57dcf9915f14f1794fab2cdf26d4da1095bd282a4235105b844172ca3db7c9"
+  },
+  {
+   "path": "visuals/fixture_dut_exploded.png",
+   "kind": "image",
+   "bytes": 296482,
+   "sha256": "c9380dcdf3197adc2a4e1a30a4a2289380638e35a18215ad97c68de8bb195e62"
+  },
+  {
+   "path": "visuals/fixture_dut_loaded.png",
+   "kind": "image",
+   "bytes": 450828,
+   "sha256": "e706a2ee884350caae56a99e1a1d15ebfa5d66a66765de44a3ecb678b8a1d26f"
+  },
+  {
+   "path": "visuals/fixture_dut_seated.png",
+   "kind": "image",
+   "bytes": 356803,
+   "sha256": "cea9c512de6a4cbf2127beb34d49300f8511de315c91c82a9076704bce71bc1f"
+  },
+  {
+   "path": "visuals/fixture_iso.png",
+   "kind": "image",
+   "bytes": 600259,
+   "sha256": "fb32103eab34121436d2c50e2d6297d66fe76860dc96ccf9209807b67e77f177"
+  },
+  {
+   "path": "visuals/render.log",
+   "kind": "file",
+   "bytes": 91,
+   "sha256": "c81d5f89c798d305cc01a09b4f7677552e00d1c8028d4b9ebe65162846fde39c"
+  }
+ ]
+}

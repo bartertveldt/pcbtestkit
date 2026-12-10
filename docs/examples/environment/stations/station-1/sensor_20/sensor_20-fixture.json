@@ -858,23 +858,23 @@
     }
   ],
   "warnings": [
-    "the router left 10 of 119 connection(s) unrouted (S1_VIN, GND, S3_VIN, S4_VIN): route them in KiCad before ordering"
+    "the router left 1 of 119 connection(s) unrouted (GND: tracks of S5_VIN, S2_VIN, S8_VIN, S4_TP_SWDIO run across its way): route them in KiCad before ordering, or try a GND plane (fixture.planes {\"GND\": \"on\"}) or one board fewer in the batch or a bigger plate or router effort thorough (fixture.router.effort)"
   ],
   "channel_map": [
     {
       "site": 1,
-      "channel": "CH01",
+      "channel": "CH02",
       "header": "J1",
       "pin": 3,
-      "dut_net": "VIN_5V",
+      "dut_net": "+3V3",
       "divider_ratio": 1.0
     },
     {
       "site": 1,
-      "channel": "CH02",
+      "channel": "CH01",
       "header": "J1",
       "pin": 4,
-      "dut_net": "+3V3",
+      "dut_net": "VIN_5V",
       "divider_ratio": 1.0
     },
     {
@@ -887,18 +887,18 @@
     },
     {
       "site": 2,
-      "channel": "CH01",
+      "channel": "CH02",
       "header": "J1",
       "pin": 6,
-      "dut_net": "VIN_5V",
+      "dut_net": "+3V3",
       "divider_ratio": 1.0
     },
     {
       "site": 2,
-      "channel": "CH02",
+      "channel": "CH01",
       "header": "J1",
       "pin": 7,
-      "dut_net": "+3V3",
+      "dut_net": "VIN_5V",
       "divider_ratio": 1.0
     },
     {
@@ -911,18 +911,18 @@
     },
     {
       "site": 3,
-      "channel": "CH01",
+      "channel": "CH02",
       "header": "J1",
       "pin": 10,
-      "dut_net": "VIN_5V",
+      "dut_net": "+3V3",
       "divider_ratio": 1.0
     },
     {
       "site": 3,
-      "channel": "CH02",
+      "channel": "CH01",
       "header": "J1",
       "pin": 11,
-      "dut_net": "+3V3",
+      "dut_net": "VIN_5V",
       "divider_ratio": 1.0
     },
     {
@@ -935,18 +935,18 @@
     },
     {
       "site": 4,
-      "channel": "CH01",
+      "channel": "CH02",
       "header": "J1",
       "pin": 13,
-      "dut_net": "VIN_5V",
+      "dut_net": "+3V3",
       "divider_ratio": 1.0
     },
     {
       "site": 4,
-      "channel": "CH02",
+      "channel": "CH01",
       "header": "J1",
       "pin": 14,
-      "dut_net": "+3V3",
+      "dut_net": "VIN_5V",
       "divider_ratio": 1.0
     },
     {
@@ -959,18 +959,18 @@
     },
     {
       "site": 5,
-      "channel": "CH01",
+      "channel": "CH02",
       "header": "J1",
       "pin": 17,
-      "dut_net": "VIN_5V",
+      "dut_net": "+3V3",
       "divider_ratio": 1.0
     },
     {
       "site": 5,
-      "channel": "CH02",
+      "channel": "CH01",
       "header": "J1",
       "pin": 18,
-      "dut_net": "+3V3",
+      "dut_net": "VIN_5V",
       "divider_ratio": 1.0
     },
     {
@@ -983,18 +983,18 @@
     },
     {
       "site": 6,
-      "channel": "CH01",
+      "channel": "CH02",
       "header": "J1",
       "pin": 20,
-      "dut_net": "VIN_5V",
+      "dut_net": "+3V3",
       "divider_ratio": 1.0
     },
     {
       "site": 6,
-      "channel": "CH02",
+      "channel": "CH01",
       "header": "J1",
       "pin": 21,
-      "dut_net": "+3V3",
+      "dut_net": "VIN_5V",
       "divider_ratio": 1.0
     },
     {
@@ -1007,18 +1007,18 @@
     },
     {
       "site": 7,
-      "channel": "CH01",
+      "channel": "CH02",
       "header": "J1",
       "pin": 24,
-      "dut_net": "VIN_5V",
+      "dut_net": "+3V3",
       "divider_ratio": 1.0
     },
     {
       "site": 7,
-      "channel": "CH02",
+      "channel": "CH01",
       "header": "J1",
       "pin": 25,
-      "dut_net": "+3V3",
+      "dut_net": "VIN_5V",
       "divider_ratio": 1.0
     },
     {
@@ -1031,18 +1031,18 @@
     },
     {
       "site": 8,
-      "channel": "CH01",
+      "channel": "CH02",
       "header": "J1",
       "pin": 27,
-      "dut_net": "VIN_5V",
+      "dut_net": "+3V3",
       "divider_ratio": 1.0
     },
     {
       "site": 8,
-      "channel": "CH02",
+      "channel": "CH01",
       "header": "J1",
       "pin": 28,
-      "dut_net": "+3V3",
+      "dut_net": "VIN_5V",
       "divider_ratio": 1.0
     },
     {
@@ -1067,22 +1067,49 @@
   "nets": 41,
   "routing": {
     "nets": 41,
-    "routed_nets": 37,
+    "routed_nets": 40,
     "unrouted_nets": [
-      "S1_VIN",
-      "GND",
-      "S3_VIN",
-      "S4_VIN"
+      "GND"
     ],
     "connections": 119,
-    "unrouted_connections": 10,
-    "length_mm": 5596.9,
-    "vias": 85,
+    "unrouted_connections": 1,
+    "length_mm": 5831.1,
+    "vias": 60,
     "grid_mm": 0.254,
-    "passes": 2,
-    "best_pass": 1,
+    "passes": 4,
+    "best_pass": 3,
+    "ripups": 10,
+    "copied_nets": [
+      "S2_TP_NRST",
+      "S2_TP_SWCLK",
+      "S4_TP_NRST",
+      "S4_TP_SWCLK"
+    ],
+    "longest_net": {
+      "net": "GND",
+      "length_mm": 1087.6
+    },
+    "planes": {},
+    "unrouted": {
+      "GND": {
+        "blocked_by": [
+          "S5_VIN",
+          "S2_VIN",
+          "S8_VIN",
+          "S4_TP_SWDIO"
+        ],
+        "reason": "tracks of S5_VIN, S2_VIN, S8_VIN, S4_TP_SWDIO run across its way"
+      }
+    },
     "track_mm": 0.25,
-    "power_track_mm": 0.5
+    "power_track_mm": 0.5,
+    "reused": true,
+    "fixes": [
+      "a GND plane (fixture.planes {\"GND\": \"on\"})",
+      "one board fewer in the batch",
+      "a bigger plate",
+      "router effort thorough (fixture.router.effort)"
+    ]
   },
   "batch": {
     "count": 8,

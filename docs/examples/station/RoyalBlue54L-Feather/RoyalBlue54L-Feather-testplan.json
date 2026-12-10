@@ -74,97 +74,97 @@
           {
             "pin": 3,
             "function": "AIN1",
-            "signal": "CH01",
+            "signal": "CH03",
             "site": 1
           },
           {
             "pin": 4,
             "function": "AIN2",
-            "signal": "CH02",
+            "signal": "CH04",
             "site": 1
           },
           {
             "pin": 5,
             "function": "AIN3",
-            "signal": "CH03",
+            "signal": "CH01",
             "site": 1
           },
           {
             "pin": 6,
             "function": "AIN4",
-            "signal": "CH04",
+            "signal": "CH02",
             "site": 1
           },
           {
             "pin": 7,
             "function": "AIN5",
-            "signal": "CH01",
+            "signal": "CH03",
             "site": 2
           },
           {
             "pin": 8,
             "function": "AIN6",
-            "signal": "CH02",
+            "signal": "CH04",
             "site": 2
           },
           {
             "pin": 9,
             "function": "AIN7",
-            "signal": "CH03",
+            "signal": "CH01",
             "site": 2
           },
           {
             "pin": 10,
             "function": "AIN8",
-            "signal": "CH04",
+            "signal": "CH02",
             "site": 2
           },
           {
             "pin": 11,
             "function": "AIN9",
-            "signal": "CH01",
+            "signal": "CH03",
             "site": 3
           },
           {
             "pin": 12,
             "function": "AIN10",
-            "signal": "CH02",
+            "signal": "CH04",
             "site": 3
           },
           {
             "pin": 13,
             "function": "AIN11",
-            "signal": "CH03",
+            "signal": "CH01",
             "site": 3
           },
           {
             "pin": 14,
             "function": "AIN12",
-            "signal": "CH04",
+            "signal": "CH02",
             "site": 3
           },
           {
             "pin": 15,
             "function": "AIN13",
-            "signal": "CH01",
+            "signal": "CH03",
             "site": 4
           },
           {
             "pin": 16,
             "function": "AIN14",
-            "signal": "CH02",
+            "signal": "CH04",
             "site": 4
           },
           {
             "pin": 17,
             "function": "AIN15",
-            "signal": "CH03",
+            "signal": "CH01",
             "site": 4
           },
           {
             "pin": 18,
             "function": "AIN16",
-            "signal": "CH04",
+            "signal": "CH02",
             "site": 4
           },
           {
@@ -617,7 +617,7 @@
       "target_mm": 0.9,
       "tip": "spear",
       "channel": "CH01",
-      "header_pin": 3,
+      "header_pin": 5,
       "divider": {
         "r_top_ohm": 8200.0,
         "r_bottom_ohm": 10000.0,
@@ -678,7 +678,7 @@
       "target_mm": 1.0,
       "tip": "spear",
       "channel": "CH02",
-      "header_pin": 4,
+      "header_pin": 6,
       "divider": {
         "r_top_ohm": 8200.0,
         "r_bottom_ohm": 10000.0,
@@ -705,7 +705,7 @@
       "target_mm": 0.9,
       "tip": "spear",
       "channel": "CH03",
-      "header_pin": 5,
+      "header_pin": 3,
       "divider": {
         "r_top_ohm": 8200.0,
         "r_bottom_ohm": 10000.0,
@@ -732,7 +732,7 @@
       "target_mm": 0.9,
       "tip": "spear",
       "channel": "CH04",
-      "header_pin": 6,
+      "header_pin": 4,
       "divider": {
         "r_top_ohm": 8200.0,
         "r_bottom_ohm": 10000.0,
@@ -752,27 +752,27 @@
   "header": [
     {
       "pin": 3,
-      "signal": "CH01",
-      "function": "AIN1",
-      "net": "/Debugger/USB.VBUS"
-    },
-    {
-      "pin": 4,
-      "signal": "CH02",
-      "function": "AIN2",
-      "net": "+BATT"
-    },
-    {
-      "pin": 5,
       "signal": "CH03",
-      "function": "AIN3",
+      "function": "AIN1",
       "net": "Net-(JP1-A)"
     },
     {
-      "pin": 6,
+      "pin": 4,
       "signal": "CH04",
-      "function": "AIN4",
+      "function": "AIN2",
       "net": "VSYS"
+    },
+    {
+      "pin": 5,
+      "signal": "CH01",
+      "function": "AIN3",
+      "net": "/Debugger/USB.VBUS"
+    },
+    {
+      "pin": 6,
+      "signal": "CH02",
+      "function": "AIN4",
+      "net": "+BATT"
     },
     {
       "pin": 37,
@@ -1243,6 +1243,7 @@
     "UART bus: UART_TX (/Connectors/UART.TX) has no probe, so the UART check cannot run through the fixture",
     "station test_station serves 2 board(s) of this type at once (limited by its uart buses); the batch has 4: the other boards get no inputs, supply or bus on the connector"
   ],
+  "mux": null,
   "timing": {
     "assumptions": {
       "board_handling_s": 8.0,
@@ -1254,6 +1255,9 @@
       "place_part_s": 6.0,
       "solder_joint_s": 2.5,
       "jig_cycle_s": 45.0,
+      "fold_s": 3.0,
+      "latch_s": 4.0,
+      "swing_s": 3.0,
       "program_s": 30.0
     },
     "batch": 4,
@@ -1333,65 +1337,91 @@
       }
     },
     "assembly": {
-      "per_board_s": 11.2,
-      "batch_s": 45.0,
+      "per_board_s": 749.0,
+      "batch_s": 2996.0,
       "parts": 0,
       "joints": 0,
-      "jig_loads": 1,
-      "boards_per_jig": 4
+      "jig_loads": 0,
+      "smd_per_board_s": 749.0,
+      "smd_batch_s": 2996.0,
+      "hand_per_board_s": 0.0,
+      "hand_batch_s": 0.0
     },
-    "per_board_s": 46.3,
+    "per_board_s": 784.1,
     "by_batch_size": [
       {
         "boards": 1,
         "test_per_board_s": 35.1,
-        "assembly_per_board_s": 45.0,
-        "per_board_s": 80.1
+        "assembly_per_board_s": 749.0,
+        "per_board_s": 784.1
       },
       {
         "boards": 2,
         "test_per_board_s": 35.1,
-        "assembly_per_board_s": 22.5,
-        "per_board_s": 57.6
+        "assembly_per_board_s": 749.0,
+        "per_board_s": 784.1
       },
       {
         "boards": 3,
         "test_per_board_s": 35.1,
-        "assembly_per_board_s": 15.0,
-        "per_board_s": 50.1
+        "assembly_per_board_s": 749.0,
+        "per_board_s": 784.1
       },
       {
         "boards": 4,
         "test_per_board_s": 35.1,
-        "assembly_per_board_s": 11.2,
-        "per_board_s": 46.3
+        "assembly_per_board_s": 749.0,
+        "per_board_s": 784.1
       },
       {
         "boards": 5,
         "test_per_board_s": 35.1,
-        "assembly_per_board_s": 18.0,
-        "per_board_s": 53.1
+        "assembly_per_board_s": 749.0,
+        "per_board_s": 784.1
       },
       {
         "boards": 6,
         "test_per_board_s": 35.1,
-        "assembly_per_board_s": 15.0,
-        "per_board_s": 50.1
+        "assembly_per_board_s": 749.0,
+        "per_board_s": 784.1
       },
       {
         "boards": 7,
         "test_per_board_s": 35.1,
-        "assembly_per_board_s": 12.9,
-        "per_board_s": 48.0
+        "assembly_per_board_s": 749.0,
+        "per_board_s": 784.1
       },
       {
         "boards": 8,
         "test_per_board_s": 35.2,
-        "assembly_per_board_s": 11.2,
-        "per_board_s": 46.4
+        "assembly_per_board_s": 749.0,
+        "per_board_s": 784.2
       }
     ],
-    "suggested_batch": 4,
+    "suggested_batch": 1,
     "note": "Estimates; set your own durations in 'timing' in pcbtestkit.json. The runner records the real ones in every result file."
+  },
+  "assembly": {
+    "phases": [
+      {
+        "kind": "smd",
+        "side": "top",
+        "pass": 1,
+        "by": "house",
+        "parts": 48
+      }
+    ],
+    "smd": true,
+    "hand": false,
+    "smd_by": "house"
+  },
+  "wear": {
+    "warn_at": 0.9,
+    "fixture": {
+      "rated_cycles": 250000,
+      "pins": 6,
+      "family": "P75",
+      "replace": "about EUR 6 for 6 P75 pins per site"
+    }
   }
 }

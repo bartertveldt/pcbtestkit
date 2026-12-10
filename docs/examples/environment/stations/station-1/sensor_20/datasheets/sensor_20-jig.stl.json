@@ -1,0 +1,218 @@
+{
+ "board": "sensor_20",
+ "facts": {
+  "layer_mm": 0.2,
+  "material": "pla",
+  "size_mm": [
+   120.0,
+   178.0,
+   19.4
+  ],
+  "volume_mm3": 328912.0
+ },
+ "file": "sensor_20-jig.stl",
+ "files": [
+  "sensor_20-jig.stl",
+  "sensor_20-jig.scad",
+  "sensor_20-jig.png",
+  "sensor_20-jig.json"
+ ],
+ "generator": "PCB TestKit 1.3.0",
+ "id": "sensor_20-jig.stl",
+ "image": "../sensor_20-jig.png",
+ "kind": "printed",
+ "pdf": "sensor_20-jig.stl.pdf",
+ "rev": 2,
+ "revision": "A",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Used for",
+     "Hand-soldering"
+    ],
+    [
+     "File",
+     "sensor_20-jig.stl"
+    ]
+   ],
+   "text": "Holds every part of the pass in its pocket while the board is turned over and soldered from the other side.",
+   "title": "What it is"
+  },
+  {
+   "rows": [
+    [
+     "Size (X x Y x Z, as printed)",
+     "120.0 x 178.0 x 19.4 mm"
+    ],
+    [
+     "Volume",
+     "328.9 cm3"
+    ],
+    [
+     "Triangles",
+     "257852"
+    ],
+    [
+     "Jig size (from the jig plan)",
+     "120.0 x 178.0 x 19.4 mm"
+    ]
+   ],
+   "title": "Dimensions"
+  },
+  {
+   "rows": [
+    [
+     "Board rests at",
+     "15.80 mm"
+    ],
+    [
+     "Floor under the pockets",
+     "2.00 mm"
+    ],
+    [
+     "Model resolution",
+     "0.25 mm"
+    ],
+    [
+     "Pockets",
+     "6 (one per part held; sizes in the table below)"
+    ],
+    [
+     "Registration with its partner",
+     "lip+pins (matched)"
+    ],
+    [
+     "Boards per jig",
+     "8 (2 x 4)"
+    ]
+   ],
+   "title": "Fits and tolerances"
+  },
+  {
+   "rows": [
+    [
+     "Material",
+     "PLA (or any rigid filament that holds 50 C)"
+    ],
+    [
+     "Mass",
+     "204 g (143 to 326 g with the walls and infill a slicer chooses)"
+    ],
+    [
+     "Print time",
+     "about 8.3 h (4.3 to 18.2 h)"
+    ],
+    [
+     "Cost",
+     "\u20ac16.5 (6.31 to 61.0)"
+    ],
+    [
+     "Layer height",
+     "0.20 mm"
+    ],
+    [
+     "Walls / infill",
+     "4 walls, 40 % infill"
+    ],
+    [
+     "Orientation",
+     "as in the file: its flat face on the bed"
+    ],
+    [
+     "Nozzle / bed",
+     "210 C / 60 C"
+    ],
+    [
+     "Supports",
+     "none needed"
+    ]
+   ],
+   "title": "Material and printing"
+  },
+  {
+   "rows": [
+    [
+     "Mesh",
+     "watertight"
+    ],
+    [
+     "Fit check",
+     "10 parts checked against their 3D shapes; collisions: none"
+    ]
+   ],
+   "title": "Checks passed"
+  },
+  {
+   "table": {
+    "head": [
+     "Part",
+     "Type",
+     "Size (mm)",
+     "Depth (mm)",
+     "Turned"
+    ],
+    "rows": [
+     [
+      "J1",
+      "hold",
+      "11.2 x 10.5 mm",
+      "13.8",
+      "0"
+     ],
+     [
+      "J2",
+      "hold",
+      "3.2 x 13.2 mm",
+      "8.5",
+      "0"
+     ],
+     [
+      "C1",
+      "relief",
+      "4.0 x 3.0 mm",
+      "1.8",
+      "0"
+     ],
+     [
+      "C2",
+      "relief",
+      "3.8 x 3.0 mm",
+      "1.8",
+      "0"
+     ],
+     [
+      "D1",
+      "relief",
+      "3.8 x 3.0 mm",
+      "2.1",
+      "0"
+     ],
+     [
+      "U1",
+      "relief",
+      "8.8 x 9.2 mm",
+      "3.5",
+      "0"
+     ]
+    ]
+   },
+   "title": "Pockets"
+  },
+  {
+   "rows": [
+    [
+     "Rated life",
+     "about 3000 cycles in PLA (wear counter in the runner)"
+    ],
+    [
+     "Care",
+     "keep it below 50 C; clean flux and paste off with isopropyl alcohol"
+    ]
+   ],
+   "title": "Life and care"
+  }
+ ],
+ "summary": "Holds every part of the pass in its pocket while the board is turned over and soldered from the other side.",
+ "title": "Holding (soldering) jig"
+}

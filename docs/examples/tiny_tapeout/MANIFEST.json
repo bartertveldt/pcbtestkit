@@ -1,0 +1,495 @@
+{
+ "schema": "pcbtestkit-manifest/1",
+ "files": [
+  {
+   "path": ".regen-stamp",
+   "kind": "file",
+   "bytes": 64,
+   "sha256": "cfe14ffb325a6c0c53be726021e2b39d096c41c37dd3bc1a54ef115723f6248c"
+  },
+  {
+   "path": "tinytapeout-demo-beds.json",
+   "kind": "data",
+   "bytes": 1407,
+   "sha256": "c69c39e93a3fbf60b431f4a2a6ddb232dfb61b5a66b50c77cd3de2fed8c7940f"
+  },
+  {
+   "path": "tinytapeout-demo-costs.csv",
+   "kind": "table",
+   "bytes": 2258,
+   "sha256": "97774844798a72bdab0493077b2dfda8c8f3ea6a3155cbbde2346d77b9285b42"
+  },
+  {
+   "path": "tinytapeout-demo-costs.json",
+   "kind": "data",
+   "bytes": 6806,
+   "sha256": "6e768d2b3592d8f1d228677d42340177e3e8589a6bbc31077ca42eebc8e00702"
+  },
+  {
+   "path": "tinytapeout-demo-explainer.mp4",
+   "kind": "video",
+   "bytes": 25083590,
+   "sha256": "a63e8b9e054d300dfe28fc9ac66175aed98be0d642a8a45caefbf5a0a1f9e049"
+  },
+  {
+   "path": "tinytapeout-demo-fixture-clamp-adapter.png",
+   "kind": "image",
+   "bytes": 778,
+   "sha256": "3b236d67ee2e389cf9b72fdcba2b655065be71b65761d5566eddb390acb7f54b",
+   "datasheet": "datasheets/tinytapeout-demo-fixture-clamp-adapter.stl.html"
+  },
+  {
+   "path": "tinytapeout-demo-fixture-clamp-adapter.stl",
+   "kind": "stl",
+   "bytes": 635484,
+   "sha256": "02b08aa6a8334675b922368104e7c994ce5d18d54f1e002e599404d7127fe675",
+   "datasheet": "datasheets/tinytapeout-demo-fixture-clamp-adapter.stl.html"
+  },
+  {
+   "path": "tinytapeout-demo-fixture-nest.png",
+   "kind": "image",
+   "bytes": 3403,
+   "sha256": "9544e41226a45fa2dbc76f13d6b0c3d236fcd889dfae2fc5528e38669c673067",
+   "datasheet": "datasheets/tinytapeout-demo-fixture-nest.stl.html"
+  },
+  {
+   "path": "tinytapeout-demo-fixture-nest.stl",
+   "kind": "stl",
+   "bytes": 3555684,
+   "sha256": "b7fbbbcac03b645d9b31f8bafc65853ff6da85ba0fc9a29344699e92b26ba45d",
+   "datasheet": "datasheets/tinytapeout-demo-fixture-nest.stl.html"
+  },
+  {
+   "path": "tinytapeout-demo-fixture-press-plate.png",
+   "kind": "image",
+   "bytes": 1819,
+   "sha256": "43e30c788650ab6b68a9b5739fd86a14b3345f208bc9f2826eacdf6f80e8f01c",
+   "datasheet": "datasheets/tinytapeout-demo-fixture-press-plate.stl.html"
+  },
+  {
+   "path": "tinytapeout-demo-fixture-press-plate.stl",
+   "kind": "stl",
+   "bytes": 3365084,
+   "sha256": "0668d1cd4769835ea112a79c8c667e09e159d5f74da9ed4a0e7d3f635bfb9f62",
+   "datasheet": "datasheets/tinytapeout-demo-fixture-press-plate.stl.html"
+  },
+  {
+   "path": "tinytapeout-demo-fixture-probes.csv",
+   "kind": "table",
+   "bytes": 3277,
+   "sha256": "007a411f7cc581ec689f0777fc5263d2663ff0d2c52d7c95e2684eb7bc83a0d9",
+   "datasheet": "datasheets/tinytapeout-demo-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "tinytapeout-demo-fixture.json",
+   "kind": "data",
+   "bytes": 25417,
+   "sha256": "c2f1ae2a649fb795b1f32e7b18d15b4393169a9745bd005dc88cbf3c2201c158",
+   "datasheet": "datasheets/tinytapeout-demo-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "tinytapeout-demo-fixture.kicad_pcb",
+   "kind": "kicad",
+   "bytes": 1245945,
+   "sha256": "9029a74ad6b4b0496342f69482ff0dfe96b36dcc80f21d0fd4b1f79227165d54",
+   "datasheet": "datasheets/tinytapeout-demo-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "tinytapeout-demo-fixture.kicad_pro",
+   "kind": "kicad",
+   "bytes": 260,
+   "sha256": "804ad3b27b932b0f4378692fe28778cc42633b92c3520e20077c1aae75949535",
+   "datasheet": "datasheets/tinytapeout-demo-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "tinytapeout-demo-guide.html",
+   "kind": "page",
+   "bytes": 7528184,
+   "sha256": "803dc923880516da09493249e7ea4eef4d5ee88e4f307386c08f9067f44673f2"
+  },
+  {
+   "path": "tinytapeout-demo-jig-fit-top-placement.png",
+   "kind": "image",
+   "bytes": 21851,
+   "sha256": "0de55702433995278d87b72d3b3117773eb711fd636d6bd8784319982623cba5"
+  },
+  {
+   "path": "tinytapeout-demo-jig-fit-top.png",
+   "kind": "image",
+   "bytes": 13108,
+   "sha256": "d7ddc48a4d45ab127b2a8c2cc56cbb30938e8f4dd3b64bdfa3eb32eb1d150f21"
+  },
+  {
+   "path": "tinytapeout-demo-jig-fit.json",
+   "kind": "data",
+   "bytes": 5162,
+   "sha256": "3f80449b44ee4ac84045209631c4da18a64f1cc6e8a3e5afa026e866d2d2533d"
+  },
+  {
+   "path": "tinytapeout-demo-jig-placement.png",
+   "kind": "image",
+   "bytes": 20202,
+   "sha256": "2c9b54e23789fddb848dea4951cc4ea68787108a166959bce10b67292ac91899",
+   "datasheet": "datasheets/tinytapeout-demo-jig-placement.stl.html"
+  },
+  {
+   "path": "tinytapeout-demo-jig-placement.stl",
+   "kind": "stl",
+   "bytes": 22267184,
+   "sha256": "fe20855996f32db5e929a19a1a194e792b41e9b5225c98806423dc485988c87c",
+   "datasheet": "datasheets/tinytapeout-demo-jig-placement.stl.html"
+  },
+  {
+   "path": "tinytapeout-demo-jig.json",
+   "kind": "data",
+   "bytes": 115753,
+   "sha256": "6c3ac4e7aa9d6be42d487be37754f61c0746e3f7566502eef1d4d326aa74461a",
+   "datasheet": "datasheets/tinytapeout-demo-jig.stl.html"
+  },
+  {
+   "path": "tinytapeout-demo-jig.png",
+   "kind": "image",
+   "bytes": 17388,
+   "sha256": "7757d0531f85d7e55d4dcd89160bc22ecea62f5ac61894e135126820e10a3301",
+   "datasheet": "datasheets/tinytapeout-demo-jig.stl.html"
+  },
+  {
+   "path": "tinytapeout-demo-jig.scad",
+   "kind": "openscad",
+   "bytes": 36103,
+   "sha256": "1de1d100e304f6ebceebb58719d7cf72c18774c923090c038362cfdef6591a45",
+   "datasheet": "datasheets/tinytapeout-demo-jig.stl.html"
+  },
+  {
+   "path": "tinytapeout-demo-jig.stl",
+   "kind": "stl",
+   "bytes": 14429684,
+   "sha256": "befd314d1c625fc6e6bb4d32f512d4fec61538d021b1ceece70faea73d0a820b",
+   "datasheet": "datasheets/tinytapeout-demo-jig.stl.html"
+  },
+  {
+   "path": "tinytapeout-demo-pos-bottom.csv",
+   "kind": "table",
+   "bytes": 141,
+   "sha256": "7fc6e5d4cc50ccd05bd7340488d27e423c1b22c1732b7d4027e4e2f0dbc9a39b"
+  },
+  {
+   "path": "tinytapeout-demo-pos-top.csv",
+   "kind": "table",
+   "bytes": 8778,
+   "sha256": "c0e021c3f34ae84358f991611d5de34a18618a9615d64ae2621b62247456fa0c"
+  },
+  {
+   "path": "tinytapeout-demo-report.html",
+   "kind": "page",
+   "bytes": 302730,
+   "sha256": "a080467a9d21a7074471f64c9323f227e1a24077aaa35f52aae53c53e9dc1ac3"
+  },
+  {
+   "path": "tinytapeout-demo-spec.json",
+   "kind": "data",
+   "bytes": 245058,
+   "sha256": "59692dfee3c24928d930bb486e979c73609e32b703881c2ddc17bd783555f13e"
+  },
+  {
+   "path": "tinytapeout-demo-testplan.json",
+   "kind": "data",
+   "bytes": 90756,
+   "sha256": "2c8e9e642eab48cb5b5c52e51ff61998d8acea85c6d5ecf60f7034ef23463294",
+   "datasheet": "datasheets/tinytapeout-demo-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "datasheets/index.html",
+   "kind": "page",
+   "bytes": 19778,
+   "sha256": "56ff45bdb6ccc4e8921945d81cdf2d6fe3fcd504627d978e608f1b15a98cca11"
+  },
+  {
+   "path": "datasheets/tinytapeout-demo-datasheets.pdf",
+   "kind": "pdf",
+   "bytes": 1510222,
+   "sha256": "4d6e50ad50992299c768db518a0860cc7c291e94f8c1f83edca05b6cdd479c42"
+  },
+  {
+   "path": "datasheets/tinytapeout-demo-fixture-clamp-adapter.stl.html",
+   "kind": "page",
+   "bytes": 19681,
+   "sha256": "7b9f526c561e00740d10c6522b3664b5f5781b2738e3e943475b319314dde97a"
+  },
+  {
+   "path": "datasheets/tinytapeout-demo-fixture-clamp-adapter.stl.json",
+   "kind": "data",
+   "bytes": 2503,
+   "sha256": "5e2167d20d86fb23e108a98779a8d076fdff2bf8addf4d3b6cf52dffff6357d4"
+  },
+  {
+   "path": "datasheets/tinytapeout-demo-fixture-clamp-adapter.stl.pdf",
+   "kind": "pdf",
+   "bytes": 9175,
+   "sha256": "7d939a74cc31bb7e1921461a6eae4a7b90f4daff0d2342a71c1101e2a3c8a209"
+  },
+  {
+   "path": "datasheets/tinytapeout-demo-fixture-nest.stl.html",
+   "kind": "page",
+   "bytes": 19544,
+   "sha256": "aed5afa1e62ffd90d89cedb850ae708b6f640960f6fd99e857d5c44614e10f07"
+  },
+  {
+   "path": "datasheets/tinytapeout-demo-fixture-nest.stl.json",
+   "kind": "data",
+   "bytes": 2438,
+   "sha256": "569d818a34def632e4b2a8b2903673061ca59630431074ebb6c83e57f60caaaa"
+  },
+  {
+   "path": "datasheets/tinytapeout-demo-fixture-nest.stl.pdf",
+   "kind": "pdf",
+   "bytes": 11756,
+   "sha256": "1130bece412396c047d8067bdeb229045841f578be51ff63851a2f8c4fd85949"
+  },
+  {
+   "path": "datasheets/tinytapeout-demo-fixture-press-plate.stl.html",
+   "kind": "page",
+   "bytes": 19669,
+   "sha256": "389f5c1024a36faf34c701c5f6f46c8436695dd84beb171d5b871d6fae0d8d6b"
+  },
+  {
+   "path": "datasheets/tinytapeout-demo-fixture-press-plate.stl.json",
+   "kind": "data",
+   "bytes": 2487,
+   "sha256": "eb7ae33b88edc4540661e162e44db6be0441d19259f7d6c0c8ea269937cf4014"
+  },
+  {
+   "path": "datasheets/tinytapeout-demo-fixture-press-plate.stl.pdf",
+   "kind": "pdf",
+   "bytes": 10217,
+   "sha256": "7d523a6b763a1d2a2dcf6e11bc64fe3147d19c191bc9eb9065412dac0c1c22c2"
+  },
+  {
+   "path": "datasheets/tinytapeout-demo-fixture.kicad_pcb.html",
+   "kind": "page",
+   "bytes": 41489,
+   "sha256": "a288b7ee2ac273e542f19bbf854b5e1f35177ad4fca1648b03bf1e9a2455ec03"
+  },
+  {
+   "path": "datasheets/tinytapeout-demo-fixture.kicad_pcb.json",
+   "kind": "data",
+   "bytes": 24722,
+   "sha256": "8b039c6accf971939ce36b6cd1c6ff7f783b4892d7cac21aace092cb7d275838"
+  },
+  {
+   "path": "datasheets/tinytapeout-demo-fixture.kicad_pcb.pdf",
+   "kind": "pdf",
+   "bytes": 602217,
+   "sha256": "e24ab164df325df6b8eb8acf591ea35912db3a7c5fb1d3bbd7c2b38b66da519b"
+  },
+  {
+   "path": "datasheets/tinytapeout-demo-jig-placement.stl.html",
+   "kind": "page",
+   "bytes": 20008,
+   "sha256": "13a3c5632db6e70b3b4d98e02ffe86a7483e1208592a649951cc6150025df41c"
+  },
+  {
+   "path": "datasheets/tinytapeout-demo-jig-placement.stl.json",
+   "kind": "data",
+   "bytes": 2768,
+   "sha256": "a53f5f918af66c6e866b6bdaa5e79e4af051c8283b1cafeaf26770fc295e417c"
+  },
+  {
+   "path": "datasheets/tinytapeout-demo-jig-placement.stl.pdf",
+   "kind": "pdf",
+   "bytes": 29026,
+   "sha256": "29960a41851796ea3a1919aceb8adceafd312c902b612f04c93b930fd19fe27c"
+  },
+  {
+   "path": "datasheets/tinytapeout-demo-jig.stl.html",
+   "kind": "page",
+   "bytes": 43907,
+   "sha256": "398d651450a0ded1663b256294740763386addf239dbac405913d4fe8806c0e8"
+  },
+  {
+   "path": "datasheets/tinytapeout-demo-jig.stl.json",
+   "kind": "data",
+   "bytes": 29261,
+   "sha256": "7baf4234a5cb0c38eee87423edfdf380c1962a02d7448dc78895878f3e8caf52"
+  },
+  {
+   "path": "datasheets/tinytapeout-demo-jig.stl.pdf",
+   "kind": "pdf",
+   "bytes": 56795,
+   "sha256": "ccbc15f4342b4f9b4b2d484dd7985ec23a2a55e0848356005b17f61647f62f04"
+  },
+  {
+   "path": "pcbtestkit-models/clamp_tinytapeout-demo.wrl",
+   "kind": "3d-model",
+   "bytes": 86494,
+   "sha256": "0a8a59c6b5d367c42011e1a54de23d95384651ed050d234629883706db0b2545",
+   "datasheet": "datasheets/tinytapeout-demo-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/nest_post_tinytapeout-demo.wrl",
+   "kind": "3d-model",
+   "bytes": 15349,
+   "sha256": "f617492a9da4d2a5a236fb16adf272579141023841a85d4a15cac93d8f3e5ae6",
+   "datasheet": "datasheets/tinytapeout-demo-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/nest_tinytapeout-demo.wrl",
+   "kind": "3d-model",
+   "bytes": 97904,
+   "sha256": "4adf4c2efc9f009d612c48c8ffe9271ba054a09334a0e8d3e62920a8088063c9",
+   "datasheet": "datasheets/tinytapeout-demo-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/pogo_P75_crown.wrl",
+   "kind": "3d-model",
+   "bytes": 11800,
+   "sha256": "0f693a758367688246fa7bed3d2ccfa61a7d0aa97dc52fe75d485694b5bbe426",
+   "datasheet": "datasheets/tinytapeout-demo-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/pogo_P75_spear.wrl",
+   "kind": "3d-model",
+   "bytes": 10022,
+   "sha256": "02afd3f357a3ed7caf684c142dfa373c0c12f7e68ba35942f81c7de934ea9c3e",
+   "datasheet": "datasheets/tinytapeout-demo-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "runner/README.md",
+   "kind": "text",
+   "bytes": 5644,
+   "sha256": "46c428b734babcdc48c37c7b830383f05169942f977086e84cb45c5fb0b13b52"
+  },
+  {
+   "path": "runner/hardware.json",
+   "kind": "data",
+   "bytes": 2228,
+   "sha256": "ba281b15bd0acc809f112ddd602d860e97b109d67bcd140d68b5b6f6d92f230e"
+  },
+  {
+   "path": "runner/hw.py",
+   "kind": "program",
+   "bytes": 20694,
+   "sha256": "6a9b38102edf2ad62a8a15eae3f0a6a5366068eefb62cf2554aad30eb863b7fa"
+  },
+  {
+   "path": "runner/pcbtest_runner.py",
+   "kind": "program",
+   "bytes": 35108,
+   "sha256": "4823a00074779472d308e1e7e0d74d0d9389953af39e11102a206a46d10d6ebe"
+  },
+  {
+   "path": "runner/testplan.json",
+   "kind": "data",
+   "bytes": 90756,
+   "sha256": "2c8e9e642eab48cb5b5c52e51ff61998d8acea85c6d5ecf60f7034ef23463294"
+  },
+  {
+   "path": "runner/firmware/probe_fw.py",
+   "kind": "program",
+   "bytes": 2990,
+   "sha256": "d0cdd5fbe053efd97a67a714f5ac244787192bbe2ba3ae62da60c6e3c33fb9e0"
+  },
+  {
+   "path": "visuals/.render-hashes.json",
+   "kind": "data",
+   "bytes": 1138,
+   "sha256": "6e722a7299cae686d61a2880513f315c2bc941ab3fb2c1b684f93aa8c7190a6b"
+  },
+  {
+   "path": "visuals/dut_bottom.png",
+   "kind": "image",
+   "bytes": 386604,
+   "sha256": "8c51ae03d7ec09f737bc9669bc0b24c1634d16a140ec0ad4fea1342b0087aebb"
+  },
+  {
+   "path": "visuals/dut_iso.png",
+   "kind": "image",
+   "bytes": 872239,
+   "sha256": "0c4662e5f6ed679296123405b756c7cd069781812fad1d2d953b6a2888183ceb"
+  },
+  {
+   "path": "visuals/dut_top.png",
+   "kind": "image",
+   "bytes": 656252,
+   "sha256": "923b4a1fc8f96dc750dbd5cfa72a8566f536eb73c9f93cd0091cd1553e0823f3"
+  },
+  {
+   "path": "visuals/fixture_dut_exploded.png",
+   "kind": "image",
+   "bytes": 294922,
+   "sha256": "ce3557e773dbaf33fedfb39a6d4701a1297f92b00ad64e3d97c6c7aa4729b019"
+  },
+  {
+   "path": "visuals/fixture_dut_loaded.png",
+   "kind": "image",
+   "bytes": 562212,
+   "sha256": "1fa11199ab19129a2d79d666b415624f79107a2b8b9dd57751cb01a908590c77"
+  },
+  {
+   "path": "visuals/fixture_dut_seated.png",
+   "kind": "image",
+   "bytes": 337187,
+   "sha256": "8dc9127a40f4ec814e1296c21eb71c3d65ac3c55d7c5ecac061a444f44a97516"
+  },
+  {
+   "path": "visuals/fixture_iso.png",
+   "kind": "image",
+   "bytes": 601722,
+   "sha256": "f8c60600ab677152797529e687e9f911512c1302737eafba5acda61b1ece1f46"
+  },
+  {
+   "path": "visuals/jig2_cover.png",
+   "kind": "image",
+   "bytes": 108472,
+   "sha256": "e7864618de47d86fb9c4d1e3b3af67d3fe26ab716b892a6fa39186f1c79b3d74"
+  },
+  {
+   "path": "visuals/jig2_fit.png",
+   "kind": "image",
+   "bytes": 413787,
+   "sha256": "c70c566b6e27b8814f7c3af322a7243df5a6f6b12eebea5f7b26153d4fb3b97c"
+  },
+  {
+   "path": "visuals/jig2_print.png",
+   "kind": "image",
+   "bytes": 606160,
+   "sha256": "6688759d2c1264db0b23332247989b4a21158ef4bcd9de6164f4a7f3fb268e4f"
+  },
+  {
+   "path": "visuals/jig2_solder.png",
+   "kind": "image",
+   "bytes": 626375,
+   "sha256": "f140a8122a1b7c31f4692ad847f610c32839d8c7a251c720a63b4bef79c552c1"
+  },
+  {
+   "path": "visuals/jig2_unload.png",
+   "kind": "image",
+   "bytes": 191270,
+   "sha256": "7173c0a8cf45c0ee1547ca793a0833dfd7b5dc7b3aca0e6e88fdd8c4182f604d"
+  },
+  {
+   "path": "visuals/jig_assembled.png",
+   "kind": "image",
+   "bytes": 512331,
+   "sha256": "82c6be632efec5119d7586f4062c584a28b5e40d0ae6f756bdd3fb90c5b89af1"
+  },
+  {
+   "path": "visuals/jig_exploded.png",
+   "kind": "image",
+   "bytes": 592197,
+   "sha256": "1b0302eeba50aa579263b5f94c6518f1ccd87070236c4c0a3f7c79edd1ae0096"
+  },
+  {
+   "path": "visuals/jig_iso.png",
+   "kind": "image",
+   "bytes": 382926,
+   "sha256": "97aa782501d43fb6cc693f9fb1426966beb70e3188590e2f86c07de784ed6c63"
+  },
+  {
+   "path": "visuals/render.log",
+   "kind": "file",
+   "bytes": 91,
+   "sha256": "c81d5f89c798d305cc01a09b4f7677552e00d1c8028d4b9ebe65162846fde39c"
+  }
+ ]
+}

@@ -266,6 +266,9 @@ class Hardware:
         self.site = 1
         self.nsites = int((plan.get("batch") or {}).get("count") or 1)
         self.ratio = {p["channel"]: (p.get("divider") or {}).get("ratio", 1.0) for p in plan.get("probes", []) if p.get("channel")}
+        # A4: channels behind analog multiplexers: each mux board's output is one ADC input; its address lines select
+        self.mux = plan.get("mux") or None
+        self.mux_gpio = None
         self.driver = None
         cls = None if simulate else load_driver(cfg)
         if cls is not None:                     # the test facility's driver does the measuring and switching
@@ -328,6 +331,10 @@ class Hardware:
 
     def _channel_map(self, m, offset: int = 0) -> Dict[str, Tuple]:
         chans = sorted(self.ratio)
+        if self.mux:                                     # one ADC input per mux board (its common output)
+            chans = ["MUX%02d" % k for k in range(1, int(self.mux["boards"]) + 1)]
+            if m == "auto" or not m:
+                offset = (self.site - 1) * len(chans)
         out: Dict[str, Tuple] = {}
         if m == "auto" or not m:
             if offset + len(chans) > self.adc.channels():
@@ -346,11 +353,26 @@ class Hardware:
                     out[ch] = (int(e),)
         return out
 
+    def _mux_select(self, address: int) -> None:
+        """Put ``address`` on the multiplexers' select lines (hardware.json "mux": {"select_gpio": [S0, S1, ...]},
+        else the plan's), then wait for the input to settle."""
+        pins = list((self.cfg.get("mux") or {}).get("select_gpio") or self.mux.get("select_gpio") or [])
+        if self.mux_gpio is None:
+            self.mux_gpio = self.gpio or Gpio()
+        for bit, pin in enumerate(pins):
+            self.mux_gpio.write(int(pin), (int(address) >> bit) & 1)
+        time.sleep(float(self.mux.get("settle_ms", 2)) / 1000.0)
+
     def read_v(self, ch: str) -> float:
         if self.driver is not None:
             raw = float(self.driver.read_v(ch))
         elif self.sim:
             raw = self.sim.read_channel(ch)
+        elif self.mux and ch in (self.mux.get("map") or {}):
+            e = self.mux["map"][ch]
+            self._mux_select(int(e["address"]))
+            loc = self.map["MUX%02d" % int(e["mux"])]
+            raw = self.adc.read(loc[0]) if len(loc) == 1 else self.adc.read(0, loc[1], loc[2])
         else:
             loc = self.map[ch]
             if len(loc) == 1:

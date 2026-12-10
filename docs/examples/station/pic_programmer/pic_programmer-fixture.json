@@ -102,65 +102,33 @@
   "channel_map": [
     {
       "site": 1,
-      "channel": "CH01",
-      "header": "J1",
-      "pin": 3,
-      "dut_net": "/pic_sockets/VCC_PIC",
-      "divider_ratio": 1.12
-    },
-    {
-      "site": 1,
-      "channel": "CH02",
-      "header": "J1",
-      "pin": 4,
-      "dut_net": "/VPP{slash}MCLR",
-      "divider_ratio": 1.12
-    },
-    {
-      "site": 1,
-      "channel": "CH03",
-      "header": "J1",
-      "pin": 5,
-      "dut_net": "VCC",
-      "divider_ratio": 1.12
-    },
-    {
-      "site": 1,
-      "channel": "CH04",
-      "header": "J1",
-      "pin": 6,
-      "dut_net": "VPP",
-      "divider_ratio": 1.12
-    },
-    {
-      "site": 1,
       "channel": "CH05",
       "header": "J1",
-      "pin": 7,
+      "pin": 3,
       "dut_net": "/PC-DATA-IN",
-      "divider_ratio": 1.12
-    },
-    {
-      "site": 1,
-      "channel": "CH06",
-      "header": "J1",
-      "pin": 8,
-      "dut_net": "Net-(D1-A)",
       "divider_ratio": 1.12
     },
     {
       "site": 1,
       "channel": "CH07",
       "header": "J1",
-      "pin": 9,
+      "pin": 4,
       "dut_net": "/PC-CLOCK-OUT",
+      "divider_ratio": 1.12
+    },
+    {
+      "site": 1,
+      "channel": "CH06",
+      "header": "J1",
+      "pin": 5,
+      "dut_net": "Net-(D1-A)",
       "divider_ratio": 1.12
     },
     {
       "site": 1,
       "channel": "CH08",
       "header": "J1",
-      "pin": 10,
+      "pin": 6,
       "dut_net": "/PC-DATA-OUT",
       "divider_ratio": 1.12
     },
@@ -168,8 +136,40 @@
       "site": 1,
       "channel": "CH09",
       "header": "J1",
-      "pin": 11,
+      "pin": 7,
       "dut_net": "/VPP_ON",
+      "divider_ratio": 1.12
+    },
+    {
+      "site": 1,
+      "channel": "CH03",
+      "header": "J1",
+      "pin": 8,
+      "dut_net": "VCC",
+      "divider_ratio": 1.12
+    },
+    {
+      "site": 1,
+      "channel": "CH04",
+      "header": "J1",
+      "pin": 9,
+      "dut_net": "VPP",
+      "divider_ratio": 1.12
+    },
+    {
+      "site": 1,
+      "channel": "CH01",
+      "header": "J1",
+      "pin": 10,
+      "dut_net": "/pic_sockets/VCC_PIC",
+      "divider_ratio": 1.12
+    },
+    {
+      "site": 1,
+      "channel": "CH02",
+      "header": "J1",
+      "pin": 11,
+      "dut_net": "/VPP{slash}MCLR",
       "divider_ratio": 1.12
     },
     {
@@ -206,13 +206,22 @@
     "unrouted_nets": [],
     "connections": 59,
     "unrouted_connections": 0,
-    "length_mm": 2336.8,
-    "vias": 50,
+    "length_mm": 2216.0,
+    "vias": 41,
     "grid_mm": 0.254,
     "passes": 4,
     "best_pass": 4,
+    "ripups": 0,
+    "copied_nets": [],
+    "longest_net": {
+      "net": "GND",
+      "length_mm": 381.5
+    },
+    "planes": {},
+    "unrouted": {},
     "track_mm": 0.25,
-    "power_track_mm": 0.5
+    "power_track_mm": 0.5,
+    "reused": true
   },
   "batch": {
     "count": 1,

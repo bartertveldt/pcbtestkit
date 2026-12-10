@@ -1,0 +1,139 @@
+{
+ "board": "usb_dongle_09",
+ "facts": {
+  "layer_mm": 0.2,
+  "material": "pla",
+  "size_mm": [
+   19.25,
+   32.75,
+   8.5
+  ],
+  "volume_mm3": 2710.0
+ },
+ "file": "usb_dongle_09-fixture-press-plate.stl",
+ "files": [
+  "usb_dongle_09-fixture-press-plate.stl",
+  "usb_dongle_09-fixture-press-plate.png"
+ ],
+ "generator": "PCB TestKit 1.3.0",
+ "id": "usb_dongle_09-fixture-press-plate.stl",
+ "image": "../usb_dongle_09-fixture-press-plate.png",
+ "kind": "printed",
+ "pdf": "usb_dongle_09-fixture-press-plate.stl.pdf",
+ "rev": 2,
+ "revision": "A",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Used for",
+     "Testing a board"
+    ],
+    [
+     "File",
+     "usb_dongle_09-fixture-press-plate.stl"
+    ]
+   ],
+   "text": "Spreads the toggle clamp's force over the board so every pogo pin is pressed evenly.",
+   "title": "What it is"
+  },
+  {
+   "rows": [
+    [
+     "Size (X x Y x Z, as printed)",
+     "19.2 x 32.8 x 8.5 mm"
+    ],
+    [
+     "Volume",
+     "2.7 cm3"
+    ],
+    [
+     "Triangles",
+     "3776"
+    ]
+   ],
+   "title": "Dimensions"
+  },
+  {
+   "rows": [
+    [
+     "Working height (board on the pins)",
+     "6.00 mm"
+    ],
+    [
+     "Rest height (board above the pins)",
+     "8.80 mm"
+    ],
+    [
+     "Travel",
+     "2.80 mm"
+    ],
+    [
+     "Plate",
+     "5.00 mm"
+    ],
+    [
+     "Standoff spring",
+     "free 10.0 mm, solid 3.5 mm"
+    ]
+   ],
+   "title": "Fits and tolerances"
+  },
+  {
+   "rows": [
+    [
+     "Material",
+     "PLA (or any rigid filament that holds 50 C)"
+    ],
+    [
+     "Mass",
+     "2 g (1 to 3 g with the walls and infill a slicer chooses)"
+    ],
+    [
+     "Print time",
+     "about 0.2 h (0.1 to 0.5 h)"
+    ],
+    [
+     "Cost",
+     "\u20ac0.36 (0.09 to 1.40)"
+    ],
+    [
+     "Layer height",
+     "0.20 mm"
+    ],
+    [
+     "Walls / infill",
+     "4 walls, 40 % infill"
+    ],
+    [
+     "Orientation",
+     "as in the file: its flat face on the bed"
+    ],
+    [
+     "Nozzle / bed",
+     "210 C / 60 C"
+    ],
+    [
+     "Supports",
+     "none needed"
+    ]
+   ],
+   "title": "Material and printing"
+  },
+  {
+   "rows": [
+    [
+     "Rated life",
+     "about 3000 cycles in PLA (wear counter in the runner)"
+    ],
+    [
+     "Care",
+     "keep it below 50 C; clean flux and paste off with isopropyl alcohol"
+    ]
+   ],
+   "title": "Life and care"
+  }
+ ],
+ "summary": "Spreads the toggle clamp's force over the board so every pogo pin is pressed evenly.",
+ "title": "Fixture press plate"
+}

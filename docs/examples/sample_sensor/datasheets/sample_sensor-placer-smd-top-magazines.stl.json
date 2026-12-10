@@ -1,0 +1,207 @@
+{
+ "board": "sample_sensor",
+ "facts": {
+  "layer_mm": 0.1,
+  "material": "pla",
+  "size_mm": [
+   130.25,
+   69.25,
+   12.81
+  ],
+  "volume_mm3": 18948.0
+ },
+ "file": "sample_sensor-placer-smd-top-magazines.stl",
+ "files": [
+  "sample_sensor-placer-smd-top-magazines.stl"
+ ],
+ "generator": "PCB TestKit 1.3.0",
+ "id": "sample_sensor-placer-smd-top-magazines.stl",
+ "image": null,
+ "kind": "printed",
+ "pdf": "sample_sensor-placer-smd-top-magazines.stl.pdf",
+ "rev": 2,
+ "revision": "",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Used for",
+     "Loading the magazine placer"
+    ],
+    [
+     "File",
+     "sample_sensor-placer-smd-top-magazines.stl"
+    ]
+   ],
+   "text": "A tube per part position, each holding a stack of that part (one for every board of the batch), with a flared mouth and a slit to see and push out what is left; it rests on the block's side rails on two pins.",
+   "title": "What it is"
+  },
+  {
+   "rows": [
+    [
+     "Size (X x Y x Z, as printed)",
+     "130.2 x 69.2 x 12.8 mm"
+    ],
+    [
+     "Volume",
+     "18.9 cm3"
+    ],
+    [
+     "Triangles",
+     "61736"
+    ]
+   ],
+   "title": "Dimensions"
+  },
+  {
+   "rows": [
+    [
+     "Shuttle travel",
+     "9.5 mm"
+    ],
+    [
+     "Boards per stack",
+     "4"
+    ],
+    [
+     "Print layer height",
+     "0.10 mm (the pockets are whole layers)"
+    ],
+    [
+     "Return spring",
+     "a compression spring about 5 mm wide and 16 mm long (or none: push and pull it by hand)"
+    ],
+    [
+     "Magazine C5 (1uF 16V)",
+     "4 parts, pocket 1.20 mm for a 1.25 mm part, exit gap 0.20 mm"
+    ],
+    [
+     "Magazine U2 (AMS1117-3.3)",
+     "4 parts, pocket 1.60 mm for a 1.70 mm part, exit gap 0.30 mm"
+    ],
+    [
+     "Magazine D1 (SS14)",
+     "4 parts, pocket 1.20 mm for a 1.26 mm part, exit gap 0.20 mm"
+    ],
+    [
+     "Magazine D3 (PESD5V0S1BL)",
+     "4 parts, pocket 1.00 mm for a 1.11 mm part, exit gap 0.30 mm"
+    ],
+    [
+     "Magazine C7 (10uF 10V)",
+     "4 parts, pocket 1.20 mm for a 1.25 mm part, exit gap 0.20 mm"
+    ],
+    [
+     "Height over the board",
+     "19.1 mm"
+    ],
+    [
+     "Parts it places",
+     "C5, U2, D1, D3, C7"
+    ]
+   ],
+   "title": "Fits and tolerances"
+  },
+  {
+   "rows": [
+    [
+     "Material",
+     "PLA (or any rigid filament that holds 50 C)"
+    ],
+    [
+     "Mass",
+     "12 g (8 to 19 g with the walls and infill a slicer chooses)"
+    ],
+    [
+     "Print time",
+     "about 0.6 h (0.3 to 1.3 h)"
+    ],
+    [
+     "Cost",
+     "\u20ac1.16 (0.40 to 4.36)"
+    ],
+    [
+     "Layer height",
+     "0.10 mm"
+    ],
+    [
+     "Walls / infill",
+     "4 walls, 40 % infill"
+    ],
+    [
+     "Orientation",
+     "as in the file: its flat face on the bed"
+    ],
+    [
+     "Nozzle / bed",
+     "210 C / 60 C"
+    ],
+    [
+     "Supports",
+     "none needed"
+    ]
+   ],
+   "title": "Material and printing"
+  },
+  {
+   "rows": [
+    [
+     "Chutes apart",
+     "yes"
+    ],
+    [
+     "Every slide at least its angle",
+     "yes"
+    ],
+    [
+     "Every exit on its spot within its allowance",
+     "yes"
+    ],
+    [
+     "Clears the paste",
+     "yes"
+    ],
+    [
+     "One part per pocket",
+     "yes"
+    ],
+    [
+     "Gate opens each step's slots only",
+     "yes"
+    ],
+    [
+     "Sits on the board's mounting holes",
+     "yes"
+    ],
+    [
+     "Every chute can be cleared",
+     "yes"
+    ],
+    [
+     "Fits the printer bed",
+     "yes"
+    ],
+    [
+     "Mesh",
+     "watertight"
+    ]
+   ],
+   "title": "Checks passed"
+  },
+  {
+   "rows": [
+    [
+     "Rated life",
+     "about 3000 cycles in PLA (wear counter in the runner)"
+    ],
+    [
+     "Care",
+     "keep it below 50 C; clean flux and paste off with isopropyl alcohol"
+    ]
+   ],
+   "title": "Life and care"
+  }
+ ],
+ "summary": "A tube per part position, each holding a stack of that part (one for every board of the batch), with a flared mouth and a slit to see and push out what is left; it rests on the block's side rails on two pins.",
+ "title": "Drop-in placer magazine plate (SMD, top)"
+}
