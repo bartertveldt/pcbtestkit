@@ -1,0 +1,176 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><meta http-equiv='Content-Security-Policy' content="default-src 'none'; img-src 'self' data: file:; media-src 'self' file:; style-src 'unsafe-inline'; script-src 'sha256-sa9Nvs4B2N4KrOo0D0QlP+bqn5kLUZzkngOibiyg/v4='; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name='referrer' content='no-referrer'><meta name='color-scheme' content='light dark'><meta name='generator' content='PCB TestKit'><meta name='description' content='The top of a test station: its outline is the plate every fixture copies, its holes are where every fixture is screwed down, and its socket carries every analog input, supply, bus and digital line of the station, named by net.'><title>Test station board: PCB TestKit catalog station 2: datasheet</title><link rel='icon' href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314845a'/%3E%3Cpath d='M8 22V10h7a4 4 0 0 1 0 8H8m12 4h4M20 10h4' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E"><style>
+:root{color-scheme:light dark;
+--bg:#f4f5f7;--surface:#fff;--surface-2:#f8f9fb;--fg:#15171b;--muted:#5d6470;--line:#e2e5ea;--line-2:#d3d8df;
+--accent:#14845a;--accent-2:#0f6e4a;--accent-soft:rgba(20,132,90,.10);--copper:#c0772b;--copper-soft:rgba(192,119,43,.12);
+--ok:#16834f;--ok-soft:rgba(22,131,79,.11);--warn:#a86400;--warn-soft:rgba(208,128,0,.13);--bad:#c62828;--bad-soft:rgba(198,40,40,.10);
+--info:#2f6fb2;--info-soft:rgba(47,111,178,.11);--shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);
+--radius:14px;--card:var(--surface);
+--board-bg:#e6f0e8;--edge:#222;--crt-top:#3a6ea5;--crt-bottom:#9a4ea5;--pad-top:#c08a2d;--pad-bottom:#8a5ab5;--pad-tht:#777;
+--txt:#333;--probe:#0a8f5a;--gnd:#333;--sup:#d13438}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--bg:#0d0f12;--surface:#161a1f;--surface-2:#1b2027;--fg:#e8eaee;--muted:#9aa3ae;--line:#272d35;--line-2:#333b45;
+--accent:#3ccf8e;--accent-2:#5fe0a6;--accent-soft:rgba(60,207,142,.12);--copper:#e59a4f;--copper-soft:rgba(229,154,79,.13);
+--ok:#46d08f;--ok-soft:rgba(70,208,143,.12);--warn:#f0b13c;--warn-soft:rgba(240,177,60,.13);--bad:#ff6b6b;--bad-soft:rgba(255,107,107,.12);
+--info:#6aa8ef;--info-soft:rgba(106,168,239,.13);--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
+--board-bg:#1a2820;--edge:#ddd;--txt:#ccc;--gnd:#ddd}}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,
+"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}a:hover{color:var(--accent-2)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--surface);padding:8px 12px;border-radius:8px;z-index:9}
+.skip:focus{left:12px}
+.wrapx{max-width:1200px;margin:0 auto;padding:0 20px}
+main{max-width:1200px;margin:0 auto;padding:8px 20px 72px}
+h1,h2,h3{line-height:1.2;letter-spacing:-.015em}
+h2{font-size:22px;margin:44px 0 14px;padding-top:6px}h3{font-size:17px;margin:28px 0 10px}
+section{scroll-margin-top:72px}
+p{margin:10px 0}code{font:12.5px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--surface-2);
+border:1px solid var(--line);border-radius:6px;padding:1px 5px}
+.muted{color:var(--muted)}.small{font-size:13px}.nowrap{white-space:nowrap}
+/* hero */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);
+background:radial-gradient(900px 360px at 0% -20%,var(--accent-soft),transparent 70%),
+radial-gradient(800px 340px at 100% 0%,var(--copper-soft),transparent 70%),var(--surface)}
+.hero::before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' fill='none' stroke='%23888' stroke-width='1.2' opacity='.5'%3E%3Cpath d='M0 40h40l20 20h50l20-20h30M20 160v-40l20-20h40'/%3E%3Cpath d='M100 0v30l20 20v40l-20 20v50M160 120h-30l-20 20'/%3E%3Ccircle cx='40' cy='40' r='3'/%3E%3Ccircle cx='110' cy='60' r='3'/%3E%3Ccircle cx='80' cy='100' r='3'/%3E%3Ccircle cx='120' cy='90' r='3'/%3E%3C/svg%3E") repeat;opacity:.07;pointer-events:none}
+.hero .wrapx{position:relative;padding-top:26px;padding-bottom:28px}
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted);margin-bottom:14px}
+.crumbs a{color:var(--muted);text-decoration:none;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:2px 10px}
+.crumbs a:hover{color:var(--fg);border-color:var(--line-2)}.crumbs .sep{opacity:.6}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.hero h1{font-size:clamp(28px,4.2vw,44px);font-weight:760;margin:6px 0 8px;letter-spacing:-.025em}
+.lead{font-size:16.5px;color:var(--muted);max-width:820px;margin:0}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 11px;font-size:13px;font-weight:600;
+background:var(--surface-2);border:1px solid var(--line);color:var(--fg)}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.pill.ok{background:var(--ok-soft);border-color:transparent;color:var(--ok)}.pill.ok::before{background:var(--ok)}
+.pill.warn{background:var(--warn-soft);border-color:transparent;color:var(--warn)}.pill.warn::before{background:var(--warn)}
+.pill.bad{background:var(--bad-soft);border-color:transparent;color:var(--bad)}.pill.bad::before{background:var(--bad)}
+.pill.info{background:var(--info-soft);border-color:transparent;color:var(--info)}.pill.info::before{background:var(--info)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:10px;padding:8px 14px;font-weight:600;font-size:14px;
+text-decoration:none;border:1px solid var(--line-2);background:var(--surface);color:var(--fg)}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn.primary:hover{background:var(--accent-2);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:26px;font-weight:760;letter-spacing:-.02em;line-height:1.15;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--muted)}.stat.ok b{color:var(--ok)}.stat.warn b{color:var(--warn)}.stat.bad b{color:var(--bad)}
+/* the page's own short menu: a row of chips under the hero (no side menu) */
+nav.toc{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 82%,transparent);
+-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+@supports not (background:color-mix(in srgb,red 50%,blue)){nav.toc{background:var(--bg)}}
+nav.toc .wrapx{display:flex;gap:6px;overflow-x:auto;padding-top:9px;padding-bottom:9px;scrollbar-width:none}
+nav.toc a{flex:0 0 auto;font-size:13px;font-weight:600;text-decoration:none;color:var(--muted);padding:5px 12px;border-radius:99px;
+border:1px solid transparent}
+nav.toc a:hover{color:var(--fg);background:var(--surface);border-color:var(--line)}
+/* media */
+.media{margin:22px 0;background:#000;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line)}
+.media video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000;border-radius:0}
+.media figcaption{background:var(--surface);color:var(--muted);font-size:13px;padding:10px 14px;display:flex;gap:10px;
+justify-content:space-between;flex-wrap:wrap}
+.media figcaption b{color:var(--fg)}
+video{max-width:100%;border-radius:10px}img{max-width:100%}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+.gallery .media{margin:0}
+/* cards and grids */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+.cards .card b{display:block;font-size:21px;font-weight:720;letter-spacing:-.01em;margin:2px 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin:14px 0}
+.svgbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:10px;box-shadow:var(--shadow)}
+.shot{width:100%;border-radius:var(--radius);border:1px solid var(--line);background:#cfd3e0;box-shadow:var(--shadow);display:block}
+.cap{font-size:13px;color:var(--muted);margin-top:8px}
+img.jig{max-width:100%;image-rendering:pixelated;border-radius:10px;border:1px solid var(--line)}
+/* board and station cards */
+.boards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin:16px 0}
+.bcard{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+overflow:hidden;box-shadow:var(--shadow);transition:transform .15s ease,border-color .15s ease}
+.bcard:hover{transform:translateY(-2px);border-color:var(--line-2)}
+.bcard .thumb{display:flex;align-items:center;justify-content:center;aspect-ratio:16/10;background:
+radial-gradient(400px 200px at 30% 20%,var(--accent-soft),transparent 70%),var(--surface-2);border-bottom:1px solid var(--line)}
+.bcard .thumb img{width:100%;height:100%;object-fit:cover}
+.bcard .thumb svg{width:62%;height:70%}
+.bcard .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.bcard h3{margin:0;font-size:17px}.bcard h3 a{color:var(--fg);text-decoration:none}.bcard h3 a:hover{color:var(--accent)}
+.bcard .why{font-size:13.5px;color:var(--muted);margin:0}
+.bcard .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.bcard .links a{font-size:13px;font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:3px 9px}
+.bcard .links a:hover{border-color:var(--accent)}
+.bcard details video{margin-top:8px;width:100%}
+.bcard.off{opacity:.92}.bcard.off .thumb{background:var(--surface-2)}
+.facts{display:flex;flex-wrap:wrap;gap:6px}
+.fact{font-size:12px;font-weight:600;border-radius:7px;padding:2px 8px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+.fact.big{font-size:13px;color:var(--accent);background:var(--accent-soft);border-color:transparent}
+.station{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start;margin:18px 0 8px}
+@media (max-width:860px){.station{grid-template-columns:1fr}}
+.station .media{margin:0 0 14px}
+/* tables */
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow);margin:12px 0}
+table{width:100%;border-collapse:collapse;background:var(--surface);font-size:14px}
+.wrap>table{border:0}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:700;background:var(--surface-2);
+position:sticky;top:0}
+tbody tr:hover td{background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+table.sortable th{cursor:pointer;user-select:none}table.sortable th::after{content:" \2195";opacity:.35}
+table.sortable th[aria-sort=ascending]::after{content:" \2191";opacity:.9}table.sortable th[aria-sort=descending]::after{content:" \2193";opacity:.9}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.ok{color:var(--ok);font-weight:650}.no{color:var(--bad);font-weight:650}
+.sev{display:inline-block;padding:2px 9px;border-radius:99px;color:#fff;font-size:12px;font-weight:700;letter-spacing:.02em}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.tools input,.tools select{font:inherit;font-size:14px;color:var(--fg);background:var(--surface);border:1px solid var(--line-2);
+border-radius:10px;padding:8px 12px}
+.tools input{flex:1 1 260px;max-width:420px}
+/* steps */
+.step{display:flex;gap:14px;margin:12px 0;align-items:flex-start}
+.num{flex:0 0 32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;
+display:flex;align-items:center;justify-content:center;font-weight:760;font-size:14px;box-shadow:0 2px 8px var(--accent-soft)}
+.step>div:last-child{padding-top:4px}
+ol,ul{padding-left:22px}li{margin:4px 0}
+details{border-radius:10px}details summary{cursor:pointer;font-weight:600}
+.legend span{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 4px -1px 12px}
+.legend .hatch{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.75) 0 2px,transparent 2px 5px)}
+.chips span{display:inline-block;border-radius:99px;padding:1px 9px;margin:2px;color:#fff;font-size:12px;font-weight:600}
+[id]{scroll-margin-top:64px}
+.callout{border-radius:var(--radius);padding:12px 16px;margin:14px 0;border:1px solid var(--line);background:var(--surface)}
+.callout.ok{background:var(--ok-soft);border-color:transparent;color:var(--fg)}.callout.warn{background:var(--warn-soft);border-color:transparent}
+.callout.bad{background:var(--bad-soft);border-color:transparent}.callout.info{background:var(--info-soft);border-color:transparent}
+.callout .ok,.callout .no{font-weight:700}
+/* footer */
+footer.foot{border-top:1px solid var(--line);color:var(--muted);font-size:13px;background:var(--surface)}
+footer.foot .wrapx{padding-top:18px;padding-bottom:26px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+@media (max-width:560px){.hero .wrapx{padding-top:18px;padding-bottom:20px}.stat{padding:12px}.stat b{font-size:21px}
+h2{font-size:20px;margin-top:34px}main,.wrapx{padding-left:16px;padding-right:16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{nav.toc,.skip,.tools,video,.media video{display:none!important}.hero::before{display:none}
+body{background:#fff;color:#000}.card,.bcard,.stat,.wrap,.svgbox,.media{box-shadow:none}
+.bcard,.card,.step,tr,figure{break-inside:avoid}a{color:#000}th{position:static}}
+</style></head><body><a class='skip' href='#content'>Skip to the content</a><header class='hero'><div class='wrapx'><!--pcbtk:context--><!--/pcbtk:context--><div class='kicker'>Datasheet - station-2</div><h1>Test station board: PCB TestKit catalog station 2</h1><p class='lead'>The top of a test station: its outline is the plate every fixture copies, its holes are where every fixture is screwed down, and its socket carries every analog input, supply, bus and digital line of the station, named by net.</p><div class='pills'><span class='pill info'>PCB</span><span class='pill '>station-2.kicad_pcb</span><span class='pill '>station-2.kicad_pro</span></div><div class='actions'><a class='btn primary' href='station-2.kicad_pcb.pdf'>PDF</a></div></div></header><main id='content' class='wrapx'><section><h2>What it is</h2><p>The top of a test station: its outline is the plate every fixture copies, its holes are where every fixture is screwed down, and its socket carries every analog input, supply, bus and digital line of the station, named by net.</p><table><tbody><tr><th scope='row'>Board file</th><td>station-2.kicad_pcb</td></tr><tr><th scope='row'>Project</th><td>station-2.kicad_pro</td></tr><tr><th scope='row'>Made by</th><td>PCB TestKit</td></tr><tr><th scope='row'>Made from</th><td>the test environment&#x27;s needs (its boards)</td></tr></tbody></table></section><section><h2>Board</h2><table><tbody><tr><th scope='row'>Outline</th><td>400.0 x 300.0 mm (1200.0 cm2)</td></tr><tr><th scope='row'>Thickness</th><td>1.60 mm</td></tr><tr><th scope='row'>Copper layers</th><td>2 (F.Cu, B.Cu)</td></tr><tr><th scope='row'>Base copper</th><td>35 um</td></tr><tr><th scope='row'>Finish</th><td>ENIG</td></tr><tr><th scope='row'>Fab class needed</th><td>3A (Eurocircuits pattern + drill classes)</td></tr><tr><th scope='row'>Fits the fab&#x27;s standard service</th><td>yes</td></tr></tbody></table></section><section><h2>Stack-up</h2><div class='wrap'><table class='sortable'><thead><tr><th>Layer</th><th>Type</th><th>Thickness (mm)</th><th>Material / colour</th></tr></thead><tbody><tr><td>F.SilkS</td><td>Top Silk Screen</td><td>0.000</td><td></td></tr><tr><td>F.Paste</td><td>Top Solder Paste</td><td>0.000</td><td></td></tr><tr><td>F.Mask</td><td>Top Solder Mask</td><td>0.010</td><td></td></tr><tr><td>F.Cu</td><td>copper</td><td>0.035</td><td></td></tr><tr><td>dielectric 1</td><td>core</td><td>1.510</td><td>FR4</td></tr><tr><td>B.Cu</td><td>copper</td><td>0.035</td><td></td></tr><tr><td>B.Mask</td><td>Bottom Solder Mask</td><td>0.010</td><td></td></tr><tr><td>B.Paste</td><td>Bottom Solder Paste</td><td>0.000</td><td></td></tr><tr><td>B.SilkS</td><td>Bottom Silk Screen</td><td>0.000</td><td></td></tr></tbody></table></div></section><section><h2>Copper and drills</h2><table><tbody><tr><th scope='row'>Nets</th><td>37</td></tr><tr><th scope='row'>Footprints</th><td>19 (8 SMD)</td></tr><tr><th scope='row'>Tracks</th><td>none: the socket&#x27;s pins are named by net, the parts show what to fit (route it in KiCad if you build the electronics on it)</td></tr><tr><th scope='row'>Track widths</th><td>-</td></tr><tr><th scope='row'>Vias</th><td>0</td></tr><tr><th scope='row'>Copper zones</th><td>none</td></tr><tr><th scope='row'>Plated holes</th><td>88</td></tr><tr><th scope='row'>Unplated holes</th><td>8</td></tr><tr><th scope='row'>Smallest plated drill</th><td>1.000 mm</td></tr><tr><th scope='row'>Smallest unplated drill</th><td>3.200 mm</td></tr><tr><th scope='row'>Smallest annular ring</th><td>0.300 mm</td></tr><tr><th scope='row'>Drill aspect ratio</th><td>1.45</td></tr></tbody></table></section><section><h2>Drill table</h2><div class='wrap'><table class='sortable'><thead><tr><th>Drill (mm)</th><th>Holes</th></tr></thead><tbody><tr><td>1.00</td><td>86</td></tr><tr><td>1.50</td><td>1</td></tr><tr><td>1.80</td><td>1</td></tr></tbody></table></div></section><section><h2>Mounting and locating holes (unplated)</h2><div class='wrap'><table class='sortable'><thead><tr><th>Footprint</th><th>X (mm)</th><th>Y (mm)</th><th>Drill (mm)</th></tr></thead><tbody><tr><td>H1</td><td>55.00</td><td>55.00</td><td>3.20</td></tr><tr><td>H2</td><td>445.00</td><td>55.00</td><td>3.20</td></tr><tr><td>H3</td><td>55.00</td><td>345.00</td><td>3.20</td></tr><tr><td>H4</td><td>445.00</td><td>345.00</td><td>3.20</td></tr><tr><td>H5</td><td>250.00</td><td>55.00</td><td>3.20</td></tr><tr><td>H6</td><td>250.00</td><td>345.00</td><td>3.20</td></tr><tr><td>H7</td><td>55.00</td><td>200.00</td><td>3.20</td></tr><tr><td>H8</td><td>445.00</td><td>200.00</td><td>3.20</td></tr></tbody></table></div></section><section><h2>Fabs that make it</h2><div class='wrap'><table class='sortable'><thead><tr><th>Fab / system</th><th>Class needed</th><th>Makes it</th><th>Why not</th><th>Data</th></tr></thead><tbody><tr><td>AISLER design rules (all published stack-ups)</td><td>2L-35um-ENIG</td><td>yes</td><td>-</td><td>verified</td></tr><tr><td>ALLPCB standard PCB capability</td><td>standard</td><td>yes</td><td>-</td><td>verified</td></tr><tr><td>Eurocircuits pattern + drill classes</td><td>3A</td><td>yes</td><td>-</td><td>verified</td></tr><tr><td>IPC-2221 conductor spacing by voltage (Table 6-1)</td><td>B2</td><td>yes</td><td>-</td><td>secondary</td></tr><tr><td>IPC-6012 performance class: annular ring and plating</td><td>2</td><td>yes</td><td>-</td><td>partial</td></tr><tr><td>JLCPCB rigid PCB capabilities</td><td>standard</td><td>yes</td><td>-</td><td>verified</td></tr><tr><td>Multi-CB design parameters (35 um copper)</td><td>standard</td><td>yes</td><td>-</td><td>verified</td></tr><tr><td>NextPCB standard PCB capabilities</td><td>1oz</td><td>yes</td><td>-</td><td>verified</td></tr><tr><td>OSH Park services</td><td>2-layer</td><td>yes</td><td>-</td><td>verified</td></tr><tr><td>PCBWay standard PCB capabilities</td><td>standard</td><td>yes</td><td>-</td><td>verified</td></tr><tr><td>Seeed Fusion PCB (standard FR4 specification)</td><td>1oz</td><td>yes</td><td>-</td><td>verified</td></tr><tr><td>Wurth Elektronik BASIC design rules</td><td>standard</td><td>yes</td><td>-</td><td>verified</td></tr></tbody></table></div></section><section><h2>What the station offers</h2><table><tbody><tr><th scope='row'>Analog inputs</th><td>32</td></tr><tr><th scope='row'>Switched supplies</th><td>0</td></tr><tr><th scope='row'>Digital lines</th><td>4</td></tr><tr><th scope='row'>Plate (every fixture&#x27;s outline)</th><td>400.0 x 300.0 mm</td></tr><tr><th scope='row'>GND</th><td>every 6 pins on the socket</td></tr></tbody></table></section><section><h2>Socket pinout (every fixture plugs in here)</h2><div class='wrap'><table class='sortable'><thead><tr><th>Socket</th><th>Pin</th><th>Signal</th></tr></thead><tbody><tr><td>J1</td><td>1</td><td>GND</td></tr><tr><td>J1</td><td>2</td><td>GND</td></tr><tr><td>J1</td><td>3</td><td>AIN1</td></tr><tr><td>J1</td><td>4</td><td>AIN2</td></tr><tr><td>J1</td><td>5</td><td>AIN3</td></tr><tr><td>J1</td><td>6</td><td>AIN4</td></tr><tr><td>J1</td><td>7</td><td>AIN5</td></tr><tr><td>J1</td><td>8</td><td>AIN6</td></tr><tr><td>J1</td><td>9</td><td>GND</td></tr><tr><td>J1</td><td>10</td><td>AIN7</td></tr><tr><td>J1</td><td>11</td><td>AIN8</td></tr><tr><td>J1</td><td>12</td><td>AIN9</td></tr><tr><td>J1</td><td>13</td><td>AIN10</td></tr><tr><td>J1</td><td>14</td><td>AIN11</td></tr><tr><td>J1</td><td>15</td><td>AIN12</td></tr><tr><td>J1</td><td>16</td><td>GND</td></tr><tr><td>J1</td><td>17</td><td>AIN13</td></tr><tr><td>J1</td><td>18</td><td>AIN14</td></tr><tr><td>J1</td><td>19</td><td>AIN15</td></tr><tr><td>J1</td><td>20</td><td>AIN16</td></tr><tr><td>J1</td><td>21</td><td>AIN17</td></tr><tr><td>J1</td><td>22</td><td>AIN18</td></tr><tr><td>J1</td><td>23</td><td>GND</td></tr><tr><td>J1</td><td>24</td><td>AIN19</td></tr><tr><td>J1</td><td>25</td><td>AIN20</td></tr><tr><td>J1</td><td>26</td><td>AIN21</td></tr><tr><td>J1</td><td>27</td><td>AIN22</td></tr><tr><td>J1</td><td>28</td><td>AIN23</td></tr><tr><td>J1</td><td>29</td><td>AIN24</td></tr><tr><td>J1</td><td>30</td><td>GND</td></tr><tr><td>J1</td><td>31</td><td>AIN25</td></tr><tr><td>J1</td><td>32</td><td>AIN26</td></tr><tr><td>J1</td><td>33</td><td>AIN27</td></tr><tr><td>J1</td><td>34</td><td>AIN28</td></tr><tr><td>J1</td><td>35</td><td>AIN29</td></tr><tr><td>J1</td><td>36</td><td>AIN30</td></tr><tr><td>J1</td><td>37</td><td>GND</td></tr><tr><td>J1</td><td>38</td><td>AIN31</td></tr><tr><td>J1</td><td>39</td><td>AIN32</td></tr><tr><td>J1</td><td>40</td><td>DIO1</td></tr><tr><td>J1</td><td>41</td><td>DIO2</td></tr><tr><td>J1</td><td>42</td><td>DIO3</td></tr><tr><td>J1</td><td>43</td><td>DIO4</td></tr><tr><td>J1</td><td>44</td><td>GND</td></tr><tr><td>J1</td><td>45</td><td>GND</td></tr></tbody></table></div></section><section><h2>Bill of materials (on the board)</h2><div class='wrap'><table class='sortable'><thead><tr><th>Qty</th><th>Value</th><th>Footprint</th><th>References</th></tr></thead><tbody><tr><td>1</td><td>24V_IN</td><td>Connector_BarrelJack:BarrelJack_Horizontal</td><td>J101</td></tr><tr><td>1</td><td>RASPBERRY_PI</td><td>Connector_PinHeader_2.54mm:PinHeader_2x20_P2.54mm_Vertical</td><td>J100</td></tr><tr><td>1</td><td>FIXTURE</td><td>Connector_PinSocket_2.54mm:PinSocket_2x23_P2.54mm_Vertical</td><td>J1</td></tr><tr><td>8</td><td>ADC_4CH</td><td>Package_SO:SOIC-16_3.9x9.9mm_P1.27mm</td><td>U1, U2, U3, U4, U5, U6, U7, U8</td></tr></tbody></table></div></section><section><h2>Ordering</h2><table><tbody><tr><th scope='row'>Gerbers</th><td>kicad-cli pcb export gerbers -o gerbers/ station-2.kicad_pcb</td></tr><tr><th scope='row'>Drill files</th><td>kicad-cli pcb export drill -o gerbers/ station-2.kicad_pcb</td></tr><tr><th scope='row'>Pick and place</th><td>kicad-cli pcb export pos --side both -o station-2-pos.csv station-2.kicad_pcb</td></tr><tr><th scope='row'>Design rule check</th><td>kicad-cli pcb drc station-2.kicad_pcb (or KiCad&#x27;s DRC dialog)</td></tr><tr><th scope='row'>Order</th><td>the fab of your choice, 2 copper layers, 1.60 mm thick, class 3A</td></tr></tbody></table></section><section><h2>Assembly</h2><ol><li>Order the board (see Ordering).</li><li>Fit the parts in the bill of materials: they show what the station&#x27;s electronics are; the socket&#x27;s signals are named by net.</li><li>Screw it on the station&#x27;s base on its mounting holes; every fixture is screwed down on the same holes and plugs into the socket.</li><li>Edit it in KiCad if you like: the next run reads the socket and holes back from the board.</li></ol></section><section><h2>Files</h2><ul><li><a href='../station-2.kicad_pcb'><code>station-2.kicad_pcb</code></a></li><li><a href='../station-2.kicad_pro'><code>station-2.kicad_pro</code></a></li></ul><p class='small muted'><a href='index.html'>All datasheets</a></p></section></main><footer class='foot'><div class='wrapx'><span>PCB TestKit</span><span>Made on your computer from your KiCad files. This page loads nothing from the internet.</span></div></footer><script>(function(){
+var $=function(s,r){return [].slice.call((r||document).querySelectorAll(s));};
+$('[data-filter]').forEach(function(inp){
+  var box=document.getElementById(inp.getAttribute('data-filter'));if(!box)return;
+  var items=$('[data-row]',box),sel=document.querySelector('[data-status-for="'+box.id+'"]'),
+      out=document.querySelector('[data-count-for="'+box.id+'"]');
+  function apply(){var q=inp.value.trim().toLowerCase(),s=sel?sel.value:'',n=0;
+    items.forEach(function(r){var ok=(!q||r.textContent.toLowerCase().indexOf(q)>=0)&&(!s||r.getAttribute('data-row')===s);
+      r.hidden=!ok;if(ok)n++;});
+    if(out)out.textContent=n;}
+  inp.addEventListener('input',apply);if(sel)sel.addEventListener('change',apply);
+  inp.closest('.tools').hidden=false;});
+$('table.sortable th').forEach(function(th){
+  th.tabIndex=0;th.setAttribute('aria-sort','none');
+  function go(){var t=th.closest('table'),b=t.tBodies[0],i=th.cellIndex,num=th.hasAttribute('data-num'),
+      d=th.getAttribute('aria-sort')==='ascending'?-1:1;
+    $('th',t).forEach(function(x){x.setAttribute('aria-sort','none');});
+    th.setAttribute('aria-sort',d>0?'ascending':'descending');
+    var v=function(r){var c=r.cells[i];return c?(c.getAttribute('data-v')||c.textContent).trim():'';};
+    $('tr',b).sort(function(a,c){var x=v(a),y=v(c);
+      if(num){x=parseFloat(x);y=parseFloat(y);x=isNaN(x)?-1e9:x;y=isNaN(y)?-1e9:y;return (x-y)*d;}
+      return x.localeCompare(y,undefined,{numeric:true,sensitivity:'base'})*d;}).forEach(function(r){b.appendChild(r);});}
+  th.addEventListener('click',go);
+  th.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});});
+})();</script></body></html>
