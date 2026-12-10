@@ -1,0 +1,553 @@
+{
+ "schema": "pcbtestkit-manifest/1",
+ "files": [
+  {
+   "path": "StickHub-bed-1.3mf",
+   "kind": "3mf",
+   "bytes": 2108164,
+   "sha256": "45c879d04fd450904b5f52636ae2c2e1fbb71ccb087ceb13d91cf8806dd91470",
+   "datasheet": "datasheets/StickHub-bed-1.3mf.html"
+  },
+  {
+   "path": "StickHub-bed-2.3mf",
+   "kind": "3mf",
+   "bytes": 858123,
+   "sha256": "94609f79eedfd890a114359ca41a93d532ac34903b088b9bd11daafc4fc28a38",
+   "datasheet": "datasheets/StickHub-bed-2.3mf.html"
+  },
+  {
+   "path": "StickHub-beds.json",
+   "kind": "data",
+   "bytes": 1043,
+   "sha256": "c66b558079f6f8bb7201be1a743efcb1177b1f884451f33cbe708cc5f7141915"
+  },
+  {
+   "path": "StickHub-costs.csv",
+   "kind": "table",
+   "bytes": 2374,
+   "sha256": "62fe3097678d373016d7c88ed97c272faac4ae75be70d800d6a81ba449c98bc3"
+  },
+  {
+   "path": "StickHub-costs.json",
+   "kind": "data",
+   "bytes": 7144,
+   "sha256": "c9c0b7fd75526292ac78018e3034afe330174f7613e4e137f67935b97dc13960"
+  },
+  {
+   "path": "StickHub-explainer.mp4",
+   "kind": "video",
+   "bytes": 8600428,
+   "sha256": "b5ad46f0a6cfafed636eaf2ac8f9ae18403e6aae856ae641d7e83231ad01b2d2"
+  },
+  {
+   "path": "StickHub-fixture-clamp-adapter.png",
+   "kind": "image",
+   "bytes": 792,
+   "sha256": "84e7e37ec0457a0b418d1f8310da5369948f483f2f56e976a89a55385f738c73",
+   "datasheet": "datasheets/StickHub-fixture-clamp-adapter.stl.html"
+  },
+  {
+   "path": "StickHub-fixture-clamp-adapter.stl",
+   "kind": "stl",
+   "bytes": 635484,
+   "sha256": "c87668c05ce122aa46b036c517636c7f340e46683782b0cfc3d25e4f628e8ffa",
+   "datasheet": "datasheets/StickHub-fixture-clamp-adapter.stl.html"
+  },
+  {
+   "path": "StickHub-fixture-nest.png",
+   "kind": "image",
+   "bytes": 1772,
+   "sha256": "6cccdf569992a2637239453fe4b3b98822e1b6857dfe265befc08f7440c9c615",
+   "datasheet": "datasheets/StickHub-fixture-nest.stl.html"
+  },
+  {
+   "path": "StickHub-fixture-nest.stl",
+   "kind": "stl",
+   "bytes": 1430584,
+   "sha256": "e2e8ee0a0c62fb9196d175a31d46e7010b0a8f6ce93822e455ad47486562b200",
+   "datasheet": "datasheets/StickHub-fixture-nest.stl.html"
+  },
+  {
+   "path": "StickHub-fixture-press-plate.png",
+   "kind": "image",
+   "bytes": 327,
+   "sha256": "c0dbbfb2e6850c7ab976bf76f9df78ee1174b1f313b287581b664e5cb8127de3",
+   "datasheet": "datasheets/StickHub-fixture-press-plate.stl.html"
+  },
+  {
+   "path": "StickHub-fixture-press-plate.stl",
+   "kind": "stl",
+   "bytes": 192584,
+   "sha256": "edefa23a322eb13da983d1b0ab2767015c7e18f950dbb34344979015c6dd30e1",
+   "datasheet": "datasheets/StickHub-fixture-press-plate.stl.html"
+  },
+  {
+   "path": "StickHub-fixture-probes.csv",
+   "kind": "table",
+   "bytes": 288,
+   "sha256": "892f23c2ebc4a38e3cd1e137bd91604c4091a72023fe378c3ba8044fcc90ba19",
+   "datasheet": "datasheets/StickHub-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "StickHub-fixture.json",
+   "kind": "data",
+   "bytes": 7038,
+   "sha256": "fe16b0a7bf03e541ca44063917468a2998d36715c9a24dbcdc121a5fd9059cc5",
+   "datasheet": "datasheets/StickHub-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "StickHub-fixture.kicad_pcb",
+   "kind": "kicad",
+   "bytes": 299871,
+   "sha256": "1d1508a7aa64ffc52b1cadd700a9a5abab41654d482a5e5b6210df9af31de88f",
+   "datasheet": "datasheets/StickHub-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "StickHub-fixture.kicad_pro",
+   "kind": "kicad",
+   "bytes": 252,
+   "sha256": "8deb8b1f835e6c641d3aeb740d0b8c9b1e4ba31feb392e298d4e85ce9035421a",
+   "datasheet": "datasheets/StickHub-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "StickHub-guide.html",
+   "kind": "page",
+   "bytes": 4876254,
+   "sha256": "c83de4e824e2dde0f8c575eaa82a1717835744b303c7465d7654b2c0c36272b5"
+  },
+  {
+   "path": "StickHub-jig-fit-bottom-placement.png",
+   "kind": "image",
+   "bytes": 5969,
+   "sha256": "2abaf89195fe0923c704f98054fd0d208392b866387428d3956d5e54af7b5e2b"
+  },
+  {
+   "path": "StickHub-jig-fit-bottom.png",
+   "kind": "image",
+   "bytes": 5166,
+   "sha256": "93917db14af37c08bc5982d8f7e37f8ec43967f7486eeb4af2f16a3877e68b0d"
+  },
+  {
+   "path": "StickHub-jig-fit.json",
+   "kind": "data",
+   "bytes": 1022,
+   "sha256": "3cbe01b83ed54e470cd8c28a17471ef83a1f3f013afdb783f22314b9444513a9"
+  },
+  {
+   "path": "StickHub-jig-placement.png",
+   "kind": "image",
+   "bytes": 5609,
+   "sha256": "552b718babae459d566cabc5b485586167637c7ebf906a02e23f9f3df9657442",
+   "datasheet": "datasheets/StickHub-jig-placement.stl.html"
+  },
+  {
+   "path": "StickHub-jig-placement.stl",
+   "kind": "stl",
+   "bytes": 4719884,
+   "sha256": "2825d0d5b006296ece094c84954e58eeb4193ec0df1b07fd8c43cf5618f1baed",
+   "datasheet": "datasheets/StickHub-jig-placement.stl.html"
+  },
+  {
+   "path": "StickHub-jig.json",
+   "kind": "data",
+   "bytes": 27594,
+   "sha256": "2a1f5361ef8ecef388f34ed84b17ba8714d3605fa59f701a83386c8bb631722e",
+   "datasheet": "datasheets/StickHub-jig.stl.html"
+  },
+  {
+   "path": "StickHub-jig.png",
+   "kind": "image",
+   "bytes": 8221,
+   "sha256": "0d21e6540ee6d5c7c50cfd2431052ffb9af3cb831d099304918551401c9416a4",
+   "datasheet": "datasheets/StickHub-jig.stl.html"
+  },
+  {
+   "path": "StickHub-jig.scad",
+   "kind": "openscad",
+   "bytes": 28584,
+   "sha256": "43000228ab4035c3b46ea811fe10c87e42e43fce52ac6c4576efdb28ed77d137",
+   "datasheet": "datasheets/StickHub-jig.stl.html"
+  },
+  {
+   "path": "StickHub-jig.stl",
+   "kind": "stl",
+   "bytes": 8118484,
+   "sha256": "5a23aa4ae33e4470f89305f713312e9a535cbf2654b59ec935674717cd01cacf",
+   "datasheet": "datasheets/StickHub-jig.stl.html"
+  },
+  {
+   "path": "StickHub-paste-nest-bottom.png",
+   "kind": "image",
+   "bytes": 4949,
+   "sha256": "bbf66626d4be2723ecbf566a0fe2c0ad51b6cbe4e04328371f272ba164161c8b",
+   "datasheet": "datasheets/StickHub-paste-nest-bottom.stl.html"
+  },
+  {
+   "path": "StickHub-paste-nest-bottom.stl",
+   "kind": "stl",
+   "bytes": 4282284,
+   "sha256": "422d98cb8a2d716cd3683d7a117e160be4cda2af0a2b833c700d56d5433de6c1",
+   "datasheet": "datasheets/StickHub-paste-nest-bottom.stl.html"
+  },
+  {
+   "path": "StickHub-pos-bottom.csv",
+   "kind": "table",
+   "bytes": 3356,
+   "sha256": "56974c718ff9fb14a55eabd5cf5f1260df8b3a00ba1f47730a92d1e362711d95"
+  },
+  {
+   "path": "StickHub-pos-top.csv",
+   "kind": "table",
+   "bytes": 2643,
+   "sha256": "398943b530cfffb114ed0c17c74360caab9c3caebfd187960b41803135fa79d2"
+  },
+  {
+   "path": "StickHub-report.html",
+   "kind": "page",
+   "bytes": 143614,
+   "sha256": "173c9589a7aa0fa5d345bdab156f0d1e4ce265a7266b4c0f339075bd74a331df"
+  },
+  {
+   "path": "StickHub-spec.json",
+   "kind": "data",
+   "bytes": 104226,
+   "sha256": "62d2cf604aca0861352ff86218d618597d351c7f664b688a4df138d070cdbe30"
+  },
+  {
+   "path": "StickHub-testplan.json",
+   "kind": "data",
+   "bytes": 23229,
+   "sha256": "705851712b908efaecc99bd88dc39ecccd2dc0b35f70cbd3a11b7aafb0d9afa6",
+   "datasheet": "datasheets/StickHub-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "datasheets/StickHub-bed-1.3mf.html",
+   "kind": "page",
+   "bytes": 18353,
+   "sha256": "ddde57e9a2b62bde6e23eb30c996c64e0f31993da6ffdf3c791a1975313bbe81"
+  },
+  {
+   "path": "datasheets/StickHub-bed-1.3mf.json",
+   "kind": "data",
+   "bytes": 1421,
+   "sha256": "dc5c7e4f6e9dadff5f3d2f0bc26c66f30fa9e7a6dd18eaa5a72054d1dc33f59c"
+  },
+  {
+   "path": "datasheets/StickHub-bed-1.3mf.pdf",
+   "kind": "pdf",
+   "bytes": 2828,
+   "sha256": "ea683cbf605da2f534607aa23a4dbf93bfa61c438d7f7ca581cfe3baf5cf84af"
+  },
+  {
+   "path": "datasheets/StickHub-bed-2.3mf.html",
+   "kind": "page",
+   "bytes": 18547,
+   "sha256": "90db50f3440ac5836263242b56f27d0710e6692f7ce49630ef4b7285665848b8"
+  },
+  {
+   "path": "datasheets/StickHub-bed-2.3mf.json",
+   "kind": "data",
+   "bytes": 1599,
+   "sha256": "e6ada9ede78aedca49c4ab031eea08723487e6c6758f52330a8af1aac1743e8f"
+  },
+  {
+   "path": "datasheets/StickHub-bed-2.3mf.pdf",
+   "kind": "pdf",
+   "bytes": 2925,
+   "sha256": "478c52d803916538705a39b59779a50c84d1c989c85b194f89b2005a1682f17d"
+  },
+  {
+   "path": "datasheets/StickHub-datasheets.pdf",
+   "kind": "pdf",
+   "bytes": 891273,
+   "sha256": "ffd94b79c02a8a251db1416493bc60ca0080a110399b9ace1d9cd60604a58595"
+  },
+  {
+   "path": "datasheets/StickHub-fixture-clamp-adapter.stl.html",
+   "kind": "page",
+   "bytes": 19601,
+   "sha256": "462f1089884abe885d91e229f8b83a566f459502b65a4abf43027c9cce2d07ba"
+  },
+  {
+   "path": "datasheets/StickHub-fixture-clamp-adapter.stl.json",
+   "kind": "data",
+   "bytes": 2434,
+   "sha256": "18caf4c0a74fc7e4fe7d26c0d369d6734a4036d331ad356b8d1cfbf98c410e69"
+  },
+  {
+   "path": "datasheets/StickHub-fixture-clamp-adapter.stl.pdf",
+   "kind": "pdf",
+   "bytes": 5374,
+   "sha256": "8bdac1fd9575bc081fbf74d635fcc96f745951e1985b2dcb1698428abc4073d2"
+  },
+  {
+   "path": "datasheets/StickHub-fixture-nest.stl.html",
+   "kind": "page",
+   "bytes": 19463,
+   "sha256": "0fd6b6561f8409d9d5058def3a95049701dd5c5c88ffef780625468afb2518e9"
+  },
+  {
+   "path": "datasheets/StickHub-fixture-nest.stl.json",
+   "kind": "data",
+   "bytes": 2368,
+   "sha256": "822f28ccad17996cc501f86f88c1efeb47a94c8a1eee9165a52d7d987992a825"
+  },
+  {
+   "path": "datasheets/StickHub-fixture-nest.stl.pdf",
+   "kind": "pdf",
+   "bytes": 6315,
+   "sha256": "4145b0dca24bce54afcd06c84e608d393df4a404409e485dfa70ce1a54a90876"
+  },
+  {
+   "path": "datasheets/StickHub-fixture-press-plate.stl.html",
+   "kind": "page",
+   "bytes": 19583,
+   "sha256": "01a9818bed66d0b3c84b2dfd9615b2d4b811d62619f68acc88654693cf85c44c"
+  },
+  {
+   "path": "datasheets/StickHub-fixture-press-plate.stl.json",
+   "kind": "data",
+   "bytes": 2410,
+   "sha256": "f91e022472784176afc8e0d9e57dfa328db8729dfe1604b689507bf12339a781"
+  },
+  {
+   "path": "datasheets/StickHub-fixture-press-plate.stl.pdf",
+   "kind": "pdf",
+   "bytes": 4905,
+   "sha256": "8daf0947abc36d2f6889c92ea54349112a0caa92a4f7dbb584a3edf344de9a18"
+  },
+  {
+   "path": "datasheets/StickHub-fixture.kicad_pcb.html",
+   "kind": "page",
+   "bytes": 30187,
+   "sha256": "4fc2d2ad647f82fc2e3ff3fee3d10f144dcca8a94760a2da7e62b09ce232b8db"
+  },
+  {
+   "path": "datasheets/StickHub-fixture.kicad_pcb.json",
+   "kind": "data",
+   "bytes": 12258,
+   "sha256": "0c85b551e4398b4c555ea8587f0942a351ee185266d87c4136f1886d8f62df58"
+  },
+  {
+   "path": "datasheets/StickHub-fixture.kicad_pcb.pdf",
+   "kind": "pdf",
+   "bytes": 530778,
+   "sha256": "7628f3de94121b0fe2a53a27157dbcda3ceeace6a1664adae5d6c99357a1530d"
+  },
+  {
+   "path": "datasheets/StickHub-jig-placement.stl.html",
+   "kind": "page",
+   "bytes": 19921,
+   "sha256": "4eaae6af2560981b51328540a5459f15fa416b20458a7db87ae6fe597c2f84c7"
+  },
+  {
+   "path": "datasheets/StickHub-jig-placement.stl.json",
+   "kind": "data",
+   "bytes": 2691,
+   "sha256": "652b9390483a137776c07b6064f0c514d12ec3b5466330fc98181a5c8fb08ee5"
+  },
+  {
+   "path": "datasheets/StickHub-jig-placement.stl.pdf",
+   "kind": "pdf",
+   "bytes": 10554,
+   "sha256": "e939989b051497d9b26887f527d261844fd5724f1877b92f2868c101e189f263"
+  },
+  {
+   "path": "datasheets/StickHub-jig.stl.html",
+   "kind": "page",
+   "bytes": 24631,
+   "sha256": "c69f37eb7359ad4740cb13f0a19ef6e76bc60f23b8cae5afe08294f6c4fb9941"
+  },
+  {
+   "path": "datasheets/StickHub-jig.stl.json",
+   "kind": "data",
+   "bytes": 7725,
+   "sha256": "4ee22aa7b9d1aab4390e2f57c1dbf965093b2623937340af3a23d94ea6f3f603"
+  },
+  {
+   "path": "datasheets/StickHub-jig.stl.pdf",
+   "kind": "pdf",
+   "bytes": 16585,
+   "sha256": "4de707c9c166d3a0754a63a3718698d3fcbf9e53bf50b949ed6834d66881c1e9"
+  },
+  {
+   "path": "datasheets/StickHub-paste-nest-bottom.stl.html",
+   "kind": "page",
+   "bytes": 19649,
+   "sha256": "d0a3305d72b31bb34e64f19e8dbe294fc4fa57b68bae760cd3b90126495644df"
+  },
+  {
+   "path": "datasheets/StickHub-paste-nest-bottom.stl.json",
+   "kind": "data",
+   "bytes": 2477,
+   "sha256": "a93e931a7bef754a9a7fe88fdbd8c9f179304f95cdc5b39df486780b6ab42776"
+  },
+  {
+   "path": "datasheets/StickHub-paste-nest-bottom.stl.pdf",
+   "kind": "pdf",
+   "bytes": 9713,
+   "sha256": "d4d545642710388863a7a78a873c9be6607364cd4a32f3800a61b15852af42fb"
+  },
+  {
+   "path": "datasheets/index.html",
+   "kind": "page",
+   "bytes": 20679,
+   "sha256": "423902be8b3fec1e2e2a55beacc02fbb6990e57ece7f761bb08eedd6f447cfe7"
+  },
+  {
+   "path": "pcbtestkit-models/clamp_StickHub.wrl",
+   "kind": "3d-model",
+   "bytes": 28508,
+   "sha256": "02ba9c4588fedc81182a30932229bbbcaaa2889a5a6768ec6ec44e1680760c71",
+   "datasheet": "datasheets/StickHub-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/nest_StickHub.wrl",
+   "kind": "3d-model",
+   "bytes": 82010,
+   "sha256": "72d999819f35c84e4df9ffb22de41d96891caeb7ad1314cc07c26592516f4577",
+   "datasheet": "datasheets/StickHub-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/nest_post_StickHub.wrl",
+   "kind": "3d-model",
+   "bytes": 15349,
+   "sha256": "f84a39b6ee6f607ecd221db48cb097176ac92eb3ca3d64069727fe4b520f906f",
+   "datasheet": "datasheets/StickHub-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/pogo_P75_crown.wrl",
+   "kind": "3d-model",
+   "bytes": 11800,
+   "sha256": "0f693a758367688246fa7bed3d2ccfa61a7d0aa97dc52fe75d485694b5bbe426",
+   "datasheet": "datasheets/StickHub-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/pogo_P75_spear.wrl",
+   "kind": "3d-model",
+   "bytes": 10022,
+   "sha256": "02afd3f357a3ed7caf684c142dfa373c0c12f7e68ba35942f81c7de934ea9c3e",
+   "datasheet": "datasheets/StickHub-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "runner/README.md",
+   "kind": "text",
+   "bytes": 5644,
+   "sha256": "46c428b734babcdc48c37c7b830383f05169942f977086e84cb45c5fb0b13b52"
+  },
+  {
+   "path": "runner/hardware.json",
+   "kind": "data",
+   "bytes": 1452,
+   "sha256": "8c2bbb5697c15c0d1ebb67ff1ca9641611be0e43a5af4768437fab521d2bf298"
+  },
+  {
+   "path": "runner/hw.py",
+   "kind": "program",
+   "bytes": 20694,
+   "sha256": "6a9b38102edf2ad62a8a15eae3f0a6a5366068eefb62cf2554aad30eb863b7fa"
+  },
+  {
+   "path": "runner/pcbtest_runner.py",
+   "kind": "program",
+   "bytes": 35108,
+   "sha256": "4823a00074779472d308e1e7e0d74d0d9389953af39e11102a206a46d10d6ebe"
+  },
+  {
+   "path": "runner/testplan.json",
+   "kind": "data",
+   "bytes": 23229,
+   "sha256": "705851712b908efaecc99bd88dc39ecccd2dc0b35f70cbd3a11b7aafb0d9afa6"
+  },
+  {
+   "path": "runner/firmware/probe_fw.py",
+   "kind": "program",
+   "bytes": 2990,
+   "sha256": "d0cdd5fbe053efd97a67a714f5ac244787192bbe2ba3ae62da60c6e3c33fb9e0"
+  },
+  {
+   "path": "visuals/.render-hashes.json",
+   "kind": "data",
+   "bytes": 871,
+   "sha256": "f1c8072b72b4db553772f41caf094958acc20e920c6c6788b29e37f13cd8572c"
+  },
+  {
+   "path": "visuals/dut_bottom.png",
+   "kind": "image",
+   "bytes": 302951,
+   "sha256": "0a308133080df479adbc1410166ea073c6ebcb4474f8af31a3ac5e9c54fbe5d1"
+  },
+  {
+   "path": "visuals/dut_iso.png",
+   "kind": "image",
+   "bytes": 347687,
+   "sha256": "5254a657c3916389ca7cf690284421a5197b7d7f3e91f5cebd212c1e1cbd127e"
+  },
+  {
+   "path": "visuals/dut_top.png",
+   "kind": "image",
+   "bytes": 201714,
+   "sha256": "f55803d89abf8cdade0444c0a3a69c71aeb8707b1c8b6e41d4ad4194585c0ba8"
+  },
+  {
+   "path": "visuals/fixture_dut_exploded.png",
+   "kind": "image",
+   "bytes": 242340,
+   "sha256": "057957e5f026d5c4894c0e077edf41f4254779817340268f1e6d7d41ac02e42b"
+  },
+  {
+   "path": "visuals/fixture_dut_loaded.png",
+   "kind": "image",
+   "bytes": 420995,
+   "sha256": "f4c3dcc575b7e003f39654cb54b07b119e55e60c1604322a8e0a61b4da11b223"
+  },
+  {
+   "path": "visuals/fixture_dut_seated.png",
+   "kind": "image",
+   "bytes": 352768,
+   "sha256": "b6a2941d2fd7acbe88610f3559c578f9937ed42aecdb337ff63307a80bf3da6a"
+  },
+  {
+   "path": "visuals/fixture_iso.png",
+   "kind": "image",
+   "bytes": 559363,
+   "sha256": "3b92143845636ffc8e6763e5b7fddd37c72a43ff7a10fc51157d370b4bc4fa6b"
+  },
+  {
+   "path": "visuals/jig2_cover.png",
+   "kind": "image",
+   "bytes": 126461,
+   "sha256": "0d1347a882b13a82044488c534d4b95776900504b460423a0cf623e99a49102a"
+  },
+  {
+   "path": "visuals/jig2_fit.png",
+   "kind": "image",
+   "bytes": 326058,
+   "sha256": "5dcdf0f58e3e189fb64bb5a714692e52e9e5a049d758c7a55c5a0d27a0609e1f"
+  },
+  {
+   "path": "visuals/jig2_print.png",
+   "kind": "image",
+   "bytes": 487008,
+   "sha256": "6727937aa2f324e43cd68881ca9c0d5955e54d48a60cce009adaa53318f87a80"
+  },
+  {
+   "path": "visuals/jig2_unload.png",
+   "kind": "image",
+   "bytes": 208865,
+   "sha256": "167cd4244fa57589b701cf286cb8f6cfda438215803fe9fa35c4339df792d003"
+  },
+  {
+   "path": "visuals/jig_iso.png",
+   "kind": "image",
+   "bytes": 312767,
+   "sha256": "b9a38da36b5c61b0d0cc34709b17908f1b8570d55fc924d6e0d386d129135cb5"
+  },
+  {
+   "path": "visuals/render.log",
+   "kind": "file",
+   "bytes": 91,
+   "sha256": "c81d5f89c798d305cc01a09b4f7677552e00d1c8028d4b9ebe65162846fde39c"
+  }
+ ]
+}

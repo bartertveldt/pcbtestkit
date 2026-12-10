@@ -1,0 +1,27 @@
+{
+  "id": "silicone-cast-20a",
+  "name": "Cast silicone 20A",
+  "family": "silicone",
+  "kind": "elastomer_cast",
+  "shore": "20A",
+  "modulus_mpa": 0.5,
+  "elongation_pct": 600,
+  "tensile_mpa": 4,
+  "hdt_c": null,
+  "max_service_c": 200,
+  "density_g_cm3": 1.1,
+  "price_per_kg": 25,
+  "currency": "EUR",
+  "print": null,
+  "surface_resistivity_ohm": null,
+  "thermal_conductivity_w_mk": 0.2,
+  "chemical": {
+    "flux": "good",
+    "ipa": "good"
+  },
+  "bonds_with": {},
+  "color": "#e5806e",
+  "printed": false,
+  "source": "typical values (rough)",
+  "verified": null
+}

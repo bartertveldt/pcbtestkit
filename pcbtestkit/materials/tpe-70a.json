@@ -1,0 +1,53 @@
+{
+  "id": "tpe-70a",
+  "name": "TPE 70A",
+  "family": "tpe",
+  "kind": "flexible",
+  "shore": "70A",
+  "modulus_mpa": 4,
+  "elongation_pct": 800,
+  "tensile_mpa": 15,
+  "hdt_c": 55,
+  "max_service_c": 60,
+  "density_g_cm3": 1.15,
+  "price_per_kg": 45,
+  "currency": "EUR",
+  "print": {
+    "nozzle_c": 215,
+    "bed_c": 50,
+    "enclosure": false,
+    "hardened_nozzle": false,
+    "max_flow_mm3_s": 1.5
+  },
+  "surface_resistivity_ohm": null,
+  "thermal_conductivity_w_mk": 0.18,
+  "chemical": {
+    "flux": "fair",
+    "ipa": "fair"
+  },
+  "bonds_with": {
+    "pla": "fair",
+    "pla-plus": "fair",
+    "petg": "fair",
+    "petg-cf": "fair",
+    "abs": "poor",
+    "asa": "poor",
+    "pc": "poor",
+    "pa12": "poor",
+    "pa-cf": "poor",
+    "pc-abs": "poor",
+    "pei-1010": "poor",
+    "esd-petg": "fair",
+    "esd-abs": "poor",
+    "tpu-95a": "fair",
+    "tpu-90a": "fair",
+    "tpu-85a": "fair",
+    "peba": "fair",
+    "flex-pla": "fair",
+    "esd-tpu": "fair"
+  },
+  "color": "#79b2ec",
+  "printed": true,
+  "source": "typical values from makers' datasheets (rough: check your own filament's)",
+  "verified": null
+}

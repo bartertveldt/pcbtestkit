@@ -1,0 +1,1732 @@
+{
+ "board": "tinytapeout-demo",
+ "facts": {
+  "class": "8C",
+  "layers": 2,
+  "nets": 89,
+  "outline_mm": [
+   280.24,
+   366.8
+  ],
+  "thickness_mm": 1.6,
+  "tracks": 1067,
+  "vias": 170
+ },
+ "file": "tinytapeout-demo-fixture.kicad_pcb",
+ "files": [
+  "tinytapeout-demo-fixture.kicad_pcb",
+  "tinytapeout-demo-fixture.kicad_pro",
+  "tinytapeout-demo-fixture-probes.csv",
+  "tinytapeout-demo-fixture.json",
+  "tinytapeout-demo-testplan.json",
+  "pcbtestkit-models/clamp_tinytapeout-demo.wrl",
+  "pcbtestkit-models/nest_post_tinytapeout-demo.wrl",
+  "pcbtestkit-models/nest_tinytapeout-demo.wrl",
+  "pcbtestkit-models/pogo_P75_crown.wrl",
+  "pcbtestkit-models/pogo_P75_spear.wrl"
+ ],
+ "generator": "PCB TestKit 1.3.0",
+ "id": "tinytapeout-demo-fixture.kicad_pcb",
+ "image": "../visuals/fixture_iso.png",
+ "kind": "pcb",
+ "pdf": "tinytapeout-demo-fixture.kicad_pcb.pdf",
+ "rev": 2,
+ "revision": "0.9.4",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Board file",
+     "tinytapeout-demo-fixture.kicad_pcb"
+    ],
+    [
+     "Project",
+     "tinytapeout-demo-fixture.kicad_pro"
+    ],
+    [
+     "Made by",
+     "PCB TestKit 1.3.0"
+    ],
+    [
+     "Made from",
+     "tinytapeout-demo.kicad_pcb (sha256 0d26bf9b6d56) rev 0.9.4"
+    ]
+   ],
+   "text": "The pogo-pin test fixture for tinytapeout-demo: a KiCad board with a probe under every test point of every board of the batch, the connector to the test environment, the measurement dividers and the nest and clamp mounting.",
+   "title": "What it is"
+  },
+  {
+   "rows": [
+    [
+     "Outline",
+     "280.2 x 366.8 mm (1027.9 cm2)"
+    ],
+    [
+     "Thickness",
+     "1.60 mm"
+    ],
+    [
+     "Copper layers",
+     "2 (F.Cu, B.Cu)"
+    ],
+    [
+     "Base copper",
+     "35 um"
+    ],
+    [
+     "Finish",
+     "any (HASL lead-free or ENIG)"
+    ],
+    [
+     "Fab class needed",
+     "8C (Eurocircuits pattern + drill classes)"
+    ],
+    [
+     "Fits the fab's standard service",
+     "yes"
+    ]
+   ],
+   "title": "Board"
+  },
+  {
+   "rows": [
+    [
+     "Nets",
+     "89"
+    ],
+    [
+     "Footprints",
+     "185 (88 SMD)"
+    ],
+    [
+     "Tracks",
+     "1067, 7.618 m in all"
+    ],
+    [
+     "Track widths",
+     "0.250 mm, 0.500 mm"
+    ],
+    [
+     "Vias",
+     "170 (0.60 mm / 0.30 mm pad / drill)"
+    ],
+    [
+     "Copper zones",
+     "none"
+    ],
+    [
+     "Plated holes",
+     "108"
+    ],
+    [
+     "Unplated holes",
+     "36"
+    ],
+    [
+     "Smallest plated drill",
+     "1.000 mm"
+    ],
+    [
+     "Smallest unplated drill",
+     "3.200 mm"
+    ],
+    [
+     "Smallest annular ring",
+     "0.200 mm"
+    ],
+    [
+     "Drill aspect ratio",
+     "4.00"
+    ]
+   ],
+   "title": "Copper and drills"
+  },
+  {
+   "table": {
+    "head": [
+     "Drill (mm)",
+     "Holes"
+    ],
+    "rows": [
+     [
+      "0.30",
+      "170"
+     ],
+     [
+      "1.00",
+      "56"
+     ],
+     [
+      "1.40",
+      "52"
+     ]
+    ]
+   },
+   "title": "Drill table"
+  },
+  {
+   "table": {
+    "head": [
+     "Footprint",
+     "X (mm)",
+     "Y (mm)",
+     "Drill (mm)"
+    ],
+    "rows": [
+     [
+      "NP1",
+      "49.75",
+      "133.00",
+      "3.20"
+     ],
+     [
+      "NP2",
+      "167.75",
+      "133.00",
+      "3.20"
+     ],
+     [
+      "NP3",
+      "49.75",
+      "55.00",
+      "3.20"
+     ],
+     [
+      "NP4",
+      "167.75",
+      "55.00",
+      "3.20"
+     ],
+     [
+      "NK1",
+      "93.75",
+      "42.25",
+      "3.20"
+     ],
+     [
+      "NK2",
+      "93.75",
+      "12.25",
+      "3.20"
+     ],
+     [
+      "NK3",
+      "123.75",
+      "42.25",
+      "3.20"
+     ],
+     [
+      "NK4",
+      "123.75",
+      "12.25",
+      "3.20"
+     ],
+     [
+      "NP5",
+      "184.37",
+      "133.00",
+      "3.20"
+     ],
+     [
+      "NP6",
+      "302.37",
+      "133.00",
+      "3.20"
+     ],
+     [
+      "NP7",
+      "184.37",
+      "55.00",
+      "3.20"
+     ],
+     [
+      "NP8",
+      "302.37",
+      "55.00",
+      "3.20"
+     ],
+     [
+      "NK5",
+      "228.37",
+      "42.25",
+      "3.20"
+     ],
+     [
+      "NK6",
+      "228.37",
+      "12.25",
+      "3.20"
+     ],
+     [
+      "NK7",
+      "258.37",
+      "42.25",
+      "3.20"
+     ],
+     [
+      "NK8",
+      "258.37",
+      "12.25",
+      "3.20"
+     ],
+     [
+      "NP9",
+      "49.75",
+      "349.40",
+      "3.20"
+     ],
+     [
+      "NP10",
+      "167.75",
+      "349.40",
+      "3.20"
+     ],
+     [
+      "NP11",
+      "49.75",
+      "271.40",
+      "3.20"
+     ],
+     [
+      "NP12",
+      "167.75",
+      "271.40",
+      "3.20"
+     ],
+     [
+      "NK9",
+      "93.75",
+      "258.65",
+      "3.20"
+     ],
+     [
+      "NK10",
+      "93.75",
+      "228.65",
+      "3.20"
+     ],
+     [
+      "NK11",
+      "123.75",
+      "258.65",
+      "3.20"
+     ],
+     [
+      "NK12",
+      "123.75",
+      "228.65",
+      "3.20"
+     ],
+     [
+      "NP13",
+      "184.37",
+      "349.40",
+      "3.20"
+     ],
+     [
+      "NP14",
+      "302.37",
+      "349.40",
+      "3.20"
+     ],
+     [
+      "NP15",
+      "184.37",
+      "271.40",
+      "3.20"
+     ],
+     [
+      "NP16",
+      "302.37",
+      "271.40",
+      "3.20"
+     ],
+     [
+      "NK13",
+      "228.37",
+      "258.65",
+      "3.20"
+     ],
+     [
+      "NK14",
+      "228.37",
+      "228.65",
+      "3.20"
+     ],
+     [
+      "NK15",
+      "258.37",
+      "258.65",
+      "3.20"
+     ],
+     [
+      "NK16",
+      "258.37",
+      "228.65",
+      "3.20"
+     ],
+     [
+      "H1",
+      "40.00",
+      "3.25",
+      "3.20"
+     ],
+     [
+      "H2",
+      "312.24",
+      "3.25",
+      "3.20"
+     ],
+     [
+      "H3",
+      "40.00",
+      "362.05",
+      "3.20"
+     ],
+     [
+      "H4",
+      "312.24",
+      "362.05",
+      "3.20"
+     ]
+    ]
+   },
+   "title": "Mounting and locating holes (unplated)"
+  },
+  {
+   "table": {
+    "head": [
+     "Fab / system",
+     "Class needed",
+     "Makes it",
+     "Why not",
+     "Data"
+    ],
+    "rows": [
+     [
+      "AISLER design rules (all published stack-ups)",
+      "-",
+      "no",
+      "component hole annular ring (outer)",
+      "verified"
+     ],
+     [
+      "ALLPCB standard PCB capability",
+      "standard",
+      "no",
+      "via annular ring (outer)",
+      "verified"
+     ],
+     [
+      "Eurocircuits pattern + drill classes",
+      "8C",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "IPC-2221 conductor spacing by voltage (Table 6-1)",
+      "B2",
+      "yes",
+      "-",
+      "secondary"
+     ],
+     [
+      "IPC-6012 performance class: annular ring and plating",
+      "2",
+      "yes",
+      "-",
+      "partial"
+     ],
+     [
+      "JLCPCB rigid PCB capabilities",
+      "standard",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "Multi-CB design parameters (35 um copper)",
+      "standard",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "NextPCB standard PCB capabilities",
+      "1oz",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "OSH Park services",
+      "2-layer",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "PCBWay standard PCB capabilities",
+      "standard",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "Seeed Fusion PCB (standard FR4 specification)",
+      "1oz",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "Wurth Elektronik BASIC design rules",
+      "-",
+      "no",
+      "via annular ring (outer)",
+      "verified"
+     ]
+    ]
+   },
+   "title": "Fabs that make it"
+  },
+  {
+   "rows": [
+    [
+     "Board under test",
+     "tinytapeout-demo rev 0.9.4"
+    ],
+    [
+     "Boards per fixture",
+     "4 (2 x 2, 3.0 mm apart)"
+    ],
+    [
+     "Pogo pins",
+     "52, P75 family, in press-fit receptacles"
+    ],
+    [
+     "Probe pitch / drill",
+     "1.91 mm / 1.40 mm"
+    ],
+    [
+     "Probed from",
+     "the top side (auto: top side scored higher (bottom 19, top 24))"
+    ],
+    [
+     "Test environment",
+     "Raspberry Pi + ADC (built-in)"
+    ],
+    [
+     "Fits the plate",
+     "yes"
+    ],
+    [
+     "Rated life",
+     "250000 cycles per pogo pin (P75), counted by the runner"
+    ]
+   ],
+   "title": "Test fixture"
+  },
+  {
+   "table": {
+    "head": [
+     "Pin",
+     "DUT net",
+     "Role",
+     "X (mm)",
+     "Y (mm)",
+     "Target (mm)",
+     "Tip",
+     "Channel",
+     "Header pin",
+     "Expected"
+    ],
+    "rows": [
+     [
+      "PP01",
+      "VBUS",
+      "supply",
+      "76.13",
+      "67.20",
+      "0.97",
+      "spear",
+      "CH01",
+      "2",
+      "5.00 V (4.75 to 5.25)"
+     ],
+     [
+      "PP02",
+      "GND",
+      "ground",
+      "70.79",
+      "67.21",
+      "1.00",
+      "spear",
+      "",
+      "",
+      "-"
+     ],
+     [
+      "PP03",
+      "GND",
+      "ground",
+      "73.40",
+      "55.96",
+      "1.00",
+      "spear",
+      "",
+      "",
+      "-"
+     ],
+     [
+      "PP04",
+      "+3V3",
+      "measure",
+      "123.45",
+      "121.24",
+      "0.90",
+      "spear",
+      "CH02",
+      "3",
+      "3.30 V (3.13 to 3.46)"
+     ],
+     [
+      "PP05",
+      "+5V",
+      "measure",
+      "73.45",
+      "64.65",
+      "1.50",
+      "spear",
+      "CH03",
+      "4",
+      "5.00 V (4.75 to 5.25)"
+     ],
+     [
+      "PP06",
+      "/RP2040/DVDD",
+      "measure",
+      "84.70",
+      "108.35",
+      "0.90",
+      "spear",
+      "CH04",
+      "5",
+      "-"
+     ],
+     [
+      "PP07",
+      "in1",
+      "measure",
+      "82.90",
+      "77.15",
+      "1.10",
+      "spear",
+      "CH05",
+      "6",
+      "-"
+     ],
+     [
+      "PP08",
+      "in2",
+      "measure",
+      "82.90",
+      "79.69",
+      "1.10",
+      "spear",
+      "CH06",
+      "7",
+      "-"
+     ],
+     [
+      "PP09",
+      "in3",
+      "measure",
+      "82.90",
+      "82.23",
+      "1.10",
+      "spear",
+      "CH07",
+      "8",
+      "-"
+     ],
+     [
+      "PP10",
+      "in4",
+      "measure",
+      "82.90",
+      "84.77",
+      "1.10",
+      "spear",
+      "CH08",
+      "9",
+      "-"
+     ],
+     [
+      "PP11",
+      "in5",
+      "measure",
+      "82.90",
+      "87.31",
+      "1.10",
+      "spear",
+      "CH09",
+      "11",
+      "-"
+     ],
+     [
+      "PP12",
+      "in6",
+      "measure",
+      "82.90",
+      "89.85",
+      "1.10",
+      "spear",
+      "CH10",
+      "12",
+      "-"
+     ],
+     [
+      "PP13",
+      "in7",
+      "measure",
+      "82.90",
+      "92.39",
+      "1.10",
+      "spear",
+      "CH11",
+      "13",
+      "-"
+     ]
+    ]
+   },
+   "title": "Pogo pins (every site the same; site 1 shown)"
+  },
+  {
+   "table": {
+    "head": [
+     "Pin",
+     "Signal",
+     "Net",
+     "Site"
+    ],
+    "rows": [
+     [
+      "1",
+      "GND",
+      "GND",
+      ""
+     ],
+     [
+      "2",
+      "VIN",
+      "S1_VIN",
+      "1"
+     ],
+     [
+      "3",
+      "CH01",
+      "S1_CH01",
+      "1"
+     ],
+     [
+      "4",
+      "CH02",
+      "S1_CH02",
+      "1"
+     ],
+     [
+      "5",
+      "CH03",
+      "S1_CH03",
+      "1"
+     ],
+     [
+      "6",
+      "CH04",
+      "S1_CH04",
+      "1"
+     ],
+     [
+      "7",
+      "CH05",
+      "S1_CH05",
+      "1"
+     ],
+     [
+      "8",
+      "CH06",
+      "S1_CH06",
+      "1"
+     ],
+     [
+      "9",
+      "CH07",
+      "S1_CH07",
+      "1"
+     ],
+     [
+      "10",
+      "GND",
+      "GND",
+      ""
+     ],
+     [
+      "11",
+      "CH08",
+      "S1_CH08",
+      "1"
+     ],
+     [
+      "12",
+      "CH09",
+      "S1_CH09",
+      "1"
+     ],
+     [
+      "13",
+      "CH10",
+      "S1_CH10",
+      "1"
+     ],
+     [
+      "14",
+      "CH11",
+      "S1_CH11",
+      "1"
+     ],
+     [
+      "15",
+      "VIN",
+      "S2_VIN",
+      "2"
+     ],
+     [
+      "16",
+      "CH01",
+      "S2_CH01",
+      "2"
+     ],
+     [
+      "17",
+      "CH02",
+      "S2_CH02",
+      "2"
+     ],
+     [
+      "18",
+      "CH03",
+      "S2_CH03",
+      "2"
+     ],
+     [
+      "19",
+      "CH04",
+      "S2_CH04",
+      "2"
+     ],
+     [
+      "20",
+      "GND",
+      "GND",
+      ""
+     ],
+     [
+      "21",
+      "CH05",
+      "S2_CH05",
+      "2"
+     ],
+     [
+      "22",
+      "CH06",
+      "S2_CH06",
+      "2"
+     ],
+     [
+      "23",
+      "CH07",
+      "S2_CH07",
+      "2"
+     ],
+     [
+      "24",
+      "CH08",
+      "S2_CH08",
+      "2"
+     ],
+     [
+      "25",
+      "CH09",
+      "S2_CH09",
+      "2"
+     ],
+     [
+      "26",
+      "CH10",
+      "S2_CH10",
+      "2"
+     ],
+     [
+      "27",
+      "CH11",
+      "S2_CH11",
+      "2"
+     ],
+     [
+      "28",
+      "VIN",
+      "S3_VIN",
+      "3"
+     ],
+     [
+      "29",
+      "CH01",
+      "S3_CH01",
+      "3"
+     ],
+     [
+      "30",
+      "GND",
+      "GND",
+      ""
+     ],
+     [
+      "31",
+      "CH02",
+      "S3_CH02",
+      "3"
+     ],
+     [
+      "32",
+      "CH03",
+      "S3_CH03",
+      "3"
+     ],
+     [
+      "33",
+      "CH04",
+      "S3_CH04",
+      "3"
+     ],
+     [
+      "34",
+      "CH05",
+      "S3_CH05",
+      "3"
+     ],
+     [
+      "35",
+      "CH06",
+      "S3_CH06",
+      "3"
+     ],
+     [
+      "36",
+      "CH07",
+      "S3_CH07",
+      "3"
+     ],
+     [
+      "37",
+      "CH08",
+      "S3_CH08",
+      "3"
+     ],
+     [
+      "38",
+      "CH09",
+      "S3_CH09",
+      "3"
+     ],
+     [
+      "39",
+      "CH10",
+      "S3_CH10",
+      "3"
+     ],
+     [
+      "40",
+      "GND",
+      "GND",
+      ""
+     ],
+     [
+      "41",
+      "CH11",
+      "S3_CH11",
+      "3"
+     ],
+     [
+      "42",
+      "VIN",
+      "S4_VIN",
+      "4"
+     ],
+     [
+      "43",
+      "CH01",
+      "S4_CH01",
+      "4"
+     ],
+     [
+      "44",
+      "CH02",
+      "S4_CH02",
+      "4"
+     ],
+     [
+      "45",
+      "CH03",
+      "S4_CH03",
+      "4"
+     ],
+     [
+      "46",
+      "CH04",
+      "S4_CH04",
+      "4"
+     ],
+     [
+      "47",
+      "CH05",
+      "S4_CH05",
+      "4"
+     ],
+     [
+      "48",
+      "CH06",
+      "S4_CH06",
+      "4"
+     ],
+     [
+      "49",
+      "CH07",
+      "S4_CH07",
+      "4"
+     ],
+     [
+      "50",
+      "GND",
+      "GND",
+      ""
+     ],
+     [
+      "51",
+      "CH08",
+      "S4_CH08",
+      "4"
+     ],
+     [
+      "52",
+      "CH09",
+      "S4_CH09",
+      "4"
+     ],
+     [
+      "53",
+      "CH10",
+      "S4_CH10",
+      "4"
+     ],
+     [
+      "54",
+      "CH11",
+      "S4_CH11",
+      "4"
+     ],
+     [
+      "55",
+      "GND",
+      "GND",
+      ""
+     ],
+     [
+      "56",
+      "NC",
+      "",
+      ""
+     ]
+    ]
+   },
+   "title": "Connector J1 pinout"
+  },
+  {
+   "table": {
+    "head": [
+     "Site",
+     "Channel",
+     "Header",
+     "Pin",
+     "DUT net",
+     "Divider"
+    ],
+    "rows": [
+     [
+      "1",
+      "CH01",
+      "J1",
+      "3",
+      "VBUS",
+      "1:1.82"
+     ],
+     [
+      "1",
+      "CH02",
+      "J1",
+      "4",
+      "+3V3",
+      "1:1.18"
+     ],
+     [
+      "1",
+      "CH03",
+      "J1",
+      "5",
+      "+5V",
+      "1:1.82"
+     ],
+     [
+      "1",
+      "CH04",
+      "J1",
+      "6",
+      "/RP2040/DVDD",
+      "1:1.82"
+     ],
+     [
+      "1",
+      "CH05",
+      "J1",
+      "7",
+      "in1",
+      "1:1.82"
+     ],
+     [
+      "1",
+      "CH06",
+      "J1",
+      "8",
+      "in2",
+      "1:1.82"
+     ],
+     [
+      "1",
+      "CH07",
+      "J1",
+      "9",
+      "in3",
+      "1:1.82"
+     ],
+     [
+      "1",
+      "CH08",
+      "J1",
+      "11",
+      "in4",
+      "1:1.82"
+     ],
+     [
+      "1",
+      "CH09",
+      "J1",
+      "12",
+      "in5",
+      "1:1.82"
+     ],
+     [
+      "1",
+      "CH10",
+      "J1",
+      "13",
+      "in6",
+      "1:1.82"
+     ],
+     [
+      "1",
+      "CH11",
+      "J1",
+      "14",
+      "in7",
+      "1:1.82"
+     ],
+     [
+      "2",
+      "CH01",
+      "J1",
+      "16",
+      "VBUS",
+      "1:1.82"
+     ],
+     [
+      "2",
+      "CH02",
+      "J1",
+      "17",
+      "+3V3",
+      "1:1.18"
+     ],
+     [
+      "2",
+      "CH03",
+      "J1",
+      "18",
+      "+5V",
+      "1:1.82"
+     ],
+     [
+      "2",
+      "CH04",
+      "J1",
+      "19",
+      "/RP2040/DVDD",
+      "1:1.82"
+     ],
+     [
+      "2",
+      "CH05",
+      "J1",
+      "21",
+      "in1",
+      "1:1.82"
+     ],
+     [
+      "2",
+      "CH06",
+      "J1",
+      "22",
+      "in2",
+      "1:1.82"
+     ],
+     [
+      "2",
+      "CH07",
+      "J1",
+      "23",
+      "in3",
+      "1:1.82"
+     ],
+     [
+      "2",
+      "CH08",
+      "J1",
+      "24",
+      "in4",
+      "1:1.82"
+     ],
+     [
+      "2",
+      "CH09",
+      "J1",
+      "25",
+      "in5",
+      "1:1.82"
+     ],
+     [
+      "2",
+      "CH10",
+      "J1",
+      "26",
+      "in6",
+      "1:1.82"
+     ],
+     [
+      "2",
+      "CH11",
+      "J1",
+      "27",
+      "in7",
+      "1:1.82"
+     ],
+     [
+      "3",
+      "CH01",
+      "J1",
+      "29",
+      "VBUS",
+      "1:1.82"
+     ],
+     [
+      "3",
+      "CH02",
+      "J1",
+      "31",
+      "+3V3",
+      "1:1.18"
+     ],
+     [
+      "3",
+      "CH03",
+      "J1",
+      "32",
+      "+5V",
+      "1:1.82"
+     ],
+     [
+      "3",
+      "CH04",
+      "J1",
+      "33",
+      "/RP2040/DVDD",
+      "1:1.82"
+     ],
+     [
+      "3",
+      "CH05",
+      "J1",
+      "34",
+      "in1",
+      "1:1.82"
+     ],
+     [
+      "3",
+      "CH06",
+      "J1",
+      "35",
+      "in2",
+      "1:1.82"
+     ],
+     [
+      "3",
+      "CH07",
+      "J1",
+      "36",
+      "in3",
+      "1:1.82"
+     ],
+     [
+      "3",
+      "CH08",
+      "J1",
+      "37",
+      "in4",
+      "1:1.82"
+     ],
+     [
+      "3",
+      "CH09",
+      "J1",
+      "38",
+      "in5",
+      "1:1.82"
+     ],
+     [
+      "3",
+      "CH10",
+      "J1",
+      "39",
+      "in6",
+      "1:1.82"
+     ],
+     [
+      "3",
+      "CH11",
+      "J1",
+      "41",
+      "in7",
+      "1:1.82"
+     ],
+     [
+      "4",
+      "CH01",
+      "J1",
+      "43",
+      "VBUS",
+      "1:1.82"
+     ],
+     [
+      "4",
+      "CH02",
+      "J1",
+      "44",
+      "+3V3",
+      "1:1.18"
+     ],
+     [
+      "4",
+      "CH03",
+      "J1",
+      "45",
+      "+5V",
+      "1:1.82"
+     ],
+     [
+      "4",
+      "CH04",
+      "J1",
+      "46",
+      "/RP2040/DVDD",
+      "1:1.82"
+     ],
+     [
+      "4",
+      "CH05",
+      "J1",
+      "47",
+      "in1",
+      "1:1.82"
+     ],
+     [
+      "4",
+      "CH06",
+      "J1",
+      "48",
+      "in2",
+      "1:1.82"
+     ],
+     [
+      "4",
+      "CH07",
+      "J1",
+      "49",
+      "in3",
+      "1:1.82"
+     ],
+     [
+      "4",
+      "CH08",
+      "J1",
+      "51",
+      "in4",
+      "1:1.82"
+     ],
+     [
+      "4",
+      "CH09",
+      "J1",
+      "52",
+      "in5",
+      "1:1.82"
+     ],
+     [
+      "4",
+      "CH10",
+      "J1",
+      "53",
+      "in6",
+      "1:1.82"
+     ],
+     [
+      "4",
+      "CH11",
+      "J1",
+      "54",
+      "in7",
+      "1:1.82"
+     ]
+    ]
+   },
+   "title": "Measurement channels"
+  },
+  {
+   "rows": [
+    [
+     "net",
+     "VBUS"
+    ],
+    [
+     "voltage",
+     "5.0"
+    ],
+    [
+     "reason",
+     "highest rail on connector J15"
+    ],
+    [
+     "current limit a",
+     "0.5"
+    ]
+   ],
+   "title": "Supplies"
+  },
+  {
+   "rows": [
+    [
+     "Style",
+     "drop (front entry), toggle clamp"
+    ],
+    [
+     "Working / rest height",
+     "6.00 mm / 8.50 mm"
+    ],
+    [
+     "Pin travel",
+     "2.50 mm"
+    ]
+   ],
+   "title": "Nest and clamp"
+  },
+  {
+   "table": {
+    "head": [
+     "Qty",
+     "Part"
+    ],
+    "rows": [
+     [
+      "1",
+      "nest (print, PETG)"
+     ],
+     [
+      "4",
+      "M3 hex standoff, female-female, 15 mm"
+     ],
+     [
+      "4",
+      "M3 x 6 screw + M3 large washer (DIN 9021, 9 mm), on top of each standoff"
+     ],
+     [
+      "4",
+      "M3 x 6 screw + M3 nylon washer, standoff to fixture board (from below)"
+     ],
+     [
+      "4",
+      "compression spring, outer 8 mm, wire 0.5 mm, free length 10 mm (solid 3.5 mm or less)"
+     ],
+     [
+      "1",
+      "vertical toggle clamp, about 25 kg, flanged base (e.g. GH-101-A)"
+     ],
+     [
+      "1",
+      "clamp adapter (print)"
+     ],
+     [
+      "1",
+      "press plate (print)"
+     ],
+     [
+      "4",
+      "M4 x 12 screw + M4 nut, clamp to adapter (nuts in the adapter's channels)"
+     ],
+     [
+      "4",
+      "M3 x 10 screw + M3 nylon washer, adapter to fixture board from below (cuts its own thread)"
+     ],
+     [
+      "2",
+      "nut + washer for the clamp's spindle, one each side of the press plate"
+     ]
+    ]
+   },
+   "title": "Nest and clamp parts (per site)"
+  },
+  {
+   "rows": [
+    [
+     "nets",
+     "89"
+    ],
+    [
+     "routed nets",
+     "89"
+    ],
+    [
+     "connections",
+     "194"
+    ],
+    [
+     "unrouted connections",
+     "0"
+    ],
+    [
+     "length mm",
+     "7617.6"
+    ],
+    [
+     "vias",
+     "170"
+    ],
+    [
+     "grid mm",
+     "0.3175"
+    ],
+    [
+     "passes",
+     "1"
+    ],
+    [
+     "best pass",
+     "1"
+    ],
+    [
+     "ripups",
+     "0"
+    ],
+    [
+     "track mm",
+     "0.25"
+    ],
+    [
+     "power track mm",
+     "0.5"
+    ]
+   ],
+   "title": "Routing"
+  },
+  {
+   "table": {
+    "head": [
+     "Qty",
+     "Value",
+     "Footprint",
+     "References"
+    ],
+    "rows": [
+     [
+      "1",
+      "TEST_IO",
+      "Connector_PinHeader_2.54mm:PinHeader_2x28_P2.54mm_Vertical",
+      "J1"
+     ],
+     [
+      "4",
+      "+3V3",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P17, P30, P4, P43"
+     ],
+     [
+      "4",
+      "+5V",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P18, P31, P44, P5"
+     ],
+     [
+      "4",
+      "DVDD",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P19, P32, P45, P6"
+     ],
+     [
+      "8",
+      "GND",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P15, P16, P2, P28, P29, P3, P41, P42"
+     ],
+     [
+      "4",
+      "VBUS",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P1, P14, P27, P40"
+     ],
+     [
+      "4",
+      "in1",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P20, P33, P46, P7"
+     ],
+     [
+      "4",
+      "in2",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P21, P34, P47, P8"
+     ],
+     [
+      "4",
+      "in3",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P22, P35, P48, P9"
+     ],
+     [
+      "4",
+      "in4",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P10, P23, P36, P49"
+     ],
+     [
+      "4",
+      "in5",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P11, P24, P37, P50"
+     ],
+     [
+      "4",
+      "in6",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P12, P25, P38, P51"
+     ],
+     [
+      "4",
+      "in7",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P13, P26, P39, P52"
+     ],
+     [
+      "4",
+      "1.8k",
+      "Resistor_SMD:R_0805_2012Metric",
+      "R25, R3, R47, R69"
+     ],
+     [
+      "28",
+      "100k",
+      "Resistor_SMD:R_0805_2012Metric",
+      "R10, R12, R14, R16, R18, R20, R22, R32, R34, R36, R38, R40, R42, R44, R54, R56, R58, R60, R62, R64, R66, R76, R78, R80, R82, R84, R86, R88"
+     ],
+     [
+      "16",
+      "10k",
+      "Resistor_SMD:R_0805_2012Metric",
+      "R2, R24, R26, R28, R30, R4, R46, R48, R50, R52, R6, R68, R70, R72, R74, R8"
+     ],
+     [
+      "12",
+      "8.2k",
+      "Resistor_SMD:R_0805_2012Metric",
+      "R1, R23, R27, R29, R45, R49, R5, R51, R67, R7, R71, R73"
+     ],
+     [
+      "28",
+      "82k",
+      "Resistor_SMD:R_0805_2012Metric",
+      "R11, R13, R15, R17, R19, R21, R31, R33, R35, R37, R39, R41, R43, R53, R55, R57, R59, R61, R63, R65, R75, R77, R79, R81, R83, R85, R87, R9"
+     ]
+    ]
+   },
+   "title": "Bill of materials (on the board)"
+  },
+  {
+   "rows": [
+    [
+     "Gerbers",
+     "kicad-cli pcb export gerbers -o gerbers/ tinytapeout-demo-fixture.kicad_pcb"
+    ],
+    [
+     "Drill files",
+     "kicad-cli pcb export drill -o gerbers/ tinytapeout-demo-fixture.kicad_pcb"
+    ],
+    [
+     "Pick and place",
+     "kicad-cli pcb export pos --side both -o tinytapeout-demo-fixture-pos.csv tinytapeout-demo-fixture.kicad_pcb"
+    ],
+    [
+     "Design rule check",
+     "kicad-cli pcb drc tinytapeout-demo-fixture.kicad_pcb (or KiCad's DRC dialog)"
+    ],
+    [
+     "Order",
+     "the fab of your choice, 2 copper layers, 1.60 mm thick, class 8C"
+    ],
+    [
+     "Board cost (5 pieces, rough)",
+     "\u20ac436 (216 to 882)"
+    ]
+   ],
+   "title": "Ordering"
+  },
+  {
+   "list": [
+    "Order the board (see Ordering) and check it against this sheet.",
+    "Press a P75 receptacle into each of the 52 probe holes, from the top side, flush with the board.",
+    "Insert the pogo pins: the tip in the table for each pin.",
+    "Solder the header and the divider resistors (bill of materials).",
+    "Mount the nest posts, the nest and the toggle clamp (nest parts list).",
+    "Plug it into the test environment and run python3 pcbtest_runner.py selftest."
+   ],
+   "title": "Assembly"
+  }
+ ],
+ "summary": "The pogo-pin test fixture for tinytapeout-demo: a KiCad board with a probe under every test point of every board of the batch, the connector to the test environment, the measurement dividers and the nest and clamp mounting.",
+ "title": "Test fixture board"
+}

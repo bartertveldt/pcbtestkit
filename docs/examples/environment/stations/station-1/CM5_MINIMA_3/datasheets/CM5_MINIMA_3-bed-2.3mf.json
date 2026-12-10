@@ -1,0 +1,74 @@
+{
+ "board": "CM5_MINIMA_3",
+ "facts": {
+  "grams": 190.0,
+  "print_h": 8.2
+ },
+ "file": "CM5_MINIMA_3-bed-2.3mf",
+ "files": [
+  "CM5_MINIMA_3-bed-2.3mf"
+ ],
+ "generator": "PCB TestKit 1.3.0",
+ "id": "CM5_MINIMA_3-bed-2.3mf",
+ "image": null,
+ "kind": "bed",
+ "pdf": "CM5_MINIMA_3-bed-2.3mf.pdf",
+ "rev": 2,
+ "revision": "2",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Printer",
+     "generic-single"
+    ],
+    [
+     "Bed",
+     "220 x 220 mm"
+    ],
+    [
+     "Materials",
+     "PLA"
+    ],
+    [
+     "Mass",
+     "190 g"
+    ],
+    [
+     "Print time",
+     "about 8.2 h"
+    ],
+    [
+     "Too big for the bed",
+     "no"
+    ]
+   ],
+   "text": "A 3MF with these parts placed on one bed of your printer, grouped by material; open it in your slicer.",
+   "title": "What it is"
+  },
+  {
+   "table": {
+    "head": [
+     "Part"
+    ],
+    "rows": [
+     [
+      "Holding jig (top side) (turned)"
+     ],
+     [
+      "Fixture clamp adapter"
+     ],
+     [
+      "Fixture clamp adapter"
+     ],
+     [
+      "Fixture clamp adapter"
+     ]
+    ]
+   },
+   "title": "Parts on it"
+  }
+ ],
+ "summary": "One printer bed, ready to slice: Holding jig (top side) (turned), Fixture clamp adapter, Fixture clamp adapter, Fixture clamp adapter.",
+ "title": "Printer bed 2"
+}

@@ -1,0 +1,15 @@
+{
+"dut_bottom.png": "2d6a901e3749eca603c39ec7d555dc585cccf804bba2e0637b582996dcfb9708",
+"dut_iso.png": "a9f5d15b6c514bac87cad7d9c9fc310c54fd44bd598dd045b2cc9953087d4f7e",
+"dut_top.png": "78e34df1ace6385d4a0a2556558ad447f238896ce77a954adb02d4fcacdc137d",
+"fixture_dut_exploded.png": "a958adfc56ed0141f3bedb98b0e8a35f9e643583c5e4c1e2e4e49beca196864a",
+"fixture_dut_loaded.png": "907c47c2e025789963286ab0523d5f559f9698a97a57eeca06979f5193d8ddd2",
+"fixture_dut_seated.png": "75a89abddfe3546653be92d405719309b2601fd8cb392c883a6d262a3dfc8ded",
+"fixture_iso.png": "da4c6fa9a304eab50353a554f0687581e585ce70003ac9bcad2f435b82fba512",
+"jig2_cover.png": "59a4ac70fb1bd9a492a0982d2c3a1d55385c964d53d05959a20ffbddd1aaa82d",
+"jig2_fit.png": "45ddeb95fef07aebc52a4439a3f109b6fb4d0debddc5cfd8a0cf17ccbd91a8fc",
+"jig2_print.png": "b0b357a9c47e120089f13ed09359cbaee19f9e028587112b4aa12be9e55dd481",
+"jig2_solder.png": "a70a5f8aeaa929f47e46d06cfbf3b65624aa661d489f036a9b420d308c1cc296",
+"jig2_unload.png": "9a329d3eaa45f490bcb4dd13567f38fba377ce9ffd99b33c42b941bf8b7bc4af",
+"jig_iso.png": "d3dc159190a47ed1df2f3e6a01fb66c92b6523d0d138584ebf6205f60bb3f8f2"
+}

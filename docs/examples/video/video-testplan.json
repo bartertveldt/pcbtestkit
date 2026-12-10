@@ -37,6 +37,19 @@
   "adc": {
     "max_input_v": 3.3
   },
+  "facility": {
+    "id": "raspberry-pi",
+    "name": "Raspberry Pi + ADC (built-in)",
+    "analog_inputs": null,
+    "max_input_v": null,
+    "shared": false,
+    "buses": {},
+    "plate_mm": null,
+    "connectors": [],
+    "max_sites": null,
+    "driver": false,
+    "bus_checks": []
+  },
   "supply": {
     "net": null,
     "voltage": null,
@@ -58,7 +71,9 @@
       "channel": null,
       "header_pin": null,
       "divider": null,
-      "expected": null
+      "expected": null,
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP02",
@@ -73,7 +88,9 @@
       "channel": null,
       "header_pin": null,
       "divider": null,
-      "expected": null
+      "expected": null,
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP03",
@@ -98,7 +115,9 @@
         "min_v": 3.135,
         "max_v": 3.465,
         "voltage_source": "net name"
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP04",
@@ -123,7 +142,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP05",
@@ -148,7 +169,9 @@
         "min_v": 4.75,
         "max_v": 5.25,
         "voltage_source": "net name"
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP06",
@@ -173,7 +196,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP07",
@@ -198,7 +223,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP08",
@@ -223,7 +250,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP09",
@@ -248,7 +277,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP10",
@@ -273,7 +304,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP11",
@@ -298,7 +331,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP12",
@@ -323,7 +358,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP13",
@@ -348,7 +385,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP14",
@@ -373,7 +412,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP15",
@@ -398,7 +439,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP16",
@@ -423,7 +466,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP17",
@@ -448,7 +493,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP18",
@@ -473,7 +520,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP19",
@@ -498,7 +547,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP20",
@@ -523,7 +574,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP21",
@@ -548,7 +601,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP22",
@@ -573,7 +628,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP23",
@@ -598,7 +655,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP24",
@@ -623,7 +682,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP25",
@@ -648,7 +709,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP26",
@@ -673,7 +736,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP27",
@@ -698,7 +763,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP28",
@@ -723,7 +790,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP29",
@@ -748,7 +817,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP30",
@@ -773,7 +844,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP31",
@@ -798,7 +871,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP32",
@@ -823,7 +898,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP33",
@@ -848,7 +925,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP34",
@@ -873,7 +952,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     }
   ],
   "header": [
@@ -1124,6 +1205,7 @@
             "D3",
             "D4",
             "D6",
+            "J4",
             "L6",
             "P1",
             "P2",
@@ -1186,7 +1268,8 @@
             "C8"
           ]
         }
-      ]
+      ],
+      "phase": "unpowered"
     },
     {
       "id": "S2",
@@ -1224,7 +1307,8 @@
           "min_ohm": 100.0
         }
       ],
-      "note": "Needs the source-resistor circuit described in runner/README; skipped otherwise."
+      "note": "Needs the source-resistor circuit described in runner/README; skipped otherwise.",
+      "phase": "unpowered"
     },
     {
       "id": "S4",
@@ -1266,7 +1350,8 @@
           "nominal_v": null,
           "learn": true
         }
-      ]
+      ],
+      "phase": "powered"
     },
     {
       "id": "S5",
@@ -1526,7 +1611,8 @@
           "learn": true,
           "learn_tolerance_v": 0.15
         }
-      ]
+      ],
+      "phase": "powered"
     }
   ],
   "coverage": {
@@ -2651,5 +2737,177 @@
     "percent": 8.9
   },
   "fixture_keepouts": [],
-  "warnings": []
+  "plates": [
+    "bottom"
+  ],
+  "headers": null,
+  "probe_side_hint": null,
+  "stack": [],
+  "after_test": [],
+  "batch": {
+    "count": 1,
+    "cols": 1,
+    "rows": 1,
+    "spacing_mm": 10.0,
+    "source": "single board"
+  },
+  "program": null,
+  "firmware": {
+    "programmed": [],
+    "firmware_nets": []
+  },
+  "warnings": [],
+  "mux": null,
+  "timing": {
+    "assumptions": {
+      "board_handling_s": 8.0,
+      "serial_entry_s": 3.0,
+      "visual_s": 15.0,
+      "short_check_s": 0.5,
+      "read_s": 0.05,
+      "bus_s": 3.0,
+      "place_part_s": 6.0,
+      "solder_joint_s": 2.5,
+      "jig_cycle_s": 45.0,
+      "fold_s": 3.0,
+      "latch_s": 4.0,
+      "swing_s": 3.0,
+      "program_s": 30.0
+    },
+    "batch": 1,
+    "test": {
+      "one_board_s": 29.6,
+      "sequential_s": 29.6,
+      "batch_s": 29.6,
+      "per_board_s": 29.6,
+      "saved_s": 0.0,
+      "timeline": [
+        {
+          "site": 1,
+          "segments": [
+            {
+              "phase": "load, check, power up",
+              "start": 0.0,
+              "end": 28.0
+            },
+            {
+              "phase": "checks",
+              "start": 28.0,
+              "end": 29.6
+            }
+          ]
+        }
+      ],
+      "phases_s": {
+        "unpowered": 17.0,
+        "powered": 1.6
+      }
+    },
+    "assembly": {
+      "per_board_s": 4685.0,
+      "batch_s": 4685.0,
+      "parts": 45,
+      "joints": 912,
+      "jig_loads": 1,
+      "boards_per_jig": 1,
+      "smd_per_board_s": 2090.0,
+      "smd_batch_s": 2090.0,
+      "hand_per_board_s": 2595.0,
+      "hand_batch_s": 2595.0
+    },
+    "per_board_s": 4714.6,
+    "by_batch_size": [
+      {
+        "boards": 1,
+        "test_per_board_s": 29.6,
+        "assembly_per_board_s": 4685.0,
+        "per_board_s": 4714.6
+      },
+      {
+        "boards": 2,
+        "test_per_board_s": 29.6,
+        "assembly_per_board_s": 4265.0,
+        "per_board_s": 4294.6
+      },
+      {
+        "boards": 3,
+        "test_per_board_s": 29.6,
+        "assembly_per_board_s": 4125.0,
+        "per_board_s": 4154.6
+      },
+      {
+        "boards": 4,
+        "test_per_board_s": 29.6,
+        "assembly_per_board_s": 4055.0,
+        "per_board_s": 4084.6
+      },
+      {
+        "boards": 5,
+        "test_per_board_s": 29.6,
+        "assembly_per_board_s": 4013.0,
+        "per_board_s": 4042.6
+      },
+      {
+        "boards": 6,
+        "test_per_board_s": 29.6,
+        "assembly_per_board_s": 3985.0,
+        "per_board_s": 4014.6
+      },
+      {
+        "boards": 7,
+        "test_per_board_s": 29.6,
+        "assembly_per_board_s": 3965.0,
+        "per_board_s": 3994.6
+      },
+      {
+        "boards": 8,
+        "test_per_board_s": 29.6,
+        "assembly_per_board_s": 3950.0,
+        "per_board_s": 3979.6
+      }
+    ],
+    "suggested_batch": 3,
+    "note": "Estimates; set your own durations in 'timing' in pcbtestkit.json. The runner records the real ones in every result file."
+  },
+  "assembly": {
+    "phases": [
+      {
+        "kind": "smd",
+        "side": "top",
+        "pass": 1,
+        "by": "house",
+        "parts": 38
+      },
+      {
+        "kind": "smd",
+        "side": "bottom",
+        "pass": 2,
+        "by": "house",
+        "parts": 102
+      },
+      {
+        "kind": "hand",
+        "side": "top",
+        "pass": 3,
+        "parts": 45
+      }
+    ],
+    "smd": true,
+    "hand": true,
+    "smd_by": "house"
+  },
+  "wear": {
+    "warn_at": 0.9,
+    "fixture": {
+      "rated_cycles": 250000,
+      "pins": 34,
+      "family": "P75",
+      "replace": "about EUR 34 for 34 P75 pins per site"
+    },
+    "jigs": {
+      "rated_cycles": 3000,
+      "why": "PLA jigs",
+      "replace": "about EUR 55 to print the set again"
+    }
+  }
 }

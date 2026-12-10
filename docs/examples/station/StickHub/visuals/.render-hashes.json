@@ -1,0 +1,12 @@
+{
+"dut_bottom.png": "b596bc21addf21a6eacd7673fda14070dddb5cb837f7dd8513e7fefdf6108288",
+"dut_iso.png": "e264d4fa0f23a52e0b8ca6edd9d0e5259c4d760b0a8ace5ac4328c10884e6e7e",
+"dut_top.png": "11a0d0af74bc3fc9d7a047d461d3153e4ed135f0be2d0c17d89ea2f00cae1e8e",
+"fixture_dut_exploded.png": "c30088d968fc57dc2a5174212e3914881560abf374d77f2912a6ea720eb5579a",
+"fixture_dut_seated.png": "491ef502a63406370a1e662ab319d46fa33ad6b1eb8029b8b78e5ff90697486f",
+"fixture_iso.png": "9fecd5125c54c49237b96056bda03cc76066789b640eaf57ee21bbe00d0e42f5",
+"jig2_fit.png": "ff13d917e60c8008319d486bb85d621648b62fc3913ba93ad9dd42f2b4ecdbdc",
+"jig2_print.png": "3746a621320dceff425cced96f54bfa90a3d450f135ee80c01cf43daa886c5cb",
+"jig2_unload.png": "0eaab4cb646c844156593eb5092a34fff37d5ce92cb61f9e78590213597b10e9",
+"jig_iso.png": "c032ab9d8b653659cabdcae2d7b19f676a6618411cc1e78bdb64218cb60743e3"
+}

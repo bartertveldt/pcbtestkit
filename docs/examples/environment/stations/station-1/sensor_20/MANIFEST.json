@@ -1,0 +1,528 @@
+{
+ "schema": "pcbtestkit-manifest/1",
+ "files": [
+  {
+   "path": "sensor_20-bed-1.3mf",
+   "kind": "3mf",
+   "bytes": 2196853,
+   "sha256": "6c16d2def064aeb03b883cfbc6c6ee7f4631de5a6673c633cf9348cf9ec95aac",
+   "datasheet": "datasheets/sensor_20-bed-1.3mf.html"
+  },
+  {
+   "path": "sensor_20-bed-2.3mf",
+   "kind": "3mf",
+   "bytes": 2112146,
+   "sha256": "2081fe9065b6dbae85ad35fcb7146ce3236d7fcd6af8e3feb5ae6e54ac4ea7b0",
+   "datasheet": "datasheets/sensor_20-bed-2.3mf.html"
+  },
+  {
+   "path": "sensor_20-bed-3.3mf",
+   "kind": "3mf",
+   "bytes": 167427,
+   "sha256": "24e61ba03e17a50b0f26cc4cbfd68625d98685dc813ea844f8862f8663f1dab4",
+   "datasheet": "datasheets/sensor_20-bed-3.3mf.html"
+  },
+  {
+   "path": "sensor_20-beds.json",
+   "kind": "data",
+   "bytes": 1535,
+   "sha256": "98551ca0f3b7953aee3ea3bbed39cb407395cb084c0676d81f4192f05fbdfbcf"
+  },
+  {
+   "path": "sensor_20-costs.csv",
+   "kind": "table",
+   "bytes": 2333,
+   "sha256": "cd69539000f060eab76c68f2883bd0366c693bcdbdf70c22689f218dfe4de427"
+  },
+  {
+   "path": "sensor_20-costs.json",
+   "kind": "data",
+   "bytes": 7010,
+   "sha256": "9b2dcc29d8befcfdf5bd5765b63ea3a34823ab3ebbac45038c5dac1a5b67b17c"
+  },
+  {
+   "path": "sensor_20-explainer.mp4",
+   "kind": "video",
+   "bytes": 13821410,
+   "sha256": "98db52015bc34f75653d2ad7fa465e9b96e7a16f5ce6ec3fd5825714e3ef0ae0"
+  },
+  {
+   "path": "sensor_20-fixture-clamp-adapter.png",
+   "kind": "image",
+   "bytes": 785,
+   "sha256": "1fafe884eb4eb0b7613efba4e505d758c6e3da12b33297c9058a3874b2103f5d",
+   "datasheet": "datasheets/sensor_20-fixture-clamp-adapter.stl.html"
+  },
+  {
+   "path": "sensor_20-fixture-clamp-adapter.stl",
+   "kind": "stl",
+   "bytes": 635484,
+   "sha256": "41e01fd6789ec622d1ee11211f2babe761be9c7bd774260f521e7eb05478e974",
+   "datasheet": "datasheets/sensor_20-fixture-clamp-adapter.stl.html"
+  },
+  {
+   "path": "sensor_20-fixture-nest.png",
+   "kind": "image",
+   "bytes": 1914,
+   "sha256": "14c081244c22af5ad54c79566db6054c0b2c179c2231bf591fa86d06661e0205",
+   "datasheet": "datasheets/sensor_20-fixture-nest.stl.html"
+  },
+  {
+   "path": "sensor_20-fixture-nest.stl",
+   "kind": "stl",
+   "bytes": 1558984,
+   "sha256": "87ff4b1ccf11b68057b1010c0f9a15aeb9d1f88f00e2abab4327f008f22cbdea",
+   "datasheet": "datasheets/sensor_20-fixture-nest.stl.html"
+  },
+  {
+   "path": "sensor_20-fixture-press-plate.png",
+   "kind": "image",
+   "bytes": 559,
+   "sha256": "61c674b3b28cf1b05667eae04b2916ddccf035815501fbbd62ee4772f7401821",
+   "datasheet": "datasheets/sensor_20-fixture-press-plate.stl.html"
+  },
+  {
+   "path": "sensor_20-fixture-press-plate.stl",
+   "kind": "stl",
+   "bytes": 456884,
+   "sha256": "075d8184e0f2a34ae70f48180846cc8fec3c196093cb61990f02c31df76cf152",
+   "datasheet": "datasheets/sensor_20-fixture-press-plate.stl.html"
+  },
+  {
+   "path": "sensor_20-fixture-probes.csv",
+   "kind": "table",
+   "bytes": 3746,
+   "sha256": "c0e177230152ec0aa8670eca71dee956f9b3034147fa8c17519c5c2c46ffeab6",
+   "datasheet": "datasheets/sensor_20-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "sensor_20-fixture.json",
+   "kind": "data",
+   "bytes": 30162,
+   "sha256": "875cd4e3efe8a549644cf2a9fcbbcb79f115f7c19629083cc94317b993120908",
+   "datasheet": "datasheets/sensor_20-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "sensor_20-fixture.kicad_pcb",
+   "kind": "kicad",
+   "bytes": 594018,
+   "sha256": "d5b7fd3a6c2a8f2e285ce677245f121103cd792ad54c84e28c20e29e11f23c10",
+   "datasheet": "datasheets/sensor_20-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "sensor_20-fixture.kicad_pro",
+   "kind": "kicad",
+   "bytes": 253,
+   "sha256": "59b4f22c5b64787799291ab57570714116f8cbf4c037d1706c4a740a50da83b2",
+   "datasheet": "datasheets/sensor_20-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "sensor_20-guide.html",
+   "kind": "page",
+   "bytes": 6413292,
+   "sha256": "ecdb00f130863a93f1add123bc86c3ade39532d4627aa02b79635257a2628f70"
+  },
+  {
+   "path": "sensor_20-jig-fit-top-placement.png",
+   "kind": "image",
+   "bytes": 6140,
+   "sha256": "4ecb66cd2e407a393b7036f0d519017afa4947306b6fe233ae740b228ca81d16"
+  },
+  {
+   "path": "sensor_20-jig-fit-top.png",
+   "kind": "image",
+   "bytes": 4955,
+   "sha256": "f5c893f523371131cf7e7b9f43eae8f457c4692ac4c0e81934beab510cba2aea"
+  },
+  {
+   "path": "sensor_20-jig-fit.json",
+   "kind": "data",
+   "bytes": 1339,
+   "sha256": "fe1df2262b0ee315fab05b51bf201db96866860f93f6b6b29fc0292b04b586ec"
+  },
+  {
+   "path": "sensor_20-jig-placement.png",
+   "kind": "image",
+   "bytes": 11257,
+   "sha256": "505a8c55e9acb7a09a32a6eb6578afb6594d414b983d198c6abfbdc1a81e2418",
+   "datasheet": "datasheets/sensor_20-jig-placement.stl.html"
+  },
+  {
+   "path": "sensor_20-jig-placement.stl",
+   "kind": "stl",
+   "bytes": 11976284,
+   "sha256": "704abc47d999bf4df9c0da2efb8f5d1a0c446bc05f191400dfc1f8d1f1293169",
+   "datasheet": "datasheets/sensor_20-jig-placement.stl.html"
+  },
+  {
+   "path": "sensor_20-jig.json",
+   "kind": "data",
+   "bytes": 10139,
+   "sha256": "26b783d533e721c3ae5be74050aca5daed156437b0ab047b4d043661365e185b",
+   "datasheet": "datasheets/sensor_20-jig.stl.html"
+  },
+  {
+   "path": "sensor_20-jig.png",
+   "kind": "image",
+   "bytes": 12698,
+   "sha256": "3dccd9b6ed2e2e7a4e0fee92cb514dcd63037371a8f2f701fa89a99c638091d8",
+   "datasheet": "datasheets/sensor_20-jig.stl.html"
+  },
+  {
+   "path": "sensor_20-jig.scad",
+   "kind": "openscad",
+   "bytes": 14681,
+   "sha256": "44f18265e4afa756e64a8dfed29ea846dcd85d0142b8ae00570717027d2bacc9",
+   "datasheet": "datasheets/sensor_20-jig.stl.html"
+  },
+  {
+   "path": "sensor_20-jig.stl",
+   "kind": "stl",
+   "bytes": 12892684,
+   "sha256": "7777dbbfdd91e3b077d20cbbcaf7a5291d58e901770002bd73d7cdeb107d4261",
+   "datasheet": "datasheets/sensor_20-jig.stl.html"
+  },
+  {
+   "path": "sensor_20-pos-bottom.csv",
+   "kind": "table",
+   "bytes": 337,
+   "sha256": "3cd8647cc7f9ead9b154a6bb656a9545451d4e77016d78d6b4a0b95f066c0d20"
+  },
+  {
+   "path": "sensor_20-pos-top.csv",
+   "kind": "table",
+   "bytes": 311,
+   "sha256": "121eec3fb6637b991586e0a4885769918ece7b77f13d4ca0a1b3fd8c3db65f54"
+  },
+  {
+   "path": "sensor_20-report.html",
+   "kind": "page",
+   "bytes": 75471,
+   "sha256": "e2a2092f6df14cc48a4b3ab1a5e5c937e139609c1838d17a6c05ef7c5e862c78"
+  },
+  {
+   "path": "sensor_20-spec.json",
+   "kind": "data",
+   "bytes": 19631,
+   "sha256": "680ac2b5ff0d0d5d952d341609dbe95bfea21ab16b2a59940560ea45dde00ff4"
+  },
+  {
+   "path": "sensor_20-testplan.json",
+   "kind": "data",
+   "bytes": 36062,
+   "sha256": "1e80a2089f59d8b6e53c5b2dd9c4d298afb13f1be0d4944a81392aaccfdb9fa7",
+   "datasheet": "datasheets/sensor_20-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "datasheets/index.html",
+   "kind": "page",
+   "bytes": 20810,
+   "sha256": "13e978fd771fa1f5da644bad3da42174e97ad21cf704a7712f409f1123045e60"
+  },
+  {
+   "path": "datasheets/sensor_20-bed-1.3mf.html",
+   "kind": "page",
+   "bytes": 18380,
+   "sha256": "2f193186a6ff1365583a53b1c15d540c5b336a1dfaa60acbd26062415f520194"
+  },
+  {
+   "path": "datasheets/sensor_20-bed-1.3mf.json",
+   "kind": "data",
+   "bytes": 1453,
+   "sha256": "921ec7fe055ab9fd8756501fdd794dcf096334e764b23df05d3b75333ef967f6"
+  },
+  {
+   "path": "datasheets/sensor_20-bed-1.3mf.pdf",
+   "kind": "pdf",
+   "bytes": 2832,
+   "sha256": "bb00a7d200b4caf951d0d9f1a3f90fa439e3a6e7da2a5b42413a4d83acb075c2"
+  },
+  {
+   "path": "datasheets/sensor_20-bed-2.3mf.html",
+   "kind": "page",
+   "bytes": 18518,
+   "sha256": "ac27b824097dbc5ff2065dcb7a4edff06ee80506c18677c0b414a01d4e3e9bea"
+  },
+  {
+   "path": "datasheets/sensor_20-bed-2.3mf.json",
+   "kind": "data",
+   "bytes": 1566,
+   "sha256": "4844f577993ecd07985880b1f790cc277c63c2dcd4071b9016af668da7178da9"
+  },
+  {
+   "path": "datasheets/sensor_20-bed-2.3mf.pdf",
+   "kind": "pdf",
+   "bytes": 2900,
+   "sha256": "e9acf15a42dafb20365edd9b77ff003dbad8ed4994c580f2ccad31600f5e2595"
+  },
+  {
+   "path": "datasheets/sensor_20-bed-3.3mf.html",
+   "kind": "page",
+   "bytes": 18608,
+   "sha256": "02e8f80208778153df5d52fb3dc97eda44a0245ef69dc60dd9bf63b85534f2a1"
+  },
+  {
+   "path": "datasheets/sensor_20-bed-3.3mf.json",
+   "kind": "data",
+   "bytes": 1673,
+   "sha256": "dc5628501f283ce366de06638c257d5b14187874cf2ae12d501bd8ac155cc71f"
+  },
+  {
+   "path": "datasheets/sensor_20-bed-3.3mf.pdf",
+   "kind": "pdf",
+   "bytes": 2928,
+   "sha256": "357645390deef100a11f37bf37bd568d7b97519cfd4b453d157e403880fe2ac5"
+  },
+  {
+   "path": "datasheets/sensor_20-datasheets.pdf",
+   "kind": "pdf",
+   "bytes": 1112998,
+   "sha256": "9bdd1bcfefc723b18b24da99ac1a6d88f334cade8f70d23f910fcf50759428df"
+  },
+  {
+   "path": "datasheets/sensor_20-fixture-clamp-adapter.stl.html",
+   "kind": "page",
+   "bytes": 19615,
+   "sha256": "fa5f21831b9775d8d1a35763d94f668bede6b352b97a6fa8c8a5404d02a4455f"
+  },
+  {
+   "path": "datasheets/sensor_20-fixture-clamp-adapter.stl.json",
+   "kind": "data",
+   "bytes": 2449,
+   "sha256": "078453624fe6520640af3ac2c374dd2b2ee4f523c6eee5f6f5a604e9de41cbf2"
+  },
+  {
+   "path": "datasheets/sensor_20-fixture-clamp-adapter.stl.pdf",
+   "kind": "pdf",
+   "bytes": 5367,
+   "sha256": "5ea5f2937a49d629b66ea336bf0bc71c9c20a140c711096ead808f647048e721"
+  },
+  {
+   "path": "datasheets/sensor_20-fixture-nest.stl.html",
+   "kind": "page",
+   "bytes": 19473,
+   "sha256": "94fe20bf18ace308d6510cff04be13c773e12634f2d9a35c0d008e4345156d55"
+  },
+  {
+   "path": "datasheets/sensor_20-fixture-nest.stl.json",
+   "kind": "data",
+   "bytes": 2377,
+   "sha256": "fd8959525960c46497617d68669011caae4f8e06b4d199e8bcf7606d43ab51cb"
+  },
+  {
+   "path": "datasheets/sensor_20-fixture-nest.stl.pdf",
+   "kind": "pdf",
+   "bytes": 6461,
+   "sha256": "1e1f62e02ccaf3d235be74a8bbe4087410bc7f1893e03e147a5e2a3b885d5c18"
+  },
+  {
+   "path": "datasheets/sensor_20-fixture-press-plate.stl.html",
+   "kind": "page",
+   "bytes": 19594,
+   "sha256": "6cf96cb45adea610c9db20e37a65e7bc7c54c5fb4538d83a385f32f2016b864c"
+  },
+  {
+   "path": "datasheets/sensor_20-fixture-press-plate.stl.json",
+   "kind": "data",
+   "bytes": 2421,
+   "sha256": "79bc4059d2b2c370935393bcaea57433f3f2122dea9986240f192067649f552d"
+  },
+  {
+   "path": "datasheets/sensor_20-fixture-press-plate.stl.pdf",
+   "kind": "pdf",
+   "bytes": 5140,
+   "sha256": "fb9b1db3977ddda41da33f219c0c0f473021da74434ed2022b157b589d622bf8"
+  },
+  {
+   "path": "datasheets/sensor_20-fixture.kicad_pcb.html",
+   "kind": "page",
+   "bytes": 37410,
+   "sha256": "f0e64a05be1cd0e96cda9585c8cd1f2559e299f2565b6157a45127698e9a2b6f"
+  },
+  {
+   "path": "datasheets/sensor_20-fixture.kicad_pcb.json",
+   "kind": "data",
+   "bytes": 20224,
+   "sha256": "a4629bc9c6ba9f8bdf81dae404f5f8c5e8f5db4c6cd3cac478847020696756e8"
+  },
+  {
+   "path": "datasheets/sensor_20-fixture.kicad_pcb.pdf",
+   "kind": "pdf",
+   "bytes": 730082,
+   "sha256": "61a16e069bba8fef964b8749ee53fddf2cb299a9d9c9c81b06f0cfc4010e9aca"
+  },
+  {
+   "path": "datasheets/sensor_20-jig-placement.stl.html",
+   "kind": "page",
+   "bytes": 19936,
+   "sha256": "5bdad932454220622778cc3a443a390d73fd22194c3ec8a76066014770899487"
+  },
+  {
+   "path": "datasheets/sensor_20-jig-placement.stl.json",
+   "kind": "data",
+   "bytes": 2706,
+   "sha256": "98f950f4b854e3580635ef2fe762c6252ebcc35bd092c0801c48bb912fb8b09f"
+  },
+  {
+   "path": "datasheets/sensor_20-jig-placement.stl.pdf",
+   "kind": "pdf",
+   "bytes": 16207,
+   "sha256": "3c36c7a1fcbe934c9f61e23cabfa48088cee2a3848ce1649423a092be5c95d15"
+  },
+  {
+   "path": "datasheets/sensor_20-jig.stl.html",
+   "kind": "page",
+   "bytes": 20856,
+   "sha256": "9eda50df81dc23c42e342c44b0cc790f64599c9fa9e823c8d7409a0661f27dfe"
+  },
+  {
+   "path": "datasheets/sensor_20-jig.stl.json",
+   "kind": "data",
+   "bytes": 3476,
+   "sha256": "a10415f2067b655372286116d762b3190ce6c6322b78ac1658665bf4742ad911"
+  },
+  {
+   "path": "datasheets/sensor_20-jig.stl.pdf",
+   "kind": "pdf",
+   "bytes": 18314,
+   "sha256": "83b095a8afdaaae4a956128ce008b89de18cdccf1059160eea885514c87aa703"
+  },
+  {
+   "path": "pcbtestkit-models/clamp_sensor_20.wrl",
+   "kind": "3d-model",
+   "bytes": 43692,
+   "sha256": "85fbf9670c238617fa1d601e49ff6be9ceb28c16b64871b1dda6e2e548743949",
+   "datasheet": "datasheets/sensor_20-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/nest_post_sensor_20.wrl",
+   "kind": "3d-model",
+   "bytes": 15349,
+   "sha256": "f84a39b6ee6f607ecd221db48cb097176ac92eb3ca3d64069727fe4b520f906f",
+   "datasheet": "datasheets/sensor_20-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/nest_sensor_20.wrl",
+   "kind": "3d-model",
+   "bytes": 80997,
+   "sha256": "db53725e9ba719222c621fa0cf43c01f56317959196d66d57c7eef520e817f3e",
+   "datasheet": "datasheets/sensor_20-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/pogo_P75_crown.wrl",
+   "kind": "3d-model",
+   "bytes": 11800,
+   "sha256": "0f693a758367688246fa7bed3d2ccfa61a7d0aa97dc52fe75d485694b5bbe426",
+   "datasheet": "datasheets/sensor_20-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/pogo_P75_spear.wrl",
+   "kind": "3d-model",
+   "bytes": 10022,
+   "sha256": "02afd3f357a3ed7caf684c142dfa373c0c12f7e68ba35942f81c7de934ea9c3e",
+   "datasheet": "datasheets/sensor_20-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "runner/hardware.json",
+   "kind": "data",
+   "bytes": 2042,
+   "sha256": "fed132e71253828a1f7a9454c141bbc6dc52c964e052f202a29aec958bbf719d"
+  },
+  {
+   "path": "runner/testplan.json",
+   "kind": "data",
+   "bytes": 36062,
+   "sha256": "1e80a2089f59d8b6e53c5b2dd9c4d298afb13f1be0d4944a81392aaccfdb9fa7"
+  },
+  {
+   "path": "visuals/.render-hashes.json",
+   "kind": "data",
+   "bytes": 1138,
+   "sha256": "87fdd305bc697f135cf19be7dd758c9896eefbb15bd24ddc46c027f14cf1c6d0"
+  },
+  {
+   "path": "visuals/dut_bottom.png",
+   "kind": "image",
+   "bytes": 57715,
+   "sha256": "695dc9d84231cb1ed261b5831056590df164ae23353233e957241008d1ccfcf3"
+  },
+  {
+   "path": "visuals/dut_iso.png",
+   "kind": "image",
+   "bytes": 358160,
+   "sha256": "74ec0954ea8d90a2d9f92dddf9aa1bc8893c23ad39c0e6a3b016f12158c0d5a1"
+  },
+  {
+   "path": "visuals/dut_top.png",
+   "kind": "image",
+   "bytes": 120140,
+   "sha256": "36abe76fb12a58a2e9dd6fb8f13d4c3aae72ace7fdf25f69bed2ec1bd023019a"
+  },
+  {
+   "path": "visuals/fixture_dut_exploded.png",
+   "kind": "image",
+   "bytes": 344625,
+   "sha256": "0e4c2d52e0707cf712281c0b4fe5ed90b8a05a247da0610c32e8bb105a1385d2"
+  },
+  {
+   "path": "visuals/fixture_dut_loaded.png",
+   "kind": "image",
+   "bytes": 563867,
+   "sha256": "4df25b522829b265dd50a1bb85bbfa605250ced8e0dcbdaf88a2442f6fd6f4eb"
+  },
+  {
+   "path": "visuals/fixture_dut_seated.png",
+   "kind": "image",
+   "bytes": 476989,
+   "sha256": "383596983bdf58ee74b0b8e786fe00b19ef27901bd05d71a8d7f874be405fda4"
+  },
+  {
+   "path": "visuals/fixture_iso.png",
+   "kind": "image",
+   "bytes": 781115,
+   "sha256": "c6cf562fd8a44e4ba4a7619919bba89f435871cab568492232677f88e336e962"
+  },
+  {
+   "path": "visuals/jig2_cover.png",
+   "kind": "image",
+   "bytes": 102427,
+   "sha256": "3c6cca8fbcd3c4575f24f08c42f0401a0d5947fc7fee54d2972a74702103e72c"
+  },
+  {
+   "path": "visuals/jig2_fit.png",
+   "kind": "image",
+   "bytes": 386833,
+   "sha256": "2aa1d6984674f3d98ea053b201ae7b88a4354cc9216f1765f7ed5b3c46743d04"
+  },
+  {
+   "path": "visuals/jig2_print.png",
+   "kind": "image",
+   "bytes": 579840,
+   "sha256": "23d888b1007015228c8606de16b59c99d73eddb543b0dbd9ca1fda54bb97e1cd"
+  },
+  {
+   "path": "visuals/jig2_solder.png",
+   "kind": "image",
+   "bytes": 790540,
+   "sha256": "6e216af6bd278742e11722f90ffdb51c7f63133bc54f41823135db12ba48cc7c"
+  },
+  {
+   "path": "visuals/jig2_unload.png",
+   "kind": "image",
+   "bytes": 224290,
+   "sha256": "7e3c2e31d088461a9bf22f739cdbef3784f39006f1744b59cb43e3d41cfb5c14"
+  },
+  {
+   "path": "visuals/jig_iso.png",
+   "kind": "image",
+   "bytes": 405639,
+   "sha256": "536d76218b46411cbd4fc5af7eeae9c8e8397f6880dd756f08733ca201557e1d"
+  },
+  {
+   "path": "visuals/render.log",
+   "kind": "file",
+   "bytes": 746,
+   "sha256": "dc16c85eab66ade876595f45b3e53795545acbf2b0f58813e06510ee50f34330"
+  }
+ ]
+}

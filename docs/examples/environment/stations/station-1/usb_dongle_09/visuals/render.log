@@ -1,0 +1,10 @@
+PCB TestKit render log
+kicad-cli: /Volumes/KiCad/KiCad/KiCad.app/Contents/MacOS/kicad-cli
+
+reused dut_iso.png (its scene did not change)
+reused dut_top.png (its scene did not change)
+reused fixture_iso.png (its scene did not change)
+reused fixture_dut_exploded.png (its scene did not change)
+reused fixture_dut_loaded.png (its scene did not change)
+reused dut_bottom.png (its scene did not change)
+reused fixture_dut_seated.png (its scene did not change)

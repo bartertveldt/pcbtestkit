@@ -1,0 +1,721 @@
+{
+ "board": "station-2",
+ "facts": {
+  "class": "3A",
+  "layers": 2,
+  "nets": 37,
+  "outline_mm": [
+   400.0,
+   300.0
+  ],
+  "thickness_mm": 1.6,
+  "tracks": 0,
+  "vias": 0
+ },
+ "file": "station-2.kicad_pcb",
+ "files": [
+  "station-2.kicad_pcb",
+  "station-2.kicad_pro"
+ ],
+ "generator": "PCB TestKit",
+ "id": "station-2.kicad_pcb",
+ "image": null,
+ "kind": "pcb",
+ "pdf": "station-2.kicad_pcb.pdf",
+ "rev": 2,
+ "revision": "",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Board file",
+     "station-2.kicad_pcb"
+    ],
+    [
+     "Project",
+     "station-2.kicad_pro"
+    ],
+    [
+     "Made by",
+     "PCB TestKit"
+    ],
+    [
+     "Made from",
+     "the test environment's needs (its boards)"
+    ]
+   ],
+   "text": "The top of a test station: its outline is the plate every fixture copies, its holes are where every fixture is screwed down, and its socket carries every analog input, supply, bus and digital line of the station, named by net.",
+   "title": "What it is"
+  },
+  {
+   "rows": [
+    [
+     "Outline",
+     "400.0 x 300.0 mm (1200.0 cm2)"
+    ],
+    [
+     "Thickness",
+     "1.60 mm"
+    ],
+    [
+     "Copper layers",
+     "2 (F.Cu, B.Cu)"
+    ],
+    [
+     "Base copper",
+     "35 um"
+    ],
+    [
+     "Finish",
+     "ENIG"
+    ],
+    [
+     "Fab class needed",
+     "3A (Eurocircuits pattern + drill classes)"
+    ],
+    [
+     "Fits the fab's standard service",
+     "yes"
+    ]
+   ],
+   "title": "Board"
+  },
+  {
+   "table": {
+    "head": [
+     "Layer",
+     "Type",
+     "Thickness (mm)",
+     "Material / colour"
+    ],
+    "rows": [
+     [
+      "F.SilkS",
+      "Top Silk Screen",
+      "0.000",
+      ""
+     ],
+     [
+      "F.Paste",
+      "Top Solder Paste",
+      "0.000",
+      ""
+     ],
+     [
+      "F.Mask",
+      "Top Solder Mask",
+      "0.010",
+      ""
+     ],
+     [
+      "F.Cu",
+      "copper",
+      "0.035",
+      ""
+     ],
+     [
+      "dielectric 1",
+      "core",
+      "1.510",
+      "FR4"
+     ],
+     [
+      "B.Cu",
+      "copper",
+      "0.035",
+      ""
+     ],
+     [
+      "B.Mask",
+      "Bottom Solder Mask",
+      "0.010",
+      ""
+     ],
+     [
+      "B.Paste",
+      "Bottom Solder Paste",
+      "0.000",
+      ""
+     ],
+     [
+      "B.SilkS",
+      "Bottom Silk Screen",
+      "0.000",
+      ""
+     ]
+    ]
+   },
+   "title": "Stack-up"
+  },
+  {
+   "rows": [
+    [
+     "Nets",
+     "37"
+    ],
+    [
+     "Footprints",
+     "19 (8 SMD)"
+    ],
+    [
+     "Tracks",
+     "none: the socket's pins are named by net, the parts show what to fit (route it in KiCad if you build the electronics on it)"
+    ],
+    [
+     "Track widths",
+     "-"
+    ],
+    [
+     "Vias",
+     "0"
+    ],
+    [
+     "Copper zones",
+     "none"
+    ],
+    [
+     "Plated holes",
+     "88"
+    ],
+    [
+     "Unplated holes",
+     "8"
+    ],
+    [
+     "Smallest plated drill",
+     "1.000 mm"
+    ],
+    [
+     "Smallest unplated drill",
+     "3.200 mm"
+    ],
+    [
+     "Smallest annular ring",
+     "0.300 mm"
+    ],
+    [
+     "Drill aspect ratio",
+     "1.45"
+    ]
+   ],
+   "title": "Copper and drills"
+  },
+  {
+   "table": {
+    "head": [
+     "Drill (mm)",
+     "Holes"
+    ],
+    "rows": [
+     [
+      "1.00",
+      "86"
+     ],
+     [
+      "1.50",
+      "1"
+     ],
+     [
+      "1.80",
+      "1"
+     ]
+    ]
+   },
+   "title": "Drill table"
+  },
+  {
+   "table": {
+    "head": [
+     "Footprint",
+     "X (mm)",
+     "Y (mm)",
+     "Drill (mm)"
+    ],
+    "rows": [
+     [
+      "H1",
+      "55.00",
+      "55.00",
+      "3.20"
+     ],
+     [
+      "H2",
+      "445.00",
+      "55.00",
+      "3.20"
+     ],
+     [
+      "H3",
+      "55.00",
+      "345.00",
+      "3.20"
+     ],
+     [
+      "H4",
+      "445.00",
+      "345.00",
+      "3.20"
+     ],
+     [
+      "H5",
+      "250.00",
+      "55.00",
+      "3.20"
+     ],
+     [
+      "H6",
+      "250.00",
+      "345.00",
+      "3.20"
+     ],
+     [
+      "H7",
+      "55.00",
+      "200.00",
+      "3.20"
+     ],
+     [
+      "H8",
+      "445.00",
+      "200.00",
+      "3.20"
+     ]
+    ]
+   },
+   "title": "Mounting and locating holes (unplated)"
+  },
+  {
+   "table": {
+    "head": [
+     "Fab / system",
+     "Class needed",
+     "Makes it",
+     "Why not",
+     "Data"
+    ],
+    "rows": [
+     [
+      "AISLER design rules (all published stack-ups)",
+      "2L-35um-ENIG",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "ALLPCB standard PCB capability",
+      "standard",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "Eurocircuits pattern + drill classes",
+      "3A",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "IPC-2221 conductor spacing by voltage (Table 6-1)",
+      "B2",
+      "yes",
+      "-",
+      "secondary"
+     ],
+     [
+      "IPC-6012 performance class: annular ring and plating",
+      "2",
+      "yes",
+      "-",
+      "partial"
+     ],
+     [
+      "JLCPCB rigid PCB capabilities",
+      "standard",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "Multi-CB design parameters (35 um copper)",
+      "standard",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "NextPCB standard PCB capabilities",
+      "1oz",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "OSH Park services",
+      "2-layer",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "PCBWay standard PCB capabilities",
+      "standard",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "Seeed Fusion PCB (standard FR4 specification)",
+      "1oz",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "Wurth Elektronik BASIC design rules",
+      "standard",
+      "yes",
+      "-",
+      "verified"
+     ]
+    ]
+   },
+   "title": "Fabs that make it"
+  },
+  {
+   "rows": [
+    [
+     "Analog inputs",
+     "32"
+    ],
+    [
+     "Switched supplies",
+     "0"
+    ],
+    [
+     "Digital lines",
+     "4"
+    ],
+    [
+     "Plate (every fixture's outline)",
+     "400.0 x 300.0 mm"
+    ],
+    [
+     "GND",
+     "every 6 pins on the socket"
+    ]
+   ],
+   "title": "What the station offers"
+  },
+  {
+   "table": {
+    "head": [
+     "Socket",
+     "Pin",
+     "Signal"
+    ],
+    "rows": [
+     [
+      "J1",
+      "1",
+      "GND"
+     ],
+     [
+      "J1",
+      "2",
+      "GND"
+     ],
+     [
+      "J1",
+      "3",
+      "AIN1"
+     ],
+     [
+      "J1",
+      "4",
+      "AIN2"
+     ],
+     [
+      "J1",
+      "5",
+      "AIN3"
+     ],
+     [
+      "J1",
+      "6",
+      "AIN4"
+     ],
+     [
+      "J1",
+      "7",
+      "AIN5"
+     ],
+     [
+      "J1",
+      "8",
+      "AIN6"
+     ],
+     [
+      "J1",
+      "9",
+      "GND"
+     ],
+     [
+      "J1",
+      "10",
+      "AIN7"
+     ],
+     [
+      "J1",
+      "11",
+      "AIN8"
+     ],
+     [
+      "J1",
+      "12",
+      "AIN9"
+     ],
+     [
+      "J1",
+      "13",
+      "AIN10"
+     ],
+     [
+      "J1",
+      "14",
+      "AIN11"
+     ],
+     [
+      "J1",
+      "15",
+      "AIN12"
+     ],
+     [
+      "J1",
+      "16",
+      "GND"
+     ],
+     [
+      "J1",
+      "17",
+      "AIN13"
+     ],
+     [
+      "J1",
+      "18",
+      "AIN14"
+     ],
+     [
+      "J1",
+      "19",
+      "AIN15"
+     ],
+     [
+      "J1",
+      "20",
+      "AIN16"
+     ],
+     [
+      "J1",
+      "21",
+      "AIN17"
+     ],
+     [
+      "J1",
+      "22",
+      "AIN18"
+     ],
+     [
+      "J1",
+      "23",
+      "GND"
+     ],
+     [
+      "J1",
+      "24",
+      "AIN19"
+     ],
+     [
+      "J1",
+      "25",
+      "AIN20"
+     ],
+     [
+      "J1",
+      "26",
+      "AIN21"
+     ],
+     [
+      "J1",
+      "27",
+      "AIN22"
+     ],
+     [
+      "J1",
+      "28",
+      "AIN23"
+     ],
+     [
+      "J1",
+      "29",
+      "AIN24"
+     ],
+     [
+      "J1",
+      "30",
+      "GND"
+     ],
+     [
+      "J1",
+      "31",
+      "AIN25"
+     ],
+     [
+      "J1",
+      "32",
+      "AIN26"
+     ],
+     [
+      "J1",
+      "33",
+      "AIN27"
+     ],
+     [
+      "J1",
+      "34",
+      "AIN28"
+     ],
+     [
+      "J1",
+      "35",
+      "AIN29"
+     ],
+     [
+      "J1",
+      "36",
+      "AIN30"
+     ],
+     [
+      "J1",
+      "37",
+      "GND"
+     ],
+     [
+      "J1",
+      "38",
+      "AIN31"
+     ],
+     [
+      "J1",
+      "39",
+      "AIN32"
+     ],
+     [
+      "J1",
+      "40",
+      "DIO1"
+     ],
+     [
+      "J1",
+      "41",
+      "DIO2"
+     ],
+     [
+      "J1",
+      "42",
+      "DIO3"
+     ],
+     [
+      "J1",
+      "43",
+      "DIO4"
+     ],
+     [
+      "J1",
+      "44",
+      "GND"
+     ],
+     [
+      "J1",
+      "45",
+      "GND"
+     ]
+    ]
+   },
+   "title": "Socket pinout (every fixture plugs in here)"
+  },
+  {
+   "table": {
+    "head": [
+     "Qty",
+     "Value",
+     "Footprint",
+     "References"
+    ],
+    "rows": [
+     [
+      "1",
+      "24V_IN",
+      "Connector_BarrelJack:BarrelJack_Horizontal",
+      "J101"
+     ],
+     [
+      "1",
+      "RASPBERRY_PI",
+      "Connector_PinHeader_2.54mm:PinHeader_2x20_P2.54mm_Vertical",
+      "J100"
+     ],
+     [
+      "1",
+      "FIXTURE",
+      "Connector_PinSocket_2.54mm:PinSocket_2x23_P2.54mm_Vertical",
+      "J1"
+     ],
+     [
+      "8",
+      "ADC_4CH",
+      "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm",
+      "U1, U2, U3, U4, U5, U6, U7, U8"
+     ]
+    ]
+   },
+   "title": "Bill of materials (on the board)"
+  },
+  {
+   "rows": [
+    [
+     "Gerbers",
+     "kicad-cli pcb export gerbers -o gerbers/ station-2.kicad_pcb"
+    ],
+    [
+     "Drill files",
+     "kicad-cli pcb export drill -o gerbers/ station-2.kicad_pcb"
+    ],
+    [
+     "Pick and place",
+     "kicad-cli pcb export pos --side both -o station-2-pos.csv station-2.kicad_pcb"
+    ],
+    [
+     "Design rule check",
+     "kicad-cli pcb drc station-2.kicad_pcb (or KiCad's DRC dialog)"
+    ],
+    [
+     "Order",
+     "the fab of your choice, 2 copper layers, 1.60 mm thick, class 3A"
+    ]
+   ],
+   "title": "Ordering"
+  },
+  {
+   "list": [
+    "Order the board (see Ordering).",
+    "Fit the parts in the bill of materials: they show what the station's electronics are; the socket's signals are named by net.",
+    "Screw it on the station's base on its mounting holes; every fixture is screwed down on the same holes and plugs into the socket.",
+    "Edit it in KiCad if you like: the next run reads the socket and holes back from the board."
+   ],
+   "title": "Assembly"
+  }
+ ],
+ "summary": "The top of a test station: its outline is the plate every fixture copies, its holes are where every fixture is screwed down, and its socket carries every analog input, supply, bus and digital line of the station, named by net.",
+ "title": "Test station board: PCB TestKit catalog station 2"
+}

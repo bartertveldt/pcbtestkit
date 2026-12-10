@@ -1,0 +1,22 @@
+{
+  "id": "generic-single-enclosed",
+  "name": "One nozzle, enclosed (ABS, ASA, PC)",
+  "tool_type": "single",
+  "tools": 1,
+  "bed_mm": [
+    250,
+    250,
+    250
+  ],
+  "nozzle_mm": 0.4,
+  "max_nozzle_c": 300,
+  "enclosed": true,
+  "hardened": true,
+  "purge_mm3": 0,
+  "inventory": [
+    "petg",
+    "asa",
+    "abs"
+  ],
+  "calibration": {}
+}

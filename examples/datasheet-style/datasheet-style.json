@@ -1,0 +1,68 @@
+{
+  "schema": "pcbtestkit-datasheet-style/1",
+  "_about": "An example of your own look for the PDF datasheets (docs/DATASHEETS.md): a fictional company.",
+  "page": {
+    "size": "A4",
+    "margins_mm": [
+      34,
+      18,
+      22,
+      18
+    ]
+  },
+  "fonts": {
+    "body": "times"
+  },
+  "sizes": {
+    "body": 9.5,
+    "table": 8.5
+  },
+  "colors": {
+    "accent": "#2f6fb2",
+    "band": "#14365d",
+    "heading": "#14365d",
+    "title": "#14365d",
+    "link": "#2f6fb2",
+    "stripe": "#f3f6fa"
+  },
+  "company": "Example Test Lab",
+  "logo": {
+    "file": "logo.png",
+    "height_mm": 7,
+    "position": "left"
+  },
+  "header": {
+    "left": "",
+    "center": "",
+    "right": "{title}"
+  },
+  "footer": {
+    "left": "{company} - {board}",
+    "center": "{file}",
+    "right": "Page {page} of {pages}"
+  },
+  "letterhead": {
+    "file": "letterhead.pdf",
+    "first_page": 1,
+    "other_pages": 2
+  },
+  "watermark": {
+    "text": "EXAMPLE",
+    "opacity": 0.12
+  },
+  "title_block": {
+    "style": "band",
+    "label": "{company} - datasheet - {kind}"
+  },
+  "headings": {
+    "style": "rule"
+  },
+  "tables": {
+    "lines": "grid",
+    "key_width": 0.32
+  },
+  "notice": "Made for {company} by {generator} from the board's own files. An example of a datasheet style: see docs/DATASHEETS.md.",
+  "book": {
+    "subtitle": "Datasheets - Example Test Lab"
+  }
+}

@@ -1,0 +1,25 @@
+group,item,qty,unit_low,unit_typical,unit_high,total_typical,currency,how
+printed,Top side holding jig,1,5.48,14.35,53.14,14.35,EUR,"286 cm3, PLA, about 177 g and 7.2 h to print"
+printed,Top side placement jig,1,4.85,12.7,47.04,12.7,EUR,"252 cm3, PLA, about 157 g and 6.4 h to print"
+printed,"Paste-print nest, top side",1,4.05,10.64,39.41,10.64,EUR,"211 cm3, PLA, about 131 g and 5.4 h to print"
+smd,"Stencil, bottom side (0.10 mm)",1,5.0,15.0,40.0,15.0,EUR,"laser-cut, from the fab with the boards"
+smd,"Stencil, top side (0.10 mm)",1,5.0,15.0,40.0,15.0,EUR,"laser-cut, from the fab with the boards"
+fixture,"Fixture board (300 x 220 mm, 2 layers)",1,28.4,57.8,117.6,57.8,EUR,"pool price curve, 660 cm2, shared setup over the minimum order"
+fixture,Pogo pins P75,24,0.5,1.0,2.5,24.0,EUR,one per probe
+fixture,Pogo receptacles P75,24,0.3,0.6,1.2,14.4,EUR,pins are swapped without soldering
+fixture,Wiring,24,0.05,0.1,0.2,2.4,EUR,per connection
+printed,Nest (fixture),3,0.19,0.63,2.38,1.88,EUR,"8 cm3, PLA, about 5 g and 0.4 h to print"
+printed,Press plate (fixture),3,0.48,1.37,5.13,4.11,EUR,"23 cm3, PLA, about 14 g and 0.7 h to print"
+printed,Clamp adapter (fixture),3,0.18,0.58,2.21,1.74,EUR,"7 cm3, PLA, about 4 g and 0.3 h to print"
+fixture,"M3 hex standoff, female-female, 15 mm",12,0.1,0.25,0.6,3.0,EUR,nest and clamp
+fixture,"M3 x 6 screw + M3 large washer (DIN 9021, 9 mm), on top of e",12,0.1,0.25,0.6,3.0,EUR,nest and clamp
+fixture,"M3 x 6 screw + M3 nylon washer, standoff to fixture board (f",12,0.1,0.25,0.6,3.0,EUR,nest and clamp
+fixture,"compression spring, outer 8 mm, wire 0.5 mm, free length 10 ",12,0.1,0.3,0.8,3.6,EUR,nest and clamp
+fixture,"vertical toggle clamp, about 25 kg, flanged base (e.g. GH-10",3,5.0,12.0,25.0,36.0,EUR,nest and clamp
+fixture,"M4 x 12 screw + M4 nut, clamp to adapter (nuts in the adapte",12,0.05,0.1,0.25,1.2,EUR,nest and clamp
+fixture,"M3 x 10 screw + M3 nylon washer, adapter to fixture board fr",12,0.03,0.08,0.2,0.96,EUR,nest and clamp
+fixture,Connector to the tester,1,1.0,3.0,8.0,3.0,EUR,fixture header
+tester,ADC boards (4 channels),2,3.0,8.0,15.0,16.0,EUR,6 analog channels
+tester,Runner computer (Raspberry Pi or similar),1,45.0,65.0,95.0,65.0,EUR,runs the test; one per tester
+tester,SD card,1,5.0,8.0,12.0,8.0,EUR,for the runner
+tester,Bench supply or adapter,1,8.0,15.0,30.0,15.0,EUR,DUT power

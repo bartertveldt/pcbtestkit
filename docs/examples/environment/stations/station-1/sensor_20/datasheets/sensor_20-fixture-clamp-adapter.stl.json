@@ -1,0 +1,139 @@
+{
+ "board": "sensor_20",
+ "facts": {
+  "layer_mm": 0.2,
+  "material": "pla",
+  "size_mm": [
+   40.0,
+   38.0,
+   15.4
+  ],
+  "volume_mm3": 16232.0
+ },
+ "file": "sensor_20-fixture-clamp-adapter.stl",
+ "files": [
+  "sensor_20-fixture-clamp-adapter.stl",
+  "sensor_20-fixture-clamp-adapter.png"
+ ],
+ "generator": "PCB TestKit 1.3.0",
+ "id": "sensor_20-fixture-clamp-adapter.stl",
+ "image": "../sensor_20-fixture-clamp-adapter.png",
+ "kind": "printed",
+ "pdf": "sensor_20-fixture-clamp-adapter.stl.pdf",
+ "rev": 2,
+ "revision": "A",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Used for",
+     "Building the fixture"
+    ],
+    [
+     "File",
+     "sensor_20-fixture-clamp-adapter.stl"
+    ]
+   ],
+   "text": "Mounts the bought toggle clamp on the fixture plate at the right height over the nest.",
+   "title": "What it is"
+  },
+  {
+   "rows": [
+    [
+     "Size (X x Y x Z, as printed)",
+     "40.0 x 38.0 x 15.4 mm"
+    ],
+    [
+     "Volume",
+     "16.2 cm3"
+    ],
+    [
+     "Triangles",
+     "12708"
+    ]
+   ],
+   "title": "Dimensions"
+  },
+  {
+   "rows": [
+    [
+     "Working height (board on the pins)",
+     "6.00 mm"
+    ],
+    [
+     "Rest height (board above the pins)",
+     "9.30 mm"
+    ],
+    [
+     "Travel",
+     "3.30 mm"
+    ],
+    [
+     "Plate",
+     "5.00 mm"
+    ],
+    [
+     "Standoff spring",
+     "free 10.0 mm, solid 3.5 mm"
+    ]
+   ],
+   "title": "Fits and tolerances"
+  },
+  {
+   "rows": [
+    [
+     "Material",
+     "PLA (or any rigid filament that holds 50 C)"
+    ],
+    [
+     "Mass",
+     "10 g (7 to 16 g with the walls and infill a slicer chooses)"
+    ],
+    [
+     "Print time",
+     "about 0.6 h (0.3 to 1.2 h)"
+    ],
+    [
+     "Cost",
+     "\u20ac1.03 (0.35 to 3.87)"
+    ],
+    [
+     "Layer height",
+     "0.20 mm"
+    ],
+    [
+     "Walls / infill",
+     "4 walls, 40 % infill"
+    ],
+    [
+     "Orientation",
+     "as in the file: its flat face on the bed"
+    ],
+    [
+     "Nozzle / bed",
+     "210 C / 60 C"
+    ],
+    [
+     "Supports",
+     "none needed"
+    ]
+   ],
+   "title": "Material and printing"
+  },
+  {
+   "rows": [
+    [
+     "Rated life",
+     "about 3000 cycles in PLA (wear counter in the runner)"
+    ],
+    [
+     "Care",
+     "keep it below 50 C; clean flux and paste off with isopropyl alcohol"
+    ]
+   ],
+   "title": "Life and care"
+  }
+ ],
+ "summary": "Mounts the bought toggle clamp on the fixture plate at the right height over the nest.",
+ "title": "Toggle clamp adapter"
+}

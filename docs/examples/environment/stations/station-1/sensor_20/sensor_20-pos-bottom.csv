@@ -1,0 +1,5 @@
+Ref,Val,Package,PosX,PosY,Rot,Side
+"TP1","VIN_5V","TestPoint_Pad_D1.5mm",128.000000,-117.500000,0.000000,bottom
+"TP2","GND","TestPoint_Pad_D1.5mm",121.000000,-103.500000,0.000000,bottom
+"TP3","+3V3","TestPoint_Pad_D1.5mm",103.500000,-110.500000,0.000000,bottom
+"TP4","SWDIO","TestPoint_Pad_D1.5mm",128.000000,-103.500000,0.000000,bottom

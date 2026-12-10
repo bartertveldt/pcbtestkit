@@ -39,6 +39,8 @@ class Pad:
     rratio: float = 0.0                  # roundrect corner ratio
     remove_unused: bool = False          # no copper on unconnected inner layers
     mask_margin: Optional[float] = None  # solder mask expansion (None = footprint/board default)
+    paste_margin: Optional[float] = None  # solder paste margin (mm, negative shrinks; None = footprint/board default)
+    paste_ratio: Optional[float] = None   # solder paste margin ratio (of the smaller side)
 
     @property
     def name(self) -> str:
@@ -133,6 +135,8 @@ class Footprint:
     dnp: bool = False
     fields: Dict[str, str] = field(default_factory=dict)   # merged schematic fields
     mask_margin: Optional[float] = None
+    paste_margin: Optional[float] = None
+    paste_ratio: Optional[float] = None
     silk_texts: List[Tuple[float, float, float, float, str, str]] = field(default_factory=list)  # h, stroke, lx, ly, layer, text
 
     # ---- identity ---------------------------------------------------------
@@ -147,6 +151,12 @@ class Footprint:
     @property
     def side(self) -> str:
         return "bottom" if self.layer.startswith("B.") else "top"
+
+    @property
+    def local_flipped(self) -> bool:
+        """True when the file stores this footprint's local geometry mirrored: KiCad does that for B.* parts
+        (pads, graphics and, when rendering, the 3D model are turned 180 degrees about the X axis)."""
+        return self.layer.startswith("B.")
 
     @property
     def prefix(self) -> str:
@@ -376,6 +386,8 @@ class Board:
     inner_copper_mm: Optional[float] = None
     copper_finish: str = ""
     mask_margin: float = 0.0                 # board default pad-to-mask clearance
+    paste_margin: float = 0.0                # board default pad-to-paste clearance (negative shrinks)
+    paste_ratio: float = 0.0                 # board default pad-to-paste clearance ratio
     mask_min_web: float = 0.0                # KiCad merges mask openings closer than this
     silk_lines: List[Tuple[float, float, float, str, str]] = field(default_factory=list)          # width, x, y, layer, owner
     silk_texts: List[Tuple[float, float, float, float, str, str]] = field(default_factory=list)   # h, stroke, x, y, layer, text
@@ -568,6 +580,10 @@ def _parse_footprint(node: list, nets: Dict[int, str]) -> Footprint:
     fp.dnp = "dnp" in fp.attrs or S.yes(node, "dnp")
     mm = S.value(node, "solder_mask_margin", None)
     fp.mask_margin = S.num(mm) if mm is not None else None
+    pm_ = S.value(node, "solder_paste_margin", None)
+    fp.paste_margin = S.num(pm_) if pm_ is not None else None
+    pr_ = S.value(node, "solder_paste_margin_ratio", None) or S.value(node, "solder_paste_ratio", None)
+    fp.paste_ratio = S.num(pr_) if pr_ is not None else None
     for c in node[1:]:
         if not isinstance(c, list) or not c:
             continue
@@ -630,6 +646,8 @@ def _parse_pad(c: list, fp: Footprint, nets: Dict[int, str]) -> Pad:
     x, y = fp.to_board(lx, ly)
     zc = S.value(c, "zone_connect", None)
     mm = S.value(c, "solder_mask_margin", None)
+    pm_ = S.value(c, "solder_paste_margin", None)
+    pr_ = S.value(c, "solder_paste_margin_ratio", None) or S.value(c, "solder_paste_ratio", None)
     props = set()
     pr = S.child(c, "property")
     if pr is not None:
@@ -641,6 +659,8 @@ def _parse_pad(c: list, fp: Footprint, nets: Dict[int, str]) -> Pad:
                props=props, local_x=lx, local_y=ly,
                rratio=S.num(S.value(c, "roundrect_rratio", 0.0)) if shape == "roundrect" else 0.0,
                mask_margin=S.num(mm) if mm is not None else None,
+               paste_margin=S.num(pm_) if pm_ is not None else None,
+               paste_ratio=S.num(pr_) if pr_ is not None else None,
                remove_unused=S.value(c, "remove_unused_layers", "no") in ("yes", "true") or
                S.child(c, "remove_unused_layers") is not None and len(S.child(c, "remove_unused_layers")) == 1)
 
@@ -708,8 +728,9 @@ def load_project_rules(pro_path: str) -> Tuple[Dict[str, float], List[Dict[str, 
     return rules, classes
 
 
-def load_board(path: str, pro_path: Optional[str] = None) -> Board:
-    root = S.load(path)
+def load_board(path: str, pro_path: Optional[str] = None, text: Optional[str] = None) -> Board:
+    """Parse a .kicad_pcb file, or ``text`` (the file's content; ``path`` then only names it)."""
+    root = S.parse(text) if text is not None else S.load(path)
     if not S.is_node(root, "kicad_pcb"):
         raise ValueError("%s is not a KiCad board file" % path)
     b = Board(path=os.path.abspath(path))
@@ -746,6 +767,8 @@ def load_board(path: str, pro_path: Optional[str] = None) -> Board:
         b.copper_finish = S.value(stack, "copper_finish", "") or ""
     if setup:
         b.mask_margin = S.num(S.value(setup, "pad_to_mask_clearance", 0.0))
+        b.paste_margin = S.num(S.value(setup, "pad_to_paste_clearance", 0.0))
+        b.paste_ratio = S.num(S.value(setup, "pad_to_paste_clearance_ratio", 0.0))
         b.mask_min_web = S.num(S.value(setup, "solder_mask_min_width", 0.0))
 
     tb = S.child(root, "title_block")

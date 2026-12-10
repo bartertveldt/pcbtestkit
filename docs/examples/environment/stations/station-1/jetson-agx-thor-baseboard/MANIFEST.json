@@ -1,0 +1,634 @@
+{
+ "schema": "pcbtestkit-manifest/1",
+ "files": [
+  {
+   "path": "jetson-agx-thor-baseboard-bed-1.3mf",
+   "kind": "3mf",
+   "bytes": 974127,
+   "sha256": "4955b75693f346227ef57af25f4e2b773fac3d27ed7ed8677d016316023d774a",
+   "datasheet": "datasheets/jetson-agx-thor-baseboard-bed-1.3mf.html"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-bed-2.3mf",
+   "kind": "3mf",
+   "bytes": 627581,
+   "sha256": "168ca55d713f9daecabc63f976ec8d6ad9805f4239d112f09bbc9485acb2bf93",
+   "datasheet": "datasheets/jetson-agx-thor-baseboard-bed-2.3mf.html"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-bed-3.3mf",
+   "kind": "3mf",
+   "bytes": 1289091,
+   "sha256": "64b254b2f65ce224148afa416789033991ed62189c0eab11e2c5d7e9c9d858a4",
+   "datasheet": "datasheets/jetson-agx-thor-baseboard-bed-3.3mf.html"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-bed-4.3mf",
+   "kind": "3mf",
+   "bytes": 1744258,
+   "sha256": "02c5eb479ff60eac4caa37a3d180074f27e5c98e92f74d7dc04bbe7ee1a3d016",
+   "datasheet": "datasheets/jetson-agx-thor-baseboard-bed-4.3mf.html"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-bed-5.3mf",
+   "kind": "3mf",
+   "bytes": 435825,
+   "sha256": "4d9aac4b0c4208144dc42703986e2ad8186f547dd0606ded6a4f19651a255033",
+   "datasheet": "datasheets/jetson-agx-thor-baseboard-bed-5.3mf.html"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-beds.json",
+   "kind": "data",
+   "bytes": 1305,
+   "sha256": "3d1aa5c291a54afc7b26039af6ad8dd34173dbbb6c1ede998987ad4a3c0b911f"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-costs.csv",
+   "kind": "table",
+   "bytes": 2650,
+   "sha256": "e01fe716a9c04f6a66ff87de20d5a96c9ff8409b5292d1b93f420e1b7f55c1fe"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-costs.json",
+   "kind": "data",
+   "bytes": 7879,
+   "sha256": "49f828f70fbcd283720a333ad785d83a0d546dcee5f6631b1164a1704919a334"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-explainer.mp4",
+   "kind": "video",
+   "bytes": 18484056,
+   "sha256": "f759174bb2d2409bd1184dd61399631e3a2b67174658976289683a50b7f66556"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-fixture-clamp-adapter.png",
+   "kind": "image",
+   "bytes": 786,
+   "sha256": "d168abcc5403dd1f4dbacf9c065e052d46706dcdfc65a9565aad04a532d5348e",
+   "datasheet": "datasheets/jetson-agx-thor-baseboard-fixture-clamp-adapter.stl.html"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-fixture-clamp-adapter.stl",
+   "kind": "stl",
+   "bytes": 635484,
+   "sha256": "c133e1d64e7e6c323331404ae6a1beddd3c7010649c115b97e9e1af9769f0e0c",
+   "datasheet": "datasheets/jetson-agx-thor-baseboard-fixture-clamp-adapter.stl.html"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-fixture-nest.png",
+   "kind": "image",
+   "bytes": 4597,
+   "sha256": "f1f0b282ed01eacf369c95175fd94d62533b1b8bbc215c2486af2e348bafe431",
+   "datasheet": "datasheets/jetson-agx-thor-baseboard-fixture-nest.stl.html"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-fixture-nest.stl",
+   "kind": "stl",
+   "bytes": 4308484,
+   "sha256": "31186c0ccce10a1fba4fd9ea0c694dde78647ee3ce817a188eb16ffd3dc37ba8",
+   "datasheet": "datasheets/jetson-agx-thor-baseboard-fixture-nest.stl.html"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-fixture-press-plate.png",
+   "kind": "image",
+   "bytes": 2791,
+   "sha256": "e38432a83e7d3d8a41ba0cfae6016827610758558e7d4b9049e0d8fda03a35e1",
+   "datasheet": "datasheets/jetson-agx-thor-baseboard-fixture-press-plate.stl.html"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-fixture-press-plate.stl",
+   "kind": "stl",
+   "bytes": 3099184,
+   "sha256": "e7f29fc0de8c4546ae82733df7fb909f576910fa8c75144908a84a7db71a2ca7",
+   "datasheet": "datasheets/jetson-agx-thor-baseboard-fixture-press-plate.stl.html"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-fixture-probes.csv",
+   "kind": "table",
+   "bytes": 1264,
+   "sha256": "5d12aa463c68c48c04077fb6befa6ecad11c11ea9da64b7f0bfc2779df906a1a",
+   "datasheet": "datasheets/jetson-agx-thor-baseboard-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-fixture.json",
+   "kind": "data",
+   "bytes": 187493,
+   "sha256": "03000580d708df5c31fc9ef2e6c46d76bda0b026e30bae1fa143e82052371388",
+   "datasheet": "datasheets/jetson-agx-thor-baseboard-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-fixture.kicad_pcb",
+   "kind": "kicad",
+   "bytes": 706512,
+   "sha256": "c42d608d0a27c2d527b534c52f72f06df3d52ec67fa90f1f24c9a182fe947d93",
+   "datasheet": "datasheets/jetson-agx-thor-baseboard-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-fixture.kicad_pro",
+   "kind": "kicad",
+   "bytes": 269,
+   "sha256": "551936b3f81dafe59e151acebac3de7d52f4608edc6efd671958d026eeb04e32",
+   "datasheet": "datasheets/jetson-agx-thor-baseboard-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-guide.html",
+   "kind": "page",
+   "bytes": 7754705,
+   "sha256": "3fa7762b8958192fa2c868f337fda2a8b20b65513904310f1a5bf609049e4656"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-jig-fit-top-placement.png",
+   "kind": "image",
+   "bytes": 11932,
+   "sha256": "b52694a5025920a93bd6bc37fe2bc32f89283d79b25ecc7c4b7b8017a7cd2895"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-jig-fit-top.png",
+   "kind": "image",
+   "bytes": 7505,
+   "sha256": "c5846a3e699ebd7c63c3c7e6e42c5dbd97e9c7eb9b96688d473d7f3bf3f0826d"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-jig-fit.json",
+   "kind": "data",
+   "bytes": 1383,
+   "sha256": "6337729e4fd1bf15df8e3478d4946a868f1a3da23c480c36328ae8c63137f95a"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-jig-placement.png",
+   "kind": "image",
+   "bytes": 16641,
+   "sha256": "cf542d855de32ffd13df25c37d41c2be14e5ddf7e5b39bc08a777b061de6ab69",
+   "datasheet": "datasheets/jetson-agx-thor-baseboard-jig-placement.stl.html"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-jig-placement.stl",
+   "kind": "stl",
+   "bytes": 11592784,
+   "sha256": "77a8d6243b0c835618296af05290d8375ae4543dee9f7ef41d4443151caf8fc5",
+   "datasheet": "datasheets/jetson-agx-thor-baseboard-jig-placement.stl.html"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-jig.json",
+   "kind": "data",
+   "bytes": 226178,
+   "sha256": "503a120316bd45b55cace241a822fef5daad9dc7502ca466327910ef19cf6f2c",
+   "datasheet": "datasheets/jetson-agx-thor-baseboard-jig.stl.html"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-jig.png",
+   "kind": "image",
+   "bytes": 11558,
+   "sha256": "dd5262b4c0c137181bbfca7b9aad07e439f8d6377044c9569263b256e199feaf",
+   "datasheet": "datasheets/jetson-agx-thor-baseboard-jig.stl.html"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-jig.scad",
+   "kind": "openscad",
+   "bytes": 45809,
+   "sha256": "fc27ef25988504ffcaf675f7ea019e5a3996cfe04e9898c7cb7ca55ae6c5f897",
+   "datasheet": "datasheets/jetson-agx-thor-baseboard-jig.stl.html"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-jig.stl",
+   "kind": "stl",
+   "bytes": 8532384,
+   "sha256": "2fa05ddae5da6ee6903422e593aa6eed427484ebd084874dad3aec83b8cac28c",
+   "datasheet": "datasheets/jetson-agx-thor-baseboard-jig.stl.html"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-paste-nest-top.png",
+   "kind": "image",
+   "bytes": 9351,
+   "sha256": "07529405f4507b0b472fe16a47b9b455b6733a2ede852ccdf38cd4340783762b",
+   "datasheet": "datasheets/jetson-agx-thor-baseboard-paste-nest-top.stl.html"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-paste-nest-top.stl",
+   "kind": "stl",
+   "bytes": 5811984,
+   "sha256": "fd2f68ad2686e4c0b3f7f4718c39ee83951c5d2a6c1bd8e5066dfb7c1c76a2a4",
+   "datasheet": "datasheets/jetson-agx-thor-baseboard-paste-nest-top.stl.html"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-pos-bottom.csv",
+   "kind": "table",
+   "bytes": 35791,
+   "sha256": "49ce8357ffee6ecc7d596d182cf9c7f827bd45540343147fb57bededd08afd2f"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-pos-top.csv",
+   "kind": "table",
+   "bytes": 44903,
+   "sha256": "b35ec81437965c259cc0cfc90d4440dcad3d954f700a95a54487a1aa10f64764"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-report.html",
+   "kind": "page",
+   "bytes": 1166037,
+   "sha256": "f4abb8ade52f32c6d836bb66d6675f15a220b12ac387467d4daf5a925a9d97b3"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-spec.json",
+   "kind": "data",
+   "bytes": 1064872,
+   "sha256": "17ce1f899b9055ffcc5628ecb07eaf1214f87d8269520e5c57940a3744c931e4"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-testplan.json",
+   "kind": "data",
+   "bytes": 275092,
+   "sha256": "3ac5f213862a8294a867298503636fee1d46ce2bf97d2a4a76d0ce9af6213f5c",
+   "datasheet": "datasheets/jetson-agx-thor-baseboard-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "datasheets/index.html",
+   "kind": "page",
+   "bytes": 21764,
+   "sha256": "fe19bc731bd3371388045dd5beb5177c88a564ded96d59f50916abe33137144e"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-bed-1.3mf.html",
+   "kind": "page",
+   "bytes": 18022,
+   "sha256": "566f28801e3c7158e61879d27569ac103319fb633f040e9a9c34bc37ca20f067"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-bed-1.3mf.json",
+   "kind": "data",
+   "bytes": 1187,
+   "sha256": "cad6f52b64d90e91d31fdfb18cbce448f27aaec415ee03c0d2e2b59a10d2299a"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-bed-1.3mf.pdf",
+   "kind": "pdf",
+   "bytes": 2592,
+   "sha256": "2ae12e1fe4a82280714b6dfb0ccbd1e9169658af2fcb0cfc0314aa901f79d4a3"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-bed-2.3mf.html",
+   "kind": "page",
+   "bytes": 17918,
+   "sha256": "4a391b72bfe748c25370ffc16f29c10d5bf14fadaed4b33b3fd370988c41ddf1"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-bed-2.3mf.json",
+   "kind": "data",
+   "bytes": 1105,
+   "sha256": "76c2b0732f7ae0627a2f4a94bb3503117c9dab2b49ad526c7c4b33cde9087e02"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-bed-2.3mf.pdf",
+   "kind": "pdf",
+   "bytes": 2511,
+   "sha256": "634717ad6dc70d9541b5beff0739602ae538c14dd188cf2281e78b31c08c2b28"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-bed-3.3mf.html",
+   "kind": "page",
+   "bytes": 17923,
+   "sha256": "8efffa7251d0de808ef621930d9698acb941193a18a09488642e0afad6360951"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-bed-3.3mf.json",
+   "kind": "data",
+   "bytes": 1111,
+   "sha256": "87d29ef4093bc1f927f5cda20cb3d3c59018c4f265ee8c1fa2169700ee0864d9"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-bed-3.3mf.pdf",
+   "kind": "pdf",
+   "bytes": 2515,
+   "sha256": "193bb4f957859fadf9b59b22aaa2364fb53dbe81566e4aea6e8ec1bfb43679c2"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-bed-4.3mf.html",
+   "kind": "page",
+   "bytes": 17929,
+   "sha256": "7d0f19c8cdbf1753581e1bf809406af0b25eb17fd97078450afc40abd4bf6a2f"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-bed-4.3mf.json",
+   "kind": "data",
+   "bytes": 1115,
+   "sha256": "f0a856e2de457bd99cd0c48b7c65458ed3c6c58d22d631e9896ae9086124d81b"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-bed-4.3mf.pdf",
+   "kind": "pdf",
+   "bytes": 2517,
+   "sha256": "0de586f344d5f7b0f05b785bdc10c0c4a851fc47e6f741014afb4693cb77742f"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-bed-5.3mf.html",
+   "kind": "page",
+   "bytes": 17940,
+   "sha256": "4b80074c8f6c48106b35cc71a0d7d8bc24eb759a2417c0f06c16c100dc8bc996"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-bed-5.3mf.json",
+   "kind": "data",
+   "bytes": 1121,
+   "sha256": "e85556ca63a7634d1d72ba49d36f41d0755d7af69d1e2e31973aadcad5dcf222"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-bed-5.3mf.pdf",
+   "kind": "pdf",
+   "bytes": 2522,
+   "sha256": "52fbb1b7426497afb4b0a454322710262f223c614073ccfb0addfc67895e3d37"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-datasheets.pdf",
+   "kind": "pdf",
+   "bytes": 1189019,
+   "sha256": "375e19e64797303a41517571b278ea2603f25171d7650b0891c645ee48056e38"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-fixture-clamp-adapter.stl.html",
+   "kind": "page",
+   "bytes": 19775,
+   "sha256": "d93cac73f26c3fc81529db7532ee9e1f6d4c90ae6df33495f5810d4472280512"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-fixture-clamp-adapter.stl.json",
+   "kind": "data",
+   "bytes": 2581,
+   "sha256": "0304804dd10712614f7cd8ceeb5f3d807aa9fb8d045e49a70ce7d0b45e9c0337"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-fixture-clamp-adapter.stl.pdf",
+   "kind": "pdf",
+   "bytes": 5394,
+   "sha256": "502be3bd8817b5585134e14cca6625185af205bc8d78061ca9256fa7a5d28e7b"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-fixture-nest.stl.html",
+   "kind": "page",
+   "bytes": 19638,
+   "sha256": "b064655aac1dcbeedac686026817b3619f33e3f8ffdf4904bfbcfde93f5a8507"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-fixture-nest.stl.json",
+   "kind": "data",
+   "bytes": 2517,
+   "sha256": "92a5a04cc11ba4ceeb85431d4bd181ea2bb9fb4098b978d8e92cc379cacb070e"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-fixture-nest.stl.pdf",
+   "kind": "pdf",
+   "bytes": 9169,
+   "sha256": "70642e44eb93222ddc65538cf7deb9690ccf3a0d22839862049a98926ae78a0c"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-fixture-press-plate.stl.html",
+   "kind": "page",
+   "bytes": 19762,
+   "sha256": "fbea83b9944db19b5a9a6a43a80f4e781c898d8d7759874424022e333b28c02e"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-fixture-press-plate.stl.json",
+   "kind": "data",
+   "bytes": 2564,
+   "sha256": "27914f7a606cf368ad95569c444e9dca86d6adbd0fa1d85dabc5dfc257dfa608"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-fixture-press-plate.stl.pdf",
+   "kind": "pdf",
+   "bytes": 7406,
+   "sha256": "e60e9b43a07775072a9ebabab51ff9628522214e4f75590ff913aa230c865eda"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-fixture.kicad_pcb.html",
+   "kind": "page",
+   "bytes": 35185,
+   "sha256": "520e77b420cd8d766cf48a09b81250ddfef13d536b411593b3d7b1713e6f425f"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-fixture.kicad_pcb.json",
+   "kind": "data",
+   "bytes": 17379,
+   "sha256": "f64534ea536fca6f36832505d8f7dc4a902e3628607d3ad3cfa5ccf12b7dd470"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-fixture.kicad_pcb.pdf",
+   "kind": "pdf",
+   "bytes": 510323,
+   "sha256": "e3e01ac39e21fd22df85cec87c63d23ab38cc4e606654f3ade5740884603cc91"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-jig-placement.stl.html",
+   "kind": "page",
+   "bytes": 20098,
+   "sha256": "d36e66bcfb1dad8d4c9db559758feeb877bb58dc926cc873073900981652fdcc"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-jig-placement.stl.json",
+   "kind": "data",
+   "bytes": 2842,
+   "sha256": "ea986defb9f5ed01dde0dcf0a57aca0fbaf1867037b152cd25cf1f47a2aa2fcd"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-jig-placement.stl.pdf",
+   "kind": "pdf",
+   "bytes": 21615,
+   "sha256": "c531f00b2d8b0bf91d1cfdf09ca2ecf6a7e0a3d3a162ab705fa14863152ec7cc"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-jig.stl.html",
+   "kind": "page",
+   "bytes": 65517,
+   "sha256": "4e3f50a56d5caf9b1ec32505a4108db67898156c7cbd9bda5ea63479415a7fc3"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-jig.stl.json",
+   "kind": "data",
+   "bytes": 53528,
+   "sha256": "577e352c058600792ae1552a9c46ab95714d3dd5ca5d45a4038be200b9e9a59d"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-jig.stl.pdf",
+   "kind": "pdf",
+   "bytes": 48522,
+   "sha256": "1ab56dc3eb65f219ba3ba32f6e081712cfdee9ebda3908cb3e7668488ac36a2d"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-paste-nest-top.stl.html",
+   "kind": "page",
+   "bytes": 19788,
+   "sha256": "63be2a82d8529b0824cca8547a40893fca5e9aedf9a9c09e10c0630cea59bfad"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-paste-nest-top.stl.json",
+   "kind": "data",
+   "bytes": 2601,
+   "sha256": "b658588f97564888843691ac0ffa86d9439b80fbab40fae88c873d13a71d422b"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-paste-nest-top.stl.pdf",
+   "kind": "pdf",
+   "bytes": 14138,
+   "sha256": "ca1508b7d5c026b76f167c97a5b172c7ad28d7ce0d3d90b9782ec6d1b3db196e"
+  },
+  {
+   "path": "pcbtestkit-models/clamp_jetson-agx-thor-baseboard.wrl",
+   "kind": "3d-model",
+   "bytes": 82816,
+   "sha256": "9f56f493ac4218d25b97527a7796169edf05ad5e5caecfad0fd6d558ce040c38",
+   "datasheet": "datasheets/jetson-agx-thor-baseboard-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/nest_jetson-agx-thor-baseboard.wrl",
+   "kind": "3d-model",
+   "bytes": 96523,
+   "sha256": "0a73b096a1f7450fb2c9f0453379659599bfad236b3ce9e7326051c279838bb4",
+   "datasheet": "datasheets/jetson-agx-thor-baseboard-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/nest_post_jetson-agx-thor-baseboard.wrl",
+   "kind": "3d-model",
+   "bytes": 15349,
+   "sha256": "03881d5fa33092fac09ad6ade7e69f155aa0b7aa6c9a3aa6d6cf51a1e81296a0",
+   "datasheet": "datasheets/jetson-agx-thor-baseboard-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/pogo_P75_crown.wrl",
+   "kind": "3d-model",
+   "bytes": 11800,
+   "sha256": "0f693a758367688246fa7bed3d2ccfa61a7d0aa97dc52fe75d485694b5bbe426",
+   "datasheet": "datasheets/jetson-agx-thor-baseboard-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/pogo_P75_spear.wrl",
+   "kind": "3d-model",
+   "bytes": 10022,
+   "sha256": "02afd3f357a3ed7caf684c142dfa373c0c12f7e68ba35942f81c7de934ea9c3e",
+   "datasheet": "datasheets/jetson-agx-thor-baseboard-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "runner/README.md",
+   "kind": "text",
+   "bytes": 5644,
+   "sha256": "46c428b734babcdc48c37c7b830383f05169942f977086e84cb45c5fb0b13b52"
+  },
+  {
+   "path": "runner/hardware.json",
+   "kind": "data",
+   "bytes": 1619,
+   "sha256": "6726f1b1bc321a35ee482df091fe8dccbd012d08771c3e58fa0a6aa698f03127"
+  },
+  {
+   "path": "runner/hw.py",
+   "kind": "program",
+   "bytes": 20694,
+   "sha256": "6a9b38102edf2ad62a8a15eae3f0a6a5366068eefb62cf2554aad30eb863b7fa"
+  },
+  {
+   "path": "runner/pcbtest_runner.py",
+   "kind": "program",
+   "bytes": 35108,
+   "sha256": "4823a00074779472d308e1e7e0d74d0d9389953af39e11102a206a46d10d6ebe"
+  },
+  {
+   "path": "runner/testplan.json",
+   "kind": "data",
+   "bytes": 275092,
+   "sha256": "3ac5f213862a8294a867298503636fee1d46ce2bf97d2a4a76d0ce9af6213f5c"
+  },
+  {
+   "path": "runner/firmware/probe_fw.py",
+   "kind": "program",
+   "bytes": 2990,
+   "sha256": "d0cdd5fbe053efd97a67a714f5ac244787192bbe2ba3ae62da60c6e3c33fb9e0"
+  },
+  {
+   "path": "visuals/.render-hashes.json",
+   "kind": "data",
+   "bytes": 1138,
+   "sha256": "215aa284f8503f5f8b5b6fd6ea29da150ae22f08eebff0251a6044c6a3b08ba4"
+  },
+  {
+   "path": "visuals/dut_bottom.png",
+   "kind": "image",
+   "bytes": 356318,
+   "sha256": "e7256a4e59bfad2ac7036b52a2e460787e7d021c2615041a66ce30b0c045ff2d"
+  },
+  {
+   "path": "visuals/dut_iso.png",
+   "kind": "image",
+   "bytes": 584829,
+   "sha256": "a3820c7796f74dab8a0cad51281ee618acf38d9b4e17bea0a0f01b1e84ad8962"
+  },
+  {
+   "path": "visuals/dut_top.png",
+   "kind": "image",
+   "bytes": 394709,
+   "sha256": "5ad38479a2839ff556f9ce80f8dc4fa83ee011cb8503dd698458f12247499a81"
+  },
+  {
+   "path": "visuals/fixture_dut_exploded.png",
+   "kind": "image",
+   "bytes": 275545,
+   "sha256": "ba832e73d98c19d491db69ad186c5010d94f86ac7efdc0a370ead44816540c64"
+  },
+  {
+   "path": "visuals/fixture_dut_loaded.png",
+   "kind": "image",
+   "bytes": 468830,
+   "sha256": "a9d59581d925b2d5a312174a6fd91442eb11a9b47ef5c13497dcd37e74b2b1c8"
+  },
+  {
+   "path": "visuals/fixture_dut_seated.png",
+   "kind": "image",
+   "bytes": 268253,
+   "sha256": "d7362234bb3a93d53fc81f80f1740130317bac8c64b81d95317b59c894b95992"
+  },
+  {
+   "path": "visuals/fixture_iso.png",
+   "kind": "image",
+   "bytes": 521714,
+   "sha256": "5a761902f0e4de45e48149a7025dc742df31d2dc016633750109857ae21e16c9"
+  },
+  {
+   "path": "visuals/jig2_cover.png",
+   "kind": "image",
+   "bytes": 107103,
+   "sha256": "6616d23b811bcef3899b25a6ab5668becc6d0b94f19c1a7ca1668b648e901df5"
+  },
+  {
+   "path": "visuals/jig2_fit.png",
+   "kind": "image",
+   "bytes": 270916,
+   "sha256": "52cb9d1ac0da62dc32d69306a85796db9044b7d2381e290a22e995d40c193da8"
+  },
+  {
+   "path": "visuals/jig2_print.png",
+   "kind": "image",
+   "bytes": 241659,
+   "sha256": "7b255122441a0351f88998cbe7a3e36964e722fcb0155a29574455a5322339ce"
+  },
+  {
+   "path": "visuals/jig2_solder.png",
+   "kind": "image",
+   "bytes": 581432,
+   "sha256": "66771417ea1834978851ef0b8a22905a49dafb790f9bccf6a547f94dce2a8a9d"
+  },
+  {
+   "path": "visuals/jig2_unload.png",
+   "kind": "image",
+   "bytes": 177543,
+   "sha256": "dd38b147a274bebd0b59ea89f69b82b8530febfc08ef2ce9d70d8b1d77282243"
+  },
+  {
+   "path": "visuals/jig_iso.png",
+   "kind": "image",
+   "bytes": 312393,
+   "sha256": "6cb2eb96cfd5f4a15fc423d8327342e1c5f9037c0bcd138d45dcb93ab5653310"
+  },
+  {
+   "path": "visuals/render.log",
+   "kind": "file",
+   "bytes": 746,
+   "sha256": "9a6577870168805eff17f9a480614dc81cda62aaa8723881a429c8bed73ec73d"
+  }
+ ]
+}

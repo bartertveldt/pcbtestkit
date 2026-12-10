@@ -17,23 +17,30 @@ Shots, in production order (two-jig workflow, the default):
   pogo    the pogo pins drop into the fixture PCB
   press   the finished board slides over the fixture and lowers onto the pins
 Single-jig workflow: print, load (parts into the jig), slide (PCB onto them) and lift instead of print2 .. lift2.
+Boards with hand-soldered parts on both sides: the jig shots run again for the second side's jig set, with the
+board turned over (shot names get the side, e.g. place2_bottom).
 
 Two stages hold still while things move over them: a thin plate under the jig (jig shots) and the fixture
 PCB (fixture shots). The moving PCB is the DUT exported once as VRML. The hand-soldered parts in the jig
-are placed from the DUT's own 3D models through the same flip that turns the PCB over onto the jig.
+are placed from the DUT's own 3D models through the same flip that turns the PCB over onto the jig. A jig set
+for the bottom side is shown on the board turned over (pcbtestkit.sides.view): its geometry is the top-side
+case, and only the exported DUT is turned with it.
 """
 from __future__ import annotations
 
+import hashlib
 import math
 import os
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
 
 from . import kicad_writer as W
+from .kicad_cli import sexpr_path
 from .sexpr import dumps, fmt_num
-from .visuals import Renderer, _block_end, cylinder, footprint_spans, hide_models, model_footprint, read_stl
+from .sides import view
+from .visuals import Renderer, _block_end, cylinder, footprint_spans, hide_models, model_footprint, read_stl, write_wrl
 
 ISO = -38.0                 # camera tilt (deg) used by all shots
 
@@ -147,6 +154,10 @@ class Xf:
     def Rz(a: float) -> "Xf":
         return Xf(_rz(a))
 
+    @staticmethod
+    def Ry(a: float) -> "Xf":
+        return Xf(_ry(a))
+
 
 def place(ref: str, path: str, xf: Xf, scale=(1.0, 1.0, 1.0)) -> list:
     """A scene footprint that puts a 3D model at world pose xf (KiCad applies scale, then rotation, then offset)."""
@@ -221,6 +232,8 @@ class Template:
 # VRML meshes written per frame
 # --------------------------------------------------------------------------- #
 _S = 1.0 / 2.54             # KiCad reads VRML models in 0.1 inch units
+FOIL_T = 0.25               # the pressed fit foil: tinted by the fit, the part still seen through it
+FOIL_CLEAR, FOIL_CLEAR_T = (0.92, 0.94, 0.97), 0.6     # the foil before it is pressed: clear
 
 
 def _shape_wrl(verts, faces_txt: str, col, shininess=0.3) -> str:
@@ -243,8 +256,38 @@ class JigMesh:
     def from_grid(cls, grid: Dict[str, Any]) -> "JigMesh":
         """Light render mesh straight from a jig heightmap (see jig.render_mesh), much faster to raytrace."""
         from .jig import render_mesh
-        verts, faces = render_mesh(grid["H"], grid["nx"], grid["ny"], grid["res"])
         m = cls.__new__(cls)
+        m.mats_extra = []
+        if grid.get("overlay") and grid.get("mm"):
+            # E5: the rigid body in the jig's colour, every other body in its material's colour
+            from . import material as M
+            from .multimat import to_layered
+            L = to_layered(grid["H"], grid["nx"], grid["ny"], grid["res"], grid["overlay"], grid["mm"]["mats"])
+            meshes = []
+            for mi in L.used():
+                idx: Dict[Tuple[float, float, float], int] = {}
+                vs: List[Tuple[float, float, float]] = []
+                fs = []
+                for tri in L.mesh(mi):
+                    f = []
+                    for q in tri:
+                        if q not in idx:
+                            idx[q] = len(vs)
+                            vs.append(q)
+                        f.append(idx[q])
+                    fs.append(f)
+                meshes.append((mi, vs, fs))
+            for mi, vs, fs in meshes:
+                if mi == 0:
+                    verts, faces = vs, fs
+                else:
+                    col = str((M.get(L.materials[mi]) or {}).get("color") or "#3b7dd8")
+                    rgb = tuple(int(col[k:k + 2], 16) / 255.0 for k in (1, 3, 5)) if len(col) == 7 else (0.23, 0.49, 0.85)
+                    m.mats_extra.append((vs, fs, rgb))
+            if not any(mi == 0 for mi, _v, _f in meshes):
+                verts, faces = render_mesh(grid["H"], grid["nx"], grid["ny"], grid["res"])
+        else:
+            verts, faces = render_mesh(grid["H"], grid["nx"], grid["ny"], grid["res"])
         m.verts = verts
         m.faces = _faces_txt(faces)
         m.zmax = max(v[2] for v in verts) if verts else 0.0
@@ -252,6 +295,8 @@ class JigMesh:
         m.bbox = (min(xs), min(ys), max(xs), max(ys)) if xs else (0, 0, 0, 0)
         m._full = None
         return m
+
+    mats_extra: List[Tuple[list, list, tuple]] = []
 
     def __init__(self, stl_path: str):
         idx: Dict[Tuple[float, float, float], int] = {}
@@ -280,6 +325,12 @@ class JigMesh:
             return self._full
         verts = self.verts if zcap is None else [(x, y, z if z < zcap else zcap) for x, y, z in self.verts]
         out = ["#VRML V2.0 utf8\n", _shape_wrl(verts, self.faces, self.COLOR)]
+        for v, f, col in getattr(self, "mats_extra", None) or ():      # E5: the other materials' bodies
+            if zcap is not None:
+                if min(p[2] for p in v) >= zcap:
+                    continue
+                v = [(x, y, z if z < zcap else zcap) for x, y, z in v]
+            out.append(_shape_wrl(v, _faces_txt(f), col, 0.4))
         for v, f, col in extra:
             out.append(_shape_wrl(v, _faces_txt(f), col, 0.6))
         txt = "".join(out)
@@ -342,6 +393,85 @@ def iron_wrl(tilt_deg: float = 38.0, yaw_deg: float = 35.0) -> str:
     return "".join(out)
 
 
+# test shot: the copper of the nets being tested glows (colour by phase)
+# (strong colours that stand out on green, blue, red, black and white solder mask)
+GLOW = {"unpowered": (1.0, 0.42, 0.0), "power": (1.0, 0.12, 0.08), "program": (1.0, 0.2, 0.95),
+        "during_program": (0.2, 1.0, 0.25), "after_program": (1.0, 0.95, 0.15), "powered": (0.2, 1.0, 0.25)}
+GLOW_MIN_W = 0.6            # half-width (mm) of a lit track at least: thin tracks must still show in a wide shot
+GLOW_PAD_GROW = 0.3         # lit pads grow by this much (mm) all round
+
+
+def glow_wrl(board, nets, col, t: float, side: str = "top", level: float = 1.0, outline: bool = False) -> str:
+    """The copper of ``nets`` on one side (tracks, pads, vias) as thin strips just above the solder mask that give
+    off light, in the exported DUT's frame (origin at the board centre, z = 0 at mid-thickness). outline=True also
+    lights the board's edge, so the board being tested stands out in a wide shot."""
+    nets = set(nets)
+    bb = board.outline_bbox()
+    cx, cy = bb.cx, bb.cy
+    lay = "F.Cu" if side == "top" else "B.Cu"
+    z = (t / 2 + 0.045) * (1 if side == "top" else -1)
+    verts: List[Tuple[float, float, float]] = []
+    faces: List[Tuple[int, ...]] = []
+
+    up = 1.0 if side == "top" else -1.0
+
+    def poly(pts) -> None:
+        # KiCad's ray tracer draws a face only from the side its winding points to: every face points away from
+        # the board, so it shows from above the copper it lights (also once a bottom-up board is turned over)
+        q = [(x - cx, -(y - cy), z) for x, y in pts]
+        area = sum(q[i][0] * q[(i + 1) % len(q)][1] - q[(i + 1) % len(q)][0] * q[i][1] for i in range(len(q)))
+        if area * up < 0:
+            q.reverse()
+        b0 = len(verts)
+        verts.extend(q)
+        faces.append(tuple(range(b0, b0 + len(q))))
+
+    def disk(x: float, y: float, r: float, n: int = 10) -> None:
+        poly([(x + r * math.cos(2 * math.pi * k / n), y + r * math.sin(2 * math.pi * k / n)) for k in range(n)])
+
+    for tr in board.tracks:
+        if tr.net in nets and tr.layer == lay:
+            w = max(GLOW_MIN_W, tr.width / 2)
+            for x1, y1, x2, y2 in tr.segments():
+                L = math.hypot(x2 - x1, y2 - y1)
+                if L < 1e-6:
+                    continue
+                nx, ny = -(y2 - y1) / L * w, (x2 - x1) / L * w
+                poly([(x1 + nx, y1 + ny), (x2 + nx, y2 + ny), (x2 - nx, y2 - ny), (x1 - nx, y1 - ny)])
+                disk(x1, y1, w, 8)
+                disk(x2, y2, w, 8)
+    for fp in board.footprints:
+        for pd in fp.pads:
+            if pd.net in nets and pd.on_copper(side):
+                pts = pd.polygon()
+                mx, my = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
+                grown = []
+                for x, y in pts:
+                    d = math.hypot(x - mx, y - my) or 1.0
+                    grown.append((x + (x - mx) / d * GLOW_PAD_GROW, y + (y - my) / d * GLOW_PAD_GROW))
+                poly(grown)
+    for v in board.vias:
+        if v.net in nets:
+            disk(v.x, v.y, v.size / 2)
+    if outline:
+        for sg in board.edge_segs:
+            x1, y1, x2, y2 = sg[0], sg[1], sg[2], sg[3]
+            L = math.hypot(x2 - x1, y2 - y1)
+            if L < 1e-6:
+                continue
+            nx, ny = -(y2 - y1) / L * 0.9, (x2 - x1) / L * 0.9
+            poly([(x1 + nx, y1 + ny), (x2 + nx, y2 + ny), (x2 - nx, y2 - ny), (x1 - nx, y1 - ny)])
+    if not faces:
+        return "#VRML V2.0 utf8\n"
+    pts = ",\n".join("%.4f %.4f %.4f" % (x * _S, y * _S, zz * _S) for x, y, zz in verts)
+    e = [min(1.0, c * level) for c in col]
+    col = [min(1.0, 0.6 * c + 0.4 * level) for c in col]       # a light core: the strip reads as glowing
+    return ("#VRML V2.0 utf8\nShape { appearance Appearance { material Material { diffuseColor %.3f %.3f %.3f "
+            "emissiveColor %.3f %.3f %.3f specularColor 0 0 0 shininess 0.05 } }\n geometry IndexedFaceSet { solid FALSE "
+            "coord Coordinate { point [\n%s ] }\n coordIndex [\n%s ] } }\n" % (col[0], col[1], col[2], e[0], e[1], e[2], pts,
+                                                                          _faces_txt(faces)))
+
+
 # --------------------------------------------------------------------------- #
 # frames and rendering
 # --------------------------------------------------------------------------- #
@@ -380,26 +510,55 @@ def _render_job(rd: Renderer, job: Dict[str, Any], tmp: str, key: str) -> bool:
                 pass
 
 
+class Cancelled(Exception):
+    """The video was cancelled (frames rendered so far are kept and reused by the next run)."""
+
+
+def default_workers() -> int:
+    """Frames rendered at the same time. Each kicad-cli call spends about 0.5 s starting and loading the scene
+    before the (multi-threaded) ray tracer runs, so several at once keep every core busy; more than one per core
+    gains nothing (measured on 8 cores: 1 worker 0.82 s/frame, 4: 0.49, 8: 0.42, 12: 0.43)."""
+    return max(2, min(12, os.cpu_count() or 4))
+
+
 def render_shots(shots: Sequence[Shot], rd: Renderer, workers: int = 0,
-                 progress: Optional[Callable[[int, int], None]] = None) -> Dict[str, Any]:
+                 progress: Optional[Callable[[int, int], None]] = None, resume: bool = False,
+                 cancel: Optional[Any] = None) -> Dict[str, Any]:
+    """Render every frame of ``shots`` with kicad-cli, ``workers`` at a time. resume=True keeps frames already on
+    disk (the caller has checked they belong to the same board and settings). ``cancel`` (anything with is_set())
+    stops it: Cancelled is raised once the frames in progress are done."""
     jobs = [(s, j) for s in shots for j in s.jobs]
     total = len(jobs)
-    workers = workers or max(2, min(8, (os.cpu_count() or 4) - 2))
+    workers = workers or default_workers()
     tmp = os.path.join(rd.scene_dir, "anim_tmp")
     os.makedirs(tmp, exist_ok=True)
     t0 = time.time()
     results = [False] * total
+    todo = []
+    for i, (shot, job) in enumerate(jobs):
+        if resume and os.path.exists(job["png"]) and os.path.getsize(job["png"]) > 0:
+            results[i] = True
+        else:
+            todo.append(i)
+    kept = total - len(todo)
+    if progress and kept:
+        progress(kept, total)
     # Workers only run kicad-cli; progress is reported from this (the caller's) thread, so a GUI progress
     # dialog can be updated safely.
+    stopped = False
     with ThreadPoolExecutor(max_workers=workers) as ex:
-        futs = {ex.submit(_render_job, rd, job, tmp, "f%05d" % i): i for i, (shot, job) in enumerate(jobs)}
+        futs = {ex.submit(_render_job, rd, jobs[i][1], tmp, "f%05d" % i): i for i in todo}
         for k, fut in enumerate(as_completed(futs)):
             try:
                 results[futs[fut]] = bool(fut.result())
             except Exception as exc:  # a failed frame is dropped, the shot still plays
                 rd.log.append("animation: frame failed (%r)" % exc)
             if progress:
-                progress(k + 1, total)
+                progress(kept + k + 1, total)
+            if cancel is not None and cancel.is_set() and not stopped:
+                stopped = True
+                for f in futs:
+                    f.cancel()
     for (shot, job), ok in zip(jobs, results):
         if ok:
             shot.files.append(job["png"])
@@ -407,16 +566,47 @@ def render_shots(shots: Sequence[Shot], rd: Renderer, workers: int = 0,
         os.rmdir(tmp)
     except OSError:
         pass
-    return {"frames": total, "rendered": sum(results), "seconds": round(time.time() - t0, 1), "workers": workers}
+    if stopped:
+        raise Cancelled("cancelled after %d of %d frames" % (sum(results), total))
+    return {"frames": total, "rendered": sum(results) - kept, "kept": kept, "seconds": round(time.time() - t0, 1),
+            "workers": workers}
 
 
 # --------------------------------------------------------------------------- #
 # the stage: everything the shots share
 # --------------------------------------------------------------------------- #
+def later_parts(jig: Optional[Dict[str, Any]], key: Optional[str] = None) -> List[str]:
+    """Hand-soldered parts of the passes after the one of jig ``key`` (default: the top-level jig's own pass):
+    they are not on the board yet while that pass is shown."""
+    passes = (jig or {}).get("passes") or []
+    key = key or (jig or {}).get("key")
+    mine = next((p["pass"] for p in passes if key and p.get("jig") == key), None)
+    if mine is None:
+        return []
+    return [r for p in passes if p.get("process") == "hand" and p["pass"] > mine for r in (p.get("parts") or [])]
+
+
+def later_jig_sets(jig: Optional[Dict[str, Any]]) -> List[Tuple[Dict[str, Any], Dict[str, Any]]]:
+    """(pass, jig) of every hand-solder pass after the first, in assembly order (boards with parts on both sides)."""
+    out = []
+    for p in (jig or {}).get("passes") or []:
+        key = p.get("jig")
+        if p.get("process") == "hand" and key and key != jig.get("key"):
+            ej = (jig.get("extra") or {}).get(key)
+            if ej:
+                out.append((p, ej))
+    return out
+
+
 class Stage:
+    """Everything the shots share. The jig shots see the board with the jig's side up: ``self.vb`` / ``self.vbb``
+    are the board as the jig sees it (turned over for a bottom-side jig set), ``self.b`` / ``self.bb`` the real one
+    (board and fixture shots, the exported DUT). ``tag`` is added to the shot's file names (a second jig set);
+    ``later`` are parts fitted in later passes, left off the board in the jig shots."""
+
     def __init__(self, design, plan: Dict[str, Any], fixture: Optional[Dict[str, Any]], jig: Optional[Dict[str, Any]],
                  paths: Dict[str, str], rd: Renderer, out_dir: str, fps: float = 30.0, size: Tuple[int, int] = (1280, 720),
-                 quality: str = "basic"):
+                 quality: str = "basic", tag: str = "", later: Optional[Sequence[str]] = None):
         self.design, self.plan, self.fixture, self.jig, self.paths, self.rd = design, plan, fixture, jig, paths, rd
         self.out = out_dir
         os.makedirs(out_dir, exist_ok=True)
@@ -425,11 +615,18 @@ class Stage:
         self.b, self.bb, self.t = b, b.outline_bbox(), float(b.thickness)
         self.proj = os.path.dirname(os.path.abspath(b.path))
         with open(b.path, "r", encoding="utf-8") as fh:
-            self.dut_text = fh.read().replace("${KIPRJMOD}", self.proj)
+            self.dut_text = fh.read().replace("${KIPRJMOD}", sexpr_path(self.proj))
         self.big = max(self.bb.w, self.bb.h)
         self.log: List[str] = []
+        self.side = "bottom" if str((jig or {}).get("side") or "top") == "bottom" else "top"
+        self.flipped = self.side == "bottom"
+        self.vb = view(design, self.side).board
+        self.vbb = self.vb.outline_bbox()
+        self.tag = tag
         parts = (jig or {}).get("parts_to_place") or []
-        self.jig_parts = [r for r in parts if r in b.by_ref and b.by_ref[r].side == "top" and self._models(b.by_ref[r])]
+        vb = self.vb
+        self.jig_parts = [r for r in parts if r in vb.by_ref and vb.by_ref[r].side == "top" and self._models(vb.by_ref[r])]
+        self.later = [r for r in (later_parts(jig) if later is None else later) if r not in self.jig_parts]
         self._wrl: Dict[str, Optional[str]] = {}
 
     # -- helpers ---------------------------------------------------------------
@@ -450,14 +647,32 @@ class Stage:
         return max(2, int(round(seconds * self.fps)))
 
     def png(self, shot: str, i: int) -> str:
-        return os.path.join(self.out, "%s_%04d.png" % (shot, i))
+        return os.path.join(self.out, "%s%s_%04d.png" % (shot, self.tag, i))
+
+    def scene_file(self, name: str) -> str:
+        """A file shared by the frames of this stage's shots (``tag`` keeps two jig sets apart)."""
+        return os.path.join(self.rd.scene_dir, "%s%s.wrl" % (name, self.tag))
+
+    def bare_wrl(self) -> Optional[str]:
+        """The board as it comes to this jig: without the parts the jig holds and those of later passes."""
+        return self.dut_wrl(list(self.jig_parts) + list(self.later))
+
+    def done_wrl(self) -> Optional[str]:
+        """The board once this pass is soldered (later passes' parts still missing)."""
+        return self.dut_wrl(self.later) if self.later else self.dut_wrl()
+
+    def dut_xf(self) -> "Xf":
+        """D <- the exported DUT model (origin at mid-thickness, real top side up). For a bottom-side jig set D is
+        the board turned over, so the model turns with it."""
+        xf = Xf.T(0, 0, -self.t / 2)
+        return xf * Xf.Rx(math.pi) if self.flipped else xf
 
     def dut_wrl(self, without: Sequence[str] = ()) -> Optional[str]:
         """The DUT exported as VRML (origin = board centre, z = 0 at mid-thickness), optionally without some parts."""
         key = ",".join(sorted(without))
         if key in self._wrl:
             return self._wrl[key]
-        name = "anim_dut_bare" if without else "anim_dut"
+        name = ("anim_dut_" + hashlib.sha1(key.encode()).hexdigest()[:10]) if without else "anim_dut"
         wrl = os.path.join(self.rd.scene_dir, name + ".wrl")
         done = os.path.join(self.rd.scene_dir, "dut.wrl")          # written by visuals.build_visuals
         if without or not os.path.exists(done):
@@ -486,13 +701,13 @@ class Stage:
         jig = self.jig
         mesh = self._render_meshes()[0]
         x0, y0, _, _ = jig["board_bbox_in_jig_mm"]
-        ox, oy = self.bb.x0 - x0, self.bb.y0 - y0
+        ox, oy = self.vbb.x0 - x0, self.vbb.y0 - y0
         jx0, jy0, jx1, jy1 = mesh.bbox
         # the plate sits just inside the jig footprint, so it frames the camera without being seen
         plate = [W.gr_rect(ox + jx0 + 1.0, oy - jy1 + 1.0, ox + jx1 - 1.0, oy - jy0 - 1.0)]
         text = W.board([], plate, thickness=0.2)
         end = text.rstrip().rfind(")")
-        self._jig_wrl = os.path.join(self.rd.scene_dir, "anim_jig.wrl")
+        self._jig_wrl = self.scene_file("anim_jig")
         with open(self._jig_wrl, "w", encoding="ascii") as fh:
             fh.write(mesh.wrl())
         self._jig_stage = (text[:end], text[end:], ox, oy, mesh)
@@ -511,9 +726,12 @@ class Stage:
         items = [model_footprint("JIG", ox, oy, wrl)]
         support = float(self.jig["support_height_mm"])
         if dut:
-            items.append(model_footprint("DUT", self.bb.cx + dut.get("dx", 0.0), 2 * oy - self.bb.cy, dut["wrl"],
+            rx = dut.get("rx", 180.0)                   # 180: the jig's side faces down
+            if self.flipped:                            # the exported DUT is the real board: bottom side down = 0
+                rx = (rx + 180.0) % 360.0
+            items.append(model_footprint("DUT", self.vbb.cx + dut.get("dx", 0.0), 2 * oy - self.vbb.cy, dut["wrl"],
                                          offset=(0.0, 0.0, support + self.t / 2 + dut.get("lift", 0.0)),
-                                         rotate=(dut.get("rx", 180.0), 0.0, 0.0)))
+                                         rotate=(rx, 0.0, 0.0)))
         body = ["\t" + dumps(it, 1).lstrip() + "\n" for it in items]
         for ref, lift in (parts_lift or {}).items():
             body += [t.replace(_ZMARK, "%.4f" % (z0 + support + lift)) for t, z0 in self.part_in_jig(ref, oy)]
@@ -529,7 +747,7 @@ class Stage:
         cache = self.__dict__.setdefault("_part_txt", {})
         if ref in cache:
             return cache[ref]
-        fp = self.b.by_ref[ref]
+        fp = self.vb.by_ref[ref]
         out = []
         for k, m in enumerate(self._models(fp)):
             rot = kicad_angles(_mul(FLIP_X, kicad_rotation(m.rotate)))
@@ -551,23 +769,185 @@ class Stage:
             s.add(self.png("orbit", i), self.cam(-5 + 60 * smooth(t), zoom=0.95, tilt=ISO - 6 * math.sin(math.pi * t)), scene=self.b.path)
         return s
 
+    # -- the assembly phases this board needs (E9) ----------------------------------------------
+    def _aplan(self) -> Dict[str, Any]:
+        return getattr(self.design, "assembly_plan", None) or {"smd": True, "hand": True, "phases": []}
+
+    def smd_house(self) -> bool:
+        """The SMD parts are soldered here (not by the fab, not left out): the paste, place and reflow shots."""
+        return bool(self._aplan().get("smd", True))
+
+    def placer_top(self) -> Optional[Dict[str, Any]]:
+        """The drop-in placer of the top side's SMD pass (E10), when one was made."""
+        return next((p for p in getattr(self.design, "placers", None) or [] if p.get("kind") == "smd" and
+                     p.get("side") == "top" and p.get("slid")), None)
+
+    def shot_drop(self) -> Optional[Shot]:
+        """The drop-in placer's release (E10): the tray hangs over the board with every slot loaded, the gate
+        opens (step by step for a sequential gate) and every slid part falls onto its pads."""
+        pl = self.placer_top()
+        if not pl or not self.smd_house():
+            return None
+        # the placer itself (its own printed parts, pressed or pulled, lifted off) when its plan is at hand
+        entry = next((e for e in getattr(self.design, "placer_plans", None) or [] if e["plan"]["kind"] == "smd" and
+                      e["plan"]["side"] == "top" and e["plan"].get("parts")), None)
+        if entry is not None and not self.flipped:
+            try:
+                from .placer_video import PlacerShots, rig_for
+                rig = rig_for(self, entry)
+                if rig is not None:
+                    sh = PlacerShots(self, rig, self.out, "drop%s" % self.tag).press_shot()
+                    sh.meta = {"parts": [p.ref for p in rig.parts], "steps": int((entry["plan"].get("gate") or {})
+                                                                                   .get("steps") or 1),
+                               "gate": "magazine" if entry["plan"].get("magazine") else
+                               (entry["plan"].get("gate") or {}).get("kind", "pull")}
+                    return sh
+            except Exception as exc:  # noqa: BLE001 - fall back to the parts falling on their own
+                self.log.append("animation: placer shot not made (%r)" % exc)
+        slid = [x["ref"] for x in pl["slid"]]
+        steps = {x["ref"]: int(x.get("step") or 1) for x in pl["slid"]}
+        K = max(steps.values())
+        others = [fp.ref for fp in self.machine_parts()]
+        hidden = {r: (0.0, True) for r in list(self.jig_parts) + list(self.later) + others}
+        tpl = Template(self.dut_text, slid + list(hidden))
+        items = []
+        tray = self.paths.get("placer_smd_top_tray")
+        h = float(pl.get("height_mm") or 15.0) + 2.4
+        gr = pl.get("grid") or {}
+        if tray and os.path.exists(tray) and gr and int(pl.get("boards", 1)) == 1:
+            wrl = os.path.join(self.rd.scene_dir, "anim_placer_tray.wrl")
+            if not os.path.exists(wrl):
+                with open(wrl, "w", encoding="utf-8") as fh:
+                    fh.write(JigMesh(tray).wrl())
+            items.append(model_footprint("TRAY", float(gr["ax0"]), float(gr["ay1"]), wrl, offset=(0.0, 0.0, h)))
+        s = Shot("drop", self.fps, hold=0.8)
+        s.meta = {"parts": slid, "steps": K, "gate": (pl.get("gate") or {}).get("kind", "pull")}
+        n = self.n(min(5.0, 2.5 + 0.5 * K))
+        t0 = 0.25 if items else 0.05                 # first the loaded tray (its labels), then it goes and they fall
+        for i in range(n):
+            t = i / float(n - 1)
+            edits = dict(hidden)
+            for r in slid:
+                k = steps[r]
+                p_ = phase(t, t0 + (0.95 - t0) * (k - 1) / K, t0 + (0.95 - t0) * k / K)
+                edits[r] = (h * (1.0 - smooth(p_)), False)
+            it = items if t < t0 else []
+            s.add(self.png("drop", i), self.cam(10 + 14 * smooth(t), zoom=0.78 if t < t0 else 0.9),
+                  make=lambda prefix, e=edits, it=it: (tpl.text(e, it), {}))
+        return s
+
     def machine_parts(self) -> List[Any]:
-        jp = set(self.jig_parts)
-        fps = [fp for fp in self.b.footprints if fp.ref and fp.side == "top" and fp.ref not in jp and self._models(fp)]
+        jp = set(self.jig_parts) | set(self.later)
+        pl = self.placer_top()
+        if pl:                                     # the placer drops these (shot "drop")
+            jp |= {x["ref"] for x in pl["slid"]}
+        smd_ok = self.smd_house()
+        fps = [fp for fp in self.b.footprints if fp.ref and fp.side == "top" and fp.ref not in jp and self._models(fp)
+               and (smd_ok or not fp.is_smd)]
         fps.sort(key=lambda fp: (round((fp.y - self.bb.y0) / max(8.0, self.bb.h / 6)), fp.x))
         return fps
+
+    def _smd_top(self) -> List[Any]:
+        return [fp for fp in self.b.footprints if fp.ref and fp.side == "top" and fp.is_smd and fp.pads]
+
+    def _paste_shapes(self, bright: bool = False) -> List[Tuple[list, list, tuple]]:
+        """Paste deposits (or, after the reflow, bright joints) on every SMD pad of the top side, in model
+        coordinates of a footprint at the board centre (y up, z 0 = the board's top face)."""
+        out_v: List[Tuple[float, float, float]] = []
+        out_f: List[Tuple[int, ...]] = []
+        hgt = 0.12 if not bright else 0.09
+        for fp in self._smd_top():
+            for pd in fp.pads:
+                if pd.is_tht or not any(l.endswith("Paste") for l in pd.layers):
+                    continue
+                w, h = pd.w * 0.45, pd.h * 0.45
+                cx, cy = pd.x - self.bb.cx, -(pd.y - self.bb.cy)
+                b = len(out_v)
+                v, f = _box(cx - w, cy - h, 0.0, cx + w, cy + h, hgt)
+                out_v += v
+                out_f += [tuple(i + b for i in face) for face in f]
+        col = (0.86, 0.87, 0.9) if bright else (0.55, 0.56, 0.58)
+        return [(out_v, out_f, col)] if out_f else []
+
+    def _smd_models(self) -> Dict[str, str]:
+        """The paste, the joints, the stencil and the squeegee as scene models (written once)."""
+        if getattr(self, "_smd_m", None) is not None:
+            return self._smd_m
+        from .visuals import scene_model
+        sd = self.rd.scene_dir
+        w, h = self.bb.w / 2 + 6.0, self.bb.h / 2 + 6.0
+        sv, sf = _box(-w, -h, 0.0, w, h, 0.12)
+        qv, qf = _box(-1.5, -h, 0.0, 1.5, h, 9.0)
+        self._smd_m = {"paste": scene_model(sd, "anim_paste", self._paste_shapes(False)) if self._paste_shapes() else "",
+                       "joints": scene_model(sd, "anim_joints_bright", self._paste_shapes(True)) if self._paste_shapes() else "",
+                       "stencil": scene_model(sd, "anim_stencil", [(sv, sf, (0.78, 0.8, 0.84, 0.35))]),
+                       "squeegee": scene_model(sd, "anim_squeegee", [(qv, qf, (0.2, 0.3, 0.75))])}
+        return self._smd_m
+
+    def shot_paste(self) -> Optional[Shot]:
+        """The paste printed through the stencil: the stencil comes down on the bare board, the squeegee sweeps
+        across, the stencil lifts and leaves a deposit on every pad (E9)."""
+        if not self.smd_house() or not self._smd_top():
+            return None
+        m = self._smd_models()
+        if not m["paste"]:
+            return None
+        hide = {fp.ref: (0.0, True) for fp in self.b.footprints if fp.ref}
+        tpl = Template(self.dut_text, list(hide))
+        s = Shot("paste", self.fps, hold=0.6)
+        s.meta = {"pads": sum(1 for fp in self._smd_top() for pd in fp.pads if not pd.is_tht)}
+        n = self.n(3.2)
+        cx, cy = self.bb.cx, self.bb.cy
+        w = self.bb.w / 2 + 4.0
+        for i in range(n):
+            t = i / float(n - 1)
+            down = 1.0 - smooth(phase(t, 0.0, 0.25))                 # the stencil comes down
+            up = smooth(phase(t, 0.75, 1.0))                          # and lifts again
+            lift = 20.0 * (down + up)
+            items = [model_footprint("STENCIL", cx, cy, m["stencil"], offset=(0.0, 0.0, lift))]
+            if 0.25 <= t <= 0.75:
+                k = smooth(phase(t, 0.25, 0.75))
+                items.append(model_footprint("SQUEEGEE", cx - w + 2 * w * k, cy, m["squeegee"], offset=(0.0, 0.0, 0.12)))
+            if t > 0.75:
+                items.append(model_footprint("PASTE", cx, cy, m["paste"]))
+            s.add(self.png("paste", i), self.cam(25 + 10 * smooth(t), zoom=0.9),
+                  make=lambda prefix, it=items: (tpl.text(hide, it), {}))
+        return s
+
+    def shot_reflow(self) -> Optional[Shot]:
+        """The reflow: the placed parts settle as the paste melts and the joints turn bright (E9)."""
+        if not self.smd_house() or not self._smd_top():
+            return None
+        m = self._smd_models()
+        if not m["paste"]:
+            return None
+        smd = [fp.ref for fp in self._smd_top()]
+        hidden = {r: (0.0, True) for r in list(self.jig_parts) + list(self.later)}
+        tpl = Template(self.dut_text, smd + list(hidden))
+        s = Shot("reflow", self.fps, hold=0.8)
+        s.meta = {"parts": smd}
+        n = self.n(3.0)
+        for i in range(n):
+            t = i / float(n - 1)
+            molten = t > 0.5
+            settle = 0.0 if molten else 0.12 * (1.0 - smooth(phase(t, 0.3, 0.5)))
+            edits = dict(hidden, **{r: (settle, False) for r in smd})
+            items = [model_footprint("JOINTS", self.bb.cx, self.bb.cy, m["joints"] if molten else m["paste"])]
+            s.add(self.png("reflow", i), self.cam(40 - 25 * smooth(t), zoom=0.95 + 0.35 * smooth(t)),
+                  make=lambda prefix, e=edits, it=items: (tpl.text(e, it), {}))
+        return s
 
     def shot_place(self) -> Optional[Shot]:
         parts = self.machine_parts()
         if not parts:
             return None
-        tpl = Template(self.dut_text, [fp.ref for fp in parts] + self.jig_parts)
+        tpl = Template(self.dut_text, [fp.ref for fp in parts] + self.jig_parts + self.later)
         s = Shot("place", self.fps, hold=0.8)
         s.meta = {"parts": [fp.ref for fp in parts], "smd": sum(1 for fp in parts if "smd" in fp.attrs)}
         n = self.n(min(5.0, 2.5 + 0.035 * len(parts)))
         hmax = max(15.0, min(60.0, 0.35 * self.big))
         span = min(0.45, max(0.12, 6.0 / max(1, len(parts))))
-        hidden = {r: (0.0, True) for r in self.jig_parts}
+        hidden = {r: (0.0, True) for r in self.jig_parts + self.later}
         for i in range(n):
             t = i / float(n - 1)
             edits = dict(hidden)
@@ -610,7 +990,7 @@ class Stage:
         if not self._jig_ok() or not self.jig_parts:
             return None
         s = Shot("load", self.fps, hold=0.6)
-        parts = sorted(self.jig_parts, key=lambda r: (self.b.by_ref[r].x, self.b.by_ref[r].y))
+        parts = sorted(self.jig_parts, key=lambda r: (self.vb.by_ref[r].x, self.vb.by_ref[r].y))
         s.meta = {"parts": parts}
         n = self.n(min(4.5, 2.5 + 0.03 * len(parts)))
         hmax = max(20.0, min(50.0, 0.3 * self.big))
@@ -629,7 +1009,7 @@ class Stage:
     def shot_slide(self, seconds: float = 3.6) -> Optional[Shot]:
         if not self._jig_ok():
             return None
-        wrl = self.dut_wrl(self.jig_parts)
+        wrl = self.bare_wrl()
         if not wrl:
             return None
         s = Shot("slide", self.fps, hold=1.2)
@@ -648,7 +1028,7 @@ class Stage:
     def shot_lift(self, seconds: float = 3.2) -> Optional[Shot]:
         if not self._jig_ok():
             return None
-        wrl = self.dut_wrl()
+        wrl = self.done_wrl()
         if not wrl:
             return None
         s = Shot("lift", self.fps, hold=1.0)
@@ -680,7 +1060,7 @@ class Stage:
         if getattr(self, "_two", None) is not None:
             return self._two
         jig, pj = self.jig, self.jig["placement"]
-        bb, t = self.bb, self.t
+        bb, t = self.vbb, self.t
         cx, cy = bb.cx, bb.cy
         x0b, y0b = jig["board_bbox_in_jig_mm"][0], jig["board_bbox_in_jig_mm"][1]
         oxb, oyb = bb.x0 - x0b, bb.y0 - y0b                          # holding jig: X = bx - oxb, Y = by - oyb
@@ -689,13 +1069,17 @@ class Stage:
         B_D = Xf.T(cx - oxb, cy - oyb, support) * Xf.Rx(math.pi)     # D -> holding jig frame (PCB top down)
         A_D = Xf.T(cx - axa, aya - cy, rest + t)                    # D -> placement jig frame (PCB top up)
         final = B_D                                                 # world == holding jig frame
-        up = Xf.T(final.t[0], final.t[1], rest + t)                  # PCB top up, placement jig on the bench
+        # PCB top up, placement jig on the bench. A batch turns over about its middle (c, in D of the first board),
+        # so the placement jig before and the holding jig after lie on the same spot; c = 0 for a single board.
+        offs = [o.t for o in self.boards()]
+        c = (sum(o[0] for o in offs) / len(offs), sum(o[1] for o in offs) / len(offs), 0.0)
+        fc = final.apply(c)
+        up = Xf.T(fc[0] - c[0], fc[1] - c[1], rest + t)
         mesh_b, mesh_a = self._render_meshes()
-        sd = self.rd.scene_dir
-        wa, wb = os.path.join(sd, "anim_jig_place.wrl"), os.path.join(sd, "anim_jig_hold.wrl")
+        wa, wb = self.scene_file("anim_jig_place"), self.scene_file("anim_jig_hold")
         for path, m in ((wa, mesh_a), (wb, mesh_b)):
             with open(path, "w", encoding="ascii") as fh:
-                fh.write(m.wrl())
+                fh.write(m.wrl(None, getattr(m, "extra", None) or ()))
         # bench plate: hidden under whichever jig lies on it (the overlap of both footprints)
         a_w = (up * A_D.inv()).t
         bx0, by0, bx1, by1 = mesh_b.bbox
@@ -707,22 +1091,22 @@ class Stage:
         # parts in D, solder joints, iron
         parts = []
         for ref in self.jig_parts:
-            fp = self.b.by_ref[ref]
+            fp = self.vb.by_ref[ref]
             for k, m in enumerate(self._models(fp)):
                 xf = Xf.T(fp.x - cx, -(fp.y - cy), 0.0) * Xf.Rz(math.radians(fp.angle)) * \
                     Xf.T(*m.offset) * Xf(kicad_rotation(m.rotate))
                 parts.append(("P_%s_%d" % (ref, k), m.path.replace("${KIPRJMOD}", self.proj), xf, tuple(m.scale), ref))
         pads = []
         for ref in self.jig_parts:
-            for pd in self.b.by_ref[ref].pads:
+            for pd in self.vb.by_ref[ref].pads:
                 if pd.drill_w > 0 and pd.has_copper:
                     r = max(0.5, min(1.6, 0.85 * max(pd.w, pd.h) / 2.0))
                     pads.append((pd.x - cx, -(pd.y - cy), r))
         pads.sort(key=lambda p: (round(-p[1] / 6.0), p[0] if int(round(-p[1] / 6.0)) % 2 == 0 else -p[0]))
-        iron = os.path.join(sd, "anim_iron.wrl")
+        iron = self.scene_file("anim_iron")
         with open(iron, "w", encoding="ascii") as fh:
             fh.write(iron_wrl())
-        joints_all = os.path.join(sd, "anim_joints.wrl")
+        joints_all = self.scene_file("anim_joints")
         with open(joints_all, "w", encoding="ascii") as fh:
             fh.write(joints_wrl(pads, t))
         self._two = {"B_D": B_D, "A_D": A_D, "final": final, "up": up, "wa": wa, "wb": wb, "mesh_a": mesh_a, "mesh_b": mesh_b,
@@ -731,17 +1115,19 @@ class Stage:
         return self._two
 
     def _render_meshes(self):
-        """Both jigs as light render meshes, rebuilt from the same design at 0.5 mm (invisible at video size);
-        falls back to the printed STLs."""
+        """Both jigs of this stage's side as light render meshes, rebuilt from the same design at 0.5 mm (invisible
+        at video size); falls back to the printed STLs."""
         from .jig import build_jigs
         jc = self.design.cfg["jig"]
         old = jc.get("resolution_mm")
         try:
             jc["resolution_mm"] = max(0.5, float(old or 0.25))
             grids: Dict[str, Dict[str, Any]] = {}
-            build_jigs(self.design, grids=grids)
-            hold = JigMesh.from_grid(grids["holding"])
-            place_ = JigMesh.from_grid(grids["placement"]) if grids.get("placement", {}).get("H") else None
+            build_jigs(self.design, grids=grids, check=False)   # the picture only: the printed jigs were checked
+            g = grids.get(self.side) or grids                   # this jig set's side ("holding" = the first pass)
+            self._rgrids = g
+            hold = JigMesh.from_grid(g["holding"])
+            place_ = JigMesh.from_grid(g["placement"]) if g.get("placement", {}).get("H") else None
         except Exception as exc:  # pragma: no cover - the STLs always work
             self.log.append("animation: render meshes failed (%r); using the STLs" % exc)
             hold, place_ = JigMesh(self.paths["jig_stl"]), None
@@ -749,39 +1135,82 @@ class Stage:
             jc["resolution_mm"] = old
         if place_ is None and self.paths.get("jig_place_stl") and os.path.exists(self.paths["jig_place_stl"]):
             place_ = JigMesh(self.paths["jig_place_stl"])
+        hold.extra, extra_p = [], []
+        hp = (self.jig or {}).get("hinge") or {}
+        if hp.get("hinge", "none") != "none" and place_ is not None:
+            try:                                        # the knuckles and latch blocks show in the video too (E4)
+                from .hinge import shells
+                from .sides import view as _view
+                sh = shells(hp, _view(self.design, self.side), g["holding"], g["placement"])
+                hold.extra = [(v, list(f), JigMesh.COLOR) for v, f in sh.get("holding") or []]
+                extra_p = [(v, list(f), JigMesh.COLOR) for v, f in sh.get("placement") or []]
+            except Exception as exc:  # noqa: BLE001 - the picture works without them
+                self.log.append("animation: hinge shapes left out (%r)" % exc)
+        if place_ is not None:
+            place_.extra = extra_p
         return hold, place_
 
     def scene2(self, items: List[list], plate=None) -> str:
         head, close = plate or self.two()["plate"]
         return head + "".join("\t" + dumps(it, 1).lstrip() + "\n" for it in items) + close
 
+    def boards(self) -> List[Xf]:
+        """D0 <- Dk for every board of a batch the jigs hold (board k is shifted by its jig offset; the jigs are
+        tiled so that all of them close over every board). One identity for a single board."""
+        j = self.jig or {}
+        # the first pass's holding jig keeps the batch summary; the offsets are the same in its placement jig
+        offs = (j.get("batch") or {}).get("board_offsets_mm") or \
+            ((j.get("placement") or {}).get("batch") or {}).get("board_offsets_mm") or [[0.0, 0.0]]
+        return [Xf.T(float(o[0]), -float(o[1]), 0.0) for o in offs]
+
+    def ghost(self, wrl: str, transparency: float = 0.62, colour: Tuple[float, float, float] = (0.86, 0.87, 0.9)) -> str:
+        """A see-through copy of a scene model in a neutral grey (every material made ``transparency`` clear),
+        written once: the clay shots look through the holding jig at the clay it squeezes, and the clay's colours
+        (blue to orange) must not be mistaken for the jig's orange."""
+        cache = self.__dict__.setdefault("_ghosts", {})
+        if wrl not in cache:
+            with open(wrl, "r", encoding="latin-1") as fh:
+                text = fh.read()
+            text = re.sub(r"diffuseColor\s+%s\s+%s\s+%s" % (_NUM, _NUM, _NUM),
+                          "diffuseColor %.3f %.3f %.3f" % colour, text)
+            text = re.sub(r"(shininess\s+%s)(\s*})" % _NUM, r"\1 transparency %.2f\2" % transparency, text)
+            out = os.path.splitext(wrl)[0] + "_ghost.wrl"
+            with open(out, "w", encoding="latin-1") as fh:
+                fh.write(text)
+            cache[wrl] = out
+        return cache[wrl]
+
     def stack_items(self, pose: Xf, a: Optional[Xf] = None, b: Optional[Xf] = None, parts_lift: Optional[Dict[str, float]] = None,
-                    pcb_lift: float = 0.0, pcb: bool = True, parts: bool = True, seated: bool = False) -> List[list]:
-        """Everything that rides with the PCB at pose (world <- D); a/b = extra world motion of each jig
-        (None = jig not shown). seated=True: the parts sit on the PCB, so the whole assembled board is one
-        exported model (one file for KiCad to load instead of the bare board plus every part model)."""
+                    pcb_lift: float = 0.0, pcb: bool = True, parts: bool = True, seated: bool = False,
+                    ghost_b: bool = False) -> List[list]:
+        """Everything that rides with the PCB(s) at pose (world <- D of the first board); a/b = extra world motion of
+        each jig (None = jig not shown). seated=True: the parts sit on the PCB, so the whole assembled board is one
+        exported model (one file for KiCad to load instead of the bare board plus every part model). Every board
+        of a batch the jigs hold rides along."""
         tw = self.two()
         items = []
         if a is not None:
             items.append(place("JIG_A", tw["wa"], a * pose * tw["A_D"].inv()))
         if b is not None:
-            items.append(place("JIG_B", tw["wb"], b * pose * tw["B_D"].inv()))
-        if seated and self.dut_wrl():
-            items.append(place("DUT", self.dut_wrl() or "", pose * Xf.T(0, 0, -self.t / 2)))
-            return items
-        if pcb:
-            items.append(place("DUT", self.dut_wrl(self.jig_parts) or "", Xf.T(0, 0, pcb_lift) * pose * Xf.T(0, 0, -self.t / 2)))
-        if parts:
-            for name, path, xf, scale, ref in tw["parts"]:
-                lift = (parts_lift or {}).get(ref, 0.0)
-                if lift is None:
-                    continue
-                items.append(place(name, path, Xf.T(0, 0, lift) * pose * xf, scale))
+            items.append(place("JIG_B", self.ghost(tw["wb"]) if ghost_b else tw["wb"], b * pose * tw["B_D"].inv()))
+        for k, off in enumerate(self.boards()):
+            sfx = "" if k == 0 else "_%d" % (k + 1)
+            pk = pose * off
+            if seated and self.done_wrl():
+                items.append(place("DUT" + sfx, self.done_wrl() or "", pk * self.dut_xf()))
+                continue
+            if pcb:
+                items.append(place("DUT" + sfx, self.bare_wrl() or "", Xf.T(0, 0, pcb_lift) * pk * self.dut_xf()))
+            if parts:
+                for name, path, xf, scale, ref in tw["parts"]:
+                    lift = (parts_lift or {}).get(ref, 0.0)
+                    if lift is None:
+                        continue
+                    items.append(place(name + sfx, path, Xf.T(0, 0, lift) * pk * xf, scale))
         return items
 
-    def shot_print2(self, seconds: float = 3.0) -> Optional[Shot]:
-        if not self.two_ok():
-            return None
+    def _print2_layout(self):
+        """Both jigs side by side as printed: (pose of the placement jig, pose of the holding jig, bench plate)."""
         tw = self.two()
         ma, mb = tw["mesh_a"], tw["mesh_b"]
         gap = 14.0
@@ -795,7 +1224,61 @@ class Stage:
             rects.append(W.gr_rect(x0 + 1, -(y1 - 1), x1 - 1, -(y0 + 1)))
         plate = W.board([], rects, thickness=0.2)
         end = plate.rstrip().rfind(")")
-        plate = (plate[:end], plate[end:])
+        return pos_a, pos_b, (plate[:end], plate[end:])
+
+    def step_stills(self) -> Optional[Shot]:
+        """One still per step of the two-jig workflow for the production guide, from the same scenes as the video:
+        jig2_print, jig2_fit, jig2_cover, jig2_unload and jig2_solder (PNG names in ``self.out``)."""
+        if not self.two_ok() or not self.bare_wrl():
+            return None
+        tw = self.two()
+        s = Shot("steps", self.fps)
+
+        def png(name: str) -> str:
+            return os.path.join(self.out, name + ".png")
+
+        def still(name: str, cam: Dict[str, Any], items: List[list], plate=None) -> None:
+            s.add(png(name), cam, make=lambda prefix: (self.scene2(items, plate), {}))
+
+        # 1  both jigs, printed
+        pos_a, pos_b, plate = self._print2_layout()
+        still("jig2_print", self.cam(25, zoom=0.85), [place("JIG_A", tw["wa"], pos_a), place("JIG_B", tw["wb"], pos_b)], plate)
+        # 2  the PCB top side up in the placement jig, the hand-soldered parts just above their holes
+        h = max(25.0, min(60.0, 0.3 * self.big))
+        still("jig2_fit", self.cam(30, zoom=0.62, rise=0.3 * h),
+              self.stack_items(tw["up"], a=Xf(), parts_lift={r: 0.55 * h for r in self.jig_parts}))
+        # 3  the holding jig comes down over the parts, pockets first (low camera: the gap shows)
+        h0 = max(45.0, 0.4 * self.big)
+        still("jig2_cover", self.cam(30, zoom=0.48, tilt=-58.0, rise=0.55 * h0),
+              self.stack_items(tw["up"], a=Xf(), b=Xf.T(0, 0, h0), seated=True))
+        # 4  the stack turned over, the placement jig lifted off and moved back: every lead points up
+        back = 0.9 * (tw["mesh_a"].bbox[3] - tw["mesh_a"].bbox[1])
+        still("jig2_unload", self.cam(32, zoom=0.5, tilt=-50.0, rise=18.5),
+              self.stack_items(tw["final"], a=Xf.T(0.0, back, 25.0), b=Xf(), seated=True))
+        # 5  soldering from above: half the joints done, the iron on the next one
+        pads = tw["pads"]
+        if pads:
+            world = [tw["final"].apply((x, y, -self.t)) for x, y, _ in pads]
+            k = len(pads) // 2
+            tip = (world[k][0], world[k][1], world[k][2] + 1.1)
+
+            def make(prefix, done=pads[:k], tip=tip):
+                files = {}
+                items = self.stack_items(tw["final"], b=Xf(), seated=True)
+                if done:
+                    path = prefix + "_joints.wrl"
+                    files[path] = joints_wrl(done, self.t)
+                    items.append(place("JOINTS", path, tw["final"]))
+                items.append(place("IRON", tw["iron"], Xf.T(*tip)))
+                return self.scene2(items), files
+            s.add(png("jig2_solder"), self.cam(32, zoom=0.95), make=make)
+        return s
+
+    def shot_print2(self, seconds: float = 3.0) -> Optional[Shot]:
+        if not self.two_ok():
+            return None
+        ma, mb = self.two()["mesh_a"], self.two()["mesh_b"]
+        pos_a, pos_b, plate = self._print2_layout()
         s = Shot("print2", self.fps, hold=0.6)
         n = self.n(seconds)
         for i in range(n):
@@ -819,10 +1302,10 @@ class Stage:
         return s
 
     def shot_place2(self) -> Optional[Shot]:
-        if not self.two_ok() or not self.dut_wrl(self.jig_parts):
+        if not self.two_ok() or not self.bare_wrl():
             return None
         tw = self.two()
-        parts = sorted(self.jig_parts, key=lambda r: (self.b.by_ref[r].x, self.b.by_ref[r].y))
+        parts = sorted(self.jig_parts, key=lambda r: (self.vb.by_ref[r].x, self.vb.by_ref[r].y))
         s = Shot("place2", self.fps, hold=0.6)
         s.meta = {"parts": parts}
         n = self.n(min(4.5, 3.0 + 0.025 * len(parts)))
@@ -840,6 +1323,166 @@ class Stage:
                                                                                           pcb_lift=pl)), {}))
         return s
 
+    # -- the clay (E3): how snug every part sits ------------------------------------------
+    def clay_on(self) -> bool:
+        """video.clay: on | off | auto (on when a part sits loose or touches its jig)."""
+        mode = str((self.design.cfg.get("video") or {}).get("clay", "auto")).lower()
+        if mode in ("off", "false", "0"):
+            return False
+        if mode in ("on", "true", "1"):
+            return True
+        sn = ((self.jig or {}).get("fit") or {}).get("snug") or {}
+        return bool(sn.get("loose")) or any(x.get("verdict") == "interference" for x in (sn.get("holding") or {}).values())
+
+    def _clay_field(self, which: str):
+        from . import fitmap as FM
+        from .jig import Q as JQ, present_parts, select_parts, view_meshes
+        from .sides import view as _view
+        self.two()
+        g = getattr(self, "_rgrids", None)
+        if not g:
+            return None
+        v = _view(self.design, self.side)
+        sel = select_parts(v)[0]
+        meshes = view_meshes(v, present_parts(v, sel, None))
+        if which == "hold":
+            return FM.holding_field(v, g["holding"], meshes, [fp.ref for fp in sel], JQ), g["holding"], v
+        if not g.get("placement", {}).get("H"):
+            return None
+        return FM.placement_field(v, g["placement"], meshes, JQ), g["placement"], v
+
+    def _clay_wrl(self, prefix: str, cells: List[Tuple[float, float, float, float, int]], bands: Sequence[float]) -> str:
+        """The fit foil (x, y, z0, z1 in D, band; band None: still clear, not pressed yet) as one see-through shape
+        per colour (KiCad's VRML reader keeps materials per shape, not per vertex)."""
+        from . import fitmap as FM
+        cols = [FM._rgb(c) for c in FM.band_colors(bands)] + [FM._rgb(FM.INTERFERENCE)]
+        res = self._clay_res
+        out = ["#VRML V2.0 utf8\n"]
+        from .layered import _rects
+        for b in sorted({c[4] for c in cells}, key=lambda v: -9 if v is None else v):
+            verts: List[Tuple[float, float, float]] = []
+            faces: List[Tuple[int, ...]] = []
+            # cells of one colour at one height merged into rectangles: a see-through foil must not show a wall
+            # between every pair of cells
+            groups: Dict[Tuple[float, float], Set[Tuple[int, int]]] = {}
+            for x, y, z0, z1, bb in cells:
+                if bb == b:
+                    groups.setdefault((round(z0, 1), round(max(z1, z0 + 0.05) - z0, 2)), set()).add(
+                        (int(round(x / res - 0.5)), int(round(y / res - 0.5))))
+            for (z0, th), cs in groups.items():
+                for i0, j0, i1, j1 in _rects(cs):
+                    # a foil: its top and bottom surface only (side walls between neighbours at a slightly other
+                    # height would show as streaks through it)
+                    xa, ya, xb, yb = i0 * res, j0 * res, i1 * res, j1 * res
+                    k = len(verts)
+                    verts += [(xa, ya, z0 + th), (xb, ya, z0 + th), (xb, yb, z0 + th), (xa, yb, z0 + th),
+                              (xa, ya, z0), (xb, ya, z0), (xb, yb, z0), (xa, yb, z0)]
+                    faces += [(k, k + 1, k + 2, k + 3), (k + 7, k + 6, k + 5, k + 4)]
+            if faces:
+                if b is None:
+                    rgb, tr = FOIL_CLEAR, FOIL_CLEAR_T
+                else:
+                    c = cols[b if b >= 0 else -1]
+                    rgb, tr = (c[0] / 255.0, c[1] / 255.0, c[2] / 255.0), FOIL_T
+                out.append(_shape_wrl(verts, _faces_txt(faces), rgb, 0.4).replace(
+                    "shininess 0.40 }", "shininess 0.40 transparency %.2f }" % tr))
+        path = prefix + "_clay.wrl"
+        return path, "".join(out)
+
+    def shot_clay_hold(self, seconds: float = 6.0) -> Optional[Shot]:
+        """A thin clear fit foil is laid over the parts in the placement jig, the see-through holding jig comes down
+        and presses it: like a pressure-indicating film the foil takes the colour of each part's fit (dark blue snug,
+        orange to red loose), the jig lifts away and the coloured foil stays on the parts (E3)."""
+        if not self.two_ok() or not self.clay_on():
+            return None
+        from . import fitmap as FM
+        got = self._clay_field("hold")
+        if not got:
+            return None
+        fld, g, v = got
+        tw = self.two()
+        bands = FM.bands(self.design.cfg)
+        foil = self.foil_mm()
+        self._clay_res = g["res"]
+        base = self.t + g["support"]
+        cx, cy = self.vbb.cx, self.vbb.cy
+        cells = []
+        for key, (gap, _ref) in fld["cells"].items():
+            j, i = divmod(key, g["nx"])
+            x, y = g["ox"] + (i + 0.5) * g["res"], g["oy"] + (j + 0.5) * g["res"]
+            hi = base - g["H"][j][i] / 100.0 - gap
+            cells.append((x - cx, -(y - cy), hi - self.t, FM.band_of(gap, bands)))
+        s = Shot("clay_hold", self.fps, hold=0.6)
+        s.meta = {"cells": len(cells), "foil_mm": foil}
+        n = self.n(seconds)
+        h0 = max(35.0, 0.25 * self.big)
+        for i in range(n):
+            t = i / float(n - 1)
+            drop = 12.0 * (1.0 - smooth(phase(t, 0.0, 0.2)))                  # the foil is laid over the parts
+            h = h0 * (1.0 - smooth(phase(t, 0.2, 0.5))) + 4.0 * h0 * smooth(phase(t, 0.72, 0.92))  # up, out of view
+            pressed = t >= 0.5
+            boxes = [(x, y, z + drop, z + drop + foil, b if pressed else None) for x, y, z, b in cells]
+            jig_b = Xf.T(0, 0, h) if t >= 0.2 else None
+            s.add(self.png("clay_hold", i), self.cam(32 + 24 * smooth(phase(t, 0.6, 1.0)), zoom=0.8,
+                                                     rise=0.3 * min(h, h0) + 6.0),
+                  make=lambda prefix, bx=boxes, jb=jig_b: self._clay_scene(prefix, bx, bands, tw["up"], jb, hold_jig=True,
+                                                                         ghost=True))
+        return s
+
+    def foil_mm(self) -> float:
+        """The fit foil's thickness (``video.foil_mm``): thin, like a sheet of paper or plastic."""
+        try:
+            return max(0.05, min(1.0, float((self.design.cfg.get("video") or {}).get("foil_mm", 0.3))))
+        except (TypeError, ValueError):
+            return 0.3
+
+    def shot_clay_place(self, seconds: float = 5.0) -> Optional[Shot]:
+        """The fit foil on the placement jig; the PCB with its parts comes down and presses it, then lifts: the foil
+        shows where the board rests and how much room is left under it (E3)."""
+        if not self.two_ok() or not self.clay_on():
+            return None
+        from . import fitmap as FM
+        got = self._clay_field("place")
+        if not got:
+            return None
+        fld, g, v = got
+        tw = self.two()
+        bands = FM.bands(self.design.cfg)
+        foil = self.foil_mm()
+        self._clay_res = g["res"]
+        cx, cy = self.vbb.cx, self.vbb.cy
+        cells = []
+        for key, (gap, _ref) in fld["cells"].items():
+            if key in fld["intentional"]:
+                continue
+            j, i = divmod(key, g["nx"])
+            x, y = g["ax0"] + (i + 0.5) * g["res"], g["ay1"] - (j + 0.5) * g["res"]
+            top = g["H"][j][i] / 100.0 - g["rest"]
+            cells.append((x - cx, -(y - cy), top - self.t, FM.band_of(gap, bands)))
+        s = Shot("clay_place", self.fps, hold=0.6)
+        s.meta = {"cells": len(cells), "foil_mm": foil}
+        n = self.n(seconds)
+        h0 = max(25.0, 0.2 * self.big)
+        for i in range(n):
+            t = i / float(n - 1)
+            h = h0 * (1.0 - smooth(phase(t, 0.1, 0.5))) + 1.6 * h0 * smooth(phase(t, 0.7, 0.95))
+            pressed = t >= 0.5
+            boxes = [(x, y, z, z + foil, b if pressed else None) for x, y, z, b in cells]
+            s.add(self.png("clay_place", i), self.cam(28 + 20 * smooth(phase(t, 0.6, 1.0)), zoom=0.8,
+                                                      rise=0.3 * min(h, h0) + 4.0),
+                  make=lambda prefix, bx=boxes, h=h: self._clay_scene(prefix, bx, bands, tw["up"], None, hold_jig=False,
+                                                                       pcb_lift=h))
+        return s
+
+    def _clay_scene(self, prefix, boxes, bands, pose, jig_b, hold_jig: bool, pcb_lift: float = 0.0,
+                    ghost: bool = False):
+        path, text = self._clay_wrl(prefix, boxes, bands)
+        items = self.stack_items(pose, a=Xf(), b=jig_b, seated=hold_jig and pcb_lift == 0.0, pcb_lift=pcb_lift,
+                                 parts_lift={r: pcb_lift for r in self.jig_parts} if pcb_lift else None,
+                                 ghost_b=ghost)
+        items.append(place("CLAY", path, pose))
+        return self.scene2(items), {path: text}
+
     def shot_cover(self, seconds: float = 2.4) -> Optional[Shot]:
         if not self.two_ok():
             return None
@@ -854,15 +1497,93 @@ class Stage:
                   make=lambda prefix, h=h: (self.scene2(self.stack_items(tw["up"], a=Xf(), b=Xf.T(0, 0, h), seated=True)), {}))
         return s
 
+    # -- the hinged pair (E4) ------------------------------------------------------------
+    def hinged(self) -> bool:
+        return ((self.jig or {}).get("hinge") or {}).get("hinge", "none") != "none"
+
+    def _hinge_turn(self, pose: Xf, angle: float, mover: str) -> Xf:
+        """The extra world motion of one jig turned ``angle`` (0 = closed) about the hinge axis, the stack at
+        ``pose``. ``mover`` "hold" folds the holding jig open, "place" swings the placement jig away (after the
+        flip). The sign is chosen so the far side of the moving jig goes up."""
+        hp = self.jig["hinge"]
+        ax = hp["axis"]
+        cx, cy = self.vbb.cx, self.vbb.cy
+        if ax["along"] == "x":
+            pd = (0.0, -(ax["at"] - cy), hp["z_axis"] - self.t)
+        else:
+            pd = (ax["at"] - cx, 0.0, hp["z_axis"] - self.t)
+        P = pose.apply(pd)
+        R = (lambda a: Xf.Rx(a)) if ax["along"] == "x" else (lambda a: Xf.Ry(a))
+        far = pose.apply((0.0, 0.0, 0.0))                         # the board's middle: the jigs' far side lies there
+
+        def turn(a):
+            return Xf.T(*P) * R(a) * Xf.T(-P[0], -P[1], -P[2])
+        up_pos = turn(0.3).apply(far)[2]
+        sign = 1.0 if up_pos > turn(-0.3).apply(far)[2] else -1.0
+        if mover == "place":
+            sign = -sign
+        return turn(sign * angle)
+
+    def shot_fold(self, seconds: float = 2.6) -> Optional[Shot]:
+        """The holding jig folds over on its hinge (and comes straight down its slot, if it has one)."""
+        if not self.two_ok() or not self.hinged():
+            return None
+        tw = self.two()
+        hp = self.jig["hinge"]
+        slot = float(hp.get("slot_mm") or 0.0)
+        s = Shot("fold", self.fps, hold=0.5)
+        n = self.n(seconds)
+        for i in range(n):
+            t = i / float(n - 1)
+            a = math.radians(175.0) * (1.0 - smooth(phase(t, 0.0, 0.7 if slot else 0.9)))
+            down = slot * (1.0 - smooth(phase(t, 0.7, 0.95))) if slot else 0.0
+            b = Xf.T(0, 0, down) * self._hinge_turn(tw["up"], a, "hold")
+            s.add(self.png("fold", i), self.cam(32 + 4 * smooth(t), zoom=0.62, rise=12.0),
+                  make=lambda prefix, b=b: (self.scene2(self.stack_items(tw["up"], a=Xf(), b=b, seated=True)), {}))
+        return s
+
+    def shot_latch(self, seconds: float = 1.4) -> Optional[Shot]:
+        """A close look at the latch side of the closed pair."""
+        if not self.two_ok() or not self.hinged() or ((self.jig.get("hinge") or {}).get("latch") in (None, "none")):
+            return None
+        tw = self.two()
+        s = Shot("latch", self.fps, hold=0.6)
+        n = self.n(seconds)
+        turn = {"y1": 180.0, "y0": 0.0, "x1": 90.0, "x0": -90.0}.get(self.jig["hinge"].get("latch_edge"), 0.0)
+        for i in range(n):
+            t = i / float(n - 1)
+            s.add(self.png("latch", i), self.cam(turn + 20 * (smooth(t) - 0.5), zoom=0.7 + 0.15 * smooth(t), tilt=-50),
+                  make=lambda prefix: (self.scene2(self.stack_items(tw["up"], a=Xf(), b=Xf(), seated=True)), {}))
+        return s
+
+    def shot_swing(self, seconds: float = 2.4) -> Optional[Shot]:
+        """After the flip: unlatched, the placement jig lifts off its hooks (or up its slot) and swings away."""
+        if not self.two_ok() or not self.hinged():
+            return None
+        tw = self.two()
+        hp = self.jig["hinge"]
+        lift = float((hp.get("swing") or {}).get("lift_mm") or 0.0) if hp.get("hinge") in ("lift_off", "slotted") else 0.0
+        s = Shot("swing", self.fps, hold=0.5)
+        n = self.n(seconds)
+        for i in range(n):
+            t = i / float(n - 1)
+            up_ = lift * smooth(phase(t, 0.0, 0.3))
+            a = math.radians(170.0) * smooth(phase(t, 0.3 if lift else 0.0, 1.0))
+            mv = Xf.T(0, 0, up_) * self._hinge_turn(tw["final"], a, "place")
+            s.add(self.png("swing", i), self.cam(32, zoom=0.62, rise=14.0),
+                  make=lambda prefix, mv=mv: (self.scene2(self.stack_items(tw["final"], a=mv, b=Xf(), seated=True)), {}))
+        return s
+
     def shot_flip(self, seconds: float = 3.0) -> Optional[Shot]:
         if not self.two_ok():
             return None
         tw = self.two()
         u, f = tw["up"].t, tw["final"].t
         # bounding corners of the whole stack in D, to keep it off the bench while it turns
-        half = tw["stack"][0] / 2.0 + 2.0
+        ys = [o.t[1] for o in self.boards()]
+        half = (tw["stack"][0] - (max(ys) - min(ys))) / 2.0 + 2.0
         zlo, zhi = -(tw["rest"] + self.t), tw["support"] + 2.0
-        corners = [(0.0, y, z) for y in (-half, half) for z in (zlo, zhi)]
+        corners = [(0.0, y, z) for y in (min(ys) - half, max(ys) + half) for z in (zlo, zhi)]
         s = Shot("flip", self.fps, hold=0.4)
         n = self.n(seconds)
         for i in range(n):
@@ -938,7 +1659,8 @@ class Stage:
                 if sub:
                     path = prefix + "_joints.wrl"
                     files[path] = joints_wrl(sub, self.t)
-                    items.append(place("JOINTS", path, tw["final"]))
+                    for k, off in enumerate(self.boards()):
+                        items.append(place("JOINTS" + ("" if k == 0 else "_%d" % (k + 1)), path, tw["final"] * off))
                 items.append(place("IRON", tw["iron"], Xf.T(*tip)))
                 return self.scene2(items), files
             s.add(self.png("solder", i), self.cam(30 + 6 * smooth(t), zoom=0.95), make=make)
@@ -947,24 +1669,26 @@ class Stage:
     def shot_lift2(self, seconds: float = 3.2) -> Optional[Shot]:
         if not self.two_ok():
             return None
-        wrl = self.dut_wrl()
+        wrl = self.done_wrl()
         if not wrl:
             return None
         tw = self.two()
         s = Shot("lift2", self.fps, hold=1.0)
         n = self.n(seconds)
         top = self.bb.h / 2 + 8.0
-        mid = tw["final"].apply((0.0, 0.0, -self.t / 2))
         mb = tw["mesh_b"].bbox
         reach = tw["support"] + top + self.bb.h / 2
         zoom = 0.72 * min(1.0, 0.7 * max(mb[2] - mb[0], mb[3] - mb[1]) / max(1.0, reach))
+        mids = [(tw["final"] * off).apply((0.0, 0.0, -self.t / 2)) for off in self.boards()]
         for i in range(n):
             t = i / float(n - 1)
             up_, turn = smooth(phase(t, 0.0, 0.45)), smooth(phase(t, 0.35, 0.95))
-            pose = Xf.T(mid[0], mid[1], mid[2] + top * up_) * Xf.Rx(math.pi * (1 - turn)) * Xf.T(0, 0, self.t / 2)
             follow = 0.5 * reach * smooth(phase(t, 0.05, 0.6))
-            items = [place("JIG_B", tw["wb"], Xf()), place("DUT", wrl, pose * Xf.T(0, 0, -self.t / 2)),
-                     place("JOINTS", tw["joints"], pose)]
+            items = [place("JIG_B", tw["wb"], Xf())]
+            for k, m in enumerate(mids):
+                sfx = "" if k == 0 else "_%d" % (k + 1)
+                pose = Xf.T(m[0], m[1], m[2] + top * up_) * Xf.Rx(math.pi * (1 - turn)) * Xf.T(0, 0, self.t / 2)
+                items += [place("DUT" + sfx, wrl, pose * self.dut_xf()), place("JOINTS" + sfx, tw["joints"], pose)]
             s.add(self.png("lift2", i), self.cam(32 + 10 * smooth(t), zoom=zoom, rise=follow),
                   make=lambda prefix, it=items: (self.scene2(it), {}))
         return s
@@ -977,14 +1701,57 @@ class Stage:
         if getattr(self, "_fx_tpl", None) is None:
             path = self.paths["fixture"]
             with open(path, "r", encoding="utf-8") as fh:
-                text = fh.read().replace("${KIPRJMOD}", os.path.dirname(os.path.abspath(path)))
-            pogo = [ref for s_, e_, ref in footprint_spans(text) if re.search(r'\(model\s+"[^"]*pogo', text[s_:e_])]
-            self._fx_tpl = Template(text, pogo)
+                text = fh.read().replace("${KIPRJMOD}", sexpr_path(os.path.dirname(os.path.abspath(path))))
+            spans = list(footprint_spans(text))
+            pogo = [ref for s_, e_, ref in spans if re.search(r'\(model\s+"[^"]*pogo', text[s_:e_])]
+            # every board's nest (lowered by its travel when clamped) and clamp (swapped for one turned per frame)
+            self._fx_nest = [ref for s_, e_, ref in spans if re.search(r'\(model\s+"[^"]*pcbtestkit-models/nest_(?!post_)', text[s_:e_])]
+            self._fx_clamp = [ref for s_, e_, ref in spans if re.search(r'\(model\s+"[^"]*pcbtestkit-models/clamp_', text[s_:e_])]
+            self._fx_pogo = pogo
+            self._fx_tpl = Template(text, pogo + self._fx_nest + self._fx_clamp)
         return self._fx_tpl
+
+    def nest(self) -> Optional[Dict[str, Any]]:
+        """The boards' nest geometry (pcbtestkit.nest), or None for a fixture without nests."""
+        if not hasattr(self, "_nest"):
+            n = (self.fixture or {}).get("nest") or {}
+            if n.get("enabled") and not n.get("local"):        # the fixture's JSON keeps only a summary
+                from .nest import plan_nest
+                n = plan_nest(self.design, self.plan)
+            self._nest = n if n.get("enabled") and n.get("local") else None
+        return self._nest
+
+    def clamp_wrl(self, deg: float, ghost: bool = False) -> str:
+        """A clamp (with its press plate) ``deg`` up, cached per 2.5 degrees."""
+        from .nest import clamp_shapes
+        key = int(round(deg / 2.5))
+        path = self.scene_file("anim_clamp_%03d%s" % (key, "_ghost" if ghost else ""))
+        if not os.path.exists(path):
+            write_wrl(path, clamp_shapes(self.nest(), key * 2.5, ghost=ghost))
+        return path
+
+    def nest_items(self, deg: float, ghost: bool = False) -> List[list]:
+        """Every site's clamp at ``deg`` (the fixture's own clamp models are hidden by nest_edits)."""
+        if not self.nest() or self.nest().get("clamp") != "toggle":
+            return []
+        wrl = self.clamp_wrl(deg, ghost)
+        return [model_footprint("CLAMP%d" % st["site"], self.bb.cx + st["offset"][0], self.bb.cy + st["offset"][1], wrl)
+                for st in self.fixture.get("sites") or [{"site": 1, "offset": [0.0, 0.0]}]]
+
+    def nest_edits(self, down: float) -> Dict[str, Tuple[float, bool]]:
+        """Template edits: every nest ``down`` (0..1 of its travel) and the clamps hidden (nest_items draws them)."""
+        self.fixture_template()
+        nest = self.nest()
+        if not nest:
+            return {}
+        e = {r: (-nest["heights"]["travel"] * down, False) for r in self._fx_nest}
+        e.update({r: (0.0, True) for r in self._fx_clamp})
+        return e
 
     def fixture_duts(self, wrl: str, lift: float, dx: float = 0.0) -> List[list]:
         clear = float(self.plan["pogo"].get("probe_clearance_mm", 6.0))
-        rotate = (0.0, 180.0, 0.0) if self.plan.get("probe_side") == "top" else (0.0, 0.0, 0.0)
+        from .testplan import fixture_side
+        rotate = (0.0, 180.0, 0.0) if fixture_side(self.plan) == "top" else (0.0, 0.0, 0.0)
         out = []
         for st in self.fixture.get("sites", []) or [{"site": 1, "offset": [0.0, 0.0]}]:
             ddx, ddy = st["offset"]
@@ -996,7 +1763,7 @@ class Stage:
         if not self._fixture_ok():
             return None
         tpl = self.fixture_template()
-        pins = tpl.refs
+        pins = list(self._fx_pogo)
         if not pins:
             return None
         s = Shot("pogo", self.fps, hold=0.6)
@@ -1014,6 +1781,124 @@ class Stage:
                   make=lambda prefix, e=edits: (tpl.text(e), {}))
         return s
 
+    def test_events(self) -> List[Dict[str, Any]]:
+        """The runner's batch flow as a timeline: what is tested on which board, with the nets that light up. While
+        the boards are programmed, the programming nets of every board glow underneath the checks of each board."""
+        plan = self.plan
+        sites = [int(st["site"]) for st in (self.fixture or {}).get("sites") or []] or [1]
+        main_gnd = plan.get("main_ground")
+        by: Dict[str, List[Dict[str, Any]]] = {}
+        for st in plan.get("sequence") or []:
+            by.setdefault(st.get("phase") or "powered", []).append(st)
+
+        def nets_of(sts) -> List[str]:
+            out: List[str] = []
+            for st in sts:
+                if st.get("type") == "power" and st.get("action") != "off":
+                    out += [(plan.get("supply") or {}).get("net") or ""]
+                elif st.get("type") == "program":
+                    out += [p["net"] for h in (plan.get("program") or {}).get("headers") or [] for p in h.get("pins") or []
+                            if p.get("net")]
+                elif st.get("type") == "bus":
+                    out += list((st.get("signals") or {}).values())
+                for c in st.get("checks") or []:
+                    if c.get("net"):
+                        out.append(c["net"])
+            grounds = set(self.design.nets_of_kind("ground"))      # the reference, not what is tested
+            return sorted({n for n in out if n and n not in grounds})
+
+        def ids(sts) -> List[str]:
+            return [st["id"] for st in sts]
+        ev: List[Dict[str, Any]] = []
+        for k in sites:
+            sts = [st for st in by.get("unpowered") or [] if st.get("type") == "resistance"]
+            if sts:
+                ev.append({"phase": "unpowered", "sites": [k], "steps": ids(sts), "nets": nets_of(sts), "seconds": 0.7,
+                           "label": "Board %d: short check, unpowered" % k})
+        for k in sites:
+            if by.get("power"):
+                ev.append({"phase": "power", "sites": [k], "steps": ids(by["power"]), "nets": nets_of(by["power"]),
+                           "seconds": 0.6, "label": "Board %d: power up, supply voltage and current" % k})
+        prog = by.get("program") or []
+        under = {"phase": "program", "sites": sites, "nets": nets_of(prog)} if prog else None
+        during = by.get("during_program") or []
+        if prog and not during:
+            ev.append({"phase": "program", "sites": sites, "steps": ids(prog), "nets": nets_of(prog), "seconds": 2.4,
+                       "label": "Programming all %d boards at the same time" % len(sites)})
+        for k in sites:
+            if during:
+                ev.append({"phase": "during_program", "sites": [k], "steps": ids(during), "nets": nets_of(during),
+                           "seconds": max(0.8, 2.4 / len(sites)), "under": under,
+                           "label": ("Board %d: checks that need no firmware, while all boards are programmed" % k) if prog
+                           else "Board %d: rail and signal levels" % k})
+        for k in sites:
+            sts = (by.get("after_program") or []) + (by.get("powered") or [])
+            if sts:
+                ev.append({"phase": "after_program" if prog else "powered", "sites": [k], "steps": ids(sts),
+                           "nets": nets_of(sts), "seconds": 0.9,
+                           "label": "Board %d: checks with the firmware running" % k if prog else "Board %d: checks" % k})
+        return ev
+
+    def shot_test(self) -> Optional[Shot]:
+        """The boards on the fixture while the runner tests the batch: the copper of what is measured lights up,
+        board by board, the programming nets of every board while they are programmed (meta: the timeline)."""
+        if not self._fixture_ok():
+            return None
+        wrl = self.dut_wrl()
+        if not wrl:
+            return None
+        events = self.test_events()
+        if not events:
+            return None
+        from .testplan import fixture_side
+        side = "bottom" if fixture_side(self.plan) == "top" else "top"
+        rotate = (0.0, 180.0, 0.0) if side == "bottom" else (0.0, 0.0, 0.0)
+        clear = float(self.plan["pogo"].get("probe_clearance_mm", 6.0))
+        offsets = {int(st["site"]): st["offset"] for st in self.fixture.get("sites") or [{"site": 1, "offset": [0.0, 0.0]}]}
+        cache: Dict[str, str] = {}
+
+        def glow(nets, phase, level) -> str:
+            key = "%s|%s|%.1f" % (",".join(nets), phase, level)
+            if key not in cache:
+                path = self.scene_file("anim_glow_%s" % hashlib.sha1(key.encode()).hexdigest()[:10])
+                with open(path, "w", encoding="ascii", errors="replace") as fh:
+                    fh.write(glow_wrl(self.b, nets, GLOW.get(phase, (1, 1, 1)), self.t, side, level, outline=True))
+                cache[key] = path
+            return cache[key]
+
+        def glows(k, nets, phase, level, tag) -> list:
+            ddx, ddy = offsets.get(k, [0.0, 0.0])
+            return [model_footprint("GLOW_%s_%d" % (tag, k), self.bb.cx + ddx, self.bb.cy + ddy, glow(nets, phase, level),
+                                    offset=(0.0, 0.0, clear + self.t / 2), rotate=rotate)]
+        tpl = self.fixture_template()
+        seated = self.fixture_duts(wrl, 0.0) + self.nest_items(0.0, ghost=True)
+        nest_down = self.nest_edits(1.0) or None
+        # kicad-cli's pan is in centimetres; about 0.013 of the fixture's width moves it a seventh of the frame left
+        pan_x = -0.013 * float(((self.fixture or {}).get("outline") or {}).get("width") or 4.0 * self.bb.w)
+        s = Shot("test", self.fps, hold=1.2)
+        total = sum(self.n(e["seconds"]) for e in events)
+        f = 0
+        meta = []
+        for e in events:
+            n = self.n(e["seconds"])
+            meta.append({"label": e["label"], "phase": e["phase"], "sites": e["sites"], "steps": e.get("steps", []),
+                         "f0": f, "f1": f + n - 1, "under": bool(e.get("under"))})
+            for i in range(n):
+                lvl = round(0.75 + 0.25 * math.sin(math.pi * i / max(1, n - 1)), 1)
+                items = list(seated)
+                if e.get("under"):
+                    for k in e["under"]["sites"]:
+                        items += glows(k, e["under"]["nets"], "program", round(0.5 + 0.3 * lvl, 1), "P")
+                for k in e["sites"]:
+                    items += glows(k, e["nets"], e["phase"], lvl, "E")
+                g = (f + i) / float(max(1, total - 1))
+                cam = self.cam(22 + 26 * smooth(g), zoom=0.95, tilt=ISO - 14)
+                cam["pan"] = "%.3f,0,0" % pan_x          # the runner's output covers the right of the frame
+                s.add(self.png("test", f + i), cam, make=lambda prefix, it=items: (tpl.text(nest_down, it), {}))
+            f += n
+        s.meta = {"events": meta, "sites": len(offsets)}
+        return s
+
     def shot_press(self, seconds: float = 3.6) -> Optional[Shot]:
         if not self._fixture_ok():
             return None
@@ -1021,6 +1906,8 @@ class Stage:
         if not wrl:
             return None
         tpl = self.fixture_template()
+        if self.nest():
+            return self.shot_press_nest(tpl, wrl)
         s = Shot("press", self.fps, hold=1.0)
         n = self.n(seconds)
         lift0 = max(18.0, 0.15 * self.big)
@@ -1034,15 +1921,66 @@ class Stage:
         return s
 
 
-SHOTS = ("orbit", "place", "print", "load", "slide", "lift", "pogo", "press")              # single-jig workflow
-SHOTS_TWO_JIG = ("orbit", "place", "print2", "place2", "cover", "flip", "unload", "solder", "lift2", "pogo", "press")
+    def shot_press_nest(self, tpl: Template, wrl: str, seconds: float = 6.0) -> Shot:
+        """Every board into its nest: lowered onto the rails' lead-in, slid back to the stop (or dropped straight
+        in), then its clamp closes and pushes board and nest down onto the pogo pins."""
+        nest = self.nest()
+        H, L = nest["heights"], nest["local"]
+        (sx, sy) = nest["frame"]["s"]
+        slide = nest.get("style") == "slide"
+        lead = float(L["lead"]) if slide else 0.0
+        travel = float(H["travel"])
+        clear = float(self.plan["pogo"].get("probe_clearance_mm", 6.0))
+        from .testplan import fixture_side
+        rotate = (0.0, 180.0, 0.0) if fixture_side(self.plan) == "top" else (0.0, 0.0, 0.0)
+        sites = self.fixture.get("sites") or [{"site": 1, "offset": [0.0, 0.0]}]
+        high = max(25.0, min(60.0, 0.25 * self.big))
+        s = Shot("press", self.fps, hold=1.2)
+        n = self.n(seconds)
+        for i in range(n):
+            t = i / float(n - 1)
+            items = []
+            for k, st in enumerate(sites):              # the boards one after the other, a little apart
+                d = 0.12 * k / max(1, len(sites) - 1) if len(sites) > 1 else 0.0
+                a = smooth(phase(t, 0.0 + d, 0.24 + d))           # down onto the lead-in
+                b = smooth(phase(t, 0.26 + d, 0.46 + d))          # slide back to the stop
+                back = lead * (1.0 - b)
+                ddx, ddy = st["offset"]
+                items.append(model_footprint("DUT%d" % st["site"], self.bb.cx + ddx - back * sx, self.bb.cy + ddy - back * sy,
+                                             wrl, offset=(0.0, 0.0, clear + self.t / 2 + travel + high * (1.0 - a)),
+                                             rotate=rotate))
+            c = smooth(phase(t, 0.62, 0.9))                        # the clamps close...
+            down = smooth(phase(t, 0.82, 0.9))                     # ...and push board and nest down
+            if down > 0:                                           # the boards follow the nest down
+                items = []
+                for st in sites:
+                    ddx, ddy = st["offset"]
+                    items.append(model_footprint("DUT%d" % st["site"], self.bb.cx + ddx, self.bb.cy + ddy, wrl,
+                                                 offset=(0.0, 0.0, clear + self.t / 2 + travel * (1.0 - down)), rotate=rotate))
+            items += self.nest_items(95.0 * (1.0 - c))
+            edits = self.nest_edits(down)
+            s.add(self.png("press", i), self.cam(30 - 10 * smooth(t), zoom=0.6, rise=22.0 * (1.0 - 0.6 * c)),
+                  make=lambda prefix, it=items, e=edits: (tpl.text(e, it), {}))
+        s.meta = {"nest": nest.get("style"), "entry": nest.get("entry"), "clamp": nest.get("clamp"), "sites": len(sites)}
+        return s
+
+
+ANIM_REV = 9               # bumped when the shots change: frames kept from an older run are rendered again
+SHOTS = ("orbit", "paste", "drop", "place", "reflow", "print", "load", "slide", "lift", "pogo", "press", "test")      # single jig
+SHOTS_TWO_JIG = ("orbit", "paste", "drop", "place", "reflow", "print2", "place2", "cover", "flip", "unload", "solder", "lift2",
+                 "pogo", "press", "test")
+JIG_SHOTS = ("print", "load", "slide", "lift")                    # a later jig set (named <shot>_<side>)
+JIG_SHOTS_TWO_JIG = ("print2", "place2", "cover", "flip", "unload", "solder", "lift2")
 
 
 def build_shots(design, plan, fixture, jig, paths, visuals_dir: str, fps: float = 30.0, size=(1280, 720),
-                quality: str = "basic", workers: int = 0, only: Optional[Sequence[str]] = None,
-                progress: Optional[Callable[[int, int], None]] = None) -> Dict[str, Any]:
+                quality: str = "standard", workers: int = 0, only: Optional[Sequence[str]] = None,
+                progress: Optional[Callable[[int, int], None]] = None, resume: bool = False,
+                cancel: Optional[Any] = None) -> Dict[str, Any]:
     """Render every shot that applies to this board into <visuals_dir>/scenes/anim.
 
+    The first hand-solder pass's jig set gets the plain shot names; every later pass (hand-soldered parts on the
+    other side) gets the jig shots again as <shot>_<side>, e.g. "place2_bottom".
     Returns {"shots": {name: {"images", "fps", "hold", "meta"}}, "stats", "log"}.
     """
     rd = Renderer(visuals_dir, size[0], size[1], quality=quality)
@@ -1050,20 +1988,44 @@ def build_shots(design, plan, fixture, jig, paths, visuals_dir: str, fps: float 
     if not rd.available:
         rd.log.append("animation: kicad-cli not found")
         return res
-    st = Stage(design, plan, fixture, jig, paths, rd, os.path.join(rd.scene_dir, "anim"), fps, size, quality)
-    shots: List[Shot] = []
+    anim_dir = os.path.join(rd.scene_dir, "anim")
+    st = Stage(design, plan, fixture, jig, paths, rd, anim_dir, fps, size, quality)
     two = str((jig or {}).get("workflow", "")) == "two_jig" and st.two_ok()
-    for name in (only or (SHOTS_TWO_JIG if two else SHOTS)):
+    names = list(only or (SHOTS_TWO_JIG if two else SHOTS))
+    if two and only is None and st.hinged():           # E4: fold and latch instead of cover, swing instead of unload
+        names = [{"cover": "fold", "unload": "swing"}.get(n, n) for n in names]
+        names.insert(names.index("fold") + 1, "latch")
+    if only is None and st.clay_on():                  # E3: the clay after the jigs close, before the flip
+        anchor = "latch" if "latch" in names else ("fold" if "fold" in names else ("cover" if "cover" in names else None))
+        if anchor:
+            names.insert(names.index(anchor) + 1, "clay_hold")
+        if "place2" in names:
+            names.insert(names.index("place2") + 1, "clay_place")
+    todo = [(st, name, name) for name in names]
+    stages = [st]
+    for p, ej in later_jig_sets(jig):
+        key = p["jig"]
+        ep = dict(paths, jig_stl=paths.get("jig_%s_stl" % key), jig_place_stl=paths.get("jig_%s_place_stl" % key))
+        est = Stage(design, plan, fixture, ej, ep, rd, anim_dir, fps, size, quality, tag="_" + p["side"],
+                    later=later_parts(jig, key))
+        stages.append(est)
+        etwo = str(ej.get("workflow", "")) == "two_jig" and est.two_ok()
+        for name in (JIG_SHOTS_TWO_JIG if etwo else JIG_SHOTS):
+            if only is None or name + est.tag in only:
+                todo.append((est, name, name + est.tag))
+    shots: List[Shot] = []
+    for stage, name, key in todo:
         try:
-            sh = getattr(st, "shot_" + name)()
+            sh = getattr(stage, "shot_" + name)()
         except Exception as exc:  # one broken shot must not cost the whole video
-            st.log.append("animation: shot %s skipped (%r)" % (name, exc))
+            stage.log.append("animation: shot %s skipped (%r)" % (key, exc))
             sh = None
         if sh is not None and sh.jobs:
+            sh.name = key
             shots.append(sh)
-    res["stats"] = render_shots(shots, rd, workers, progress)
+    res["stats"] = render_shots(shots, rd, workers, progress, resume=resume, cancel=cancel)
     for sh in shots:
         if sh.files:
             res["shots"][sh.name] = {"images": sh.files, "fps": sh.fps, "hold": sh.hold, "meta": sh.meta}
-    res["log"] = rd.log + st.log
+    res["log"] = rd.log + [line for stage in stages for line in stage.log]
     return res

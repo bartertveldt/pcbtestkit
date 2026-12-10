@@ -1,0 +1,152 @@
+{
+ "board": "video",
+ "facts": {
+  "layer_mm": 0.2,
+  "material": "pla",
+  "size_mm": [
+   324.25,
+   118.75,
+   13.4
+  ],
+  "volume_mm3": 369293.0
+ },
+ "file": "video-jig-placement.stl",
+ "files": [
+  "video-jig-placement.stl",
+  "video-jig-placement.png"
+ ],
+ "generator": "PCB TestKit 1.3.0",
+ "id": "video-jig-placement.stl",
+ "image": "../video-jig-placement.png",
+ "kind": "printed",
+ "pdf": "video-jig-placement.stl.pdf",
+ "rev": 2,
+ "revision": "1.A",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Used for",
+     "Hand-soldering: placing the parts"
+    ],
+    [
+     "File",
+     "video-jig-placement.stl"
+    ]
+   ],
+   "text": "Holds the board with its pass's parts placed (leads through their holes) before the holding jig goes on; registers on the holding jig.",
+   "title": "What it is"
+  },
+  {
+   "rows": [
+    [
+     "Size (X x Y x Z, as printed)",
+     "324.2 x 118.8 x 13.4 mm"
+    ],
+    [
+     "Volume",
+     "369.3 cm3"
+    ],
+    [
+     "Triangles",
+     "394832"
+    ],
+    [
+     "Jig size (from the jig plan)",
+     "324.2 x 118.8 x 13.4 mm"
+    ]
+   ],
+   "title": "Dimensions"
+  },
+  {
+   "rows": [
+    [
+     "Board rests at",
+     "12.00 mm"
+    ],
+    [
+     "Floor under the pockets",
+     "2.00 mm"
+    ],
+    [
+     "Room for the leads",
+     "10.00 mm"
+    ],
+    [
+     "Model resolution",
+     "0.25 mm"
+    ]
+   ],
+   "title": "Fits and tolerances"
+  },
+  {
+   "rows": [
+    [
+     "Material",
+     "PLA (or any rigid filament that holds 50 C)"
+    ],
+    [
+     "Mass",
+     "229 g (160 to 366 g with the walls and infill a slicer chooses)"
+    ],
+    [
+     "Print time",
+     "about 9.3 h (4.8 to 20.4 h)"
+    ],
+    [
+     "Cost",
+     "\u20ac18.5 (7.08 to 68.4)"
+    ],
+    [
+     "Layer height",
+     "0.20 mm"
+    ],
+    [
+     "Walls / infill",
+     "4 walls, 40 % infill"
+    ],
+    [
+     "Orientation",
+     "as in the file: its flat face on the bed"
+    ],
+    [
+     "Nozzle / bed",
+     "210 C / 60 C"
+    ],
+    [
+     "Supports",
+     "none needed"
+    ]
+   ],
+   "title": "Material and printing"
+  },
+  {
+   "rows": [
+    [
+     "Mesh",
+     "watertight"
+    ],
+    [
+     "Fit check",
+     "189 parts checked against their 3D shapes; collisions: none"
+    ]
+   ],
+   "title": "Checks passed"
+  },
+  {
+   "rows": [
+    [
+     "Rated life",
+     "about 3000 cycles in PLA (wear counter in the runner)"
+    ],
+    [
+     "Care",
+     "keep it below 50 C; clean flux and paste off with isopropyl alcohol"
+    ]
+   ],
+   "title": "Life and care"
+  }
+ ],
+ "summary": "Holds the board with its pass's parts placed (leads through their holes) before the holding jig goes on; registers on the holding jig.",
+ "title": "Placement jig"
+}

@@ -1,0 +1,53 @@
+{
+  "id": "pc-abs",
+  "name": "PC-ABS",
+  "family": "pc",
+  "kind": "rigid",
+  "shore": null,
+  "modulus_mpa": 2100,
+  "elongation_pct": 30,
+  "tensile_mpa": 45,
+  "hdt_c": 110,
+  "max_service_c": 100,
+  "density_g_cm3": 1.15,
+  "price_per_kg": 35,
+  "currency": "EUR",
+  "print": {
+    "nozzle_c": 260,
+    "bed_c": 110,
+    "enclosure": true,
+    "hardened_nozzle": false,
+    "max_flow_mm3_s": 12
+  },
+  "surface_resistivity_ohm": null,
+  "thermal_conductivity_w_mk": 0.2,
+  "chemical": {
+    "flux": "fair",
+    "ipa": "fair"
+  },
+  "bonds_with": {
+    "pla": "poor",
+    "pla-plus": "poor",
+    "petg": "poor",
+    "petg-cf": "poor",
+    "abs": "good",
+    "asa": "fair",
+    "pc": "good",
+    "pa12": "poor",
+    "pa-cf": "poor",
+    "pei-1010": "poor",
+    "esd-petg": "poor",
+    "esd-abs": "good",
+    "tpu-95a": "fair",
+    "tpu-90a": "fair",
+    "tpu-85a": "fair",
+    "tpe-70a": "poor",
+    "peba": "fair",
+    "flex-pla": "poor",
+    "esd-tpu": "fair"
+  },
+  "color": "#e9e9e4",
+  "printed": true,
+  "source": "typical values from makers' datasheets (rough: check your own filament's)",
+  "verified": null
+}

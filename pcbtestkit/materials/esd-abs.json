@@ -1,0 +1,53 @@
+{
+  "id": "esd-abs",
+  "name": "ESD-safe ABS",
+  "family": "abs",
+  "kind": "rigid",
+  "shore": null,
+  "modulus_mpa": 2000,
+  "elongation_pct": 10,
+  "tensile_mpa": 38,
+  "hdt_c": 95,
+  "max_service_c": 80,
+  "density_g_cm3": 1.06,
+  "price_per_kg": 45,
+  "currency": "EUR",
+  "print": {
+    "nozzle_c": 250,
+    "bed_c": 100,
+    "enclosure": true,
+    "hardened_nozzle": false,
+    "max_flow_mm3_s": 12
+  },
+  "surface_resistivity_ohm": 10000000.0,
+  "thermal_conductivity_w_mk": 0.25,
+  "chemical": {
+    "flux": "fair",
+    "ipa": "fair"
+  },
+  "bonds_with": {
+    "pla": "poor",
+    "pla-plus": "poor",
+    "petg": "poor",
+    "petg-cf": "poor",
+    "abs": "good",
+    "asa": "good",
+    "pc": "good",
+    "pa12": "poor",
+    "pa-cf": "poor",
+    "pc-abs": "good",
+    "pei-1010": "poor",
+    "esd-petg": "poor",
+    "tpu-95a": "fair",
+    "tpu-90a": "fair",
+    "tpu-85a": "fair",
+    "tpe-70a": "poor",
+    "peba": "fair",
+    "flex-pla": "poor",
+    "esd-tpu": "fair"
+  },
+  "color": "#1d1f22",
+  "printed": true,
+  "source": "typical values from makers' datasheets (rough: check your own filament's)",
+  "verified": null
+}

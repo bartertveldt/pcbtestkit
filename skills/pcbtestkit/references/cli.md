@@ -13,6 +13,17 @@ Run `pcbtestkit <command> --help` for the same text. Without a pip install use `
 | `tools` | list agent tools (--brief) or export their definitions |
 | `guide` | print the agent quick reference (cheapest way for an AI to use this CLI) |
 | `classes` | technology-class systems: list, show, check a board, validate, template |
+| `facilities` | test facilities (your tester: connector, buses, driver): list, show, validate, template |
+| `station` | several board types on one test station: plan the batch of each, or run them all |
+| `environment` | design 1-3 test stations for a whole collection of boards (100+) and make every station, fixture, guide and video: init, plan, build |
+| `costs` | what a board's kit or a whole test environment costs (ranges, rough prices) |
+| `jig` | solder-jig choices: part needs (flexible liners, heat, cushions, ...) |
+| `materials` | jig materials (filaments, sheets, cast silicone): list, show, validate |
+| `printers` | printer profiles: list, show, validate, calibrate (values from the coupons) |
+| `doctor` | check this computer: renders (kicad-cli, 3D models, ffmpeg, KiCad's Python) |
+| `datasheet-style` | your own look for the PDF datasheets: init (a starter style), check, render (an output folder's PDFs again), use (for every project) |
+| `data` | check every built-in data file (materials, printers, part needs, prices, ...) |
+| `match` | rank every registered test environment and station for a board (no building) |
 | `mcp` | run the MCP stdio server |
 
 ## `pcbtestkit run`
@@ -23,9 +34,24 @@ full export
 pcbtestkit run [-h] [--config CONFIG] [--probe-side {auto,bottom,top}]
                       [--fab {standard,advanced,conservative}] [--class-system CLASS_SYSTEM]
                       [--tech-class TECH_CLASS] [--check-class SYSTEM[:CLASS]] [--no-kicad]
-                      [--json] [--out OUT] [--panel PANEL] [--outline {rect,outline}]
-                      [--jig-parts JIG_PARTS] [--no-fixture] [--no-jig] [--no-runner]
-                      [--no-visuals] [--video] [--video-fps VIDEO_FPS] [--video-stills] [-q]
+                      [--json] [--out OUT] [--panel PANEL] [--batch BATCH]
+                      [--environment ENVIRONMENT] [--station STATION] [--remember-environment]
+                      [--no-environment] [--facility FACILITY]
+                      [--program-connector {same,swd10,jtag20,avr_isp6,pic_icsp6,pins}]
+                      [--outline {rect,outline}] [--jig-parts JIG_PARTS] [--jig-ignore JIG_IGNORE]
+                      [--jig-ignore-models JIG_IGNORE_MODELS] [--jig-room JIG_ROOM]
+                      [--jig-heat-insert MM] [--hot HOT] [--not-hot NOT_HOT] [--printer PRINTER]
+                      [--router-effort {fast,balanced,thorough}]
+                      [--gnd-plane {auto,on,F.Cu,B.Cu,off}] [--smd {auto,fab,none}]
+                      [--placement {hand,machine}] [--needs-auto {suggest,apply,off}]
+                      [--stencil [{on,off,auto}]]
+                      [--slide [{on,pull,lever,sequential,none,per_board,magazine}]]
+                      [--slide-kinds {both,smd,tht}] [--datasheet-style JSON] [--no-datasheet-pdf]
+                      [--no-fixture] [--no-route] [--no-jig] [--no-bed-files] [--no-jig-fit-files]
+                      [--no-runner] [--no-visuals] [--video] [--placer-video [{on,off}]]
+                      [--video-fps VIDEO_FPS] [--video-stills]
+                      [--video-quality {basic,standard,best,high}]
+                      [--image-quality {basic,standard,best,high}] [--background] [-q]
                       project
 ```
 
@@ -42,15 +68,46 @@ pcbtestkit run [-h] [--config CONFIG] [--probe-side {auto,bottom,top}]
 | `--json` |  |
 | `--out` | output folder (default <project>/production_test) |
 | `--panel` | fixture sites, e.g. 2x2 |
+| `--batch` | boards per batch: one fixture site per board, jigs that hold them all; with a test environment also 'auto' (default there: as many as its station allows) |
+| `--environment` | make the fixture for an existing test environment: a folder an environment build made, or a station board (.kicad_pcb / facility.json) |
+| `--station` | with --environment: which station (default: the one that takes the most boards) |
+| `--remember-environment` | remember --environment for every future build (pcbtestkit environment use does the same) |
+| `--no-environment` | ignore the remembered test environment for this run |
+| `--facility` | test facility the fixture plugs into (pcbtestkit facilities list), default raspberry-pi |
+| `--program-connector` | programming connector per board on the fixture (default: a copy of the board's header) (one of: same, swd10, jtag20, avr_isp6, pic_icsp6, pins) |
 | `--outline` | (one of: rect, outline) |
 | `--jig-parts` | comma separated refs (default: all THT) |
+| `--jig-ignore` | parts the jigs leave out completely (no pocket, no 3D model, no stand-in): comma separated refs, values or footprint names, wildcards allowed, e.g. ENC1,*Enclosure* |
+| `--jig-ignore-models` | 3D model files the jigs leave out, comma separated, e.g. '*case*.step' |
+| `--jig-room` | extra room around parts in the holding jig, e.g. J1=1.5,C*=0.5 (mm, horizontal), U3=xy0.4+z0.5 or U4=x0.5 (per direction, in the part's own frame) |
+| `--jig-heat-insert` | room for a heat-resistant insert under parts that get hot all over while soldered (default 1.0; 0 = none) |
+| `--hot` | mark parts hot (the heat need, preset 'hot'), comma separated refs or wildcards |
+| `--not-hot` | parts that are not hot even when detected, comma separated |
+| `--printer` | printer profile (pcbtestkit printers list) |
+| `--router-effort` | how hard the fixture router tries (one of: fast, balanced, thorough) |
+| `--gnd-plane` | a GND copper plane on the fixture: auto (only when tracks alone leave connections unrouted) (one of: auto, on, F.Cu, B.Cu, off) |
+| `--smd` | SMD parts: auto (soldered in house: paste, place, reflow), fab (the fab assembles them), none (one of: auto, fab, none) |
+| `--placement` | SMD placement by hand, or by machine from KiCad's position file (one of: hand, machine) |
+| `--needs-auto` | part needs the toolkit suggests: suggest (default: shown only), apply, off (one of: suggest, apply, off) |
+| `--stencil` | a printed paste stencil per SMD side from the board's paste layer, on pins on the paste-print nest (and the paste layer as Gerber and SVG to order a steel one); auto (the default): with an SMD drop-in placer (one of: on, off, auto) |
+| `--slide` | make the drop-in placer (E10): on (a pull gate), or the gate (sequential: one part at a time), per_board (one board at a time), or magazine (a stack of every part, one press of a button per board) (one of: on, pull, lever, sequential, none, per_board, magazine) |
+| `--slide-kinds` | which passes get a drop-in placer: both (default), smd (the SMD parts, on their paste: the printed stencil comes with it) or tht (the through-hole parts, in their holes) (one of: both, smd, tht) |
+| `--datasheet-style` | the style of the PDF datasheets (page, fonts, colours, logo, letterhead, header and footer): a file from 'pcbtestkit datasheet-style init' |
+| `--no-datasheet-pdf` | the datasheets as pages and JSON only, no PDF |
 | `--no-fixture` |  |
+| `--no-route` | leave the fixture board unrouted (ratsnest only) |
 | `--no-jig` |  |
+| `--no-bed-files` | list the printer beds (beds.json, the guide) without writing a 3MF per bed |
+| `--no-jig-fit-files` | leave out jig-fit-check/ (the board and its jigs in place, in KiCad's 3D coordinates; the fit check itself always runs) |
 | `--no-runner` |  |
 | `--no-visuals` | skip the KiCad 3D renders in the guide |
 | `--video` | also render the explainer video: real 3D animation rendered with KiCad (needs ffmpeg; several minutes) |
+| `--placer-video` | the drop-in placer's own video (<board>-placer.mp4): how its shuttle, spring, gate and chutes work, in cut-aways rendered from its printed parts; made with --video by default, on its own with --placer-video (needs slide.enabled) (one of: on, off) |
 | `--video-fps` | frame rate of the video's motion shots (default 24) |
 | `--video-stills` | quick video from stills only, without the 3D animation |
+| `--video-quality` | ray tracing of the motion shots (default standard: shadows and ambient occlusion) (one of: basic, standard, best, high) |
+| `--image-quality` | ray tracing of the guide's 3D images (default best: shadows, anti-aliasing; high = KiCad's own, about 6x slower) (one of: basic, standard, best, high) |
+| `--background` | with --video: make everything else now and render the video in a background job (progress window) |
 | `-q`, `--quiet` |  |
 
 ## `pcbtestkit analyze`
@@ -169,6 +226,270 @@ pcbtestkit classes [-h] [--class CLS] [--system SYSTEM] [--target TARGET_CLASS]
 | `--out` | output file (template) |
 | `--json` |  |
 
+## `pcbtestkit facilities`
+
+test facilities (your tester: connector, buses, driver): list, show, validate, template
+
+```text
+pcbtestkit facilities [-h] [--out OUT] [--connector CONNECTOR] [--id ID]
+                             [--analog-max-v ANALOG_MAX_V] [--json]
+                             {list,show,validate,template,from-pcb} [target ...]
+```
+
+| Argument | Meaning |
+|---|---|
+| `action` | (one of: list, show, validate, template, from-pcb) |
+| `target` | facility id (show), facility.json files (validate) or the station's .kicad_pcb (from-pcb) |
+| `--out` | folder to write facility.json (and driver.py for template) to; from-pcb also takes a .json file |
+| `--connector` | from-pcb: reference of the station's interface connector (default: found from its nets) |
+| `--id` | from-pcb: facility id (default: from the board's file name) |
+| `--analog-max-v` | from-pcb: full-scale voltage of the station's analog inputs |
+| `--json` |  |
+
+## `pcbtestkit station`
+
+several board types on one test station: plan the batch of each, or run them all
+
+```text
+pcbtestkit station [-h] [--out OUT] [--batch BOARD=N] [--connector CONNECTOR]
+                          [--analog-max-v ANALOG_MAX_V] [--max-sites MAX_SITES] [--no-visuals]
+                          [--no-route] [--video [{all,station,boards}]] [-q] [--json]
+                          {plan,run} station projects [projects ...]
+```
+
+| Argument | Meaning |
+|---|---|
+| `action` | (one of: plan, run) |
+| `station` | the station: its .kicad_pcb (interface connector nets AIN1.., VOUT1.., CAN1_H, ...), a facility.json or an installed facility id |
+| `projects` | the boards: .kicad_pcb, .kicad_pro or project folders |
+| `--out` | run: output folder (default station_out): <board>/ per board, station.html, station.json |
+| `--batch` | boards per fixture for one board type (default: as many as the station's inputs, supplies, buses and plate allow); repeatable |
+| `--connector` | reference of the station's interface connector (default: found from its nets) |
+| `--analog-max-v` | full-scale voltage of the station's analog inputs |
+| `--max-sites` | at most this many boards per fixture |
+| `--no-visuals` | run: skip the KiCad 3D renders in the guides |
+| `--no-route` | run: leave the fixture boards unrouted (faster) |
+| `--video` | run: render videos (KiCad 3D animation; minutes per video): all = the station video and every board's explainer, station = only the station video, boards = only the boards' (one of: all, station, boards) |
+| `-q`, `--quiet` |  |
+| `--json` |  |
+
+## `pcbtestkit environment`
+
+design 1-3 test stations for a whole collection of boards (100+) and make every station, fixture, guide and video: init, plan, build
+
+```text
+pcbtestkit environment [-h] [--use-station USE_STATION] [--use-batch USE_BATCH] [--out OUT]
+                              [--spec SPEC] [--environment ENVIRONMENT] [--station STATION]
+                              [--no-new-stations] [--max-stations MAX_STATIONS]
+                              [--max-batch MAX_BATCH] [--plate PLATE] [--name NAME]
+                              [--priorities PRIORITIES] [--layout LAYOUT] [--jobs JOBS]
+                              [--video {none,swap,all}]
+                              [--image-quality {basic,standard,best,high}]
+                              [--video-quality {basic,standard,best,high}]
+                              [--video-boards VIDEO_BOARDS] [--no-visuals] [--no-route]
+                              [--no-resume] [--top TOP] [--strict] [--background] [--window]
+                              [--when-done {none,sleep,hibernate,shutdown}] [--grace GRACE]
+                              [--no-keep-awake] [--lid] [--option OPTION]
+                              [--path {value,fit,batch}] [--steps STEPS] [--add ADD_CHANGES]
+                              [--fit FIT] [--batch BATCH_GOAL] [--budget BUDGET] [--apply]
+                              [--board BOARD] [--no-new-stations-for-new] [--force] [--shareable]
+                              [--describe-station DESCRIBE_STATION] [--set INV_SET]
+                              [--no-register] [--keep KEEP] [--drop-unprofitable]
+                              [--objective {batch,throughput,cost,coverage,reuse}] [--exact EXACT]
+                              [-q] [--json]
+                              {init,plan,build,add,upgrade,constraints,options,use,forget,show,stay-on,describe,register,list,discover,inventory,doctor,downgrade,match}
+                              [boards ...]
+```
+
+| Argument | Meaning |
+|---|---|
+| `action` | init: write the spec; plan / build: design the stations for the boards; add DIR BOARDS...: new boards for a built environment (its stations stay, their videos get the new boards); upgrade DIR: what a change gains and costs, --apply makes it; constraints DIR: what limits every board; options DIR: the upgrade options; use DIR: remember an environment for every future build; forget; show; stay-on DIR: keep the computer on after the run there (one of: init, plan, build, add, upgrade, constraints, options, use, forget, show, stay-on, describe, register, list, discover, inventory, doctor, downgrade, match) |
+| `boards` | project folders (searched recursively), .kicad_pro / .kicad_pcb files or @list.txt (one path per line); use: the environment folder |
+| `--use-station` | use: the station every board goes on (default auto: the one that takes the most) |
+| `--use-batch` | use: boards per batch (default auto: as many as the station allows) |
+| `--out` | init: the spec file (default environment-spec.json); build: the environment folder (stations, every board's outputs, index.html, requirements.md); plan: also write the plan's documents there |
+| `--spec` | environment spec (JSON; pcbtestkit environment init writes one to edit) |
+| `--environment` | an environment folder an earlier build made: keep its stations (edited in KiCad or not) and only design new ones for the boards they cannot take |
+| `--station` | a station of your own: its .kicad_pcb, a facility.json or a facility id (repeatable); kept as it is (default: []) |
+| `--no-new-stations` | only the given stations, design none |
+| `--max-stations` | at most this many stations (spec max_stations, default 3) |
+| `--max-batch` | at most this many boards of one type per fixture (default 12) |
+| `--plate` | station plate W x H in mm, e.g. 300x220 |
+| `--name` | the environment's name |
+| `--priorities` | CSV of board,weight: how much it matters that a board fits (default 1) |
+| `--layout` | how the stations are laid out: auto (default: the one worth the most for what it costs), general (one main station, more for what it cannot take), specialized-N (N stations for groups of similar boards) or split-<bus> (e.g. split-ethernet) |
+| `--jobs` | boards worked on at the same time (default: cores - 1, at most 8) |
+| `--video` | build: swap = each station's video of its fixtures and boards (default), all = also every board type's explainer (KiCad 3D animation, minutes each), none (one of: none, swap, all; default: swap) |
+| `--image-quality` | ray tracing of the guides' 3D images (default best; high is about 6x slower) (one of: basic, standard, best, high) |
+| `--video-quality` | ray tracing of the videos (station videos default basic, board explainers standard) (one of: basic, standard, best, high) |
+| `--video-boards` | build/add: board types in each station's video: the first build shows N, an add appends up to N of the new boards (default 8; about a minute of rendering each) (default: 8) |
+| `--no-visuals` | build: skip the KiCad 3D renders in the guides |
+| `--no-route` | build: leave the fixture boards unrouted (faster) |
+| `--no-resume` | build: make every board's outputs again, even if up to date |
+| `--top` | plan/build: rows of the ranking to print (default: 25) |
+| `--strict` | exit 1 when any board does not fit |
+| `--background` | run as a background job and return at once (progress in <out>/environment-job.log and .json) |
+| `--window` | with --background: show the progress window (KiCad's Python) |
+| `--when-done` | plan/build: once the run has finished or failed (not when cancelled), put the computer to sleep, hibernate it or shut it down, after --grace seconds (stay-on FOLDER keeps it on) (one of: none, sleep, hibernate, shutdown) |
+| `--grace` | seconds between the end of the run and --when-done (default 120) (default: 120) |
+| `--no-keep-awake` | plan/build: let the computer sleep while it runs (by default it is kept awake) |
+| `--lid` | plan/build: keep running with the lid closed (macOS asks for the administrator password once; Windows sets the lid action to do nothing until the run ends) |
+| `--option` | upgrade: an option id from upgrades.md (U1, ...), repeatable (default: []) |
+| `--path` | upgrade: the changes of a path in upgrades.md (best value, most boards, biggest batches) (one of: value, fit, batch) |
+| `--steps` | upgrade --path: only its first N changes |
+| `--add` | upgrade: changes of your own, e.g. "station-1:can+1,ethernet+1,ain+8,supplies+2,plate=400x300"; "supply_v=48"; "max_batch=16"; "new_station" (repeatable, or ; between) (default: []) |
+| `--fit` | upgrade: boards that must fit (comma separated): the cheapest changes that take them |
+| `--batch` | upgrade: a board and the batch it must have, e.g. sensor_04=8 (repeatable) (default: []) |
+| `--budget` | upgrade --fit/--batch: at most this much (spec costs currency) |
+| `--apply` | upgrade: make the changes and build the environment again (else it only shows what they gain and cost) |
+| `--board` | constraints: only this board |
+| `--no-new-stations-for-new` | add: put the new boards only on the stations there are |
+| `--force` | init: overwrite the spec file |
+| `--shareable` | describe: leave out host names and addresses |
+| `--describe-station` | describe: only this station |
+| `--set` | inventory: what the environment owns, e.g. swd=4 isp=2 fixture_plates=6 P75=400 (default: []) |
+| `--no-register` | build/add: don't add the result to the registry |
+| `--keep` | downgrade: 'all', or boards that must stay (comma separated) |
+| `--drop-unprofitable` | downgrade: leave out boards worth less than they cost |
+| `--objective` | match: what the best environment is best at (default batch) (one of: batch, throughput, cost, coverage, reuse; default: batch) |
+| `--exact` | match: check the best N candidates with their real fixture layout (default: 3) |
+| `-q`, `--quiet` |  |
+| `--json` |  |
+
+## `pcbtestkit costs`
+
+what a board's kit or a whole test environment costs (ranges, rough prices)
+
+```text
+pcbtestkit costs [-h] [--volume VOLUME] [--json] target
+```
+
+| Argument | Meaning |
+|---|---|
+| `target` | a board (.kicad_pcb, .kicad_pro or folder) or a test environment folder |
+| `--volume` | boards to test, for the cost per tested board |
+| `--json` |  |
+
+## `pcbtestkit jig`
+
+solder-jig choices: part needs (flexible liners, heat, cushions, ...)
+
+```text
+pcbtestkit jig [-h] [--out OUT] [--kinds KINDS] [--printer PRINTER] [--suggested]
+                      [--set ARG [ARG ...]] [--clear ARG [ARG ...]] [--accept-all] [--hot HOT]
+                      [--not-hot NOT_HOT] [--no-save] [--json]
+                      {needs,coupons} [project]
+```
+
+| Argument | Meaning |
+|---|---|
+| `action` | (one of: needs, coupons) |
+| `project` | needs: the board |
+| `--out` | coupons: the folder (default jig-coupons) |
+| `--kinds` | coupons: fit,hinge,squeeze,interlock,snap,shore,slide (default all) |
+| `--printer` | coupons: the printer profile they are for |
+| `--suggested` | only what is suggested and not yet decided |
+| `--set` | REF need=preset need.parameter=value ... (need=off switches it off), e.g. --set J1 flex=medium heat=hot |
+| `--clear` | REF [need ...]: back to the suggestions |
+| `--accept-all` | take every suggestion as it is |
+| `--hot` | mark parts hot, comma separated |
+| `--not-hot` | parts that are not hot, comma separated |
+| `--no-save` |  |
+| `--json` |  |
+
+## `pcbtestkit materials`
+
+jig materials (filaments, sheets, cast silicone): list, show, validate
+
+```text
+pcbtestkit materials [-h] [--json] {list,show,validate} [target ...]
+```
+
+| Argument | Meaning |
+|---|---|
+| `action` | (one of: list, show, validate) |
+| `target` | material id (show) or JSON files (validate) |
+| `--json` |  |
+
+## `pcbtestkit printers`
+
+printer profiles: list, show, validate, calibrate (values from the coupons)
+
+```text
+pcbtestkit printers [-h] [--set CAL_SET [CAL_SET ...]] [--json]
+                           {list,show,validate,calibrate} [target ...]
+```
+
+| Argument | Meaning |
+|---|---|
+| `action` | (one of: list, show, validate, calibrate) |
+| `--set` | calibrate: measured values, e.g. mate_clearance_mm=0.2 hinge_clearance_mm=0.3 squeeze_mm=0.15 (default: []) |
+| `target` | printer id (show) or JSON files (validate) |
+| `--json` |  |
+
+## `pcbtestkit doctor`
+
+check this computer: renders (kicad-cli, 3D models, ffmpeg, KiCad's Python)
+
+```text
+pcbtestkit doctor [-h] [--keep] [--out OUT] [--json] {renders}
+```
+
+| Argument | Meaning |
+|---|---|
+| `what` | (one of: renders) |
+| `--keep` | keep the test boards and pictures |
+| `--out` | write render-doctor.json and the pictures here |
+| `--json` |  |
+
+## `pcbtestkit datasheet-style`
+
+your own look for the PDF datasheets: init (a starter style), check, render (an output folder's PDFs again), use (for every project)
+
+```text
+pcbtestkit datasheet-style [-h] [--style STYLE] [--force] [--forget] [--json]
+                                  {init,check,render,use} [target]
+```
+
+| Argument | Meaning |
+|---|---|
+| `action` | (one of: init, check, render, use) |
+| `target` | init: the file to write (default datasheet-style.json); check / use: the style file; render: the output folder (default production_test) |
+| `--style` | render: this style instead of the board's |
+| `--force` | init: overwrite the file |
+| `--forget` | use: no style for every project any more |
+| `--json` |  |
+
+## `pcbtestkit data`
+
+check every built-in data file (materials, printers, part needs, prices, ...)
+
+```text
+pcbtestkit data [-h] [--json] {validate}
+```
+
+| Argument | Meaning |
+|---|---|
+| `action` | (one of: validate) |
+| `--json` |  |
+
+## `pcbtestkit match`
+
+rank every registered test environment and station for a board (no building)
+
+```text
+pcbtestkit match [-h] [--objective {batch,throughput,cost,coverage,reuse}] [--exact EXACT]
+                        [--json]
+                        board
+```
+
+| Argument | Meaning |
+|---|---|
+| `board` |  |
+| `--objective` | (one of: batch, throughput, cost, coverage, reuse; default: batch) |
+| `--exact` | check the best N with their real fixture layout (default 3) (default: 3) |
+| `--json` |  |
+
 ## `pcbtestkit mcp`
 
 run the MCP stdio server
@@ -181,4 +502,4 @@ pcbtestkit mcp [-h] [--project PROJECT] [--read-only] [--profile {full,core,read
 |---|---|
 | `--project` | board or project to open at start (open_project can switch later) |
 | `--read-only` | refuse every write tool |
-| `--profile` | tools to expose: full (31), core (16, about half the tokens), readonly (one of: full, core, readonly; default: full) |
+| `--profile` | tools to expose: full (all 51), core (16, about a third of the tokens), readonly (one of: full, core, readonly; default: full) |

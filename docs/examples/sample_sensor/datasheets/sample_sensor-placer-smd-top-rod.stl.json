@@ -1,0 +1,211 @@
+{
+ "board": "sample_sensor",
+ "facts": {
+  "layer_mm": 0.1,
+  "material": "pla",
+  "size_mm": [
+   46.0,
+   12.0,
+   3.0
+  ],
+  "volume_mm3": 823.0
+ },
+ "file": "sample_sensor-placer-smd-top-rod.stl",
+ "files": [
+  "sample_sensor-placer-smd-top-rod.stl"
+ ],
+ "generator": "PCB TestKit 1.3.0",
+ "id": "sample_sensor-placer-smd-top-rod.stl",
+ "image": null,
+ "kind": "printed",
+ "pdf": "sample_sensor-placer-smd-top-rod.stl.pdf",
+ "rev": 2,
+ "revision": "",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Used for",
+     "If a part gets stuck in the placer"
+    ],
+    [
+     "File",
+     "sample_sensor-placer-smd-top-rod.stl"
+    ]
+   ],
+   "text": "A thin flexible strip with a paddle, printed flat: lift the placer off the board and push it up a chute from the funnel's exit (it bends up an angled slide) to free a stuck part.",
+   "title": "What it is"
+  },
+  {
+   "rows": [
+    [
+     "Size (X x Y x Z, as printed)",
+     "46.0 x 12.0 x 3.0 mm"
+    ],
+    [
+     "Volume",
+     "0.8 cm3"
+    ],
+    [
+     "Triangles",
+     "5878"
+    ]
+   ],
+   "title": "Dimensions"
+  },
+  {
+   "rows": [
+    [
+     "Shuttle travel",
+     "9.5 mm"
+    ],
+    [
+     "Boards per stack",
+     "4"
+    ],
+    [
+     "Print layer height",
+     "0.10 mm (the pockets are whole layers)"
+    ],
+    [
+     "Return spring",
+     "a compression spring about 5 mm wide and 16 mm long (or none: push and pull it by hand)"
+    ],
+    [
+     "Magazine C5 (1uF 16V)",
+     "4 parts, pocket 1.20 mm for a 1.25 mm part, exit gap 0.20 mm"
+    ],
+    [
+     "Magazine U2 (AMS1117-3.3)",
+     "4 parts, pocket 1.60 mm for a 1.70 mm part, exit gap 0.30 mm"
+    ],
+    [
+     "Magazine D1 (SS14)",
+     "4 parts, pocket 1.20 mm for a 1.26 mm part, exit gap 0.20 mm"
+    ],
+    [
+     "Magazine D3 (PESD5V0S1BL)",
+     "4 parts, pocket 1.00 mm for a 1.11 mm part, exit gap 0.30 mm"
+    ],
+    [
+     "Magazine C7 (10uF 10V)",
+     "4 parts, pocket 1.20 mm for a 1.25 mm part, exit gap 0.20 mm"
+    ],
+    [
+     "Strip",
+     "1.6 mm wide, 0.8 mm thick, 46 mm long"
+    ],
+    [
+     "Height over the board",
+     "19.1 mm"
+    ],
+    [
+     "Parts it places",
+     "C5, U2, D1, D3, C7"
+    ]
+   ],
+   "title": "Fits and tolerances"
+  },
+  {
+   "rows": [
+    [
+     "Material",
+     "PLA (or any rigid filament that holds 50 C)"
+    ],
+    [
+     "Mass",
+     "0 g (0 to 1 g with the walls and infill a slicer chooses)"
+    ],
+    [
+     "Print time",
+     "about 0.2 h (0.1 to 0.3 h)"
+    ],
+    [
+     "Cost",
+     "\u20ac0.27 (0.06 to 1.05)"
+    ],
+    [
+     "Layer height",
+     "0.10 mm"
+    ],
+    [
+     "Walls / infill",
+     "4 walls, 40 % infill"
+    ],
+    [
+     "Orientation",
+     "as in the file: its flat face on the bed"
+    ],
+    [
+     "Nozzle / bed",
+     "210 C / 60 C"
+    ],
+    [
+     "Supports",
+     "none needed"
+    ]
+   ],
+   "title": "Material and printing"
+  },
+  {
+   "rows": [
+    [
+     "Chutes apart",
+     "yes"
+    ],
+    [
+     "Every slide at least its angle",
+     "yes"
+    ],
+    [
+     "Every exit on its spot within its allowance",
+     "yes"
+    ],
+    [
+     "Clears the paste",
+     "yes"
+    ],
+    [
+     "One part per pocket",
+     "yes"
+    ],
+    [
+     "Gate opens each step's slots only",
+     "yes"
+    ],
+    [
+     "Sits on the board's mounting holes",
+     "yes"
+    ],
+    [
+     "Every chute can be cleared",
+     "yes"
+    ],
+    [
+     "Fits the printer bed",
+     "yes"
+    ],
+    [
+     "Mesh",
+     "watertight"
+    ]
+   ],
+   "title": "Checks passed"
+  },
+  {
+   "rows": [
+    [
+     "Rated life",
+     "about 3000 cycles in PLA (wear counter in the runner)"
+    ],
+    [
+     "Care",
+     "keep it below 50 C; clean flux and paste off with isopropyl alcohol"
+    ]
+   ],
+   "title": "Life and care"
+  }
+ ],
+ "summary": "A thin flexible strip with a paddle, printed flat.",
+ "title": "Clearing strip (SMD, top placer)"
+}

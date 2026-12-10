@@ -2,6 +2,937 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.3.0 (2026-12-11)
+
+1.3.0 is built against [docs/roadmap/v1.3.0.md](docs/roadmap/v1.3.0.md); the item ids (E, F, A, B) are that document's.
+It includes the 1.2.1 fixes below (1.2.1 was never released on its own).
+
+**Highlights**
+- **The best test environment for a new board** (E1): every environment you built is remembered; a new board is
+  matched against all of them, mainly for the biggest useful batch, and can pick one automatically.
+- **Jigs that fit better and stay put**: one outline for the placement and holding jig that slot together (E2), a
+  hinged pair with a briefcase latch (E4), hot parts with every heat parameter (F5.13), and **multi-material jigs**
+  with 16 kinds of part needs and verified woodpile interlocks (E5, F5.14), with a 3MF and fallbacks for any printer.
+- **See how snug every part sits** (E3): a see-through fit foil in the video that takes each part's fit colour, and
+  the same numbers in the guide, the report and the JSON.
+- **What it costs, and downgrading to a budget** (E6): every jig, fixture, station and catalog priced as a range.
+- **Fixture routing** (E7): a GND plane, rip-up and reroute, pins assigned by position, one board routed and copied.
+- **Test environments described by their connections** (E8): I/O, CAN, Ethernet and every other bus, plates, holes.
+- **An SMD phase** (E9): paste, place, reflow and inspection, with a **printed paste stencil** from KiCad's paste layer.
+- **The drop-in placer** (E10): a batch tray with one pull, a **magazine placer with a push button** (one press per
+  board), chosen per pass (SMD and/or THT), a printed clearing strip for a stuck part, and a **video of how it works**
+  rendered from its own printed parts.
+- **A datasheet for every output** (A9): every printed part, stencil, bed and KiCad board, the fixture in depth, and a
+  manifest of every file; **as PDF in your own style** (your page, fonts, colours, logo, letterhead, header and
+  footer) and all of them in one book with a cover and linked contents. Also: printer calibration coupons, every printed part packed on printer beds, engraving,
+  analog multiplexers for big boards, wear counters, an environment doctor, deterministic renders.
+
+### Hot parts and room per direction (F5.13, B9)
+- **Extra room no longer makes a pocket deeper (B9).** `jig.room` as a number is now horizontal room all round; the
+  pocket stays as deep as before, so the part still sits flush. An object sets each direction:
+  `{"x_mm": 0.4, "y_mm": 0, "z_mm": 0.5}` or `{"xy_mm": 0.4, "z_mm": 0.5}`, with x and y in the part's own frame (they
+  turn with the footprint). **This changes the jig of a project that set `jig.room` to a number**, only by making the
+  pocket hold its part flush again; `{"xy_mm": n, "z_mm": n}` gives the 1.2.0 shape back. CLI:
+  `--jig-room J1=1.5,U3=xy0.4+z0.5`; the KiCad dialog's "More room..." has X, Y and vertical fields.
+- **Mark hot parts anywhere (F5.13).** HOT is the `heat` part need, set in the KiCad dialog ("Hot part...": a tick box,
+  warm / hot / very hot, and an Advanced editor with every heat parameter, defaults shown greyed; "Show the hot parts
+  only"), the CLI (`pcbtestkit jig needs BOARD --set J1 heat=hot`, `--hot J1,J2`, `--not-hot J3`, also on `run`) and
+  MCP (`set_jig_needs`). All three write the same `jig.needs` entry. Parts the toolkit finds hot are applied as before
+  and shown as "HOT (auto)"; unticking one stores `heat: off` and removes its room.
+- **Every heat parameter**: temperature, process and solder, time, room per direction, how the jig touches the part
+  (`full`, `ribs`, `points`, `none`) and the air gap elsewhere, a keep-out around the hot pins, method (`material`,
+  `insert`, `gap`, `sink`) and material, insert type, thickness and retention, wall thickness, strength, vents, the
+  cool-down and the expected life. The method is worked out from the printer and the materials on hand: a jig printed
+  in a material hot enough (or a heat zone in one, when multi-material jigs are allowed) gets ribs and an air gap;
+  otherwise the pocket gets room for an insert as in 1.2.0. A very hot part on a PLA-only printer gets a warning and
+  the insert.
+- The guide and the report get a **card per hot part** (why it is hot, the settings, the material or insert, the
+  cool-down) and a table of every part need: used, suggested or switched off, with the reason.
+- `jig.hot_parts` and `jig.heat_insert_mm` keep working: they are the heat need's 1.2.0 form.
+
+### Part needs, materials and printers (E5)
+- **Part needs** (`pcbtestkit/needs/`): sixteen needs a part can ask of the jig (`flex`, `heat`, `sturdy`, `esd`,
+  `cushion`, `retain`, `support_leads`, `keepout`, `polarity_key`, `standoff`, `see_through`, `label`, `insert`,
+  `chemical`, `vent`, `custom`), each with presets and every parameter, written in `jig.needs` by reference, value or
+  footprint name with wildcards. The toolkit **suggests** them from rules that are data (`needs/rules.json`, with test
+  vectors) and a package tolerance table (`needs/tolerances.json`); `jig.needs_auto: suggest` (default) shows them in
+  the report, the guide, `get_open_decisions` and `pcbtestkit jig needs` without changing any jig until accepted.
+  `get_schema('jig_needs')` returns every need, preset and parameter.
+- **Materials** (`pcbtestkit/materials/*.json`): 28 materials (PLA to PEI, ESD-safe grades, TPU 95A to TPE 70A, PEBA,
+  cast silicone and sheets) with their heat, stiffness, density, price and bonding. **Printer profiles**
+  (`pcbtestkit/printers/*.json`): generic single, enclosed, IDEX, tool changer and MMU, with what is on hand. Both are
+  data with validators and test vectors (`pcbtestkit materials|printers validate`, `pcbtestkit data validate`; CI runs
+  it). Values are rough typical datasheet values and say so.
+- New MCP tools `get_jig_needs`, `set_jig_needs`, `list_materials`, `set_printer`; new CLI `jig needs`, `materials`,
+  `printers`, `data validate`, `run --printer`.
+
+### Multi-material jigs: the part needs become geometry (E5)
+- **Every need is built into the holding jig** once accepted: a **flexible liner** (`flex`) whose inner surface
+  presses the part by `squeeze_mm` (0.15, or the printer's calibrated value) and whose thickness takes up the
+  package's tolerance, on the floor and walls (`coverage`), for all or part of the pocket (`zones`), with rigid ribs
+  for `firm`; a **cushion**; a **heat-resistant zone** around a hot part; an **ESD-safe** or chemical-resistant skin
+  (with an optional ground stud); a **sturdy** ring; a **label** of the reference, filled in a contrasting material; a
+  **see-through** window (clear material or an opening); a **keep-out** relief; a **standoff** that sets the part's
+  height; a **bought insert** pocket (magnets and weights from below, nuts and pins from above); **vents**; a
+  **polarity** notch beside pin 1 (and whether the pocket itself only fits one way); **retain** by friction; **lead
+  combs** in the placement jig (`support_leads`); a **custom** zone in a material of your own.
+- **The layered heightmap** (`pcbtestkit/layered.py`): every cell is a stack of intervals, one watertight body per
+  material that touches the others exactly. With no need accepted the jigs are byte-for-byte those of 1.2.0.
+- **Interlocks built in and verified** (`pcbtestkit/interlock.py`, F5.7, F5.14): where two materials meet, woodpile
+  beams of one pass over and under beams of the other (the slicers' interlocking structure, with their parameter
+  names, in `jig.multi_material.interlock`). Every build checks that the bodies keep their volume, never overlap,
+  each reach across the interface, stay in one piece and have no beam thinner than one beam width; a failed interface
+  is retried turned and wider, and otherwise keeps the plain contact plus **mushroom anchors** through the floor. The
+  rules of F5.7 (the rigid body in one piece, liners anchored, features at least two nozzle widths, no soft overhang,
+  nothing that softens near a hot part, little soft material in the frame) are checked before anything is written; a
+  jig that fails one is written in one material, with the reason.
+- **Strategies for every printer** (`jig.multi_material.strategy`, only with `jig.multi_material.allow`):
+  `multi_tool` (one print: a **3MF** with every body in place, its material and tool in its name), `inserts` (the
+  liners printed apart and pressed in), `cast` (a printed **casting core** per liner; pour silicone), `cut` (**1:1
+  SVG templates** for sheet pads), `single` (one material: the pocket gets room for the largest part instead of a
+  liner, and the guide lists what is lost). `auto` takes the best the printer and the materials on hand allow. Until
+  allowed, the better strategy is only suggested. Conflicts are resolved and said: a hot part's liner is a heat-rated
+  flexible material or cast silicone; more materials than tools drop the lowest-precedence zones.
+- Outputs: `<board>-jig.stl` is the rigid body, `<board>-jig-<material>.stl` each other body, `<board>-jig.3mf`,
+  `<board>-jig-core-<ref>.stl`, `<board>-jig-cut-<ref>.svg` and `<board>-jig-materials.json` (bodies, grams, cost,
+  print hints, interlocks, purge for single-nozzle changers, the steps); the SCAD gets a module per material. The
+  guide and the report get a **Materials** section (the bodies, the steps, "Why it holds together"), the pictures and
+  the video show every body in its material's colour, and the fit check judges the pocket as the liner compresses.
+- **KiCad dialog** (F5.10): every part's needs in the list (`flex? cushion+ esd-`: suggested, used, off), "Part
+  needs..." (each need: as suggested, use or off, a preset, Advanced for every parameter), "Accept all suggestions",
+  a "Suggested needs only" filter, and a "Materials and part needs" box: the printer, the materials on hand, whether
+  jigs may combine materials and how. MCP `set_printer` takes the strategy.
+- `pcbtestkit jig coupons` makes the interlock pull coupon (three bars of 0.8 / 1.2 / 1.6 mm beams).
+- A new sample variant (`make_sample.py --variant needs`: a micro-USB with through-hole shield lugs and a glass diode
+  next to the TO-220 and the electrolytics) gets exactly the suggestions of F5.5.
+
+### How snug every part sits (A7, E3 pages)
+- The fit check measures the **gap between every held part and its pocket** (the gap field: the holding jig's pocket
+  over each part's top, the placement jig under the board), per part in bands (`jig.snug_bands_mm`, default 0.2 / 0.5
+  / 1.0 mm): smallest and largest gap, the share of its face in each band, its side play and a verdict (snug, loose:
+  consider a flexible liner, intentional room). Room you asked for, heat inserts, lead wells and reliefs are
+  *intentional room*, shown hatched and never judged.
+- New `<board>-jig-fit.json` (the numbers per jig and part, for agents and CI) and top views
+  `<board>-jig-fit-<side>.png` / `-placement.png` in a colour-blind safe palette. The guide gets "How snug every part
+  sits": the top views with a legend and a sortable table.
+- A part the check finds loose all round is suggested a flexible liner (part needs).
+- **The clay in the video** (`video.clay`: `auto`, on when a part sits loose or touches its jig; `on`; `off`): a
+  blanket of modelling clay (`video.clay_mm`, 2 mm) settles over the parts, the holding jig comes down and squeezes
+  it (the squeezed volume flows to where there is room and curls out at the frame), lifts, and the imprint stays on
+  the parts in the gap colours; a second shot squeezes clay between the placement jig and the board. Every frame is
+  an ordinary KiCad scene with one VRML shape per colour band. With `off` (and on boards that need no clay) the
+  video is as before.
+
+### The best test environment for a new board (E1, A6)
+- **Every test environment you build is remembered** (`environments` in settings.json): builds and `add` register
+  their result (`--no-register` opts out), `pcbtestkit environment register DIR [--name]`, `list`, `use` (also makes it
+  the default), `forget DIR|NAME`, `discover DIR...` (lists what it finds; `--apply` registers them, never silently),
+  `inventory DIR --set swd=4 isp=2 P75=400`. 1.2.0's single remembered environment becomes the default entry. A folder
+  that is gone stays listed as missing until forgotten; an edited station board is noticed.
+- **A board is matched against every environment and station**: a fast estimate from each station's interfaces
+  (inputs, supplies, buses, its batch limit, the plate, programmers on hand), then the exact check with the real
+  fixture layout for the best few (`--exact N`). Objectives: `batch` (default), `throughput`, `cost`, `coverage`,
+  `reuse`. `pcbtestkit match BOARD [--objective] [--json]`, MCP `match_test_environments`.
+- The KiCad dialog's environment box lists every registered environment with what it connects, a "Best match" entry
+  (chosen at every run) and "Rank for this board" ("Lab A / station-1: 8 per load (supplies)").
+  `tools/dialog_smoke.py` opens the dialog under KiCad's own Python and a slow test runs it.
+- `environment.path: "auto"` (or `"auto:throughput"`, ...; `set_test_environment` takes it too) picks the best match
+  at every run; the spec records the choice and every candidate, and a changed choice is reported. The guide and the
+  report get "Where to test it": the environment and station, the batch and what limits it, the other candidates and
+  why each lost.
+- **Environment doctor (A6)**: `pcbtestkit environment doctor` checks every registered environment (folder present,
+  station boards edited since the build, inventory, fixture plates whose holes no longer match their station) and
+  changes nothing.
+
+### Test environments described by their connections (E8)
+- **An interface sheet per environment and station**: what you can connect first (analog inputs, digital I/O,
+  supplies, CAN, Ethernet, USB, UART, RS-485, I2C, SPI, LIN and other buses, programmers per protocol), each with its
+  count, what the board types on it use, what is free, and whether it goes through the fixture or a cable; then the
+  connector pinouts, a dimensioned top view of the plate with its locating pins (one round, one slot along the line
+  between them), fixings and connectors, the keying, and a matrix of board types by the interfaces they use.
+- `environment-interfaces.html` is written with every environment build; `pcbtestkit environment describe DIR
+  [--station] [--json] [--shareable]`; MCP `describe_test_environment` (compact rows). Environments and facilities
+  without a description get one **derived** from their station boards (pin names, outline, holes), marked derived;
+  their fixtures build exactly as before.
+- A fixture plate is checked against its station's locating pins and fixings; a hole that is off is named with how
+  far (`environment doctor`).
+
+### Engraving and calibration coupons (A3, A1)
+- **Every jig is engraved** (`jig.engrave`, on; `engrave_mm` 0.4 mm deep): the board's name, revision and the jig's
+  role (`H` holding, `P` placement, `N` paste nest; `-B` for the bottom set) on flat frame outside the board, the
+  slot number beside every board of a batch jig, and a pin-1 or polarity mark (`+` by a capacitor's pin 1, `K` by a
+  diode's, a dot by an IC's or connector's) on the support plane beside its pocket. A 5 x 7 font that reads from
+  above; never cut into a pocket, stop, lip or pin.
+- **Calibration coupons**: `pcbtestkit jig coupons [--printer ID] [--out DIR] [--kinds]` writes sliding-fit pins and
+  sockets, hinge knuckles, liner squeeze coupons (a rigid frame, flexible liners and a dummy part), snap beams and a
+  Shore sampler (interlock and slide coupons come with E5 and E10), each with its values engraved, and
+  `coupons.json` saying what to try and record. `pcbtestkit printers calibrate ID --set mate_clearance_mm=0.2 ...`
+  stores the results in the printer's profile; they replace the defaults for every project printed on it unless
+  the project sets the value itself.
+- The station page gets "What the station connects to": its interface sheet (E8 F8.4).
+
+### A hinged jig pair with a briefcase latch (E4)
+- **The matched pair folds on a hinge** (`jig.hinge`: `pin`, `slotted`, `lift_off`, `print_in_place`, `living`;
+  default `none`, which leaves every jig as it was). The knuckles alternate between the jigs along the edge with the
+  fewest tall parts (`jig.hinge_edge`), with a hole for a 3 mm steel pin (`hinge_pin_mm`); the axis lies where both
+  jigs lie flat on the bench when unfolded, exactly as they are printed. Knuckles and latch blocks are closed meshes
+  written into each jig's STL (a heightmap cannot hold a horizontal hole).
+- **Motion checks**: the holding jig is turned about the axis in 2-degree steps and checked against every part's real
+  shape and the PCB. When a plain hinge would sweep a part, the toolkit finds the shortest slot that clears (the
+  holding jig comes straight down the last millimetres) or another edge, and says why. The swing of the placement jig
+  after the flip is checked against the leads that point up: leads longer than a slot takes give an open-hook
+  `lift_off` hinge (or trim them: `jig.lead_trim_mm`).
+- **Latches** on the opposite edge (`jig.latch`: `briefcase`, a printed over-centre lever `<board>-jig-latch-lever.stl`;
+  `snap`, a cantilever sized for `latch_force_n` from the material's stiffness; `magnet` pockets; thumb `screw`
+  holes; two of them on an edge longer than `latch_every_mm`). `print_in_place` is refused with the reason when the
+  unfolded pair does not fit the bed, `living` when no flexible material may be printed with the jig.
+- The guide's steps become print the pair, place the PCB, fit the parts, **fold**, **latch**, turn over, **unlatch and
+  swing** (or lift off its hooks), solder; the video gets `fold`, `latch` and `swing` shots instead of cover and
+  unload; the timing counts the fold, the latch and the swing.
+
+### Fixture routing: every connection, in less time (E7)
+- **Rip-up and reroute**: when a pass leaves connections unrouted, the nets that run across their way are ripped up,
+  the unrouted net is routed first and the others after it; the change is kept when fewer connections are left.
+  Every round makes vias dearer, so fewer of them are used. Deterministic (fixed order and counts, no time limit).
+- **A GND plane** (`fixture.planes`, default `{"GND": "auto"}`): when tracks alone leave connections unrouted, GND
+  becomes a copper plane on the emptier layer; the router works out which pads the plane joins (a flood fill of
+  its free cells) and routes only between its islands. `"on"` or a layer name always makes a plane, `{}` never. The
+  pipeline fills the plane with kicad-cli (`pcb drc --refill-zones --save-board`, KiCad 9+); otherwise press B in
+  KiCad. A board that tracks alone route completely is unchanged, so 1.2.0's fixtures stay as they were.
+- **Board 1 of a batch routed, the others copied** where a net lies on its own board and the copy keeps every
+  clearance (exact check); only the rest is routed.
+- **Station connector pins by position** (`fixture.pin_assignment`, default `position`): within each board's block
+  of a station's analog inputs, the channels take the pins in the order of their probes along the connector, so the
+  tracks do not cross; the test plan, the runner's channel map and the probes CSV follow. `fixed` keeps 1.2.0's
+  numbering.
+- **Power tracks as wide as their current needs** (IPC-2221, outer layer, 1 oz, 10 C rise), at least
+  `power_track_mm`. **The routing is reused** while the board, its nets and the rules are unchanged.
+- **Effort** (`fixture.router.effort`: `fast`, `balanced`, `thorough`; CLI `--router-effort`; MCP
+  `set_fixture_options` `router_effort`, `gnd_plane`, `pin_assignment`, `copy_sites`); test environments now use
+  `balanced` (1.2.0's hand-tuned `router` block still works).
+- **Statistics** in `<board>-fixture.json`, the report and the guide: connections, length, the longest net, vias,
+  rip-up rounds, copied nets, the plane's layer, islands and coverage, and for every connection left unrouted what
+  blocks it and the cheapest fixes (a GND plane, the plane on the other layer, one board fewer, a bigger plate,
+  effort thorough). On the published environment's 8-board sensor_20 station fixture the router now makes every
+  connection in about 10 s (1.2.0: one left unrouted, 22 s, 75 vias instead of 61).
+
+### An SMD phase, and only the phases a board needs (E9)
+- **The assembly is planned in phases** (`pcbtestkit/assembly.py`): an SMD phase per side whose SMD parts are soldered
+  in house, a hand phase per side with hand-soldered parts, in build order. Every page, video shot, timing row and
+  cost line follows the plan, and **nothing mentions a phase the board does not have**: no SMD parts, no paste,
+  stencil or reflow; no hand-soldered parts, no jigs (none are made: a board with SMD parts only gets its paste-print
+  nest and nothing else). Tests check the words in four variants.
+- **The SMD phase** in the guide: the paste (stencil thickness from the finest pitch and the smallest chips, the
+  alloy, printed with a stencil frame or the paste-print nest), the placement (by hand in groups of the same value,
+  smallest and lowest first, with a placement map per group; or by machine from KiCad's position file, written next
+  to the guide), the reflow (oven, hot plate, hot air or vapour phase, with a profile from the paste whose peak never
+  exceeds the most heat-sensitive part's limit; on the second side, the first side's parts that would fall off upside
+  down and need glue) and the inspection and cleaning (fine-pitch bridges, small chips, thermal pads, polarity, the
+  flux).
+- **Video**: a paste shot (the stencil comes down, the squeegee sweeps, a deposit on every pad) and a reflow shot (the
+  parts settle, the joints turn bright) around the placement, only when the SMD parts are soldered in house.
+- **Timing and costs** include the SMD phase (paste, placement, reflow cycle, inspection; a stencil per side).
+- Settings: `assembly.smd` (`auto`, `fab`: one line saying the fab assembles them, `none`), `assembly.placement`
+  (`hand`, `machine`), `assembly.reflow` (`process`, `paste`, `stencil_mm`, `peak_c`, `flux`). The KiCad dialog's jig
+  tab gets an Assembly box; CLI `run --smd`, `--placement`; MCP `set_assembly_options`.
+
+### Renders that can be trusted (B7, B8)
+- **Render doctor**: `pcbtestkit doctor renders [--out DIR] [--keep]` finds kicad-cli and its version, KiCad's
+  settings folder and the 3D library path variables, renders a one-part board with a library model and a scene with a
+  small jig mesh (each checked to show its model), runs ffmpeg and KiCad's Python for the captions, and writes
+  `render-doctor.json` with every command, exit code and the last lines of its output. The Windows CI job (KiCad
+  installed) runs it and keeps the report.
+- **`visuals/render.log` is always written**, and a run says "N picture(s) failed or were left out: see
+  visuals/render.log" (also in the KiCad dialog) instead of leaving pictures out silently.
+- **A jig never disappears from a picture unnoticed**: every picture that should show a jig is checked for the jig's
+  colour (a standard-library PNG reader); a picture without it is rendered again with a fresh 3D model cache, and when
+  the jig is still missing the picture is left out and the log says so. All 101 jig pictures of the published examples
+  pass the check.
+- Fixes for the suspects: scene models are named by a hash of their content (a cache can never serve an older mesh
+  of the same name); very large meshes are split into several shapes; every closed shape's faces are turned outward
+  after any transform, mirrored ones included; every KiCad version's 3D library variable (`KICAD6_3DMODEL_DIR` ..
+  `KICAD11_3DMODEL_DIR`) points at the library this computer has, so a board that says `${KICAD8_3DMODEL_DIR}` still
+  finds its models under KiCad 10; the private settings folder has a short name (Windows paths stay under 260
+  characters); scene files are replaced atomically, retrying while Windows still holds the old one.
+
+### Jigs of one size that slot together (E2)
+- **The placement and holding jigs share one outline** and slot into each other (`jig.pair: matched`, the new default):
+  the holding jig's lip slides over the placement jig's frame like a lid on a box (with a lead-in chamfer), and two
+  tapered pins on the placement jig find their sockets in the holding jig, one round and one a slot along the
+  diagonal so the pair never binds. The stack closes in one position only and the placement jig lifts straight off.
+- **No loss of function**: every pocket floor is exactly as deep as before, cell for cell (the common outline keeps
+  the holding jig's own grid); stops, posts, wells and finger notches stay. The stack check covers the lip and pins.
+- The extra frame is a shell with ribs where it is wide (`jig.frame_style`), so material and print time grow little;
+  the cost of the jigs (E6) counts it. When the pins do not fit beside the board, the frame grows at the corners; when
+  no diagonal is clear of parts, the lip registers alone.
+- **This changes the jigs of every project** (a larger, matched outline). `jig.pair: separate` gives 1.2.0's sizes,
+  and the pair falls back to separate by itself when it would put fewer boards on the printer bed. Settings:
+  `jig.registration` (`lip+pins`, `lip`, `pins`), `mate_clearance_mm`, `lip_height_mm`, `lip_chamfer_mm`,
+  `pin_diameter_mm`, `pin_taper_deg`, `min_frame_mm`, `frame_style`, `paste_nest_matched`.
+
+### What it costs (E6 F6.1, F6.2)
+- **Every board states what its kit costs**, as a range (low, typical, high): the printed jigs, paste nests, nests,
+  press plates and clamp adapters (grams and print time from their volume and the material), the fixture board (from
+  a fab price curve: setup plus area), pogo pins and receptacles, wiring, the nest's screws, springs and toggle clamp,
+  heat inserts, and what the tester needs when the board has its own (ADC boards, the runner computer, a supply,
+  programmers); with `costs.labour` also fixture assembly and post-processing. A board on a test environment shows
+  only what is new for it.
+- **Per tested board**: the one-off cost over `production.volume` boards plus assembly and test time at the operator
+  rate and consumables (shown at 100 boards until the volume is set).
+- Prices are data (`pcbtestkit/pricing/*.json`: two generic fab price curves, bought parts and rates, with
+  validators and test vectors) and rough; your own go in `costs` in pcbtestkit.json or settings.json (a number or
+  `[low, typical, high]`). Nothing is fetched from the network.
+- New `<board>-costs.json` and `<board>-costs.csv` (the purchase list); a "What it costs" section in the guide and the
+  report. `pcbtestkit costs BOARD|ENVIRONMENT [--volume N]` and the MCP tool `get_costs` work out a board's kit
+  without writing anything, or a whole test environment (stations, programmers, fixtures and every board's jigs).
+
+### Drop-in placer: load a whole batch, release every part at once (E10)
+- `slide.enabled` (or `run --slide`, the KiCad dialog's "Drop-in placer" box, MCP `set_slide_options`) makes a
+  printed placer for every pass with parts that can slide: a **slide block** that sits on the paste-print nest (or
+  a base adapter made for the first SMD side) or on the placement jig, with a chute per part that ends in a
+  settling funnel just above the paste; a **tray** with a slot per part per board (the part's outline plus 0.6 mm,
+  its reference engraved beside it); and a **gate** in rails between them. Chutes drop straight down where the slot
+  fits above its part, else along a ray from a scaled-up tray (`slide.layout`).
+- **Gates:** `pull` (one pull releases every part of every board), `lever`, `sequential` (each detent releases the
+  next part of every board, low and small parts first, close neighbours apart; the loading map numbers every slot)
+  and `none`; `slide.tray: per_board` releases one board at a time. Detent positions are searched so that at every
+  step exactly that step's slots open and no hole ever opens another slot.
+- **Which parts slide is data** (`pcbtestkit/slides/packages.json`, with test vectors; `pcbtestkit data validate`):
+  chips 0805 and up (0603 with `slide.allow_small`), SOD/SOT/DPAK, SOIC and SSOP at 0.65 mm pitch or more, SMD cans,
+  radial, axial and DIP/header/TO-220 through-hole parts; QFN/DFN/BGA, 0402 and smaller, heavy or tall parts are
+  placed by hand, each with its reason.
+- **Checks** before anything is written: chutes keep a wall to each other, every slide at least its minimum angle,
+  every exit centred on its spot with the predicted offset within the part's allowance (a quarter of the pad, the
+  pitch or the hole), the underside 0.3 mm above the paste and clear of every other part, the gate's steps, and the
+  bed. A slot never takes a part bigger than its own, and a part whose outline is not symmetric (a SOT-223) does
+  not go in turned round; a smaller part does go into a bigger slot, so the loading map colours every value.
+  Chutes that would meet are not stacked on a second deck yet: those parts are placed by hand, with the reason.
+- **Guide:** "Load and drop" per pass, with the loading map (an SVG top view), the steps, the lead forming for
+  through-hole parts, the parts left for the hand and the time a batch saves. A render of the slide block, a "drop"
+  shot in the video (the loaded tray, then every part falling onto its pads, step by step for a sequential gate),
+  the placer's prints in the costs and its time in the production timing. Outputs:
+  `<board>-placer-<smd|tht>-<side>-slides.stl`, `-tray.stl`, `-gate.stl`, `-map.svg` (and `-base.stl` where one is
+  made). `pcbtestkit jig coupons` gains a slide-and-funnel coupon (45 to 65 degrees). Off by default: nothing
+  changes until you switch it on; the open decisions suggest it for a batch of 4 or more with 10 or more parts that
+  slide.
+
+### Magazines, one press per board, and a printed paste stencil (E10, the fifth request)
+- **Magazine placer** (`slide.tray: "magazine"`, `run --slide magazine`): every part position of the board has a
+  magazine holding a stack of that part, one for every board of the batch. One press of a spring-returned button
+  (`slide.actuator: "button"`, or a plain `slider`) moves a shuttle under all magazines at once: each shuttle pocket
+  carries the bottom part of its stack over that part's chute, and the whole board's set slides into place together; letting go brings the next part of every
+  stack down. The placer sits on one board at a time on two pins with shoulders in its mounting holes: press once,
+  move to the next board. Magazines are the part's outline plus less than half its thickness (a part cannot turn
+  over), with a flared mouth and a slit to see and push out what is left; the magazine plate lifts off to unload.
+  Every part rides on a rail until its chute, rails and magazines never meet (they fan out where a board is dense),
+  and the shuttle stops at both ends of its travel. Outputs: `-slides.stl`, `-shuttle.stl`, `-magazines.stl`.
+- **Pockets that cannot jam** (the coin-dispenser rule): a pocket is a whole number of layers shallower than its part
+  (`slide.layer_mm`, 0.1 mm by default), so the part above the bottom one rests on the shuttle, never in the pocket,
+  and only the bottom part is pushed; the magazine plate's underside has a shallow relief along every pocket's path
+  so the bottom part (sticking out a little) passes under the tube's exit wall while that wall holds the next part
+  back. The one-at-a-time check asks for at least 60 % of the part in its pocket and an exit gap of at most 60 % of
+  its height; a part too thin for the layer height is placed by hand with the reason.
+- **SMD together, then THT together:** in magazine mode the SMD pass gets the magazines; through-hole parts stand on
+  their leads and do not stack, so the THT pass gets a slot per part per board, released one board at a time, and
+  every THT part that can slide still does.
+- **Printed paste stencil** (`assembly.printed_stencil`, `run --stencil`, the dialog's Assembly box, MCP
+  `set_assembly_options`): from the board's own paste layer (F.Paste / B.Paste, with the pad's, footprint's or
+  board's paste margin and ratio as KiCad applies them), 0.2 mm thick with a stiff frame, an opening per pad on every
+  board of the batch, and two holes that drop over two pins on the paste-print nest; every SMD side soldered in house
+  then gets a nest. The drop-in placers pocket over the same pins, so the stencil, the paste and the parts line up.
+  The paste layer also goes out as `<board>-paste-<side>.gbr` (KiCad's own, to order a steel stencil, better below
+  0.65 mm pitch) and a 1:1 SVG. The board parser now reads the paste margins.
+
+### Same bytes on every run
+- The 3MF files (printer beds, multi-material jigs) carry a fixed time stamp inside, so a run gives the same bytes
+  every time (and `MANIFEST.json`, which lists their hashes, too).
+
+### The fit is shown by a see-through foil (E3)
+- The clay shots now show a **fit foil** instead of a 2 mm clay blanket: a thin (`video.foil_mm`, 0.3 mm), clear,
+  see-through sheet laid over the parts (and under the board in the placement jig). Like a pressure-indicating film
+  it takes each part's fit colour when the jig presses it (dark blue snug, orange to red loose; colour-blind safe),
+  and stays on the parts after the jig lifts away, the parts still seen through it. `video.clay_mm` is gone.
+- The holding jig is **see-through** (a neutral grey, so the foil's colours are not mistaken for the jig's orange)
+  in the `clay_hold` shot: the foil can be watched while it is pressed. At the end the jig lifts right out of view
+  and the camera stays on the board.
+- The foil is drawn as merged sheets (no wall between every 0.25 mm cell showing through it).
+- Fixed: the `standard` and `best` ray-tracing presets turned refractions off, so KiCad drew every see-through
+  material (the press plate under test, the clay shots' jig) solid. Refractions are on (one sample); they cost time
+  only where something is see-through.
+
+### Choose the placers, paste included; clear a jam; a datasheet for every output (the eleventh request, A9, A10)
+- **Which placers** (`slide.kinds`: `both`, `smd` or `tht`; `run --slide-kinds`, the KiCad dialog's placer box, MCP
+  `set_slide_options`): a drop-in placer for the SMD parts (on their paste), the through-hole parts (in their holes)
+  or both. **The paste stencil comes with the SMD placer**: `assembly.printed_stencil` is now `"auto"` by default
+  (made with an SMD placer, as before without one; `true` / `false` as before; `run --stencil [on|off|auto]`, a
+  three-state box in the dialog), and the placer video starts with the paste: the boards in their nest, the printed
+  stencil dropping over the nest's pins, a card pulling the paste across, paste on every pad.
+- **Clearing a jam** (A10): lift the placer straight off the board (it comes off as one: the magazines, shuttle or
+  gate and tray stay in it, nothing spills), push the printed **clearing strip** (`<board>-placer-<kind>-<side>-rod.stl`,
+  0.8 mm thick, printed flat, with a paddle) up the chute from the funnel's exit (straight up, or bending up an angled
+  slide) and the part drops out into your hand. Every chute is checked to be reachable (`checks.clean_out`: a bend
+  the strip follows, at most 50 degrees), the strip is sized through the narrowest funnel exit, packed on a bed and
+  costed; nothing is cut into the block for it (a hole beside a chute is a place a part could catch). The guide's
+  placer section has an "If a part gets stuck" card, chute by chute (and for a magazine placer what to do when a part
+  is caught at the shuttle); the placer video shows a part stuck half-way, the placer lifted, the strip pushing it out.
+- **A datasheet for every output** (A9): `datasheets/` holds a page and the same content as JSON for every product
+  of a run: every printed part (what it is and where it is used, size, volume, mass, material, print settings,
+  supports, fits and tolerances, the checks it passed, pockets, rated life, cost, its files and picture), every
+  stencil (thickness, openings, the paste layer it came from), every printer bed (its parts, grams, hours) and the
+  **fixture board** in depth: outline, thickness, stack-up, copper layers and weight, the fab class it needs and the
+  12 fab systems that do or do not make it (with why not), copper and drill statistics, the drill table, every
+  mounting and locating hole, the fixture's sites, every pogo pin with its net, target, tip, channel and expected
+  voltage, the connector pinout, the measurement channels and dividers, supplies, nest and clamp parts, the bill of
+  materials, ordering (the kicad-cli commands, a rough board price) and assembly. Station boards of an environment
+  build get theirs next to them (what the station offers and the socket's pinout, read from the board). An index
+  page, links from the guide (every file to its datasheet), the report and `MANIFEST.json` (every file of the folder
+  with its kind, size, SHA-256 and datasheet); MCP `get_datasheet` lists them or returns one (with a JSON pointer).
+  `outputs.datasheets` (default on). The numbers come from the files themselves and the run's results; no absolute
+  path or time stamp is written.
+
+### PDF datasheets in your own style (A9, the twelfth request)
+- **Every datasheet as a PDF** (`datasheets/<file>.pdf`) and **all of them in one book**
+  (`datasheets/<board>-datasheets.pdf`: a cover with the board's picture, contents with links to every datasheet, a
+  bookmark per datasheet; every datasheet's sections are bookmarks in its own PDF). Long tables carry on over pages
+  with their heading row, numbers are right-aligned, the text can be searched and copied. Written by PCB TestKit's
+  own PDF writer (standard library only, no new dependency); the same bytes on every run.
+- **Your own styling layout**: a style file (JSON) sets the page (A4, Letter, A3, A5, Legal, Tabloid or any size,
+  portrait or landscape, margins), the fonts (Helvetica, Times, Courier, or **your own TrueType fonts**, embedded with
+  only the characters used; a font whose licence forbids embedding is refused), font sizes and line spacing, every
+  colour, **your logo** (PNG with transparency, or JPEG) and company name, the **header and footer** (left, centre
+  and right texts with `{company}`, `{board}`, `{revision}`, `{title}`, `{kind}`, `{file}`, `{generator}`,
+  `{version}`, `{page}`, `{pages}`), **your letterhead under every page** (a page of your own PDF, a different one
+  for follow-on pages, or an image), a see-through watermark (DRAFT, CONFIDENTIAL), the title block (rule, band or
+  plain), headings (bar, rule, band, plain), tables (stripes, lines, key column), the picture, which sections are
+  shown, in what order and which start a new page, a closing notice, and the book's cover and contents. Anything left
+  out keeps its default; whatever is wrong in a style is reported and its default used (a style never stops a run).
+- **Where a style comes from**: `datasheets.style` in pcbtestkit.json, `datasheet-style.json` next to the board, the
+  style remembered for every project, or the default. `python3 -m pcbtestkit datasheet-style init` writes a starter
+  file with every key and what it does, `check` checks one, `render <output folder>` makes the PDFs again in a
+  second (to try a style without running the board), `use` remembers one for every project; `run --datasheet-style
+  FILE`, `--no-datasheet-pdf`; the KiCad dialog's Outputs tab has the style picker; MCP `set_datasheet_options`
+  (51 tools). Station boards of an environment build use the style in or above their folder.
+
+### The placer video: how the mechanism works (E10, the seventh request)
+- **`<board>-placer.mp4`**, made with the explainer video (`outputs.placer_video: "auto"`) or on its own
+  (`run --placer-video`): the drop-in placer rendered by KiCad from the same plan its STLs are written from, so it
+  shows exactly what is printed. For the magazine placer: the bare board, then the slide block, shuttle and magazine
+  plate going together on it and the camera moving in while every magazine is loaded; a **cut-away** through one
+  magazine and its chute (press: the bottom part rides in its pocket and falls down its chute onto its pads), a
+  cut-away through the **spring** channel (the shuttle's tongue squeezing the spring, then pushing the shuttle
+  back), the refill (the next part drops into the empty pocket); the whole placer pressed (a red arrow on the
+  button) and lifted off with every part on its pads; then the next board of the batch. For a tray placer (a THT
+  pass): the nest with its boards, block, gate and tray going on and the slots loaded, a cut-away of a part falling
+  through the opened gate and down its chute, every part released (an arrow pulling the gate, step by step with a
+  sequential or per-board gate). Cut faces are drawn lighter, so chutes, pockets and the spring channel show as
+  openings. Rendered in flat light (`video.placer_quality: "basic"`: shadows of the plate and tubes would fall across
+  the cut faces and hide the chutes). Captions per scene; frames are kept and reused while the
+  board, the placers and the video settings are unchanged; without ffmpeg or wxPython the frames and a recipe are
+  kept as for the explainer. The guide's placer section plays it.
+- The explainer's "Load and drop" scene now shows the placer itself (pressed or pulled, then lifted off) instead of
+  parts falling on their own.
+- Renders can set kicad-cli's `--pivot` (the point the camera looks at): its `--pan` is in units of the board's size
+  and does not move a close-up.
+- Fixed: a video made again after its animation frames were rendered again (same file names, new pictures) reused
+  the caption frames drawn on the old pictures; caption frames older than their pictures are now drawn again.
+
+### Every printed part on as few beds as possible (A2)
+- Every run packs every printed part (the jigs of every pass with multi-material bodies kept together, paste-print
+  nests, the fixture's nests, press plates and clamp adapters one per site, liners printed apart, casting cores, the
+  hinge's lever and pin, the drop-in placers) on the printer's bed, grouped by material, largest first and turned a
+  quarter where that fits better. Each bed is a 3MF (`<board>-bed-<n>.3mf`, the parts placed by transforms, their
+  materials named) with its grams and print time; `<board>-beds.json` lists them and the guide gets a **Printing**
+  section. A part bigger than the bed gets a bed of its own and says so. `outputs.beds`, `outputs.bed_3mf`.
+
+### Renders reused when nothing changed (A8)
+- A picture is rendered again only when its scene changed: every render is keyed by the board file, every 3D model
+  it names (scene meshes by content, library models by path, size and date), its arguments, the preset and
+  kicad-cli's version (`visuals/.render-hashes.json`). PNG time and text chunks are stripped, so a picture of the
+  same scene is the same bytes. Regenerating the examples rewrites only what really changed. A picture that missed
+  its jig (B8) is always rendered again.
+
+### Multiplexers for big boards (A4)
+- `testplan.mux` (`{"enabled": true, "ratio": 16}` or 8): analog multiplexer boards (CD74HC4067 16:1, CD4051 8:1)
+  between the fixture's header and the ADC scan many nets per input, one after another, so a big board on a tester
+  with few inputs gets far more coverage. The test plan maps every channel to its board, address and ADC input
+  (`plan["mux"]`), the runner sets the address on its select GPIOs (20, 21, 26, 27 by default: clear of the batch
+  power switches) and waits `settle_ms` before it reads, the timing adds the scan time, the costs the boards, and
+  the guide has the wiring table. Off by default; with a station connector (which carries only its own inputs) it
+  says so instead.
+
+### Wear counters (A5)
+- The test plan carries the rated life of the fixture's pogo pins (by family; `testplan.pogo_life_cycles`) and of the
+  jigs (by material, lower next to a hot part; `jig.life_cycles`) with what replacing them costs. The runner counts
+  every tested board per fixture site and for the jigs (`results/.wear.json`, simulated runs do not count), warns at
+  90 % with the price, and `pcbtest_runner.py wear [--reset fixture|jig|all]` shows and resets the counters.
+
+### Routability in the environment designer (F7.6)
+- A station's batch for a board is also bounded by the room to route its fixture: every probe's track runs to the
+  socket band, and two layers at a quarter utilisation take only so many. It binds for boards with many probes,
+  shows as "room to route the fixture's tracks" in the constraints, and keeps the designer from promising batches
+  whose fixtures cannot be routed. (Every unrouted connection already names what blocks it and the cheapest fix.)
+
+### Maintenance (B3, B5, B6)
+- **Branches (B3):** `docs/PUBLISHING.md` says how a release reaches `main`: merged first, tagged there.
+- **Example size and time (B5, B6):** `tools/regen_examples.py` keeps a board whose files and the toolkit did not
+  change (`.regen-stamp`), makes the others two at a time (`--jobs`, `--force`), keeps every picture whose scene did
+  not change (A8) and writes the examples without the bed 3MFs (`run --no-bed-files`). CONTRIBUTING.md has the
+  numbers and what to do if the examples grow anyway.
+
+### Downgrading to a budget (E6 F6.3)
+- `pcbtestkit environment downgrade DIR` lists every change that saves money (fewer analog inputs, supplies or bus
+  instances, a smaller plate, a station removed with its boards moved where they fit, a lower `max_batch`, a capped
+  batch, a board left out), each with its saving and what you lose in plain words, ranked by saving minus lost
+  worth. Goals: `--budget N` (the most worth within it, greedy plus a local search), `--keep all` (the cheapest
+  environment that still takes every board), `--keep A,B` and `--drop-unprofitable`. A plan lists its steps (cost,
+  boards kept, worth), the boards left out with what to do instead, and every fixture that must be made again.
+- `--apply` builds the downgraded environment into a new folder (`<name>-rev<N>`) and registers it; the old one is
+  untouched. New spec key `batch_caps`. MCP `plan_environment_upgrade` and `upgrade_environment` take
+  `direction: "down"`; the KiCad dialog for many boards has "Fit to budget".
+- The catalog page gets **What it costs**: the whole catalog with the environment, a cost per board on every card
+  and in the ranking (sortable), and a static chart of cost against boards that fit for the layouts and the
+  downgrade steps, with a table of the same numbers.
+
+### Maintenance (B1, B2)
+- The test suite takes about 12 minutes, not 30 s as documented. `PCBTESTKIT_FAST=1` leaves out the 17 slow tests
+  (about 1.5 minutes for the rest); CI still runs everything.
+- The release job tests on Python 3.13, a version CI tests on every push (1.1.1 and 1.1.2 failed on 3.12 only).
+
+### Fixes
+- **The Python package now ships its test facilities.** The 1.2.0 wheel and source package (`pip install`) left out
+  `pcbtestkit/facilities/` (the default Raspberry Pi tester and the example bench tester), so every `api` call and
+  `run` failed with `KeyError: 'raspberry-pi'`. The KiCad plugin and the repository were not affected. A test now
+  checks that the package data in `pyproject.toml` covers every data file in the package.
+
+### Agent skill marketplaces
+- `tools/build_agensi.py` builds the skill for the Agensi marketplace (agensi.io) from `skills/pcbtestkit`:
+  `dist/agensi/pcbtestkit-skill-<version>.zip` (one `pcbtestkit/` folder with `SKILL.md`, the reference pages,
+  `LICENSE` and `requirements.txt`), `dist/agensi/LISTING.md` with the listing text, price advice and the upload
+  checklist, and five screenshots from the published examples. Agensi serves skills through its own connector, so
+  the package has no scripts: `SKILL.md` starts by checking that the `pcbtestkit` command is installed and asks the
+  user before installing it. The options that power the computer down after a long run or keep it running with the
+  lid closed are left out of the skill (they stay in the CLI). Before writing, the build checks Agensi's limits, the
+  frontmatter, file types, links and the patterns its security scan looks for; `--check` only checks.
+
+## 1.2.0 (2026-11-27)
+
+1.2.0 is the first published release since 1.1.0. Tags v1.1.1 and v1.1.2 exist, but their release builds failed, so
+neither was ever published. Their changes, listed below under 1.1.2 and 1.1.1, are all part of 1.2.0.
+
+### A new design for every page
+- One design for every page PCB TestKit writes. The board's **production guide** and **report**, the **station page**
+  and the **test environment page** now share one stylesheet: a header with the verdict, key numbers and buttons, a
+  row of section links that stays at the top (no side menus), cards, tables you can sort, light and dark themes
+  that follow the system, a print layout, keyboard focus outlines, a skip link, and layouts that work on a phone at
+  the workstation (`pcbtestkit/htmlkit.py`).
+- **Every video is on its page.** The guide plays the board's explainer, with a still of the board before it
+  starts. The station page plays the station video and every board type's explainer. The test environment page
+  plays the environment video and every station's video, and each board card can play that board's explainer.
+- **What you get depends on the run:**
+  - one board: the guide (the place to start), which links its report;
+  - a station: the station page has a card per board type (its render, boards per fixture, what it uses of the
+    station and what limits it, links to its guide, report, fixture and runner) and a sortable table;
+  - a catalog (`environment build`): `index.html` is the whole catalog, with a card for every board. Each card has
+    its render or its outline to scale, batch size, station, rank, a short explanation (size, layers, parts and
+    hand-soldered parts, probes and coverage, channels, supply, buses, programming, what limits its batch) and
+    links to its guide, report, fixture, runner and station. A search box and a filter find a board among
+    hundreds. The boards that don't fit get their own cards with the reason; the layouts, limits, upgrades and
+    the full ranking (sortable, filterable) follow.
+- **Breadcrumbs.** A board's guide and report on a station link back to the station page, and on a test environment
+  also to its catalog, with a line saying which station tests the board and how many boards fit per fixture.
+- Board profiles now include the title, part count and hand-soldered part count, for the catalog's explanations
+  (cached profiles are made again once).
+- Pages are made again when their design changes (`htmlkit.PAGE_REV` is part of a station board's up-to-date
+  check).
+- **The published catalog example** (`docs/examples/environment`) is a whole catalog run of 128 boards: the overview
+  video, both stations with their videos and every board's profile, card and ranking, plus five complete boards,
+  each with its explainer video. `docs/examples/environment/.gitignore` lists the boards kept, and
+  `tools/regen_examples.py` copies, films and links only those, so the repository stays small. A test checks that
+  the example pages link only to files that are there and that no example file holds a local path.
+
+### Security and privacy
+- [SECURITY.md](SECURITY.md) is now a complete vulnerability disclosure policy:
+  - private reporting through GitHub, with response and fix targets;
+  - coordinated disclosure (90 days), CVEs through GitHub advisories, credit for reporters;
+  - a safe harbour for good-faith research;
+  - the scope and threat model, and how PCB TestKit protects you;
+  - how releases are built and how to verify them;
+  - how the project relates to the EU Cyber Resilience Act and ISO/IEC 29147/30111.
+- New [PRIVACY.md](PRIVACY.md): what is stored where, no network and no telemetry, AI assistants, GitHub, and the
+  GDPR.
+- New [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [docs/examples/LICENSES.md](docs/examples/LICENSES.md).
+  The example outputs made from KiCad's demo boards now credit their authors and keep the boards' licences
+  (GPL-3.0-or-later, Apache-2.0, CERN-OHL-P/S, CC BY-SA, CC BY-NC-SA).
+- Every generated page carries a strict **Content-Security-Policy**:
+  - nothing from the network, no frames, no forms, no plugins;
+  - one script (sorting and filtering tables), allowed by its SHA-256 hash;
+  - `no-referrer` for links.
+  Every text from a board is escaped, and a test feeds HTML and script through board, station and net names and
+  the title block into all four kinds of page.
+- KiCad's dialog and the IPC entry point open pages with proper `file://` URLs. The old URLs broke on Windows drive
+  letters and on folders with spaces.
+
+### Releases you can verify
+- Every release has `SHA256SUMS`, a CycloneDX 1.6 SBOM (`pcbtestkit-<version>.cdx.json`, made by
+  `tools/sbom.py`) and signed SLSA build provenance for every file (GitHub artifact attestations):
+  `gh attestation verify <file> --repo bartertveldt/pcbtestkit`.
+- The KiCad package zip is reproducible: the same source gives the same zip, byte for byte (`SOURCE_DATE_EPOCH`).
+- The release notes come from this changelog (`tools/release_notes.py`), with install and verification steps.
+- Workflows:
+  - every action is pinned to a full commit SHA, and Dependabot keeps them current;
+  - tokens are read-only by default, and only the release job may write;
+  - checkouts keep no credentials, and the `build` tool is pinned;
+  - CodeQL scans the Python code and the workflows on every push and pull request, and once a week.
+- A pull request template, and a "Report a security vulnerability" link in the new-issue chooser.
+
+### KiCad dialogs
+- When a run finishes: *Open the guide* (the place to start), *Open the folder* or *Close*.
+- The dialogs fit smaller laptop screens, and *Save settings* and *Generate* have tooltips.
+
+## 1.1.2 (tagged 2026-11-27, not published: part of 1.2.0)
+
+### Test environments: 100+ boards, one to three testers
+- `pcbtestkit environment plan | build | init`: give it every KiCad project you make (folders are searched, or
+  `.kicad_pro`/`.kicad_pcb` files, or `@list.txt`). It profiles every board in parallel (cached), designs the test
+  station that most of them fit, and further stations (up to `max_stations`, 3) for the boards the earlier ones
+  cannot take, and checks every board on its station with a real fixture layout. A greedy designer spends each
+  station's socket pins (one or two 2 x 40 sockets) on analog inputs, switched supplies and bus instances where they
+  let the most boards fit and the batches grow, within the spec's `limits`; a board goes to the first station that
+  takes it (`rebalance: true` also moves boards to a later station for a batch 1.5 times as big).
+- `build --out DIR` makes each station's KiCad board (`pcbtestkit/station_board.py`: plate, holes, sockets with every
+  signal named by net, its electronics as parts) and reads it back as the facility, every board type's outputs on its
+  station (several at a time; boards whose outputs are up to date are skipped), each station's page and swap video,
+  and `index.html`, `requirements.md` (exactly what each station needs: inputs and range, supplies with voltages and
+  current, buses with the boards that use them, programmers per interface, plate, sockets), `ranking.csv`,
+  `boards.csv`, `environment.json`, `environment-spec.json`. Boards that do not fit are listed with the reason
+  (supply voltage, probed from both sides, no reachable test point, too many channels, a bus not allowed, too big).
+- Your own environment: the spec (`environment init`), stations edited in KiCad and kept with `--environment`, or
+  stations of your own with `--station`; priorities per board (`--priorities file.csv`).
+- KiCad: *Tools > External Plugins > PCB TestKit - test environment for many boards* (and *Many boards...* in the
+  dialog): pick a folder or projects, optionally an existing environment or station board, the output folder and the
+  settings; it plans or builds in a background job with a progress window (`pcbtestkit/environment_job.py`).
+- New boards for an existing environment: `pcbtestkit environment use DIR` remembers it (`~/.pcbtestkit/settings.json`,
+  `PCBTESTKIT_HOME`), or `run --environment DIR [--station S] [--batch N|auto]` per run; the KiCad dialog's *Test &
+  fixture* tab has a *Test environment* box with *Remember for every future build*. The board's fixture, jigs and
+  runner are made for the station that takes most of them, with as many boards as it allows (inputs, supplies, buses,
+  plate, checked with a real layout) or a set batch; nothing is written into `pcbtestkit.json` but the choice.
+- `examples/make_collection.py` generates a collection of varied boards (sensor nodes, CAN nodes, RS-485 I/O, USB
+  dongles, gateways, power boards, large controllers, AVR boards, and a few that cannot fit by design).
+
+### Growing and upgrading an environment
+- **Layouts by worth and cost.** With every station new, the designer compares one main station (general) with
+  stations made for groups of boards (`specialized-N`, k-means on what the boards need; `split-<bus>`, e.g. a CAN
+  station and an Ethernet station) and keeps the one worth the most for what it costs: the boards that fit (spec
+  `costs.value_per_board`, more for bigger batches) minus stations, programmers and fixtures (spec `costs`: rough
+  EUR prices, set your own). `--layout` / spec `layout` takes another; `coverage_first` never trades boards that fit
+  for cost. *Layouts compared* on `index.html`, `layouts` in `environment.json`.
+- **Constraints per board** (`constraints.md`/`.csv`/`.json`, `environment constraints DIR [--board B]`): what each
+  resource of its station allows, which bind, what one more board per fixture needs and costs; for a board that
+  fits none, what it lacks on every station and the cheapest change (or why none helps).
+- **Upgrade options** (`upgrades.md`/`.json`, `environment options DIR`): single changes ranked by net worth (id
+  U1...) and three paths (best value, most boards, biggest batches). `environment upgrade DIR --option U1 | --path
+  value [--steps N] | --add "station-1:can+1,ain+8;supply_v=48" | --fit a,b --batch c=6 --budget 1500` shows what it
+  gains and costs; `--apply` makes it: the station's board gets a new revision that keeps every pin, socket position
+  and mounting hole (the plate grows around them), so every fixture made for it still plugs in, and boards whose
+  batch stays keep their fixture (`pcbtestkit/upgrades.py`, `station_board.upgrade_sockets`).
+- **Adding boards** (`environment add DIR BOARDS...`): the stations stay, the boards there are reused (their checks
+  are cached too), a further station only for new boards none takes; every station video is kept as clips
+  (`station_video_parts/`) and the new board types are rendered and joined after the ones it showed.
+  `sources.json` (relative paths) records where each board came from.
+- **AI assistants:** MCP/API tools `get_environment`, `plan_environment_upgrade` (goals solved at the lowest cost),
+  `upgrade_environment`, `add_boards_to_environment` (background jobs, `confirm` needed) and `get_environment_job`
+  (40 tools in all).
+- A station board's second socket with only a bus or two on it is read (an upgraded station's new socket).
+
+### Solder jigs that fit exactly
+- **Cut to the parts' real 3D shapes.** The jigs come from KiCad's own 3D export of the board (`kicad-cli pcb export
+  glb`, KiCad 8+, cached; `pcbtestkit/parts3d.py`): every model, STEP or VRML, with its offset and rotation, as
+  KiCad's 3D viewer and STL export draw it. Boards made with an older KiCad find their models too (old library
+  variables and `.wrl` names resolve to the installed STEP models). Without kicad-cli: the VRML model, else a box.
+- **Every hand-soldered part touches its pocket the moment the board lands.** A hold pocket's floor is the part's own
+  top surface (`jig.hold_depth_offset_mm` is now 0, was +0.1 mm), shaped to it (`jig.pocket_floor: "flat"` for one
+  depth per part), grown sideways by `jig.hold_clearance_mm` (now 0.15 mm, guaranteed: every cell is cut wherever its
+  square comes that close). Before, pockets were boxes from the courtyard or fab outline and the model's points: on
+  the 128-board catalog all 432 hand-soldered parts sat 0.1 to 0.6 mm loose.
+- **Nothing touches on the way in.** The placement jig is cut away wherever a lead, a bottom-side part or a connector
+  reaching past the board's edge would meet it (`jig.overhang_clearance_mm`, `jig.bottom_part_clearance_mm`), and its
+  stops keep away from them; the holding jig's rim is cut over overhanging parts; the bare board clears the rim, stops
+  and posts by their clearances (whole cells, not cell centres); a post stops short of a part under its mounting
+  hole; on thin boards the rim ends above the board's underside. Before: 224 parts reached into a placement jig, 66
+  into a holding jig, and on 37 boards the bare board touched a jig.
+- **Held on all four sides.** Every hand-soldered part can slide at least `jig.hold_clearance_mm` and less than that
+  plus one grid cell (`jig.resolution_mm`) in +x, -x, +y and -y before it meets a wall, or the part beside it where
+  the two are too close for a wall between them (`held_by_parts`); the check measures it (`side_play`) and fails a
+  part that nothing holds. Clearance pockets near a hand-soldered part never take its floor or walls.
+- **Checked on every export** (`pcbtestkit/jigfit.py`, written apart from the builder): each part's triangles against
+  each jig's surface, exactly; the result is `fit` in `*-jig.json`, a note in the guide, and which parts only had an
+  estimated shape. The whole 128-board catalog passes (every jig set, both sides, paste nests).
+- **`jig-fit-check/`**: the board with its parts and every jig in its working position, in KiCad's 3D coordinates
+  (open them together, or with KiCad's own STL export). The OpenSCAD file now has exactly the STL's shape.
+- **Room for heat-resistant inserts.** Hand-soldered parts that get hot all over while soldered (a heavy ground pin,
+  joined solidly to a copper zone or big, on a metal body: shielded connectors, coaxial and barrel jacks, TO-220 tabs,
+  crystal cans) are detected (`pcbtestkit/heat.py`) and their holding-jig pockets get `jig.heat_insert_mm` (1.0 mm) of
+  room all round for an insert (silicone, PTFE, FR-4); the guide has the step and the reasons, the fit check allows
+  for the insert. `jig.hot_parts` ("auto", "none", a list), `--jig-heat-insert`, an open decision for AI assistants.
+- **Room of your own** per part: `jig.room` (`{"J1": 1.5, "C*": 0.5}`), `--jig-room`, *Extra room...* in the
+  KiCad dialog.
+- **Leave parts out of the jigs** (no pocket, no 3D model, no stand-in): `jig.ignore` (references, values or
+  footprint names, wildcards), `jig.ignore_models` (3D model files, e.g. an enclosure), `--jig-ignore` /
+  `--jig-ignore-models`, *Leave out of the jigs* in the KiCad dialog, `set_jig_options` for AI assistants.
+  Footprints without pads are never in the jigs.
+- A D-sub footprint named "..._MountingHolesOffset..." is no longer taken for a mounting hole.
+
+### Long runs: background, lid closed, then sleep or shut down
+- `environment plan/build --when-done sleep|hibernate|shutdown [--grace 120]`, `--lid`, `--no-keep-awake`,
+  `environment stay-on DIR` (`pcbtestkit/power.py`). A run keeps the computer awake (by default), also with the lid
+  closed (`--lid`: on macOS with one administrator password prompt, set back when the run ends or the battery is under
+  10 %; on Windows the lid action, set back afterwards), and once it has finished or failed (not when cancelled) puts
+  the computer to sleep, hibernates or shuts it down after a warning that *Stay on* (progress window),
+  Ctrl+C or `stay-on` can stop. A background job's power is handled by a watcher process, so a crash counts as a
+  failure. The KiCad dialog has a *Long runs* box and remembers its choice.
+
+### 3D images and rendering
+- The guide's 3D images default to the *best* preset (shadows, anti-aliasing) instead of KiCad's *high*: hardly a
+  visible difference and 6x faster (15 images: 17 s instead of 102 s). `run --image-quality`, `visuals.quality`, the
+  dialog's *3D images* choice and the environment spec/dialog set it; the images render several at a time.
+- `environment plan/build --background` runs as a background job; environment builds share the cores between the
+  boards worked on at once; a station video's frames are deleted once its MP4 is made.
+
+### Stations
+- A board's bus counts against a station only when every line of it has a probe (an unprobed USB no longer takes a
+  station's USB port). On a station fixture each board's dividers are packed under it (no header or terminal space),
+  which leaves more of the plate for more boards and routes better.
+- A station may have two interface sockets; its pins are assigned as one pool. Station boards are read with every
+  socket that carries station nets, Ethernet nets (`ETH<k>_TX_P` ...) included; only mounting holes count as holes.
+- `station run` takes a ready plan, works on several boards at a time, keeps boards whose outputs are up to date and
+  can show only the first N board types in its video; the station page shows every socket's pin map.
+- The fixture router takes search settings from `fixture.router` (`weight`, `max_passes`, `last_resort_expansions`):
+  a 4-board station fixture routes in about 40 s instead of minutes with the environment's settings.
+- Fixtures with nests put the sites 3 mm apart (`fixture.nest.site_gap_mm`): the nests keep their own clearance.
+
+### Fixes
+- A nest post's solder mask opening is on the top only: tracks that pass under its screw head on the bottom stay
+  covered (KiCad's DRC reported them as solder mask bridges). A test runs KiCad's DRC on a nest fixture.
+- The fixture's title moves along the edge when a nest post is where it would go (no silkscreen clipped by mask).
+- A programming connector that is an edge-mount part (pads on both copper layers, like an edge DB9) gets a pin header
+  with its pinout on the fixture instead of a copy with every pad on one layer (which shorted them).
+
+## 1.1.1 (tagged 2026-11-26, not published: part of 1.2.0)
+
+### Test stations: several board types on one tester
+- A station is a test facility whose interface connector is *shared*: every board of a batch gets the next block of
+  analog inputs, its own switched supply (`VOUT<k>`) and its own instance of every bus (`CAN2_H`, `UART2_TX`,
+  `I2C3_SDA`, `RS485_2_A`). Mark a connector `"shared": true` in `facility.json`; the pin grammar takes bus instances.
+- Describe the station by its own KiCad board: `pcbtestkit facilities from-pcb station.kicad_pcb` reads the interface
+  connector (found by its net names: `GND`, `AIN<n>`, `VOUT<n>`, `CAN<n>_H`, ...), its grid, rotation and position,
+  the plate (the board outline) and its mounting holes, and writes the facility. Every fixture made for it has the
+  same outline, holes and the mating connector at the same place, so swapping board types is swapping fixtures.
+- `pcbtestkit station plan STATION PROJECT...` works out, per board type, how many boards one fixture takes: what
+  the station's inputs, supplies, buses and plate allow (and which of them limits it), the plate checked with a real
+  fixture layout (another column count or nest orientation when that fits more). `station run` makes every board
+  type's outputs (guide, fixture, jigs, runner, optionally its video) plus `station.html` (capacity, pin map per
+  board type, how to swap fixtures) and a station video: every fixture slides onto the station in turn, its boards
+  drop in. `--batch BOARD=N` sets a batch; the exit code is 1 when a board type does not fit.
+- `examples/make_station.py` generates an example station (260 x 190 mm, a 2 x 40 socket with 32 analog inputs,
+  4 supplies, 2 CAN, 2 UART, 4 I2C, 8 DIO). The runner hands each board's own supply output and bus instance to the
+  facility driver (`select_site(site, inputs)`, the example driver switches `VOUT<k>` and tests bus `{inst}`).
+- Board renders can use the stackup colours (`kicad_writer.stackup`, `--use-board-stackup-colors`).
+
+### Board nests and clamps: load, clamp and test every board on its own
+- Every board on the fixture gets a printed nest and a clamp (`fixture.nest`, on by default for single-sided
+  fixtures with a rectangular outline). The nest floats on four sprung M3 standoffs: two rails guide the board's
+  edges, an end stop locates it and the rails run on past its front edge with a flared mouth. Ledges under the
+  board's edges carry it above the pogo tips while it slides in, so the tips never scrape the pads; ledges and walls
+  leave room wherever a part or a through-hole lead slides through, and the gap above the tips grows to clear them.
+  Boards whose underside would sweep over a pin get the drop-in style (four chamfered walls) instead.
+- A vertical toggle clamp (a bought part, e.g. GH-101-A) on a printed adapter behind each nest carries a printed
+  press plate: push fingers press on bare spots of the board's other side next to the probes and clear its tallest
+  part. Closing the clamp pushes board and nest down by the nest's travel; the pins are compressed by their working
+  stroke. The adapter's cross slots take clamp base patterns within 4 mm of `clamp_holes_mm`; only the adapter is
+  reprinted for another clamp.
+- New outputs: `<board>-fixture-nest.stl`, `-fixture-press-plate.stl`, `-fixture-clamp-adapter.stl` with previews
+  (one of each per board), heights and parts list in the fixture JSON and the guide (a new section with the assembly
+  steps). The fixture board gets the standoff and clamp holes per board (copper keep-outs, so tracks stay clear)
+  and the nest, standoffs and clamp as 3D models; the guide's renders show a board in its nest and clamped, and the
+  explainer video slides it in, closes the clamp and tests it under a see-through press plate.
+- Fixture sites get the room their nests need on every side; when the boards do not fit a facility's fixed plate,
+  the nests are turned (the boards slide in from the side). `fixture.nest.entry` front | back | left | right,
+  `style` auto | slide | drop, `clamp` toggle | none; agents: `set_fixture_options` (`nest_*`).
+- The rails replace the guide pins: fixtures with nests have no GUIDE holes.
+
+### Batches: one connector, programmed at the same time, tested meanwhile
+- A batch fixture has one connector instead of a header, power terminal and programming connector per board: a
+  2 x N header in a band across the middle of the fixture carries every board's supply (its own pin, for its own
+  power switch), channels and programming lines, with GND first and every ten pins. The boards sit on both sides
+  of it with their dividers on the corner facing it, so the traces from every board run about as far (and route
+  faster). The pin map is in the guide and the fixture JSON (`central_header`); the runner's channel map and the
+  probes CSV point at its pins. `fixture.batch_connector: "per_site"` keeps the old layout.
+- The test plan works out what needs the firmware: the programmed MCU is the IC on the programming header's nets;
+  checks on its pins (directly or through a series resistor) and on rails whose regulator or load switch it enables
+  need the firmware, everything else does not (`firmware` in the test plan; force a check with `needs_firmware`).
+  The sequence is in phases: unpowered, power, program, during_program, after_program, end.
+- The runner tests a batch in those phases: every board checked unpowered and powered up, then all boards
+  programmed at the same time (`program.command` once per board) while the checks that need no firmware are
+  measured board by board, then the checks that need the firmware. A board whose programming fails skips them.
+  `--sequential` keeps the old one-board-after-the-other flow. Result files record how long each step took.
+- Production timing (`timing` in the test plan, a section in the guide): how long a batch takes to assemble with
+  the jigs, program and test, as a timeline per board, and the time per board for every batch size with the size
+  past which a bigger batch saves little. Durations in the new `timing` config section (`program.estimate_s` too).
+
+### Explainer video: in the background, ray-traced, the test made visible
+- From the KiCad dialog the video renders in a background job after the other outputs: one process, no window per
+  frame, one small progress window (frames done, speed, time left, Cancel) and KiCad stays usable.
+  `run --video --background` does the same; status in `visuals/video-job.json`. A cancelled or interrupted run
+  goes on from its kept frames instead of starting again.
+- Ray-tracing presets (`video.quality`, `run --video-quality`, the dialog): basic, standard (new default: shadows and ambient
+  occlusion), best (adds anti-aliasing), high. They run kicad-cli with a private settings folder, so your KiCad
+  settings are untouched. As many frames render at once as the computer has cores (measured: start-up and scene
+  loading are about 0.5 s of every kicad-cli call, and KiCad renders one frame per call).
+- New shot "Test the batch": the boards on the fixture while the runner tests them, the copper of what is being
+  measured lighting up (by phase colour, board by board, every board's programming nets while they are
+  programmed), beside the runner's output scrolling in step.
+- Batches in the jig shots: every board the jigs hold rides in the stack, is soldered and lifted out.
+
+### CI
+- New jobs render the sample board's 3D views, animation and MP4 with a real KiCad on Windows (KiCad and ffmpeg from
+  Chocolatey) and on Linux (KiCad's own image), also through the background job, and keep the video as an artifact.
+  CI now also runs for `feature/**` branches and by hand.
+- Fixed (found by testing on Linux in KiCad's own image): the ray-tracing presets crashed on a machine without
+  kicad-cli; the captions failed on a machine without a display (now drawn under `xvfb-run` when it is installed,
+  with a hint when it is not); ffmpeg 7 refused the cross-fades ("inputs needs to be a constant frame rate") because
+  the frame rate was set before the timestamps were reset.
+- Batch programming made robust (a review of the runner): programmer output goes to a file instead of a pipe (a
+  chatty programmer no longer stalls), programmers still running after an error or Ctrl-C are killed, a command
+  without `{site}` for several boards (one probe or mux) programs them one after the other, a programmer that
+  cannot start skips that board's firmware checks, and a hung one is killed with its last output kept.
+
+### Technology classes: four more fabs
+- `seeed-fusion-2026` (Seeed Fusion, track/space per copper weight), `nextpcb-2026` (NextPCB), `allpcb-2026` (ALLPCB,
+  with the 8:1 aspect-ratio option) and `multicb-2026` (Multi-CB, free standard and special production for 35 µm
+  copper), each with its source, the date it was checked and test vectors. 12 class systems are built in now.
+
+### Examples
+- `docs/examples/tiny_tapeout`: KiCad's Tiny Tapeout demo board as the showcase: a batch of four on one fixture and
+  in the jigs, programmed over SWD at the same time while the rails are checked, production timing, and the video
+  with every step. `tools/regen_examples.py` builds it from a copy of the demo with the settings in `SHOWCASE`.
+
+### Test facilities: your own tester
+- A test facility describes the tester a fixture plugs into, as data (`facility.json`, plus a runner driver if you
+  want one), so not every fixture has to be made for a Raspberry Pi: analog inputs and their range, switched
+  supplies, buses, and optionally a fixed plate size, fixed mounting holes and fixed interface connector(s) with a
+  pin map, the same on every fixture. Pick one with `"facility"` in `pcbtestkit.json`, `run --facility`, the dialog
+  (*Test facility*) or the `set_facility` tool (`get_schema('facilities')` lists them). Facilities live in
+  `~/.pcbtestkit/facilities`, `PCBTESTKIT_FACILITIES`, `<project>/facilities` or `facility_dirs`.
+- The test plan uses no more channels than the facility has and sizes the dividers for its input range. The board's
+  CAN, USB, Ethernet, UART, I2C and RS-485 nets are found by name (or `testplan.bus_nets`). A bus the facility takes
+  through the fixture gets pogo pins wired to its connector pins; a bus by cable gets an operator prompt; each one
+  becomes a test step (`SB1`, ...).
+- The fixture gets the facility's connector at its fixed position instead of the generated header (and no power
+  terminal when the facility supplies the board), on the facility's plate with its holes; batches get one connector
+  per board. When the boards do not fit the plate, the warning names a `batch.cols` that fits.
+- The runner hands measuring, power switching and the bus checks to the facility's driver (copied into `runner/` as
+  `facility_driver.py`) with the facility's `hardware.json`; the guide shows the facility's pin map.
+- `pcbtestkit facilities list | show | validate | template`. Built in: `raspberry-pi` (the default, unchanged) and
+  `bench-tester-example`, a worked example with a 2 x 20 IDC connector, CAN/UART/I2C through the fixture,
+  USB/Ethernet by cable and a driver that speaks SCPI over TCP. Format and driver interface: `docs/FACILITIES.md`.
+
+### Explainer video
+- Boards with hand-soldered parts on both sides show both jig sets: after the top side's sequence (print, fit, close
+  the holding jig, turn over, lift off, solder) the same sequence runs for the bottom side's jig set, with the PCB
+  bottom side up and captions that name the side. The top side's shots leave out the parts fitted later. Single-sided
+  boards get the same video as before.
+- When the MP4 cannot be made, `visuals/scenes/video/BUILD-VIDEO.md` and `video-recipe.json` say what is there and
+  give the exact commands (every path relative to that folder), so the video can be finished from the kept frames by
+  hand or by an AI assistant; `python -m pcbtestkit.video <folder>` does it in one go, and `--no-captions` needs only
+  ffmpeg. A missing ffmpeg or wxPython no longer stops the frames being rendered, so only the last step is left.
+- Windows: project folders with backslashes in their path no longer break the 3D models in the animation scenes
+  (KiCad read `\b`, `\n` in them as escapes); no console window flashes up for each kicad-cli, ffmpeg or Python call;
+  the concat lists are UTF-8 and ffmpeg runs in the frames folder with relative paths (folder names with non-ASCII
+  characters, short command lines); tool output is decoded as UTF-8; ffmpeg is also found in the winget, Chocolatey
+  and Scoop folders and `C:\ffmpeg`; the runner demo uses KiCad's Python instead of `python3` (the Microsoft Store
+  placeholder).
+- When the video cannot be made after its frames are rendered, the frames are no longer deleted, and the reason is
+  shown: in the dialog's final message, the guide, the report and `<board>-video-error.txt` (the whole error output).
+  Before, the reason only reached the command line, and the frames disappeared.
+- Kept frames are reused: generating again with the same board, fixture, jigs, settings and version skips the 3D
+  animation (and the captions when the storyboard is unchanged) and only makes the MP4 again.
+- The MP4 step asks ffmpeg what it has: when libx264 is missing it uses another H.264 encoder (OpenH264,
+  VideoToolbox, Media Foundation, VA-API) or MPEG-4, and an ffmpeg without the xfade filter joins the clips with
+  plain cuts instead of failing.
+
+## 1.1.0 (2026-11-25)
+
+### Batches
+- `batch.count` boards are handled together (dialog: *Boards per batch*; CLI: `run --batch N`; tool:
+  `set_batch_and_programming`). The fixture gets one site per board (S1..SN, columns automatic or `batch.cols`),
+  each with its own pogo pins, header, power terminal and programming connector.
+- The placement jig, holding jig and paste-print nest hold the whole batch side by side; the two stacking jigs share
+  one board pitch, so they still close over every board (checked). When a jig for the whole batch does not fit the
+  printer bed (`batch.bed_mm`), each jig holds fewer boards and the guide says how many sets to print. The SCAD
+  repeats the single-board jig.
+- The runner tests the boards of a batch one after the other: serial number, ADC inputs and power switch per site
+  (`hardware.json` gets one power entry per site), a verdict per board and the site in the results; `--site N`
+  tests one board. `fixture.panel` still works for a single-board batch.
+
+### Programming on the fixture
+- Programming / debug headers are found by what their pins carry (SWD, JTAG, AVR ISP, UPDI, PDI, PIC ICSP, UART
+  bootloader with BOOT/EN) or by their name (SWD, JTAG, ISP, ICSP, PROG, DEBUG, Tag-Connect), or set in
+  `program.headers`. Interfaces that merely look similar (SPI with a reset line, a UART on a larger connector) are not
+  taken for one unless their name says so.
+- Every pin of a programming header is probed: on the header's own pads, with finer P50 pins where the pads are
+  closer than the fixture's pogo spacing (1.27 mm Tag-Connect / Cortex headers); a pin whose net is already probed is
+  wired to that probe.
+- Each fixture site gets a programming connector (`PRG1`, ...) wired to those probes: by default a copy of the
+  board's own header footprint (its cable fits, a Tag-Connect cable included), or a standard pinout (`swd10`,
+  `jtag20`, `avr_isp6`, `pic_icsp6`) or a labelled 1 x N header (`pins`).
+- Test step `SP` programs each board: the runner runs `program.command` per board (`{site}`, `{serial}`; needs
+  `--allow-commands`) or asks the operator to program it. The guide shows each connector's pinout.
+
+### Routed fixture boards
+- The fixture board comes out routed: a built-in two-layer router (standard library only, the same tracks on every
+  run) with 45-degree tracks, vias, wider GND/VIN tracks and KiCad's default rules. Every track and via is checked
+  with exact geometry before it is written; a connection it cannot make is listed in the warnings, the report and
+  the guide and stays as ratsnest. KiCad 10's DRC finds no violations or unconnected items on the sample,
+  pic_programmer and video fixtures, panels and two-plate fixtures.
+- Divider pairs now sit above their own header pin (staggered over a few rows) with the probe on top and GND at the
+  bottom, so channel nets run straight down to the header.
+- Options `fixture.route`, `track_mm`, `power_track_mm`, `clearance_mm`, `via_mm`, `via_drill_mm` (dialog: *Route the
+  fixture board*; CLI: `run --no-route`; tool: `set_fixture_options`). Routing stats are in `<board>-fixture.json`.
+
+### Stacked boards
+- Boards stacked on the board under test (daughter board, shield, display on headers or board-to-board
+  connectors) are declared in `stack`, the new *Stacked boards* dialog tab or the `set_stacked_boards` tool:
+  parts, outline, height, fitted during the test or after it. Missing outline/height are estimated and flagged.
+- Fitted during the test: no probes under it, a window in the fixture plate when it is taller than the probe
+  clearance, a visual check that it is seated, and `TEST-STACK-ACCESS` for nets it hides. Fitted after the test:
+  the board is tested bare and the guide says when to fit it.
+- Pin sockets, board-to-board/mezzanine connectors and board footprints (Arduino shield, Raspberry Pi HAT, ...)
+  are offered as candidates in the open decisions and the dialog.
+
+### Probing both sides
+- `testplan.probe_side: "both"`: a two-plate (clamshell) fixture; each net is probed on the side with the best
+  target, each plate is its own `.kicad_pcb` with its own header and probes CSV, channel numbers are shared.
+  `auto` suggests it when rails can only be reached from the other side.
+
+### Solder jigs for both sides
+- Assembly passes: SMD side 1, SMD side 2, then one hand-solder pass per side. Hand-soldered parts on the bottom
+  get their own placement and holding jig (`-jig-bottom*.stl`), made from the board turned over; a later pass has
+  pockets for every part already fitted and reliefs for the soldered leads of the earlier one.
+- Paste-print nest for the second SMD side (`-paste-nest-<side>.stl`): pockets for the first side's parts and a
+  frame flush with the board for the stencil.
+- New jig options `sides`, `smt_first`, `paste_nest`, `lead_relief_mm`, `nest_border_mm`; the dialog's jig tab
+  lists parts on both sides. Bottom-side 3D model bodies are now mirrored like KiCad does.
+
+### Guide renders
+- The two-jig workflow in the guide has a KiCad render under each step: both jigs printed, the PCB top side up in
+  the placement jig with the parts above their holes, the holding jig coming down, the stack turned over with the
+  placement jig lifted off, and soldering from above. They come from the same scenes as the explainer video. The
+  single-jig pictures (parts in pockets, PCB lowered onto them) are only shown for `jig.workflow: "single"`.
+- "Board above the fixture" is rendered from a lower camera with the board higher up, so the pogo pins show under
+  their test points instead of hiding behind the board.
+- Jig render meshes have every wall facing outwards: a jig shown turned over (holding jig on top, the stack after
+  turning, the placement jig lifted off) no longer renders with black walls, in the guide and in the video.
+
 ## 1.0.0 (2026-11-24)
 
 First public release.

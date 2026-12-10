@@ -1,0 +1,4677 @@
+{
+  "schema": "pcbtestkit-station/1",
+  "generator": "PCB TestKit 1.3.0",
+  "station": {
+    "id": "test_station",
+    "name": "PCB TestKit test station",
+    "analog_inputs": 32,
+    "max_input_v": null,
+    "shared": true,
+    "buses": {
+      "can": "fixture",
+      "i2c": "fixture",
+      "uart": "fixture"
+    },
+    "plate_mm": [
+      260.0,
+      190.0
+    ],
+    "connectors": [
+      "J1"
+    ],
+    "max_sites": null,
+    "driver": false
+  },
+  "station_source": "test_station.kicad_pcb",
+  "capacity": {
+    "shared": true,
+    "max_sites": null,
+    "plate_mm": [
+      260.0,
+      190.0
+    ],
+    "inputs": 32,
+    "supplies": 4,
+    "gnd_pins": 12,
+    "buses": {
+      "can": 2,
+      "uart": 2,
+      "i2c": 4
+    },
+    "dio": 8
+  },
+  "connector": {
+    "name": "J1",
+    "pins_across": 2,
+    "pins_along": 40,
+    "pitch_mm": 2.54,
+    "numbering": "zigzag",
+    "functions": {
+      "1": "GND",
+      "2": "GND",
+      "3": "AIN1",
+      "4": "AIN2",
+      "5": "AIN3",
+      "6": "AIN4",
+      "7": "AIN5",
+      "8": "AIN6",
+      "9": "AIN7",
+      "10": "AIN8",
+      "11": "AIN9",
+      "12": "AIN10",
+      "13": "AIN11",
+      "14": "AIN12",
+      "15": "AIN13",
+      "16": "AIN14",
+      "17": "AIN15",
+      "18": "AIN16",
+      "19": "AIN17",
+      "20": "AIN18",
+      "21": "AIN19",
+      "22": "AIN20",
+      "23": "AIN21",
+      "24": "AIN22",
+      "25": "AIN23",
+      "26": "AIN24",
+      "27": "AIN25",
+      "28": "AIN26",
+      "29": "AIN27",
+      "30": "AIN28",
+      "31": "AIN29",
+      "32": "AIN30",
+      "33": "AIN31",
+      "34": "AIN32",
+      "35": "GND",
+      "36": "GND",
+      "37": "VOUT1",
+      "38": "VOUT2",
+      "39": "VOUT3",
+      "40": "VOUT4",
+      "41": "GND",
+      "42": "GND",
+      "43": "CAN_H",
+      "44": "CAN_L",
+      "45": "CAN2_H",
+      "46": "CAN2_L",
+      "47": "UART_TX",
+      "48": "UART_RX",
+      "49": "UART2_TX",
+      "50": "UART2_RX",
+      "51": "GND",
+      "52": "GND",
+      "53": "I2C_SDA",
+      "54": "I2C_SCL",
+      "55": "I2C2_SDA",
+      "56": "I2C2_SCL",
+      "57": "I2C3_SDA",
+      "58": "I2C3_SCL",
+      "59": "I2C4_SDA",
+      "60": "I2C4_SCL",
+      "61": "GND",
+      "62": "GND",
+      "63": "DIO1",
+      "64": "DIO2",
+      "65": "DIO3",
+      "66": "DIO4",
+      "67": "DIO5",
+      "68": "DIO6",
+      "69": "DIO7",
+      "70": "DIO8",
+      "71": "NC",
+      "72": "NC",
+      "73": "NC",
+      "74": "NC",
+      "75": "NC",
+      "76": "NC",
+      "77": "NC",
+      "78": "NC",
+      "79": "GND",
+      "80": "GND"
+    }
+  },
+  "connectors": [
+    {
+      "name": "J1",
+      "pins_across": 2,
+      "pins_along": 40,
+      "pitch_mm": 2.54,
+      "numbering": "zigzag",
+      "functions": {
+        "1": "GND",
+        "2": "GND",
+        "3": "AIN1",
+        "4": "AIN2",
+        "5": "AIN3",
+        "6": "AIN4",
+        "7": "AIN5",
+        "8": "AIN6",
+        "9": "AIN7",
+        "10": "AIN8",
+        "11": "AIN9",
+        "12": "AIN10",
+        "13": "AIN11",
+        "14": "AIN12",
+        "15": "AIN13",
+        "16": "AIN14",
+        "17": "AIN15",
+        "18": "AIN16",
+        "19": "AIN17",
+        "20": "AIN18",
+        "21": "AIN19",
+        "22": "AIN20",
+        "23": "AIN21",
+        "24": "AIN22",
+        "25": "AIN23",
+        "26": "AIN24",
+        "27": "AIN25",
+        "28": "AIN26",
+        "29": "AIN27",
+        "30": "AIN28",
+        "31": "AIN29",
+        "32": "AIN30",
+        "33": "AIN31",
+        "34": "AIN32",
+        "35": "GND",
+        "36": "GND",
+        "37": "VOUT1",
+        "38": "VOUT2",
+        "39": "VOUT3",
+        "40": "VOUT4",
+        "41": "GND",
+        "42": "GND",
+        "43": "CAN_H",
+        "44": "CAN_L",
+        "45": "CAN2_H",
+        "46": "CAN2_L",
+        "47": "UART_TX",
+        "48": "UART_RX",
+        "49": "UART2_TX",
+        "50": "UART2_RX",
+        "51": "GND",
+        "52": "GND",
+        "53": "I2C_SDA",
+        "54": "I2C_SCL",
+        "55": "I2C2_SDA",
+        "56": "I2C2_SCL",
+        "57": "I2C3_SDA",
+        "58": "I2C3_SCL",
+        "59": "I2C4_SDA",
+        "60": "I2C4_SCL",
+        "61": "GND",
+        "62": "GND",
+        "63": "DIO1",
+        "64": "DIO2",
+        "65": "DIO3",
+        "66": "DIO4",
+        "67": "DIO5",
+        "68": "DIO6",
+        "69": "DIO7",
+        "70": "DIO8",
+        "71": "NC",
+        "72": "NC",
+        "73": "NC",
+        "74": "NC",
+        "75": "NC",
+        "76": "NC",
+        "77": "NC",
+        "78": "NC",
+        "79": "GND",
+        "80": "GND"
+      }
+    }
+  ],
+  "boards": [
+    {
+      "name": "sample_sensor",
+      "project": "sample_sensor",
+      "size_mm": [
+        60.0,
+        45.0
+      ],
+      "needs": {
+        "channels": 3,
+        "supply": true,
+        "buses": [
+          "i2c"
+        ]
+      },
+      "max_by": {
+        "inputs": 10,
+        "supplies": 4,
+        "i2c buses": 4,
+        "plate": 2
+      },
+      "limit": "plate",
+      "requested": null,
+      "supply_v": 12.0,
+      "probe_side": "bottom",
+      "probes": 8,
+      "cols": 2,
+      "batch": 2,
+      "status": "ok",
+      "channels": 3,
+      "inputs_used": 6,
+      "inputs_total": 32,
+      "utilization_pct": 18.8,
+      "supplies_used": 2,
+      "supplies_total": 4,
+      "buses": {
+        "i2c": 2
+      },
+      "seconds": 2.8,
+      "folder": "sample_sensor",
+      "outputs": {
+        "spec": "sample_sensor/sample_sensor-spec.json",
+        "testplan": "sample_sensor/sample_sensor-testplan.json",
+        "nest_stl": "sample_sensor/sample_sensor-fixture-nest.stl",
+        "nest_preview": "sample_sensor/sample_sensor-fixture-nest.png",
+        "nest_press_stl": "sample_sensor/sample_sensor-fixture-press-plate.stl",
+        "nest_press_preview": "sample_sensor/sample_sensor-fixture-press-plate.png",
+        "nest_adapter_stl": "sample_sensor/sample_sensor-fixture-clamp-adapter.stl",
+        "nest_adapter_preview": "sample_sensor/sample_sensor-fixture-clamp-adapter.png",
+        "fixture": "sample_sensor/sample_sensor-fixture.kicad_pcb",
+        "fixture_project": "sample_sensor/sample_sensor-fixture.kicad_pro",
+        "fixture_probes": "sample_sensor/sample_sensor-fixture-probes.csv",
+        "fixture_meta": "sample_sensor/sample_sensor-fixture.json",
+        "pos_top": "sample_sensor/sample_sensor-pos-top.csv",
+        "pos_bottom": "sample_sensor/sample_sensor-pos-bottom.csv",
+        "jig_stl": "sample_sensor/sample_sensor-jig.stl",
+        "jig_scad": "sample_sensor/sample_sensor-jig.scad",
+        "jig_preview": "sample_sensor/sample_sensor-jig.png",
+        "jig_place_stl": "sample_sensor/sample_sensor-jig-placement.stl",
+        "jig_place_preview": "sample_sensor/sample_sensor-jig-placement.png",
+        "jig_nest_top_stl": "sample_sensor/sample_sensor-paste-nest-top.stl",
+        "jig_nest_top_preview": "sample_sensor/sample_sensor-paste-nest-top.png",
+        "jig_meta": "sample_sensor/sample_sensor-jig.json",
+        "jig_fit_hand_top_holding_png": "sample_sensor/sample_sensor-jig-fit-top.png",
+        "jig_fit_hand_top_placement_png": "sample_sensor/sample_sensor-jig-fit-top-placement.png",
+        "jig_fit": "sample_sensor/sample_sensor-jig-fit.json",
+        "costs_json": "sample_sensor/sample_sensor-costs.json",
+        "costs_csv": "sample_sensor/sample_sensor-costs.csv",
+        "beds": "sample_sensor/sample_sensor-beds.json",
+        "bed_1": "sample_sensor/sample_sensor-bed-1.3mf",
+        "bed_2": "sample_sensor/sample_sensor-bed-2.3mf",
+        "runner": "sample_sensor/runner",
+        "render_log": "sample_sensor/visuals/render.log",
+        "video": "sample_sensor/sample_sensor-explainer.mp4",
+        "datasheets": "sample_sensor/datasheets/index.html",
+        "datasheets_pdf": "sample_sensor/datasheets/sample_sensor-datasheets.pdf",
+        "report": "sample_sensor/sample_sensor-report.html",
+        "guide": "sample_sensor/sample_sensor-guide.html",
+        "manifest": "sample_sensor/MANIFEST.json"
+      },
+      "warnings": [],
+      "fixture": {
+        "sites": [
+          {
+            "site": 1,
+            "offset": [
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "site": 2,
+            "offset": [
+              90.17,
+              0.0
+            ]
+          }
+        ],
+        "outline": {
+          "x_min": 45.17,
+          "y_min": 11.31,
+          "x_max": 305.17,
+          "y_max": 201.31,
+          "width": 260.0,
+          "height": 190.0
+        },
+        "connector": [
+          {
+            "ref": "J1",
+            "name": "J1",
+            "site": 1,
+            "shared": true
+          }
+        ],
+        "drc": null,
+        "routing": {
+          "connections": 47,
+          "unrouted_connections": 0
+        }
+      },
+      "nest": {
+        "enabled": true,
+        "style": "slide",
+        "entry": "front",
+        "heights": {
+          "work": 6.0,
+          "tips": 7.5,
+          "rest": 9.3,
+          "gap": 1.8,
+          "travel": 3.3,
+          "ledge": 2.0,
+          "wall": 5.1,
+          "boss": 7.7,
+          "bottom_rest": 7.3,
+          "bottom_work": 4.0,
+          "standoff": 15,
+          "adapter": 20.4,
+          "finger": 19.8,
+          "plate": 5.0,
+          "plate_top_work": 32.4
+        }
+      },
+      "pins": [
+        {
+          "pin": 1,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 2,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 3,
+          "function": "AIN1",
+          "signal": "CH01",
+          "site": 1
+        },
+        {
+          "pin": 4,
+          "function": "AIN2",
+          "signal": "CH02",
+          "site": 1
+        },
+        {
+          "pin": 5,
+          "function": "AIN3",
+          "signal": "CH03",
+          "site": 1
+        },
+        {
+          "pin": 6,
+          "function": "AIN4",
+          "signal": "CH01",
+          "site": 2
+        },
+        {
+          "pin": 7,
+          "function": "AIN5",
+          "signal": "CH02",
+          "site": 2
+        },
+        {
+          "pin": 8,
+          "function": "AIN6",
+          "signal": "CH03",
+          "site": 2
+        },
+        {
+          "pin": 9,
+          "function": "AIN7",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 10,
+          "function": "AIN8",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 11,
+          "function": "AIN9",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 12,
+          "function": "AIN10",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 13,
+          "function": "AIN11",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 14,
+          "function": "AIN12",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 15,
+          "function": "AIN13",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 16,
+          "function": "AIN14",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 17,
+          "function": "AIN15",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 18,
+          "function": "AIN16",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 19,
+          "function": "AIN17",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 20,
+          "function": "AIN18",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 21,
+          "function": "AIN19",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 22,
+          "function": "AIN20",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 23,
+          "function": "AIN21",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 24,
+          "function": "AIN22",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 25,
+          "function": "AIN23",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 26,
+          "function": "AIN24",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 27,
+          "function": "AIN25",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 28,
+          "function": "AIN26",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 29,
+          "function": "AIN27",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 30,
+          "function": "AIN28",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 31,
+          "function": "AIN29",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 32,
+          "function": "AIN30",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 33,
+          "function": "AIN31",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 34,
+          "function": "AIN32",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 35,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 36,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 37,
+          "function": "VOUT1",
+          "signal": "VIN",
+          "site": 1
+        },
+        {
+          "pin": 38,
+          "function": "VOUT2",
+          "signal": "VIN",
+          "site": 2
+        },
+        {
+          "pin": 39,
+          "function": "VOUT3",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 40,
+          "function": "VOUT4",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 41,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 42,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 43,
+          "function": "CAN_H",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 44,
+          "function": "CAN_L",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 45,
+          "function": "CAN2_H",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 46,
+          "function": "CAN2_L",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 47,
+          "function": "UART_TX",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 48,
+          "function": "UART_RX",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 49,
+          "function": "UART2_TX",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 50,
+          "function": "UART2_RX",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 51,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 52,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 53,
+          "function": "I2C_SDA",
+          "signal": "I2C_SDA",
+          "site": 1
+        },
+        {
+          "pin": 54,
+          "function": "I2C_SCL",
+          "signal": "I2C_SCL",
+          "site": 1
+        },
+        {
+          "pin": 55,
+          "function": "I2C2_SDA",
+          "signal": "I2C_SDA",
+          "site": 2
+        },
+        {
+          "pin": 56,
+          "function": "I2C2_SCL",
+          "signal": "I2C_SCL",
+          "site": 2
+        },
+        {
+          "pin": 57,
+          "function": "I2C3_SDA",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 58,
+          "function": "I2C3_SCL",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 59,
+          "function": "I2C4_SDA",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 60,
+          "function": "I2C4_SCL",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 61,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 62,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 63,
+          "function": "DIO1",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 64,
+          "function": "DIO2",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 65,
+          "function": "DIO3",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 66,
+          "function": "DIO4",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 67,
+          "function": "DIO5",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 68,
+          "function": "DIO6",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 69,
+          "function": "DIO7",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 70,
+          "function": "DIO8",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 71,
+          "function": "NC",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 72,
+          "function": "NC",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 73,
+          "function": "NC",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 74,
+          "function": "NC",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 75,
+          "function": "NC",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 76,
+          "function": "NC",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 77,
+          "function": "NC",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 78,
+          "function": "NC",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 79,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 80,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        }
+      ],
+      "pins_by": {
+        "J1": [
+          {
+            "pin": 1,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 2,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 3,
+            "function": "AIN1",
+            "signal": "CH01",
+            "site": 1
+          },
+          {
+            "pin": 4,
+            "function": "AIN2",
+            "signal": "CH02",
+            "site": 1
+          },
+          {
+            "pin": 5,
+            "function": "AIN3",
+            "signal": "CH03",
+            "site": 1
+          },
+          {
+            "pin": 6,
+            "function": "AIN4",
+            "signal": "CH01",
+            "site": 2
+          },
+          {
+            "pin": 7,
+            "function": "AIN5",
+            "signal": "CH02",
+            "site": 2
+          },
+          {
+            "pin": 8,
+            "function": "AIN6",
+            "signal": "CH03",
+            "site": 2
+          },
+          {
+            "pin": 9,
+            "function": "AIN7",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 10,
+            "function": "AIN8",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 11,
+            "function": "AIN9",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 12,
+            "function": "AIN10",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 13,
+            "function": "AIN11",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 14,
+            "function": "AIN12",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 15,
+            "function": "AIN13",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 16,
+            "function": "AIN14",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 17,
+            "function": "AIN15",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 18,
+            "function": "AIN16",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 19,
+            "function": "AIN17",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 20,
+            "function": "AIN18",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 21,
+            "function": "AIN19",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 22,
+            "function": "AIN20",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 23,
+            "function": "AIN21",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 24,
+            "function": "AIN22",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 25,
+            "function": "AIN23",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 26,
+            "function": "AIN24",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 27,
+            "function": "AIN25",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 28,
+            "function": "AIN26",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 29,
+            "function": "AIN27",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 30,
+            "function": "AIN28",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 31,
+            "function": "AIN29",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 32,
+            "function": "AIN30",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 33,
+            "function": "AIN31",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 34,
+            "function": "AIN32",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 35,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 36,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 37,
+            "function": "VOUT1",
+            "signal": "VIN",
+            "site": 1
+          },
+          {
+            "pin": 38,
+            "function": "VOUT2",
+            "signal": "VIN",
+            "site": 2
+          },
+          {
+            "pin": 39,
+            "function": "VOUT3",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 40,
+            "function": "VOUT4",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 41,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 42,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 43,
+            "function": "CAN_H",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 44,
+            "function": "CAN_L",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 45,
+            "function": "CAN2_H",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 46,
+            "function": "CAN2_L",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 47,
+            "function": "UART_TX",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 48,
+            "function": "UART_RX",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 49,
+            "function": "UART2_TX",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 50,
+            "function": "UART2_RX",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 51,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 52,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 53,
+            "function": "I2C_SDA",
+            "signal": "I2C_SDA",
+            "site": 1
+          },
+          {
+            "pin": 54,
+            "function": "I2C_SCL",
+            "signal": "I2C_SCL",
+            "site": 1
+          },
+          {
+            "pin": 55,
+            "function": "I2C2_SDA",
+            "signal": "I2C_SDA",
+            "site": 2
+          },
+          {
+            "pin": 56,
+            "function": "I2C2_SCL",
+            "signal": "I2C_SCL",
+            "site": 2
+          },
+          {
+            "pin": 57,
+            "function": "I2C3_SDA",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 58,
+            "function": "I2C3_SCL",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 59,
+            "function": "I2C4_SDA",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 60,
+            "function": "I2C4_SCL",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 61,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 62,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 63,
+            "function": "DIO1",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 64,
+            "function": "DIO2",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 65,
+            "function": "DIO3",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 66,
+            "function": "DIO4",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 67,
+            "function": "DIO5",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 68,
+            "function": "DIO6",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 69,
+            "function": "DIO7",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 70,
+            "function": "DIO8",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 71,
+            "function": "NC",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 72,
+            "function": "NC",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 73,
+            "function": "NC",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 74,
+            "function": "NC",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 75,
+            "function": "NC",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 76,
+            "function": "NC",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 77,
+            "function": "NC",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 78,
+            "function": "NC",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 79,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 80,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          }
+        ]
+      },
+      "programming": [],
+      "video": {
+        "ok": true
+      }
+    },
+    {
+      "name": "StickHub",
+      "project": "stickhub",
+      "size_mm": [
+        16.5,
+        40.0
+      ],
+      "needs": {
+        "channels": 0,
+        "supply": true,
+        "buses": []
+      },
+      "max_by": {
+        "supplies": 4
+      },
+      "limit": "supplies",
+      "requested": null,
+      "supply_v": null,
+      "probe_side": "bottom",
+      "probes": 1,
+      "entry": "left",
+      "batch": 4,
+      "status": "ok",
+      "channels": 0,
+      "inputs_used": 0,
+      "inputs_total": 32,
+      "utilization_pct": 0.0,
+      "supplies_used": 4,
+      "supplies_total": 4,
+      "buses": {},
+      "seconds": 0.9,
+      "folder": "StickHub",
+      "outputs": {
+        "spec": "StickHub/StickHub-spec.json",
+        "testplan": "StickHub/StickHub-testplan.json",
+        "nest_stl": "StickHub/StickHub-fixture-nest.stl",
+        "nest_preview": "StickHub/StickHub-fixture-nest.png",
+        "nest_press_stl": "StickHub/StickHub-fixture-press-plate.stl",
+        "nest_press_preview": "StickHub/StickHub-fixture-press-plate.png",
+        "nest_adapter_stl": "StickHub/StickHub-fixture-clamp-adapter.stl",
+        "nest_adapter_preview": "StickHub/StickHub-fixture-clamp-adapter.png",
+        "fixture": "StickHub/StickHub-fixture.kicad_pcb",
+        "fixture_project": "StickHub/StickHub-fixture.kicad_pro",
+        "fixture_probes": "StickHub/StickHub-fixture-probes.csv",
+        "fixture_meta": "StickHub/StickHub-fixture.json",
+        "pos_top": "StickHub/StickHub-pos-top.csv",
+        "pos_bottom": "StickHub/StickHub-pos-bottom.csv",
+        "jig_stl": "StickHub/StickHub-jig.stl",
+        "jig_scad": "StickHub/StickHub-jig.scad",
+        "jig_preview": "StickHub/StickHub-jig.png",
+        "jig_place_stl": "StickHub/StickHub-jig-placement.stl",
+        "jig_place_preview": "StickHub/StickHub-jig-placement.png",
+        "jig_nest_bottom_stl": "StickHub/StickHub-paste-nest-bottom.stl",
+        "jig_nest_bottom_preview": "StickHub/StickHub-paste-nest-bottom.png",
+        "jig_meta": "StickHub/StickHub-jig.json",
+        "jig_fit_hand_bottom_holding_png": "StickHub/StickHub-jig-fit-bottom.png",
+        "jig_fit_hand_bottom_placement_png": "StickHub/StickHub-jig-fit-bottom-placement.png",
+        "jig_fit": "StickHub/StickHub-jig-fit.json",
+        "costs_json": "StickHub/StickHub-costs.json",
+        "costs_csv": "StickHub/StickHub-costs.csv",
+        "beds": "StickHub/StickHub-beds.json",
+        "bed_1": "StickHub/StickHub-bed-1.3mf",
+        "bed_2": "StickHub/StickHub-bed-2.3mf",
+        "runner": "StickHub/runner",
+        "render_log": "StickHub/visuals/render.log",
+        "video": "StickHub/StickHub-explainer.mp4",
+        "datasheets": "StickHub/datasheets/index.html",
+        "datasheets_pdf": "StickHub/datasheets/StickHub-datasheets.pdf",
+        "report": "StickHub/StickHub-report.html",
+        "guide": "StickHub/StickHub-guide.html",
+        "manifest": "StickHub/MANIFEST.json"
+      },
+      "warnings": [],
+      "fixture": {
+        "sites": [
+          {
+            "site": 1,
+            "offset": [
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "site": 2,
+            "offset": [
+              77.978,
+              0.0
+            ]
+          },
+          {
+            "site": 3,
+            "offset": [
+              0.0,
+              87.122
+            ]
+          },
+          {
+            "site": 4,
+            "offset": [
+              77.978,
+              87.122
+            ]
+          }
+        ],
+        "outline": {
+          "x_min": 77.23,
+          "y_min": 66.39,
+          "x_max": 337.23,
+          "y_max": 256.39,
+          "width": 260.0,
+          "height": 190.0
+        },
+        "connector": [
+          {
+            "ref": "J1",
+            "name": "J1",
+            "site": 1,
+            "shared": true
+          }
+        ],
+        "drc": null,
+        "routing": {
+          "connections": 15,
+          "unrouted_connections": 0
+        }
+      },
+      "nest": {
+        "enabled": true,
+        "style": "slide",
+        "entry": "left",
+        "heights": {
+          "work": 6.0,
+          "tips": 7.5,
+          "rest": 9.3,
+          "gap": 1.8,
+          "travel": 3.3,
+          "ledge": 2.0,
+          "wall": 5.1,
+          "boss": 7.7,
+          "bottom_rest": 7.3,
+          "bottom_work": 4.0,
+          "standoff": 15,
+          "adapter": 8.6,
+          "finger": 8.0,
+          "plate": 5.0,
+          "plate_top_work": 20.6
+        }
+      },
+      "pins": [
+        {
+          "pin": 1,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 2,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 3,
+          "function": "AIN1",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 4,
+          "function": "AIN2",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 5,
+          "function": "AIN3",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 6,
+          "function": "AIN4",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 7,
+          "function": "AIN5",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 8,
+          "function": "AIN6",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 9,
+          "function": "AIN7",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 10,
+          "function": "AIN8",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 11,
+          "function": "AIN9",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 12,
+          "function": "AIN10",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 13,
+          "function": "AIN11",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 14,
+          "function": "AIN12",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 15,
+          "function": "AIN13",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 16,
+          "function": "AIN14",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 17,
+          "function": "AIN15",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 18,
+          "function": "AIN16",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 19,
+          "function": "AIN17",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 20,
+          "function": "AIN18",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 21,
+          "function": "AIN19",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 22,
+          "function": "AIN20",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 23,
+          "function": "AIN21",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 24,
+          "function": "AIN22",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 25,
+          "function": "AIN23",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 26,
+          "function": "AIN24",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 27,
+          "function": "AIN25",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 28,
+          "function": "AIN26",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 29,
+          "function": "AIN27",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 30,
+          "function": "AIN28",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 31,
+          "function": "AIN29",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 32,
+          "function": "AIN30",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 33,
+          "function": "AIN31",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 34,
+          "function": "AIN32",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 35,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 36,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 37,
+          "function": "VOUT1",
+          "signal": "VIN",
+          "site": 1
+        },
+        {
+          "pin": 38,
+          "function": "VOUT2",
+          "signal": "VIN",
+          "site": 2
+        },
+        {
+          "pin": 39,
+          "function": "VOUT3",
+          "signal": "VIN",
+          "site": 3
+        },
+        {
+          "pin": 40,
+          "function": "VOUT4",
+          "signal": "VIN",
+          "site": 4
+        },
+        {
+          "pin": 41,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 42,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 43,
+          "function": "CAN_H",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 44,
+          "function": "CAN_L",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 45,
+          "function": "CAN2_H",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 46,
+          "function": "CAN2_L",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 47,
+          "function": "UART_TX",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 48,
+          "function": "UART_RX",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 49,
+          "function": "UART2_TX",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 50,
+          "function": "UART2_RX",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 51,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 52,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 53,
+          "function": "I2C_SDA",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 54,
+          "function": "I2C_SCL",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 55,
+          "function": "I2C2_SDA",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 56,
+          "function": "I2C2_SCL",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 57,
+          "function": "I2C3_SDA",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 58,
+          "function": "I2C3_SCL",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 59,
+          "function": "I2C4_SDA",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 60,
+          "function": "I2C4_SCL",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 61,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 62,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 63,
+          "function": "DIO1",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 64,
+          "function": "DIO2",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 65,
+          "function": "DIO3",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 66,
+          "function": "DIO4",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 67,
+          "function": "DIO5",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 68,
+          "function": "DIO6",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 69,
+          "function": "DIO7",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 70,
+          "function": "DIO8",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 71,
+          "function": "NC",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 72,
+          "function": "NC",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 73,
+          "function": "NC",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 74,
+          "function": "NC",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 75,
+          "function": "NC",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 76,
+          "function": "NC",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 77,
+          "function": "NC",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 78,
+          "function": "NC",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 79,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 80,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        }
+      ],
+      "pins_by": {
+        "J1": [
+          {
+            "pin": 1,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 2,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 3,
+            "function": "AIN1",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 4,
+            "function": "AIN2",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 5,
+            "function": "AIN3",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 6,
+            "function": "AIN4",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 7,
+            "function": "AIN5",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 8,
+            "function": "AIN6",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 9,
+            "function": "AIN7",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 10,
+            "function": "AIN8",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 11,
+            "function": "AIN9",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 12,
+            "function": "AIN10",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 13,
+            "function": "AIN11",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 14,
+            "function": "AIN12",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 15,
+            "function": "AIN13",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 16,
+            "function": "AIN14",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 17,
+            "function": "AIN15",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 18,
+            "function": "AIN16",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 19,
+            "function": "AIN17",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 20,
+            "function": "AIN18",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 21,
+            "function": "AIN19",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 22,
+            "function": "AIN20",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 23,
+            "function": "AIN21",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 24,
+            "function": "AIN22",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 25,
+            "function": "AIN23",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 26,
+            "function": "AIN24",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 27,
+            "function": "AIN25",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 28,
+            "function": "AIN26",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 29,
+            "function": "AIN27",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 30,
+            "function": "AIN28",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 31,
+            "function": "AIN29",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 32,
+            "function": "AIN30",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 33,
+            "function": "AIN31",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 34,
+            "function": "AIN32",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 35,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 36,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 37,
+            "function": "VOUT1",
+            "signal": "VIN",
+            "site": 1
+          },
+          {
+            "pin": 38,
+            "function": "VOUT2",
+            "signal": "VIN",
+            "site": 2
+          },
+          {
+            "pin": 39,
+            "function": "VOUT3",
+            "signal": "VIN",
+            "site": 3
+          },
+          {
+            "pin": 40,
+            "function": "VOUT4",
+            "signal": "VIN",
+            "site": 4
+          },
+          {
+            "pin": 41,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 42,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 43,
+            "function": "CAN_H",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 44,
+            "function": "CAN_L",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 45,
+            "function": "CAN2_H",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 46,
+            "function": "CAN2_L",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 47,
+            "function": "UART_TX",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 48,
+            "function": "UART_RX",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 49,
+            "function": "UART2_TX",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 50,
+            "function": "UART2_RX",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 51,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 52,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 53,
+            "function": "I2C_SDA",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 54,
+            "function": "I2C_SCL",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 55,
+            "function": "I2C2_SDA",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 56,
+            "function": "I2C2_SCL",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 57,
+            "function": "I2C3_SDA",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 58,
+            "function": "I2C3_SCL",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 59,
+            "function": "I2C4_SDA",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 60,
+            "function": "I2C4_SCL",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 61,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 62,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 63,
+            "function": "DIO1",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 64,
+            "function": "DIO2",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 65,
+            "function": "DIO3",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 66,
+            "function": "DIO4",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 67,
+            "function": "DIO5",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 68,
+            "function": "DIO6",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 69,
+            "function": "DIO7",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 70,
+            "function": "DIO8",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 71,
+            "function": "NC",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 72,
+            "function": "NC",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 73,
+            "function": "NC",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 74,
+            "function": "NC",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 75,
+            "function": "NC",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 76,
+            "function": "NC",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 77,
+            "function": "NC",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 78,
+            "function": "NC",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 79,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 80,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          }
+        ]
+      },
+      "programming": [],
+      "video": {
+        "ok": true
+      }
+    },
+    {
+      "name": "RoyalBlue54L-Feather",
+      "project": "royalblue54L_feather",
+      "size_mm": [
+        58.4,
+        22.9
+      ],
+      "needs": {
+        "channels": 4,
+        "supply": true,
+        "buses": []
+      },
+      "max_by": {
+        "inputs": 8,
+        "supplies": 4
+      },
+      "limit": "supplies",
+      "requested": null,
+      "supply_v": 5.0,
+      "probe_side": "top",
+      "probes": 6,
+      "entry": "left",
+      "cols": 2,
+      "batch": 4,
+      "status": "ok",
+      "channels": 4,
+      "inputs_used": 16,
+      "inputs_total": 32,
+      "utilization_pct": 50.0,
+      "supplies_used": 4,
+      "supplies_total": 4,
+      "buses": {},
+      "seconds": 3.9,
+      "folder": "RoyalBlue54L-Feather",
+      "outputs": {
+        "spec": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-spec.json",
+        "testplan": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-testplan.json",
+        "nest_stl": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-fixture-nest.stl",
+        "nest_preview": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-fixture-nest.png",
+        "nest_press_stl": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-fixture-press-plate.stl",
+        "nest_press_preview": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-fixture-press-plate.png",
+        "nest_adapter_stl": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-fixture-clamp-adapter.stl",
+        "nest_adapter_preview": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-fixture-clamp-adapter.png",
+        "fixture": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-fixture.kicad_pcb",
+        "fixture_project": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-fixture.kicad_pro",
+        "fixture_probes": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-fixture-probes.csv",
+        "fixture_meta": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-fixture.json",
+        "pos_top": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-pos-top.csv",
+        "pos_bottom": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-pos-bottom.csv",
+        "costs_json": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-costs.json",
+        "costs_csv": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-costs.csv",
+        "runner": "RoyalBlue54L-Feather/runner",
+        "render_log": "RoyalBlue54L-Feather/visuals/render.log",
+        "video": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-explainer.mp4",
+        "datasheets": "RoyalBlue54L-Feather/datasheets/index.html",
+        "datasheets_pdf": "RoyalBlue54L-Feather/datasheets/RoyalBlue54L-Feather-datasheets.pdf",
+        "report": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-report.html",
+        "guide": "RoyalBlue54L-Feather/RoyalBlue54L-Feather-guide.html",
+        "manifest": "RoyalBlue54L-Feather/MANIFEST.json"
+      },
+      "warnings": [
+        "station test_station serves 2 board(s) of this type at once (limited by its uart buses); the batch has 4: the other boards get no inputs, supply or bus on the connector"
+      ],
+      "fixture": {
+        "sites": [
+          {
+            "site": 1,
+            "offset": [
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "site": 2,
+            "offset": [
+              119.888,
+              0.0
+            ]
+          },
+          {
+            "site": 3,
+            "offset": [
+              0.0,
+              77.978
+            ]
+          },
+          {
+            "site": 4,
+            "offset": [
+              119.888,
+              77.978
+            ]
+          }
+        ],
+        "outline": {
+          "x_min": 96.49,
+          "y_min": 70.8,
+          "x_max": 356.49,
+          "y_max": 260.8,
+          "width": 260.0,
+          "height": 190.0
+        },
+        "connector": [
+          {
+            "ref": "J1",
+            "name": "J1",
+            "site": 1,
+            "shared": true
+          }
+        ],
+        "drc": null,
+        "routing": {
+          "connections": 87,
+          "unrouted_connections": 0
+        }
+      },
+      "nest": {
+        "enabled": true,
+        "style": "slide",
+        "entry": "left",
+        "heights": {
+          "work": 6.0,
+          "tips": 7.5,
+          "rest": 10.3,
+          "gap": 2.8,
+          "travel": 4.3,
+          "ledge": 2.0,
+          "wall": 5.1,
+          "boss": 6.7,
+          "bottom_rest": 8.3,
+          "bottom_work": 4.0,
+          "standoff": 15,
+          "adapter": 7.6,
+          "finger": 3.0,
+          "plate": 5.0,
+          "plate_top_work": 15.6
+        }
+      },
+      "pins": [
+        {
+          "pin": 1,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 2,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 3,
+          "function": "AIN1",
+          "signal": "CH03",
+          "site": 1
+        },
+        {
+          "pin": 4,
+          "function": "AIN2",
+          "signal": "CH04",
+          "site": 1
+        },
+        {
+          "pin": 5,
+          "function": "AIN3",
+          "signal": "CH01",
+          "site": 1
+        },
+        {
+          "pin": 6,
+          "function": "AIN4",
+          "signal": "CH02",
+          "site": 1
+        },
+        {
+          "pin": 7,
+          "function": "AIN5",
+          "signal": "CH03",
+          "site": 2
+        },
+        {
+          "pin": 8,
+          "function": "AIN6",
+          "signal": "CH04",
+          "site": 2
+        },
+        {
+          "pin": 9,
+          "function": "AIN7",
+          "signal": "CH01",
+          "site": 2
+        },
+        {
+          "pin": 10,
+          "function": "AIN8",
+          "signal": "CH02",
+          "site": 2
+        },
+        {
+          "pin": 11,
+          "function": "AIN9",
+          "signal": "CH03",
+          "site": 3
+        },
+        {
+          "pin": 12,
+          "function": "AIN10",
+          "signal": "CH04",
+          "site": 3
+        },
+        {
+          "pin": 13,
+          "function": "AIN11",
+          "signal": "CH01",
+          "site": 3
+        },
+        {
+          "pin": 14,
+          "function": "AIN12",
+          "signal": "CH02",
+          "site": 3
+        },
+        {
+          "pin": 15,
+          "function": "AIN13",
+          "signal": "CH03",
+          "site": 4
+        },
+        {
+          "pin": 16,
+          "function": "AIN14",
+          "signal": "CH04",
+          "site": 4
+        },
+        {
+          "pin": 17,
+          "function": "AIN15",
+          "signal": "CH01",
+          "site": 4
+        },
+        {
+          "pin": 18,
+          "function": "AIN16",
+          "signal": "CH02",
+          "site": 4
+        },
+        {
+          "pin": 19,
+          "function": "AIN17",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 20,
+          "function": "AIN18",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 21,
+          "function": "AIN19",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 22,
+          "function": "AIN20",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 23,
+          "function": "AIN21",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 24,
+          "function": "AIN22",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 25,
+          "function": "AIN23",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 26,
+          "function": "AIN24",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 27,
+          "function": "AIN25",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 28,
+          "function": "AIN26",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 29,
+          "function": "AIN27",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 30,
+          "function": "AIN28",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 31,
+          "function": "AIN29",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 32,
+          "function": "AIN30",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 33,
+          "function": "AIN31",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 34,
+          "function": "AIN32",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 35,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 36,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 37,
+          "function": "VOUT1",
+          "signal": "VIN",
+          "site": 1
+        },
+        {
+          "pin": 38,
+          "function": "VOUT2",
+          "signal": "VIN",
+          "site": 2
+        },
+        {
+          "pin": 39,
+          "function": "VOUT3",
+          "signal": "VIN",
+          "site": 3
+        },
+        {
+          "pin": 40,
+          "function": "VOUT4",
+          "signal": "VIN",
+          "site": 4
+        },
+        {
+          "pin": 41,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 42,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 43,
+          "function": "CAN_H",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 44,
+          "function": "CAN_L",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 45,
+          "function": "CAN2_H",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 46,
+          "function": "CAN2_L",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 47,
+          "function": "UART_TX",
+          "signal": "UART_TX",
+          "site": 1
+        },
+        {
+          "pin": 48,
+          "function": "UART_RX",
+          "signal": "UART_RX",
+          "site": 1
+        },
+        {
+          "pin": 49,
+          "function": "UART2_TX",
+          "signal": "UART_TX",
+          "site": 2
+        },
+        {
+          "pin": 50,
+          "function": "UART2_RX",
+          "signal": "UART_RX",
+          "site": 2
+        },
+        {
+          "pin": 51,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 52,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 53,
+          "function": "I2C_SDA",
+          "signal": "I2C_SDA",
+          "site": 1
+        },
+        {
+          "pin": 54,
+          "function": "I2C_SCL",
+          "signal": "I2C_SCL",
+          "site": 1
+        },
+        {
+          "pin": 55,
+          "function": "I2C2_SDA",
+          "signal": "I2C_SDA",
+          "site": 2
+        },
+        {
+          "pin": 56,
+          "function": "I2C2_SCL",
+          "signal": "I2C_SCL",
+          "site": 2
+        },
+        {
+          "pin": 57,
+          "function": "I2C3_SDA",
+          "signal": "I2C_SDA",
+          "site": 3
+        },
+        {
+          "pin": 58,
+          "function": "I2C3_SCL",
+          "signal": "I2C_SCL",
+          "site": 3
+        },
+        {
+          "pin": 59,
+          "function": "I2C4_SDA",
+          "signal": "I2C_SDA",
+          "site": 4
+        },
+        {
+          "pin": 60,
+          "function": "I2C4_SCL",
+          "signal": "I2C_SCL",
+          "site": 4
+        },
+        {
+          "pin": 61,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 62,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 63,
+          "function": "DIO1",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 64,
+          "function": "DIO2",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 65,
+          "function": "DIO3",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 66,
+          "function": "DIO4",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 67,
+          "function": "DIO5",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 68,
+          "function": "DIO6",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 69,
+          "function": "DIO7",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 70,
+          "function": "DIO8",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 71,
+          "function": "NC",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 72,
+          "function": "NC",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 73,
+          "function": "NC",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 74,
+          "function": "NC",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 75,
+          "function": "NC",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 76,
+          "function": "NC",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 77,
+          "function": "NC",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 78,
+          "function": "NC",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 79,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 80,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        }
+      ],
+      "pins_by": {
+        "J1": [
+          {
+            "pin": 1,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 2,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 3,
+            "function": "AIN1",
+            "signal": "CH03",
+            "site": 1
+          },
+          {
+            "pin": 4,
+            "function": "AIN2",
+            "signal": "CH04",
+            "site": 1
+          },
+          {
+            "pin": 5,
+            "function": "AIN3",
+            "signal": "CH01",
+            "site": 1
+          },
+          {
+            "pin": 6,
+            "function": "AIN4",
+            "signal": "CH02",
+            "site": 1
+          },
+          {
+            "pin": 7,
+            "function": "AIN5",
+            "signal": "CH03",
+            "site": 2
+          },
+          {
+            "pin": 8,
+            "function": "AIN6",
+            "signal": "CH04",
+            "site": 2
+          },
+          {
+            "pin": 9,
+            "function": "AIN7",
+            "signal": "CH01",
+            "site": 2
+          },
+          {
+            "pin": 10,
+            "function": "AIN8",
+            "signal": "CH02",
+            "site": 2
+          },
+          {
+            "pin": 11,
+            "function": "AIN9",
+            "signal": "CH03",
+            "site": 3
+          },
+          {
+            "pin": 12,
+            "function": "AIN10",
+            "signal": "CH04",
+            "site": 3
+          },
+          {
+            "pin": 13,
+            "function": "AIN11",
+            "signal": "CH01",
+            "site": 3
+          },
+          {
+            "pin": 14,
+            "function": "AIN12",
+            "signal": "CH02",
+            "site": 3
+          },
+          {
+            "pin": 15,
+            "function": "AIN13",
+            "signal": "CH03",
+            "site": 4
+          },
+          {
+            "pin": 16,
+            "function": "AIN14",
+            "signal": "CH04",
+            "site": 4
+          },
+          {
+            "pin": 17,
+            "function": "AIN15",
+            "signal": "CH01",
+            "site": 4
+          },
+          {
+            "pin": 18,
+            "function": "AIN16",
+            "signal": "CH02",
+            "site": 4
+          },
+          {
+            "pin": 19,
+            "function": "AIN17",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 20,
+            "function": "AIN18",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 21,
+            "function": "AIN19",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 22,
+            "function": "AIN20",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 23,
+            "function": "AIN21",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 24,
+            "function": "AIN22",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 25,
+            "function": "AIN23",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 26,
+            "function": "AIN24",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 27,
+            "function": "AIN25",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 28,
+            "function": "AIN26",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 29,
+            "function": "AIN27",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 30,
+            "function": "AIN28",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 31,
+            "function": "AIN29",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 32,
+            "function": "AIN30",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 33,
+            "function": "AIN31",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 34,
+            "function": "AIN32",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 35,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 36,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 37,
+            "function": "VOUT1",
+            "signal": "VIN",
+            "site": 1
+          },
+          {
+            "pin": 38,
+            "function": "VOUT2",
+            "signal": "VIN",
+            "site": 2
+          },
+          {
+            "pin": 39,
+            "function": "VOUT3",
+            "signal": "VIN",
+            "site": 3
+          },
+          {
+            "pin": 40,
+            "function": "VOUT4",
+            "signal": "VIN",
+            "site": 4
+          },
+          {
+            "pin": 41,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 42,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 43,
+            "function": "CAN_H",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 44,
+            "function": "CAN_L",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 45,
+            "function": "CAN2_H",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 46,
+            "function": "CAN2_L",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 47,
+            "function": "UART_TX",
+            "signal": "UART_TX",
+            "site": 1
+          },
+          {
+            "pin": 48,
+            "function": "UART_RX",
+            "signal": "UART_RX",
+            "site": 1
+          },
+          {
+            "pin": 49,
+            "function": "UART2_TX",
+            "signal": "UART_TX",
+            "site": 2
+          },
+          {
+            "pin": 50,
+            "function": "UART2_RX",
+            "signal": "UART_RX",
+            "site": 2
+          },
+          {
+            "pin": 51,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 52,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 53,
+            "function": "I2C_SDA",
+            "signal": "I2C_SDA",
+            "site": 1
+          },
+          {
+            "pin": 54,
+            "function": "I2C_SCL",
+            "signal": "I2C_SCL",
+            "site": 1
+          },
+          {
+            "pin": 55,
+            "function": "I2C2_SDA",
+            "signal": "I2C_SDA",
+            "site": 2
+          },
+          {
+            "pin": 56,
+            "function": "I2C2_SCL",
+            "signal": "I2C_SCL",
+            "site": 2
+          },
+          {
+            "pin": 57,
+            "function": "I2C3_SDA",
+            "signal": "I2C_SDA",
+            "site": 3
+          },
+          {
+            "pin": 58,
+            "function": "I2C3_SCL",
+            "signal": "I2C_SCL",
+            "site": 3
+          },
+          {
+            "pin": 59,
+            "function": "I2C4_SDA",
+            "signal": "I2C_SDA",
+            "site": 4
+          },
+          {
+            "pin": 60,
+            "function": "I2C4_SCL",
+            "signal": "I2C_SCL",
+            "site": 4
+          },
+          {
+            "pin": 61,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 62,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 63,
+            "function": "DIO1",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 64,
+            "function": "DIO2",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 65,
+            "function": "DIO3",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 66,
+            "function": "DIO4",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 67,
+            "function": "DIO5",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 68,
+            "function": "DIO6",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 69,
+            "function": "DIO7",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 70,
+            "function": "DIO8",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 71,
+            "function": "NC",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 72,
+            "function": "NC",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 73,
+            "function": "NC",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 74,
+            "function": "NC",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 75,
+            "function": "NC",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 76,
+            "function": "NC",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 77,
+            "function": "NC",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 78,
+            "function": "NC",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 79,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 80,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          }
+        ]
+      },
+      "programming": [],
+      "video": {
+        "ok": true
+      }
+    },
+    {
+      "name": "pic_programmer",
+      "project": "pic_programmer",
+      "size_mm": [
+        160.0,
+        99.1
+      ],
+      "needs": {
+        "channels": 11,
+        "supply": true,
+        "buses": []
+      },
+      "max_by": {
+        "inputs": 2,
+        "supplies": 4,
+        "plate": 1
+      },
+      "limit": "plate",
+      "requested": null,
+      "supply_v": null,
+      "probe_side": "bottom",
+      "probes": 14,
+      "entry": "left",
+      "batch": 1,
+      "status": "ok",
+      "channels": 11,
+      "inputs_used": 11,
+      "inputs_total": 32,
+      "utilization_pct": 34.4,
+      "supplies_used": 1,
+      "supplies_total": 4,
+      "buses": {},
+      "seconds": 2.5,
+      "folder": "pic_programmer",
+      "outputs": {
+        "spec": "pic_programmer/pic_programmer-spec.json",
+        "testplan": "pic_programmer/pic_programmer-testplan.json",
+        "nest_stl": "pic_programmer/pic_programmer-fixture-nest.stl",
+        "nest_preview": "pic_programmer/pic_programmer-fixture-nest.png",
+        "nest_press_stl": "pic_programmer/pic_programmer-fixture-press-plate.stl",
+        "nest_press_preview": "pic_programmer/pic_programmer-fixture-press-plate.png",
+        "nest_adapter_stl": "pic_programmer/pic_programmer-fixture-clamp-adapter.stl",
+        "nest_adapter_preview": "pic_programmer/pic_programmer-fixture-clamp-adapter.png",
+        "fixture": "pic_programmer/pic_programmer-fixture.kicad_pcb",
+        "fixture_project": "pic_programmer/pic_programmer-fixture.kicad_pro",
+        "fixture_probes": "pic_programmer/pic_programmer-fixture-probes.csv",
+        "fixture_meta": "pic_programmer/pic_programmer-fixture.json",
+        "jig_stl": "pic_programmer/pic_programmer-jig.stl",
+        "jig_scad": "pic_programmer/pic_programmer-jig.scad",
+        "jig_preview": "pic_programmer/pic_programmer-jig.png",
+        "jig_place_stl": "pic_programmer/pic_programmer-jig-placement.stl",
+        "jig_place_preview": "pic_programmer/pic_programmer-jig-placement.png",
+        "jig_meta": "pic_programmer/pic_programmer-jig.json",
+        "jig_fit_hand_top_holding_png": "pic_programmer/pic_programmer-jig-fit-top.png",
+        "jig_fit_hand_top_placement_png": "pic_programmer/pic_programmer-jig-fit-top-placement.png",
+        "jig_fit": "pic_programmer/pic_programmer-jig-fit.json",
+        "costs_json": "pic_programmer/pic_programmer-costs.json",
+        "costs_csv": "pic_programmer/pic_programmer-costs.csv",
+        "beds": "pic_programmer/pic_programmer-beds.json",
+        "bed_1": "pic_programmer/pic_programmer-bed-1.3mf",
+        "bed_2": "pic_programmer/pic_programmer-bed-2.3mf",
+        "bed_3": "pic_programmer/pic_programmer-bed-3.3mf",
+        "bed_4": "pic_programmer/pic_programmer-bed-4.3mf",
+        "runner": "pic_programmer/runner",
+        "render_log": "pic_programmer/visuals/render.log",
+        "video": "pic_programmer/pic_programmer-explainer.mp4",
+        "datasheets": "pic_programmer/datasheets/index.html",
+        "datasheets_pdf": "pic_programmer/datasheets/pic_programmer-datasheets.pdf",
+        "report": "pic_programmer/pic_programmer-report.html",
+        "guide": "pic_programmer/pic_programmer-guide.html",
+        "manifest": "pic_programmer/MANIFEST.json"
+      },
+      "warnings": [],
+      "fixture": {
+        "sites": [
+          {
+            "site": 1,
+            "offset": [
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "outline": {
+          "x_min": 41.8,
+          "y_min": 16.98,
+          "x_max": 301.8,
+          "y_max": 206.98,
+          "width": 260.0,
+          "height": 190.0
+        },
+        "connector": [
+          {
+            "ref": "J1",
+            "name": "J1",
+            "site": 1,
+            "shared": true
+          }
+        ],
+        "drc": null,
+        "routing": {
+          "connections": 59,
+          "unrouted_connections": 0
+        }
+      },
+      "nest": {
+        "enabled": true,
+        "style": "slide",
+        "entry": "left",
+        "heights": {
+          "work": 6.0,
+          "tips": 7.5,
+          "rest": 9.3,
+          "gap": 1.8,
+          "travel": 3.3,
+          "ledge": 2.0,
+          "wall": 5.1,
+          "boss": 7.7,
+          "bottom_rest": 7.3,
+          "bottom_work": 4.0,
+          "standoff": 15,
+          "adapter": 14.6,
+          "finger": 14.0,
+          "plate": 5.0,
+          "plate_top_work": 26.6
+        }
+      },
+      "pins": [
+        {
+          "pin": 1,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 2,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 3,
+          "function": "AIN1",
+          "signal": "CH05",
+          "site": 1
+        },
+        {
+          "pin": 4,
+          "function": "AIN2",
+          "signal": "CH07",
+          "site": 1
+        },
+        {
+          "pin": 5,
+          "function": "AIN3",
+          "signal": "CH06",
+          "site": 1
+        },
+        {
+          "pin": 6,
+          "function": "AIN4",
+          "signal": "CH08",
+          "site": 1
+        },
+        {
+          "pin": 7,
+          "function": "AIN5",
+          "signal": "CH09",
+          "site": 1
+        },
+        {
+          "pin": 8,
+          "function": "AIN6",
+          "signal": "CH03",
+          "site": 1
+        },
+        {
+          "pin": 9,
+          "function": "AIN7",
+          "signal": "CH04",
+          "site": 1
+        },
+        {
+          "pin": 10,
+          "function": "AIN8",
+          "signal": "CH01",
+          "site": 1
+        },
+        {
+          "pin": 11,
+          "function": "AIN9",
+          "signal": "CH02",
+          "site": 1
+        },
+        {
+          "pin": 12,
+          "function": "AIN10",
+          "signal": "CH10",
+          "site": 1
+        },
+        {
+          "pin": 13,
+          "function": "AIN11",
+          "signal": "CH11",
+          "site": 1
+        },
+        {
+          "pin": 14,
+          "function": "AIN12",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 15,
+          "function": "AIN13",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 16,
+          "function": "AIN14",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 17,
+          "function": "AIN15",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 18,
+          "function": "AIN16",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 19,
+          "function": "AIN17",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 20,
+          "function": "AIN18",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 21,
+          "function": "AIN19",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 22,
+          "function": "AIN20",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 23,
+          "function": "AIN21",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 24,
+          "function": "AIN22",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 25,
+          "function": "AIN23",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 26,
+          "function": "AIN24",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 27,
+          "function": "AIN25",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 28,
+          "function": "AIN26",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 29,
+          "function": "AIN27",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 30,
+          "function": "AIN28",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 31,
+          "function": "AIN29",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 32,
+          "function": "AIN30",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 33,
+          "function": "AIN31",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 34,
+          "function": "AIN32",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 35,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 36,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 37,
+          "function": "VOUT1",
+          "signal": "VIN",
+          "site": 1
+        },
+        {
+          "pin": 38,
+          "function": "VOUT2",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 39,
+          "function": "VOUT3",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 40,
+          "function": "VOUT4",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 41,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 42,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 43,
+          "function": "CAN_H",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 44,
+          "function": "CAN_L",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 45,
+          "function": "CAN2_H",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 46,
+          "function": "CAN2_L",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 47,
+          "function": "UART_TX",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 48,
+          "function": "UART_RX",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 49,
+          "function": "UART2_TX",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 50,
+          "function": "UART2_RX",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 51,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 52,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 53,
+          "function": "I2C_SDA",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 54,
+          "function": "I2C_SCL",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 55,
+          "function": "I2C2_SDA",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 56,
+          "function": "I2C2_SCL",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 57,
+          "function": "I2C3_SDA",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 58,
+          "function": "I2C3_SCL",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 59,
+          "function": "I2C4_SDA",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 60,
+          "function": "I2C4_SCL",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 61,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 62,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 63,
+          "function": "DIO1",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 64,
+          "function": "DIO2",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 65,
+          "function": "DIO3",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 66,
+          "function": "DIO4",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 67,
+          "function": "DIO5",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 68,
+          "function": "DIO6",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 69,
+          "function": "DIO7",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 70,
+          "function": "DIO8",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 71,
+          "function": "NC",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 72,
+          "function": "NC",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 73,
+          "function": "NC",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 74,
+          "function": "NC",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 75,
+          "function": "NC",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 76,
+          "function": "NC",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 77,
+          "function": "NC",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 78,
+          "function": "NC",
+          "signal": "NC",
+          "site": null
+        },
+        {
+          "pin": 79,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        },
+        {
+          "pin": 80,
+          "function": "GND",
+          "signal": "GND",
+          "site": null
+        }
+      ],
+      "pins_by": {
+        "J1": [
+          {
+            "pin": 1,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 2,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 3,
+            "function": "AIN1",
+            "signal": "CH05",
+            "site": 1
+          },
+          {
+            "pin": 4,
+            "function": "AIN2",
+            "signal": "CH07",
+            "site": 1
+          },
+          {
+            "pin": 5,
+            "function": "AIN3",
+            "signal": "CH06",
+            "site": 1
+          },
+          {
+            "pin": 6,
+            "function": "AIN4",
+            "signal": "CH08",
+            "site": 1
+          },
+          {
+            "pin": 7,
+            "function": "AIN5",
+            "signal": "CH09",
+            "site": 1
+          },
+          {
+            "pin": 8,
+            "function": "AIN6",
+            "signal": "CH03",
+            "site": 1
+          },
+          {
+            "pin": 9,
+            "function": "AIN7",
+            "signal": "CH04",
+            "site": 1
+          },
+          {
+            "pin": 10,
+            "function": "AIN8",
+            "signal": "CH01",
+            "site": 1
+          },
+          {
+            "pin": 11,
+            "function": "AIN9",
+            "signal": "CH02",
+            "site": 1
+          },
+          {
+            "pin": 12,
+            "function": "AIN10",
+            "signal": "CH10",
+            "site": 1
+          },
+          {
+            "pin": 13,
+            "function": "AIN11",
+            "signal": "CH11",
+            "site": 1
+          },
+          {
+            "pin": 14,
+            "function": "AIN12",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 15,
+            "function": "AIN13",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 16,
+            "function": "AIN14",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 17,
+            "function": "AIN15",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 18,
+            "function": "AIN16",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 19,
+            "function": "AIN17",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 20,
+            "function": "AIN18",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 21,
+            "function": "AIN19",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 22,
+            "function": "AIN20",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 23,
+            "function": "AIN21",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 24,
+            "function": "AIN22",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 25,
+            "function": "AIN23",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 26,
+            "function": "AIN24",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 27,
+            "function": "AIN25",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 28,
+            "function": "AIN26",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 29,
+            "function": "AIN27",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 30,
+            "function": "AIN28",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 31,
+            "function": "AIN29",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 32,
+            "function": "AIN30",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 33,
+            "function": "AIN31",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 34,
+            "function": "AIN32",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 35,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 36,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 37,
+            "function": "VOUT1",
+            "signal": "VIN",
+            "site": 1
+          },
+          {
+            "pin": 38,
+            "function": "VOUT2",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 39,
+            "function": "VOUT3",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 40,
+            "function": "VOUT4",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 41,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 42,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 43,
+            "function": "CAN_H",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 44,
+            "function": "CAN_L",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 45,
+            "function": "CAN2_H",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 46,
+            "function": "CAN2_L",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 47,
+            "function": "UART_TX",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 48,
+            "function": "UART_RX",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 49,
+            "function": "UART2_TX",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 50,
+            "function": "UART2_RX",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 51,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 52,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 53,
+            "function": "I2C_SDA",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 54,
+            "function": "I2C_SCL",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 55,
+            "function": "I2C2_SDA",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 56,
+            "function": "I2C2_SCL",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 57,
+            "function": "I2C3_SDA",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 58,
+            "function": "I2C3_SCL",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 59,
+            "function": "I2C4_SDA",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 60,
+            "function": "I2C4_SCL",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 61,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 62,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 63,
+            "function": "DIO1",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 64,
+            "function": "DIO2",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 65,
+            "function": "DIO3",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 66,
+            "function": "DIO4",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 67,
+            "function": "DIO5",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 68,
+            "function": "DIO6",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 69,
+            "function": "DIO7",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 70,
+            "function": "DIO8",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 71,
+            "function": "NC",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 72,
+            "function": "NC",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 73,
+            "function": "NC",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 74,
+            "function": "NC",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 75,
+            "function": "NC",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 76,
+            "function": "NC",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 77,
+            "function": "NC",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 78,
+            "function": "NC",
+            "signal": "NC",
+            "site": null
+          },
+          {
+            "pin": 79,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          },
+          {
+            "pin": 80,
+            "function": "GND",
+            "signal": "GND",
+            "site": null
+          }
+        ]
+      },
+      "programming": [],
+      "video": {
+        "ok": true
+      }
+    }
+  ],
+  "warnings": [],
+  "boards_ok": 4,
+  "video": {
+    "ok": true,
+    "path": "station-compatibility.mp4",
+    "duration_s": 27.6,
+    "clips": {
+      "made": 5,
+      "kept": 0
+    },
+    "shown": 4,
+    "board_types": 4
+  },
+  "image": "station.png"
+}

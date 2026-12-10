@@ -1,0 +1,45 @@
+{
+  "records": [],
+  "tests": [
+    {
+      "name": "PA-CF needs a hardened nozzle",
+      "check": "can_print",
+      "printer": "generic-single",
+      "material": "pa-cf",
+      "expect": false
+    },
+    {
+      "name": "PETG prints on the generic single printer",
+      "check": "can_print",
+      "printer": "generic-single",
+      "material": "petg",
+      "expect": true
+    },
+    {
+      "name": "PEI needs 380 degrees",
+      "check": "can_print",
+      "printer": "generic-toolchanger",
+      "material": "pei-1010",
+      "expect": false
+    },
+    {
+      "name": "ASA needs an enclosure",
+      "check": "can_print",
+      "printer": "generic-single",
+      "material": "asa",
+      "expect": false
+    },
+    {
+      "name": "IDEX prints two materials at once",
+      "check": "multi",
+      "printer": "generic-idex",
+      "expect": true
+    },
+    {
+      "name": "The single printer does not",
+      "check": "multi",
+      "printer": "generic-single",
+      "expect": false
+    }
+  ]
+}
