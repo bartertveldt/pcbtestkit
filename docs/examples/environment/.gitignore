@@ -5,6 +5,8 @@
 # lines: it copies, films and links only these boards, so the pages never point at a board that is not here.
 # A full build copied in by hand stays out of git too. To keep another board, add a line for its folder.
 /stations/*/*/
+# every station board's own datasheet (page, JSON, PDF; A9)
+!/stations/*/datasheets/
 
 # rank 1 of 128: ten boards on one fixture, the biggest batch in the catalog
 !/stations/*/usb_dongle_09/

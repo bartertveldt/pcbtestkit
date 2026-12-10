@@ -225,7 +225,7 @@ def env_keep(path: str = ENV_IGNORE) -> list:
         with open(path, encoding="utf-8") as fh:
             for line in fh:
                 m = re.match(r"!/stations/[^/]+/([^/\s]+)/?$", line.strip())
-                if m:
+                if m and m.group(1) != "datasheets":      # the station board's datasheets, not a board
                     keep.append(m.group(1))
     except OSError:
         pass
