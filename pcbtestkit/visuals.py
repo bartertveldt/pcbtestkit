@@ -6,24 +6,28 @@ DUT exported as VRML, pogo pins). Rendering them with kicad-cli gives:
 
   dut_iso / dut_top / dut_bottom      the board itself
   fixture_iso                          fixture PCB with pogo pins
-  fixture_dut_exploded / _seated       DUT above / on the pins
+  fixture_dut_exploded / _seated       DUT above / on the pins (clamped)
+  fixture_dut_loaded                   DUT in its nest above the pins, clamp open (fixtures with nests)
   jig_iso                              the printed jig on its own
   jig_exploded / jig_assembled         parts in the jig, PCB above / seated
+  jig2_print .. jig2_solder            two-jig workflow, one still per step (from the video's scenes)
 
 The explainer video's motion shots are rendered by :mod:`pcbtestkit.animate` from the same scenes.
 """
 from __future__ import annotations
 
+import json
 import math
 import os
 import re
 import shutil
 import struct
 import subprocess
+import sys
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from . import kicad_writer as W
-from .kicad_cli import find_kicad_cli
+from .kicad_cli import QUIET, find_kicad_cli, sexpr_path
 
 MM_PER_UNIT = 2.54          # KiCad reads VRML models in 0.1 inch units
 
@@ -33,18 +37,102 @@ Shape = Tuple[List[Tuple[float, float, float]], List[Tuple[int, ...]], Tuple[flo
 # --------------------------------------------------------------------------- #
 # VRML
 # --------------------------------------------------------------------------- #
-def write_wrl(path: str, shapes: Sequence[Shape], shininess: float = 0.3) -> None:
+SPLIT_FACES = 120000        # faces per VRML shape: very large meshes are split so kicad-cli loads them (B8)
+
+
+def _closed(faces: Sequence[Tuple[int, ...]]) -> bool:
+    edges: Dict[Tuple[int, int], int] = {}
+    for f in faces:
+        for k in range(len(f)):
+            a, b = f[k], f[(k + 1) % len(f)]
+            key = (a, b) if a < b else (b, a)
+            edges[key] = edges.get(key, 0) + 1
+    return bool(edges) and all(v == 2 for v in edges.values())
+
+
+def orient_outward(verts: Sequence[Tuple[float, float, float]], faces: Sequence[Tuple[int, ...]]) -> List[Tuple[int, ...]]:
+    """A closed mesh's faces wound so they point outwards (KiCad's ray tracer draws a face only from the side it
+    points to): after any transform, mirrored ones included, the signed volume says which way they point (B8)."""
+    if not faces or not _closed(faces):
+        return list(faces)
+    vol = 0.0
+    for f in faces:
+        a = verts[f[0]]
+        for k in range(1, len(f) - 1):
+            b, c = verts[f[k]], verts[f[k + 1]]
+            vol += (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) +
+                    a[2] * (b[0] * c[1] - b[1] * c[0]))
+    return [tuple(reversed(f)) for f in faces] if vol < 0 else list(faces)
+
+
+def _split(verts, faces, limit: int):
+    """A shape cut into pieces of at most ``limit`` faces, each with only the vertices it uses."""
+    if len(faces) <= limit:
+        yield verts, faces
+        return
+    for k in range(0, len(faces), limit):
+        chunk = faces[k:k + limit]
+        idx: Dict[int, int] = {}
+        vs = []
+        out = []
+        for f in chunk:
+            g = []
+            for i in f:
+                if i not in idx:
+                    idx[i] = len(vs)
+                    vs.append(verts[i])
+                g.append(idx[i])
+            out.append(tuple(g))
+        yield vs, out
+
+
+def wrl_text(shapes: Sequence[Shape], shininess: float = 0.3, split: int = SPLIT_FACES) -> str:
     s = 1.0 / MM_PER_UNIT
-    with open(path, "w", encoding="ascii") as fh:
-        fh.write("#VRML V2.0 utf8\n")
-        for verts, faces, col in shapes:
-            fh.write("Shape { appearance Appearance { material Material { diffuseColor %.3f %.3f %.3f "
-                     "specularColor 0.25 0.25 0.25 shininess %.2f } }\n" % (col[0], col[1], col[2], shininess))
-            fh.write(" geometry IndexedFaceSet { solid FALSE creaseAngle 0.6 coord Coordinate { point [\n")
-            fh.write(",\n".join("%.4f %.4f %.4f" % (x * s, y * s, z * s) for x, y, z in verts))
-            fh.write(" ] }\n coordIndex [\n")
-            fh.write(",\n".join(",".join(str(i) for i in f) + ",-1" for f in faces))
-            fh.write(" ] } }\n")
+    out = ["#VRML V2.0 utf8\n"]
+    for verts, faces, col in shapes:          # col (r, g, b) or (r, g, b, transparency)
+        faces = orient_outward(verts, faces)
+        for vs, fs in _split(verts, faces, split):
+            out.append("Shape { appearance Appearance { material Material { diffuseColor %.3f %.3f %.3f "
+                       "specularColor 0.25 0.25 0.25 shininess %.2f%s } }\n" % (
+                           col[0], col[1], col[2], shininess, " transparency %.2f" % col[3] if len(col) > 3 else ""))
+            out.append(" geometry IndexedFaceSet { solid FALSE creaseAngle 0.6 coord Coordinate { point [\n")
+            out.append(",\n".join("%.4f %.4f %.4f" % (x * s, y * s, z * s) for x, y, z in vs))
+            out.append(" ] }\n coordIndex [\n")
+            out.append(",\n".join(",".join(str(i) for i in f) + ",-1" for f in fs))
+            out.append(" ] } }\n")
+    return "".join(out)
+
+
+def replace_file(path: str, data: str, encoding: str = "ascii", tries: int = 6) -> None:
+    """Write a file atomically, retrying a moment when Windows still holds the old one (a viewer, a virus scanner)."""
+    import time as _t
+    tmp = "%s.%d.tmp" % (path, os.getpid())
+    with open(tmp, "w", encoding=encoding) as fh:
+        fh.write(data)
+    for k in range(tries):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError:
+            if k == tries - 1:
+                raise
+            _t.sleep(0.25 * (k + 1))
+
+
+def write_wrl(path: str, shapes: Sequence[Shape], shininess: float = 0.3) -> str:
+    replace_file(path, wrl_text(shapes, shininess))
+    return path
+
+
+def scene_model(folder: str, stem: str, shapes: Sequence[Shape], shininess: float = 0.3) -> str:
+    """A scene model written under a name with its content's hash, so a renderer can never serve an older mesh of
+    the same name from a cache (B8). Returns its path (written once per content)."""
+    import hashlib
+    text = wrl_text(shapes, shininess)
+    path = os.path.join(folder, "%s-%s.wrl" % (stem, hashlib.sha1(text.encode()).hexdigest()[:10]))
+    if not os.path.exists(path):
+        replace_file(path, text)
+    return path
 
 
 def cylinder(cx: float, cy: float, z0: float, z1: float, r0: float, r1: Optional[float] = None, n: int = 20) -> Tuple[list, list]:
@@ -124,6 +212,21 @@ def jig_scene_shapes(stl_path: str, origin_x: float, origin_y: float, support_mm
     return [(verts, faces, color)]
 
 
+def material_shapes(jig: Dict[str, Any], folder: str, origin_x: float, origin_y: float, support_mm: float
+                    ) -> List[Shape]:
+    """The other bodies of a multi-material jig (E5: liners, heat zones, labels), each in its material's colour."""
+    out: List[Shape] = []
+    from . import material as M
+    for b in ((jig.get("materials") or {}).get("bodies") or [])[1:]:
+        f = os.path.join(folder, b.get("stl") or "")
+        if not b.get("stl") or not os.path.exists(f):
+            continue
+        col = str((M.get(b["material"]) or {}).get("color") or "#3b7dd8")
+        rgb = tuple(int(col[k:k + 2], 16) / 255.0 for k in (1, 3, 5)) if len(col) == 7 else (0.23, 0.49, 0.85)
+        out += jig_scene_shapes(f, origin_x, origin_y, support_mm, rgb)
+    return out
+
+
 # --------------------------------------------------------------------------- #
 # Board text surgery (keeps the original file intact, only appends / hides)
 # --------------------------------------------------------------------------- #
@@ -194,6 +297,134 @@ def model_footprint(ref: str, x: float, y: float, model_path: str, offset=(0.0, 
 # --------------------------------------------------------------------------- #
 # Renderer
 # --------------------------------------------------------------------------- #
+# kicad-cli always renders with KiCad's ray tracer; its "basic" quality just turns shadows, ambient occlusion and
+# anti-aliasing off, and "high" turns everything on (soft shadows, reflections, refractions: about 10x slower).
+# These presets sit in between. They run kicad-cli with --quality user and a private settings folder
+# (KICAD_CONFIG_HOME) holding a copy of your kicad_common.json (path variables) and these ray-tracing switches,
+# so your own KiCad settings are never touched. Seconds per 1280 x 720 frame on an 8-core laptop, 8 frames at a
+# time: basic 0.42, standard 0.77, best 1.6, high 4.7.
+# Refractions stay on (one sample): KiCad's ray tracer draws a see-through material (the press plate, the clay shots'
+# holding jig) only with them; they cost time only where something is see-through (the board's solder mask is made
+# opaque for the animation).
+RAYTRACE_PRESETS: Dict[str, Dict[str, Any]] = {
+    "standard": {"raytrace_shadows": True, "raytrace_nrsamples_shadows": 1, "raytrace_post_processing": True,
+                 "raytrace_refractions": True, "raytrace_nrsamples_refractions": 1},
+    "best": {"raytrace_shadows": True, "raytrace_nrsamples_shadows": 1, "raytrace_post_processing": True,
+             "raytrace_anti_aliasing": True, "raytrace_procedural_textures": True, "raytrace_refractions": True,
+             "raytrace_nrsamples_refractions": 1},
+}
+_RAYTRACE_OFF = {"raytrace_shadows": False, "raytrace_backfloor": False, "raytrace_refractions": False,
+                 "raytrace_reflections": False, "raytrace_post_processing": False, "raytrace_procedural_textures": False,
+                 "raytrace_anti_aliasing": False}
+QUALITIES = ("basic", "standard", "best", "high")
+
+
+def kicad_user_config_dir(version: str) -> Optional[str]:
+    """KiCad's own settings folder for ``version`` ("10.0"), where kicad_common.json and 3d_viewer.json live."""
+    env = os.environ.get("KICAD_CONFIG_HOME")
+    if env:
+        cands = [os.path.join(env, version), env]
+    elif sys.platform == "darwin":
+        cands = [os.path.expanduser("~/Library/Preferences/kicad/%s" % version)]
+    elif os.name == "nt":
+        cands = [os.path.join(os.environ.get("APPDATA", ""), "kicad", version)]
+    else:
+        cands = [os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "kicad", version)]
+    return next((c for c in cands if os.path.isdir(c)), None)
+
+
+def model_dirs(version: str = "10.0") -> Dict[str, str]:
+    """The 3D model library folders this computer has, by path variable (KICAD10_3DMODEL_DIR, ...): set in the
+    environment, in KiCad's own settings (kicad_common.json), or where KiCad installs them."""
+    out: Dict[str, str] = {}
+    for k, v in os.environ.items():
+        if re.match(r"^KICAD\d*_3DMODEL_DIR$", k) and v and os.path.isdir(v):
+            out[k] = v
+    cfg = kicad_user_config_dir(version)
+    if cfg:
+        try:
+            with open(os.path.join(cfg, "kicad_common.json"), encoding="utf-8") as fh:
+                vars_ = ((json.load(fh).get("environment") or {}).get("vars") or {})
+            for k, v in vars_.items():
+                if re.match(r"^KICAD\d*_3DMODEL_DIR$", str(k)) and v and os.path.isdir(str(v)):
+                    out.setdefault(str(k), str(v))
+        except (OSError, ValueError, AttributeError):
+            pass
+    if not out:
+        major = version.split(".")[0]
+        cands = []
+        if sys.platform == "darwin":
+            cands = ["/Applications/KiCad/KiCad.app/Contents/SharedSupport/3dmodels",
+                     "/Volumes/KiCad/KiCad/KiCad.app/Contents/SharedSupport/3dmodels"]
+        elif os.name == "nt":
+            pf = os.environ.get("ProgramFiles", "C:\\Program Files")
+            cands = [os.path.join(pf, "KiCad", "%s.0" % major, "share", "kicad", "3dmodels"),
+                     os.path.join(pf, "KiCad", version, "share", "kicad", "3dmodels")]
+        else:
+            cands = ["/usr/share/kicad/3dmodels", "/usr/local/share/kicad/3dmodels"]
+        for c in cands:
+            if os.path.isdir(c):
+                out["KICAD%s_3DMODEL_DIR" % major] = c
+                break
+    return out
+
+
+RENDER_REV = 1          # A8: bumped when a picture of the same scene should look different (the cache is then stale)
+HASHES = ".render-hashes.json"
+
+
+def render_hashes(folder: str) -> Dict[str, str]:
+    try:
+        with open(os.path.join(folder, HASHES), encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {}
+
+
+def remember_render(folder: str, name: str, key: str) -> None:
+    d = render_hashes(folder)
+    d[name] = key
+    tmp = os.path.join(folder, HASHES + ".tmp")
+    try:
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(d, fh, indent=0, sort_keys=True)
+        os.replace(tmp, os.path.join(folder, HASHES))
+    except OSError:
+        pass
+
+
+def strip_png_times(path: str) -> bool:
+    """A8: drop the time and text chunks a PNG writer adds (tIME, tEXt, zTXt, iTXt), so the same picture is the
+    same bytes on every run. Returns whether the file changed."""
+    try:
+        with open(path, "rb") as fh:
+            data = fh.read()
+    except OSError:
+        return False
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        return False
+    out = [data[:8]]
+    i, changed = 8, False
+    while i + 8 <= len(data):
+        n = struct.unpack(">I", data[i:i + 4])[0]
+        typ = data[i + 4:i + 8]
+        chunk = data[i:i + 12 + n]
+        if typ in (b"tIME", b"tEXt", b"zTXt", b"iTXt"):
+            changed = True
+        else:
+            out.append(chunk)
+        i += 12 + n
+        if typ == b"IEND":
+            break
+    if changed:
+        try:
+            with open(path, "wb") as fh:
+                fh.write(b"".join(out))
+        except OSError:
+            return False
+    return changed
+
+
 class Renderer:
     def __init__(self, out_dir: str, width: int = 1600, height: int = 1000, quality: str = "high"):
         self.cli = find_kicad_cli()
@@ -206,6 +437,49 @@ class Renderer:
         # private cache that is deleted with the scenes instead of filling the user's KiCad cache.
         self.env = dict(os.environ)
         self.env["KICAD_CACHE_HOME"] = os.path.join(self.scene_dir, "kicad_cache")
+        # every KiCad version's 3D library variable points at the library this computer has: a scene or a fixture
+        # board that says ${KICAD8_3DMODEL_DIR} still finds its models under KiCad 9 or 10 (B7)
+        try:
+            dirs = model_dirs()
+            if dirs:
+                lib = next(iter(dirs.values()))
+                for k in range(6, 12):
+                    self.env.setdefault("KICAD%d_3DMODEL_DIR" % k, lib)
+        except Exception:  # noqa: BLE001 - never worth stopping a render for
+            pass
+        self._preset_env: Dict[str, Dict[str, str]] = {}
+
+    def env_for(self, quality: str) -> Dict[str, str]:
+        """The environment kicad-cli runs in for ``quality``: a preset gets its private settings folder."""
+        if quality not in RAYTRACE_PRESETS:
+            return self.env
+        if quality not in self._preset_env:
+            from .kicad_cli import kicad_version
+            m = re.search(r"(\d+)\.(\d+)", (kicad_version(self.cli) if self.cli else "") or "")
+            ver = "%s.%s" % (m.group(1), m.group(2)) if m else "10.0"
+            home = os.path.join(self.scene_dir, "kc_" + quality)       # short: Windows paths stay under 260 (B7)
+            dst = os.path.join(home, ver)
+            os.makedirs(dst, exist_ok=True)
+            src = kicad_user_config_dir(ver)
+            viewer: Dict[str, Any] = {}
+            if src:
+                if os.path.exists(os.path.join(src, "kicad_common.json")):      # path variables for 3D models
+                    shutil.copy2(os.path.join(src, "kicad_common.json"), dst)
+                try:
+                    with open(os.path.join(src, "3d_viewer.json"), encoding="utf-8") as fh:
+                        viewer = json.load(fh)
+                except (OSError, ValueError):
+                    viewer = {}
+            render = dict(viewer.get("render") or {})
+            render.update(_RAYTRACE_OFF)
+            render.update(RAYTRACE_PRESETS[quality])
+            viewer["render"] = render
+            with open(os.path.join(dst, "3d_viewer.json"), "w", encoding="utf-8") as fh:
+                json.dump(viewer, fh, indent=1)
+            env = dict(self.env)
+            env["KICAD_CONFIG_HOME"] = home
+            self._preset_env[quality] = env
+        return self._preset_env[quality]
 
     @property
     def available(self) -> bool:
@@ -213,11 +487,63 @@ class Renderer:
 
     def render(self, board: str, png: str, side: str = "top", rotate: Optional[str] = None, zoom: float = 1.0,
                w: Optional[int] = None, h: Optional[int] = None, floor: bool = False, quality: Optional[str] = None,
-               perspective: bool = False, pan: Optional[str] = None) -> bool:
+               perspective: bool = False, pan: Optional[str] = None, stackup_colors: bool = False,
+               pivot: Optional[str] = None) -> bool:
+        """``pan`` moves the view in units of the board's size (useless for a close-up of a small scene board);
+        ``pivot`` (cm from the board's centre, X, Y, Z) is the point the camera turns about and looks at."""
         if not self.cli:
             return False
+        q = quality or self.quality
+        key = self.scene_key(board, [side, rotate, zoom, w or self.w, h or self.h, floor, q, perspective, pan,
+                                     stackup_colors, RAYTRACE_PRESETS.get(q)] + ([pivot] if pivot else []))
+        if key and not getattr(self, "no_reuse", False) and os.path.exists(png) and \
+                render_hashes(os.path.dirname(png)).get(os.path.basename(png)) == key:
+            self.log.append("reused %s (its scene did not change)" % os.path.basename(png))      # A8
+            return True
+        ok = self._render(board, png, side, rotate, zoom, w, h, floor, q, perspective, pan, stackup_colors, pivot)
+        if ok:
+            strip_png_times(png)
+            if key:
+                remember_render(os.path.dirname(png), os.path.basename(png), key)
+        return ok
+
+    def scene_key(self, board: str, args: Sequence[Any]) -> str:
+        """A8: what a picture depends on: the board file, every 3D model it names (scene meshes by content, library
+        models by path, size and time), the render arguments, the preset and kicad-cli's version. "" when it cannot
+        be worked out (then the picture is always rendered)."""
+        import hashlib
+        try:
+            from .kicad_cli import kicad_version
+            if not hasattr(self, "_ver"):
+                self._ver = kicad_version(self.cli) or ""
+            hsh = hashlib.sha256()
+            hsh.update(json.dumps([RENDER_REV, self._ver, list(args)], default=str).encode())
+            with open(board, "rb") as fh:
+                text = fh.read()
+            hsh.update(text)
+            for m in sorted(set(re.findall(rb'\(model\s+"([^"]+)"', text))):
+                path = os.path.expandvars(m.decode("utf-8", "replace"))
+                for k, v in self.env.items():
+                    path = path.replace("${%s}" % k, v)
+                if not os.path.isabs(path):
+                    path = os.path.join(os.path.dirname(board), path)
+                if os.path.exists(path):
+                    if path.startswith(self.scene_dir) or os.path.getsize(path) < 200000:
+                        with open(path, "rb") as fh:
+                            hsh.update(hashlib.sha256(fh.read()).digest())
+                    else:
+                        st = os.stat(path)
+                        hsh.update(("%s|%d|%d" % (path, st.st_size, int(st.st_mtime))).encode())
+                else:
+                    hsh.update(b"missing:" + m)
+            return hsh.hexdigest()
+        except (OSError, ValueError):
+            return ""
+
+    def _render(self, board, png, side, rotate, zoom, w, h, floor, q, perspective, pan, stackup_colors,
+                pivot=None) -> bool:
         args = [self.cli, "pcb", "render", "-o", png, "-w", str(w or self.w), "-h", str(h or self.h), "--side", side,
-                "--quality", quality or self.quality, "--background", "opaque", "--zoom", "%g" % zoom]
+                "--quality", "user" if q in RAYTRACE_PRESETS else q, "--background", "opaque", "--zoom", "%g" % zoom]
         if rotate:
             args += ["--rotate", rotate]
         if floor:
@@ -226,16 +552,39 @@ class Renderer:
             args.append("--perspective")
         if pan:
             args += ["--pan", pan]
+        if pivot:
+            args += ["--pivot", pivot]
+        if stackup_colors:                  # the board's own solder-mask / silkscreen colours (its stackup)
+            args.append("--use-board-stackup-colors")
         args.append(board)
         try:
-            r = subprocess.run(args, capture_output=True, text=True, timeout=600, env=self.env)
+            r = subprocess.run(args, capture_output=True, timeout=600, env=self.env_for(q), **QUIET)
         except (OSError, subprocess.SubprocessError) as e:
             self.log.append("render failed: %s" % e)
             return False
         ok = r.returncode == 0 and os.path.exists(png)
         if not ok:
-            self.log.append("render failed for %s: %s" % (os.path.basename(png), (r.stderr or r.stdout)[-300:]))
+            err = (r.stderr or r.stdout or b"")
+            err = err.decode("utf-8", "replace") if isinstance(err, bytes) else err
+            self.log.append("render failed for %s (exit %s): %s" % (os.path.basename(png), r.returncode, err[-300:]))
         return ok
+
+    def fresh_cache(self) -> None:
+        """Forget every cached 3D model (a picture missing its jig is rendered again from scratch)."""
+        shutil.rmtree(self.env["KICAD_CACHE_HOME"], ignore_errors=True)
+        self.no_reuse = True                     # and no picture is taken from the render cache either (A8)
+
+    def write_log(self, path: str, missing: Sequence[str] = ()) -> None:
+        """visuals/render.log: every renderer message, always written (B7)."""
+        try:
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write("PCB TestKit render log\nkicad-cli: %s\n\n" % (self.cli or "not found"))
+                for ln in self.log:
+                    fh.write(ln.rstrip() + "\n")
+                if missing:
+                    fh.write("\npictures left out (failed or missing their jig): %s\n" % ", ".join(missing))
+        except OSError:
+            pass
 
     def export_vrml(self, board: str, wrl: str, origin: Tuple[float, float]) -> bool:
         if not self.cli:
@@ -243,23 +592,34 @@ class Renderer:
         args = [self.cli, "pcb", "export", "vrml", "--units", "tenths", "-f", "--user-origin",
                 "%.4fx%.4fmm" % origin, "-o", wrl, board]
         try:
-            r = subprocess.run(args, capture_output=True, text=True, timeout=900, env=self.env)
+            r = subprocess.run(args, capture_output=True, timeout=900, env=self.env, **QUIET)
             return r.returncode == 0 and os.path.exists(wrl)
         except (OSError, subprocess.SubprocessError):
             return False
 
 
 ISO_TOP = "-40,0,25"         # tilt towards the viewer, then turn
+ISO_SIDE = "-62,0,25"         # lower, closer to the side: shows what stands between two boards
 ISO_BOTTOM = "-40,0,155"      # seen from the board's bottom side: the jig lies underneath
 
 
 def build_visuals(design, plan: Dict[str, Any], fixture: Optional[Dict[str, Any]], jig: Optional[Dict[str, Any]],
                   paths: Dict[str, str], out_dir: str, size: Tuple[int, int] = (1600, 1000)) -> Dict[str, Any]:
     """Render all stills. Returns {"images": {name: png path}, "log", "available"}."""
-    rd = Renderer(out_dir, size[0], size[1])
+    vc = (design.cfg.get("visuals") or {}) if hasattr(design, "cfg") else {}
+    if vc.get("width") and vc.get("height") and tuple(size) == (1600, 1000):
+        size = (int(vc["width"]), int(vc["height"]))
+    rd = Renderer(out_dir, size[0], size[1], quality=str(vc.get("quality") or "best"))
     res: Dict[str, Any] = {"images": {}, "log": rd.log, "available": rd.available}
+    from .animate import default_workers
+    workers = int(vc.get("workers") or 0) or default_workers()
+    queue: List[Tuple[str, tuple, Dict[str, Any]]] = []      # stills to render, several at a time (see below)
+
+    def later(name: str, *a, **k) -> None:
+        queue.append((name, a, k))
     if not rd.available:
         rd.log.append("kicad-cli not found: 3D renders skipped")
+        rd.write_log(os.path.join(out_dir, "render.log"))
         return res
     img = res["images"]
     b = design.board
@@ -271,44 +631,54 @@ def build_visuals(design, plan: Dict[str, Any], fixture: Optional[Dict[str, Any]
 
     # ---- the DUT itself -------------------------------------------------------------------
     for name, side, rot in (("dut_iso", "top", ISO_TOP), ("dut_top", "top", None), ("dut_bottom", "bottom", None)):
-        if rd.render(b.path, P(name), side=side, rotate=rot):
-            img[name] = P(name)
+        later(name, b.path, P(name), side=side, rotate=rot)
     dut_wrl = os.path.join(sd, "dut.wrl")
     have_dut_wrl = rd.export_vrml(b.path, dut_wrl, (bb.cx, bb.cy))
 
     # ---- fixture ----------------------------------------------------------------------------
     if fixture and paths.get("fixture") and os.path.exists(paths["fixture"]):
-        if rd.render(paths["fixture"], P("fixture_iso"), rotate=ISO_TOP):
-            img["fixture_iso"] = P("fixture_iso")
+        later("fixture_iso", paths["fixture"], P("fixture_iso"), rotate=ISO_TOP)
         if have_dut_wrl:
             with open(paths["fixture"], "r", encoding="utf-8") as fh:
-                fx_text = fh.read().replace("${KIPRJMOD}", os.path.dirname(os.path.abspath(paths["fixture"])))
+                fx_text = fh.read().replace("${KIPRJMOD}", sexpr_path(os.path.dirname(os.path.abspath(paths["fixture"]))))
             clear = float(plan["pogo"].get("probe_clearance_mm", 6.0))
-            mirror = plan.get("probe_side") == "top"
+            from .testplan import fixture_side
+            mirror = fixture_side(plan) == "top"
             rotate = (0.0, 180.0, 0.0) if mirror else (0.0, 0.0, 0.0)
 
-            def fixture_scene(lift: float, tag: str) -> str:
+            nest = fixture.get("nest") or {}
+
+            def fixture_scene(lift: float, tag: str, pressed: bool = False) -> str:
                 items = []
                 for s in fixture.get("sites", []):
                     dx, dy = s["offset"]
                     items.append(model_footprint("DUT%d" % s["site"], bb.cx + dx, bb.cy + dy, dut_wrl,
                                                  offset=(0.0, 0.0, clear + b.thickness / 2 + lift), rotate=rotate))
+                text = fx_text
+                if nest.get("enabled"):                 # every nest pressed down and its clamp closed, or open
+                    from .nest import scene_text
+                    text = scene_text(fx_text, nest, b.name, sd, pressed, 0.0 if pressed else 95.0)
                 path = os.path.join(sd, "fixture_scene_%s.kicad_pcb" % tag)
                 with open(path, "w", encoding="utf-8") as fh:
-                    fh.write(append_items(fx_text, items))
+                    fh.write(append_items(text, items))
                 return path
 
-            for name, lift in (("fixture_dut_exploded", 18.0), ("fixture_dut_seated", 0.0)):
-                if rd.render(fixture_scene(lift, name), P(name), rotate=ISO_TOP, zoom=0.8):
-                    img[name] = P(name)
+            # exploded: the board well above the pins and a lower camera, so the pogo pins show between the boards
+            high = max(30.0, min(60.0, 0.3 * max(bb.w, bb.h)))
+            shots = [("fixture_dut_exploded", high, ISO_SIDE, 0.72, False), ("fixture_dut_seated", 0.0, ISO_TOP, 0.8, True)]
+            if nest.get("enabled"):                     # in its nest, above the pins, clamp open
+                shots.insert(1, ("fixture_dut_loaded", float(nest["heights"]["travel"]), ISO_TOP, 0.8, False))
+            for name, lift, rot, zoom, pressed in shots:
+                later(name, fixture_scene(lift, name, pressed), P(name), rotate=rot, zoom=zoom)
 
     # ---- solder jig -----------------------------------------------------------------------------
     if jig and paths.get("jig_stl") and os.path.exists(paths["jig_stl"]):
         x0, y0, _, _ = jig["board_bbox_in_jig_mm"]
         ox, oy = bb.x0 - x0, bb.y0 - y0               # board coords of the jig frame origin
         support = float(jig["support_height_mm"])
-        jig_wrl = os.path.join(sd, "jig_scene.wrl")
-        write_wrl(jig_wrl, jig_scene_shapes(paths["jig_stl"], ox, oy, support))
+        shapes = jig_scene_shapes(paths["jig_stl"], ox, oy, support)
+        shapes += material_shapes(jig, os.path.dirname(paths["jig_stl"]), ox, oy, support)
+        jig_wrl = scene_model(sd, "jig_scene", shapes)
         # jig alone, on a neutral plate
         jw, jl = jig["jig_size_mm"][0], jig["jig_size_mm"][1]
         plate = [W.gr_rect(ox - 2, oy - jl - 2, ox + jw + 2, oy + 2),
@@ -316,8 +686,35 @@ def build_visuals(design, plan: Dict[str, Any], fixture: Optional[Dict[str, Any]
         plate_path = os.path.join(sd, "jig_alone.kicad_pcb")
         with open(plate_path, "w", encoding="utf-8") as fh:
             fh.write(W.board([], plate, thickness=0.2))
-        if rd.render(plate_path, P("jig_iso"), rotate=ISO_TOP, zoom=0.85):
-            img["jig_iso"] = P("jig_iso")
+        later("jig_iso", plate_path, P("jig_iso"), rotate=ISO_TOP, zoom=0.85)
+    # ---- drop-in placers (E10): each slide block alone on a plate, in the board's own frame ----------------------
+    for pl_ in getattr(design, "placers", None) or []:
+        stl_ = paths.get("placer_%s_%s_slides" % (pl_.get("kind"), pl_.get("side")))
+        gr_ = pl_.get("grid") or {}
+        if not stl_ or not os.path.exists(stl_) or not gr_:
+            continue
+        idx_: Dict[Tuple[float, float, float], int] = {}
+        vs_: List[Tuple[float, float, float]] = []
+        fs_: List[Tuple[int, ...]] = []
+        for tri in read_stl(stl_):
+            f_ = []
+            for (x_, y_, z_) in tri:
+                q_ = (round(x_, 4), round(y_, 4), round(z_, 4))
+                if q_ not in idx_:
+                    idx_[q_] = len(vs_)
+                    vs_.append(q_)
+                f_.append(idx_[q_])
+            fs_.append(tuple(f_))
+        wrl_ = scene_model(sd, "placer_%s_%s" % (pl_["kind"], pl_["side"]), [(vs_, fs_, (0.95, 0.55, 0.12))])
+        ax0_, ay1_ = float(gr_["ax0"]), float(gr_["ay1"])
+        w_, h_ = gr_["nx"] * gr_["res"], gr_["ny"] * gr_["res"]
+        plate_ = [W.gr_rect(ax0_ - 2, ay1_ - h_ - 2, ax0_ + w_ + 2, ay1_ + 2),
+                  model_footprint("PLACER", ax0_, ay1_, wrl_, offset=(0.0, 0.0, 0.0), rotate=(0.0, 0.0, 0.0))]
+        pp_ = os.path.join(sd, "placer_%s_%s.kicad_pcb" % (pl_["kind"], pl_["side"]))
+        with open(pp_, "w", encoding="utf-8") as fh:
+            fh.write(W.board([], plate_, thickness=0.2))
+        nm_ = "placer_%s_%s" % (pl_["kind"], pl_["side"])
+        later(nm_, pp_, P(nm_), rotate=ISO_TOP, zoom=0.85)
         with open(b.path, "r", encoding="utf-8") as fh:
             dut_text = fh.read()
         parts = jig.get("parts_to_place", [])
@@ -344,8 +741,73 @@ def build_visuals(design, plan: Dict[str, Any], fixture: Optional[Dict[str, Any]
 
         gap = max(15.0, support * 1.1, 0.16 * max(bb.w, bb.h))
         for name, g, inj in (("jig_exploded", gap, True), ("jig_assembled", 0.0, False)):
-            if rd.render(jig_scene(g, inj, name), P(name), side="bottom", rotate=ISO_BOTTOM, zoom=0.75):
-                img[name] = P(name)
+            later(name, jig_scene(g, inj, name), P(name), side="bottom", rotate=ISO_BOTTOM, zoom=0.75)
+    # every still above at once, ``workers`` kicad-cli calls at a time (each spends ~0.5 s starting before its
+    # multi-threaded ray tracer runs, so several at once keep every core busy)
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    if rd.quality in RAYTRACE_PRESETS:
+        rd.env_for(rd.quality)                      # its settings folder, once, before the threads start
+    with ThreadPoolExecutor(max_workers=max(1, min(workers, len(queue) or 1))) as ex:
+        futs = {ex.submit(rd.render, *a, **k): name for name, a, k in queue}
+        for fut in as_completed(futs):
+            try:
+                if fut.result():
+                    img[futs[fut]] = P(futs[fut])
+            except Exception as exc:  # a still that fails is left out of the guide
+                rd.log.append("render %s failed: %r" % (futs[fut], exc))
+    res["missing"] = sorted(n for n, _a, _k in queue if n not in img)
+    # B8: a picture that should show a jig and does not is rendered again with a fresh cache, else left out
+    jig_pics = [n for n in ("jig_iso", "jig_exploded", "jig_assembled") if n in img]
+    if jig_pics:
+        from .renderdoc import jig_visible
+        bad = [n for n in jig_pics if not jig_visible(img[n])[0]]
+        if bad:
+            rd.log.append("jig not visible in %s: rendering again with a fresh 3D model cache" % ", ".join(bad))
+            rd.fresh_cache()
+            for n in bad:
+                _name, a, k = next(q for q in queue if q[0] == n)
+                if not (rd.render(*a, **k) and jig_visible(img[n])[0]):
+                    rd.log.append("jig still not visible in %s: the picture is left out" % n)
+                    img.pop(n, None)
+                    try:
+                        os.remove(P(n))
+                    except OSError:
+                        pass
+                    res["missing"].append(n)
+        res["jig_checked"] = jig_pics
+    if jig and paths.get("jig_stl") and os.path.exists(paths["jig_stl"]):
+        # two-jig workflow: one still per step (print, fit the parts, holding jig on top, turned over, solder)
+        if str(jig.get("workflow", "")) == "two_jig" and jig.get("placement"):
+            try:
+                from .animate import Stage, render_shots
+                st = Stage(design, plan, fixture, jig, paths, rd, out_dir, size=size, quality=rd.quality)
+                shot = st.step_stills()
+                if shot is not None:
+                    render_shots([shot], rd, workers)
+                    from .renderdoc import jig_visible
+                    bad = [f for f in shot.files if os.path.exists(f) and not jig_visible(f)[0]]
+                    if bad:                              # B8: once more with a fresh cache, else left out
+                        rd.log.append("jig not visible in %s: rendering again with a fresh 3D model cache" % ", ".join(
+                            os.path.basename(f) for f in bad))
+                        rd.fresh_cache()
+                        render_shots([shot], rd, workers)
+                    for f in shot.files:
+                        n = os.path.splitext(os.path.basename(f))[0]
+                        if not os.path.exists(f):
+                            res["missing"].append(n)
+                        elif f in bad and not jig_visible(f)[0]:
+                            rd.log.append("jig still not visible in %s: the picture is left out" % n)
+                            res["missing"].append(n)
+                            try:
+                                os.remove(f)
+                            except OSError:
+                                pass
+                        else:
+                            img[n] = f
+                rd.log.extend(st.log)
+            except Exception as exc:  # the step stills are optional
+                rd.log.append("jig step renders failed: %r" % exc)
+    rd.write_log(os.path.join(out_dir, "render.log"), res["missing"])
     return res
 
 

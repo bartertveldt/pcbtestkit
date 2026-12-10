@@ -37,6 +37,19 @@
   "adc": {
     "max_input_v": 3.3
   },
+  "facility": {
+    "id": "raspberry-pi",
+    "name": "Raspberry Pi + ADC (built-in)",
+    "analog_inputs": null,
+    "max_input_v": null,
+    "shared": false,
+    "buses": {},
+    "plate_mm": null,
+    "connectors": [],
+    "max_sites": null,
+    "driver": false,
+    "bus_checks": []
+  },
   "supply": {
     "net": "VIN_12V",
     "voltage": 12.0,
@@ -68,7 +81,9 @@
         "min_v": 11.4,
         "max_v": 12.6,
         "voltage_source": "net name"
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP02",
@@ -83,7 +98,9 @@
       "channel": null,
       "header_pin": null,
       "divider": null,
-      "expected": null
+      "expected": null,
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP03",
@@ -98,7 +115,9 @@
       "channel": null,
       "header_pin": null,
       "divider": null,
-      "expected": null
+      "expected": null,
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP04",
@@ -113,7 +132,9 @@
       "channel": null,
       "header_pin": null,
       "divider": null,
-      "expected": null
+      "expected": null,
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP05",
@@ -138,7 +159,9 @@
         "min_v": 3.135,
         "max_v": 3.465,
         "voltage_source": "net name"
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP06",
@@ -163,7 +186,9 @@
         "min_v": 4.75,
         "max_v": 5.25,
         "voltage_source": "net name"
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP07",
@@ -188,7 +213,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP08",
@@ -213,7 +240,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     }
   ],
   "header": [
@@ -308,7 +337,8 @@
             "C7"
           ]
         }
-      ]
+      ],
+      "phase": "unpowered"
     },
     {
       "id": "S2",
@@ -339,7 +369,8 @@
           "min_ohm": 100.0
         }
       ],
-      "note": "Needs the source-resistor circuit described in runner/README; skipped otherwise."
+      "note": "Needs the source-resistor circuit described in runner/README; skipped otherwise.",
+      "phase": "unpowered"
     },
     {
       "id": "S3",
@@ -363,7 +394,8 @@
           "min_v": 11.4,
           "max_v": 12.6
         }
-      ]
+      ],
+      "phase": "power"
     },
     {
       "id": "S4",
@@ -387,7 +419,8 @@
           "max_v": 5.25,
           "nominal_v": 5.0
         }
-      ]
+      ],
+      "phase": "powered"
     },
     {
       "id": "S5",
@@ -413,13 +446,15 @@
           "learn": true,
           "learn_tolerance_v": 0.15
         }
-      ]
+      ],
+      "phase": "powered"
     },
     {
       "id": "S9",
       "name": "Remove power",
       "type": "power",
-      "action": "off"
+      "action": "off",
+      "phase": "end"
     }
   ],
   "coverage": {
@@ -452,5 +487,235 @@
     "percent": 50.0
   },
   "fixture_keepouts": [],
-  "warnings": []
+  "plates": [
+    "bottom"
+  ],
+  "headers": null,
+  "probe_side_hint": {
+    "both_sides_reach": [
+      "VBUS"
+    ]
+  },
+  "stack": [],
+  "after_test": [],
+  "batch": {
+    "count": 4,
+    "cols": 2,
+    "rows": 2,
+    "spacing_mm": 10.0,
+    "source": "batch"
+  },
+  "program": null,
+  "firmware": {
+    "programmed": [],
+    "firmware_nets": []
+  },
+  "warnings": [],
+  "mux": null,
+  "timing": {
+    "assumptions": {
+      "board_handling_s": 8.0,
+      "serial_entry_s": 3.0,
+      "visual_s": 15.0,
+      "short_check_s": 0.5,
+      "read_s": 0.05,
+      "bus_s": 3.0,
+      "place_part_s": 6.0,
+      "solder_joint_s": 2.5,
+      "jig_cycle_s": 45.0,
+      "fold_s": 3.0,
+      "latch_s": 4.0,
+      "swing_s": 3.0,
+      "program_s": 30.0
+    },
+    "batch": 4,
+    "test": {
+      "one_board_s": 28.7,
+      "sequential_s": 114.8,
+      "batch_s": 114.8,
+      "per_board_s": 28.7,
+      "saved_s": -0.0,
+      "timeline": [
+        {
+          "site": 1,
+          "segments": [
+            {
+              "phase": "load, check, power up",
+              "start": 0.0,
+              "end": 28.3
+            },
+            {
+              "phase": "checks",
+              "start": 113.2,
+              "end": 113.6
+            }
+          ]
+        },
+        {
+          "site": 2,
+          "segments": [
+            {
+              "phase": "load, check, power up",
+              "start": 28.3,
+              "end": 56.6
+            },
+            {
+              "phase": "checks",
+              "start": 113.6,
+              "end": 114.0
+            }
+          ]
+        },
+        {
+          "site": 3,
+          "segments": [
+            {
+              "phase": "load, check, power up",
+              "start": 56.6,
+              "end": 84.9
+            },
+            {
+              "phase": "checks",
+              "start": 114.0,
+              "end": 114.4
+            }
+          ]
+        },
+        {
+          "site": 4,
+          "segments": [
+            {
+              "phase": "load, check, power up",
+              "start": 84.9,
+              "end": 113.2
+            },
+            {
+              "phase": "checks",
+              "start": 114.4,
+              "end": 114.8
+            }
+          ]
+        }
+      ],
+      "phases_s": {
+        "unpowered": 16.5,
+        "power": 0.8,
+        "powered": 0.2,
+        "end": 0.2
+      }
+    },
+    "assembly": {
+      "per_board_s": 533.3,
+      "batch_s": 2133.0,
+      "parts": 5,
+      "joints": 13,
+      "jig_loads": 1,
+      "boards_per_jig": 4,
+      "smd_per_board_s": 476.0,
+      "smd_batch_s": 1904.0,
+      "hand_per_board_s": 73.8,
+      "hand_batch_s": 295.0,
+      "placer": {
+        "parts_per_board": 7,
+        "boards": 4,
+        "by_hand_s": 168.0,
+        "with_placer_s": 102.0,
+        "saved_s": 66.0
+      }
+    },
+    "per_board_s": 562.0,
+    "by_batch_size": [
+      {
+        "boards": 1,
+        "test_per_board_s": 28.7,
+        "assembly_per_board_s": 1197.0,
+        "per_board_s": 1225.7
+      },
+      {
+        "boards": 2,
+        "test_per_board_s": 28.7,
+        "assembly_per_board_s": 754.5,
+        "per_board_s": 783.2
+      },
+      {
+        "boards": 3,
+        "test_per_board_s": 28.7,
+        "assembly_per_board_s": 607.0,
+        "per_board_s": 635.7
+      },
+      {
+        "boards": 4,
+        "test_per_board_s": 28.7,
+        "assembly_per_board_s": 533.3,
+        "per_board_s": 562.0
+      },
+      {
+        "boards": 5,
+        "test_per_board_s": 28.7,
+        "assembly_per_board_s": 498.0,
+        "per_board_s": 526.7
+      },
+      {
+        "boards": 6,
+        "test_per_board_s": 28.7,
+        "assembly_per_board_s": 467.0,
+        "per_board_s": 495.7
+      },
+      {
+        "boards": 7,
+        "test_per_board_s": 28.7,
+        "assembly_per_board_s": 444.9,
+        "per_board_s": 473.6
+      },
+      {
+        "boards": 8,
+        "test_per_board_s": 28.7,
+        "assembly_per_board_s": 428.3,
+        "per_board_s": 457.0
+      }
+    ],
+    "suggested_batch": 7,
+    "note": "Estimates; set your own durations in 'timing' in pcbtestkit.json. The runner records the real ones in every result file."
+  },
+  "assembly": {
+    "phases": [
+      {
+        "kind": "smd",
+        "side": "bottom",
+        "pass": 1,
+        "by": "house",
+        "parts": 1
+      },
+      {
+        "kind": "smd",
+        "side": "top",
+        "pass": 2,
+        "by": "house",
+        "parts": 16
+      },
+      {
+        "kind": "hand",
+        "side": "top",
+        "pass": 3,
+        "parts": 5
+      }
+    ],
+    "smd": true,
+    "hand": true,
+    "smd_by": "house"
+  },
+  "wear": {
+    "warn_at": 0.9,
+    "fixture": {
+      "rated_cycles": 250000,
+      "pins": 8,
+      "family": "P75",
+      "replace": "about EUR 8 for 8 P75 pins per site"
+    },
+    "jigs": {
+      "rated_cycles": 3000,
+      "why": "PLA jigs",
+      "replace": "about EUR 52 to print the set again"
+    }
+  }
 }

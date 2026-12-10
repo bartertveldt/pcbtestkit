@@ -1,0 +1,228 @@
+{
+ "records": [
+  {
+   "id": "parts",
+   "name": "Bought parts and rates (generic list prices)",
+   "kind": "parts",
+   "currency": "EUR",
+   "items": {
+    "pogo_P50": [
+     0.8,
+     1.5,
+     3.0
+    ],
+    "pogo_P75": [
+     0.5,
+     1.0,
+     2.5
+    ],
+    "pogo_P100": [
+     0.5,
+     1.0,
+     2.5
+    ],
+    "receptacle_P50": [
+     0.4,
+     0.8,
+     1.5
+    ],
+    "receptacle_P75": [
+     0.3,
+     0.6,
+     1.2
+    ],
+    "receptacle_P100": [
+     0.3,
+     0.6,
+     1.2
+    ],
+    "header_pin": [
+     0.02,
+     0.05,
+     0.15
+    ],
+    "connector": [
+     1.0,
+     3.0,
+     8.0
+    ],
+    "program_connector": [
+     1.5,
+     4.0,
+     10.0
+    ],
+    "adc_board_4ch": [
+     3.0,
+     8.0,
+     15.0
+    ],
+    "runner_computer": [
+     45.0,
+     65.0,
+     95.0
+    ],
+    "sd_card": [
+     5.0,
+     8.0,
+     12.0
+    ],
+    "power_supply": [
+     8.0,
+     15.0,
+     30.0
+    ],
+    "toggle_clamp": [
+     5.0,
+     12.0,
+     25.0
+    ],
+    "standoff_m3": [
+     0.1,
+     0.25,
+     0.6
+    ],
+    "screw_m3": [
+     0.03,
+     0.08,
+     0.2
+    ],
+    "screw_m4": [
+     0.05,
+     0.1,
+     0.25
+    ],
+    "spring": [
+     0.1,
+     0.3,
+     0.8
+    ],
+    "magnet_6x3": [
+     0.1,
+     0.25,
+     0.6
+    ],
+    "steel_pin_3mm": [
+     0.1,
+     0.3,
+     0.8
+    ],
+    "heat_insert": [
+     0.5,
+     2.0,
+     5.0
+    ],
+    "heat_set_nut": [
+     0.05,
+     0.12,
+     0.3
+    ],
+    "wire_per_connection": [
+     0.05,
+     0.1,
+     0.2
+    ],
+    "programmer": [
+     15.0,
+     45.0,
+     120.0
+    ],
+    "consumables_per_board": [
+     0.05,
+     0.12,
+     0.4
+    ],
+    "stencil": [
+     5.0,
+     15.0,
+     40.0
+    ],
+    "mux_16": [
+     3.0,
+     6.0,
+     12.0
+    ],
+    "mux_8": [
+     2.0,
+     4.0,
+     8.0
+    ]
+   },
+   "rates": {
+    "machine_per_h": [
+     0.8,
+     1.5,
+     3.0
+    ],
+    "labour_per_h": [
+     25.0,
+     40.0,
+     65.0
+    ],
+    "operator_per_h": [
+     20.0,
+     30.0,
+     45.0
+    ]
+   },
+   "labour": {
+    "fixture_base_h": [
+     0.5,
+     1.0,
+     2.0
+    ],
+    "fixture_per_pin_h": [
+     0.02,
+     0.035,
+     0.06
+    ],
+    "jig_post_h": [
+     0.05,
+     0.15,
+     0.3
+    ],
+    "insert_each_h": [
+     0.02,
+     0.05,
+     0.1
+    ]
+   },
+   "print": {
+    "fill": [
+     0.35,
+     0.5,
+     0.8
+    ],
+    "overhead_h": [
+     0.05,
+     0.15,
+     0.3
+    ],
+    "flow_factor": [
+     1.2,
+     1.6,
+     2.2
+    ]
+   },
+   "source": "rough generic list prices: set your own in pcbtestkit.json costs or settings.json",
+   "verified": null
+  }
+ ],
+ "tests": [
+  {
+   "name": "eight P75 pins",
+   "check": "item",
+   "item": "pogo_P75",
+   "qty": 8,
+   "expect": [
+    4.0,
+    8.0,
+    20.0
+   ]
+  },
+  {
+   "name": "rates are ordered low <= typical <= high",
+   "check": "ordered",
+   "expect": true
+  }
+ ]
+}

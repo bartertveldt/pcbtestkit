@@ -6,9 +6,13 @@ the Python standard library in 'simulated' mode.
 ADC     : ads1115 (I2C, 4 ch/device), mcp3008 (SPI, 8 ch/device), serial (MCU firmware), simulated
 Power   : gpio (relay/MOSFET), serial (MCU), manual (operator prompt), simulated
 Current : ina219 (I2C), serial, none
+Facility: a test facility's own driver (hardware.json "facility": {"driver": "facility_driver.py", "class": ...})
+          measures, switches power and runs the bus checks instead of all of the above.
 """
 from __future__ import annotations
 
+import importlib.util
+import os
 import random
 import time
 from typing import Any, Dict, Optional, Tuple
@@ -215,14 +219,65 @@ class Ina219:
         return (self._reg(0x02) >> 3) * 0.004
 
 
+def load_driver(cfg: Dict[str, Any]):
+    """The test facility's driver class from the runner folder (hardware.json "facility"), or None."""
+    fac = cfg.get("facility") or {}
+    if not fac.get("driver"):
+        return None
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), fac["driver"])
+    if not os.path.exists(path):
+        raise HardwareError("facility driver %s not found next to the runner" % fac["driver"])
+    spec = importlib.util.spec_from_file_location("facility_driver", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)  # type: ignore[union-attr]
+    cls = getattr(mod, fac.get("class", "Driver"), None)
+    if cls is None:
+        raise HardwareError("%s has no class %s" % (fac["driver"], fac.get("class", "Driver")))
+    return cls
+
+
+def facility_inputs(plan: Dict[str, Any], site: int) -> Dict[str, str]:
+    """What board ``site`` uses on the test facility, by its own signal names: each channel's input ("CH01":
+    "AIN3"), its supply output ("VIN": "VOUT2") and its bus lines ("CAN_H": "CAN2_H"), from the facility's
+    connector; or each channel's pin on the generated header ("PIN4") when the facility has no connector.
+    A station's shared connector gives every board of the batch its own inputs, supply and bus instance."""
+    allc = (plan.get("facility") or {}).get("connectors") or []
+    shared = [c for c in allc if c.get("shared")]
+    if shared:
+        return {q["signal"]: q["function"] for c in shared for q in c["pins"]
+                if q.get("site") == site and q["signal"] not in ("GND", "NC")}
+    conns = [c for c in allc if int(c.get("site", 1)) == site]
+    if conns:
+        return {q["signal"]: q["function"] for c in conns for q in c["pins"] if q["signal"] not in ("GND", "NC")}
+    return {p["channel"]: "PIN%d" % p["header_pin"] for p in plan.get("probes", []) if p.get("channel") and p.get("header_pin")}
+
+
 class Hardware:
-    """Facade used by the runner: read_v(channel) returns the voltage at the DUT (divider undone)."""
+    """Facade used by the runner: read_v(channel) returns the voltage at the DUT (divider undone).
+
+    Batches: the fixture has one site per board, each with its own header. select_site(k) points the channels
+    and the power switch at site k: with channel_map "auto", site k uses the ADC inputs after those of site k-1;
+    "power" may be a list with one entry per site; "sites": {"2": {"channel_map": ..., "power": ...}} overrides."""
 
     def __init__(self, cfg: Dict[str, Any], plan: Dict[str, Any], simulate: bool = False, fail_channels=(), interactive=True):
         self.cfg = cfg
         self.plan = plan
         self.interactive = interactive
+        self.site = 1
+        self.nsites = int((plan.get("batch") or {}).get("count") or 1)
         self.ratio = {p["channel"]: (p.get("divider") or {}).get("ratio", 1.0) for p in plan.get("probes", []) if p.get("channel")}
+        # A4: channels behind analog multiplexers: each mux board's output is one ADC input; its address lines select
+        self.mux = plan.get("mux") or None
+        self.mux_gpio = None
+        self.driver = None
+        cls = None if simulate else load_driver(cfg)
+        if cls is not None:                     # the test facility's driver does the measuring and switching
+            self.driver = cls(cfg, plan)
+            self.sim = self.serial = self.adc = self.gpio = self.cur = None
+            self.map, self.power_list, self.power_cfg, self.power_type = {}, None, {}, "driver"
+            self.res_cfg = dict(cfg.get("resistance") or {})
+            self.select_site(1)
+            return
         adc = dict(cfg.get("adc") or {})
         self.sim = None
         self.serial = None
@@ -239,24 +294,54 @@ class Hardware:
         else:
             raise HardwareError("unknown adc.type %r" % adc.get("type"))
         self.map = self._channel_map(cfg.get("channel_map", "auto"))
-        pw = dict(cfg.get("power") or {})
+        raw = cfg.get("power") or {}
+        self.power_list = [dict(p or {}) for p in raw] if isinstance(raw, list) else None
+        pw = dict(self.power_list[0] if self.power_list else raw)
         self.power_type = "simulated" if self.sim else pw.get("type", "manual")
         self.power_cfg = pw
-        self.gpio = Gpio() if (not self.sim and (self.power_type == "gpio" or cfg.get("resistance", {}).get("type") == "source_resistor")) else None
+        uses_gpio = any(p.get("type") == "gpio" for p in (self.power_list or [pw])) or any(
+            (s or {}).get("power", {}).get("type") == "gpio" for s in (cfg.get("sites") or {}).values())
+        self.gpio = Gpio() if (not self.sim and (uses_gpio or cfg.get("resistance", {}).get("type") == "source_resistor")) else None
         cs = dict(cfg.get("current_sensor") or {})
         self.cur = None
         if not self.sim and cs.get("type") == "ina219":
             self.cur = Ina219(cs.get("i2c_bus", 1), cs.get("address", "0x40"), cs.get("shunt_ohm", 0.1))
         self.res_cfg = dict(cfg.get("resistance") or {})
 
-    def _channel_map(self, m) -> Dict[str, Tuple]:
+    def select_site(self, k: int) -> None:
+        """Measure and power board k of a batch (fixture site k)."""
+        if k < 1 or k > self.nsites:
+            raise HardwareError("site %d: the fixture has %d site(s)" % (k, self.nsites))
+        self.site = int(k)
+        if self.driver is not None:
+            if hasattr(self.driver, "select_site"):
+                self.driver.select_site(self.site, facility_inputs(self.plan, self.site))
+            return
+        sc = (self.cfg.get("sites") or {}).get(str(k)) or {}
+        m = sc.get("channel_map", self.cfg.get("channel_map", "auto"))
+        self.map = self._channel_map(m, offset=(k - 1) * len(self.ratio) if (m == "auto" or not m) else 0)
+        if sc.get("power"):
+            pw = dict(sc["power"])
+        elif self.power_list:
+            pw = dict(self.power_list[min(k, len(self.power_list)) - 1])
+        else:
+            pw = dict(self.cfg.get("power") or {})
+        self.power_cfg = pw
+        self.power_type = "simulated" if self.sim else pw.get("type", "manual")
+
+    def _channel_map(self, m, offset: int = 0) -> Dict[str, Tuple]:
         chans = sorted(self.ratio)
+        if self.mux:                                     # one ADC input per mux board (its common output)
+            chans = ["MUX%02d" % k for k in range(1, int(self.mux["boards"]) + 1)]
+            if m == "auto" or not m:
+                offset = (self.site - 1) * len(chans)
         out: Dict[str, Tuple] = {}
         if m == "auto" or not m:
-            if len(chans) > self.adc.channels():
-                raise HardwareError("%d channels needed but the ADC config has %d" % (len(chans), self.adc.channels()))
+            if offset + len(chans) > self.adc.channels():
+                raise HardwareError("%d channels needed (site %d) but the ADC config has %d" % (
+                    offset + len(chans), self.site, self.adc.channels()))
             for i, ch in enumerate(chans):
-                out[ch] = (i,)
+                out[ch] = (offset + i,)
         else:
             for ch in chans:
                 if ch not in m:
@@ -268,9 +353,26 @@ class Hardware:
                     out[ch] = (int(e),)
         return out
 
+    def _mux_select(self, address: int) -> None:
+        """Put ``address`` on the multiplexers' select lines (hardware.json "mux": {"select_gpio": [S0, S1, ...]},
+        else the plan's), then wait for the input to settle."""
+        pins = list((self.cfg.get("mux") or {}).get("select_gpio") or self.mux.get("select_gpio") or [])
+        if self.mux_gpio is None:
+            self.mux_gpio = self.gpio or Gpio()
+        for bit, pin in enumerate(pins):
+            self.mux_gpio.write(int(pin), (int(address) >> bit) & 1)
+        time.sleep(float(self.mux.get("settle_ms", 2)) / 1000.0)
+
     def read_v(self, ch: str) -> float:
-        if self.sim:
+        if self.driver is not None:
+            raw = float(self.driver.read_v(ch))
+        elif self.sim:
             raw = self.sim.read_channel(ch)
+        elif self.mux and ch in (self.mux.get("map") or {}):
+            e = self.mux["map"][ch]
+            self._mux_select(int(e["address"]))
+            loc = self.map["MUX%02d" % int(e["mux"])]
+            raw = self.adc.read(loc[0]) if len(loc) == 1 else self.adc.read(0, loc[1], loc[2])
         else:
             loc = self.map[ch]
             if len(loc) == 1:
@@ -280,6 +382,9 @@ class Hardware:
         return raw * self.ratio.get(ch, 1.0)
 
     def power(self, on: bool) -> None:
+        if self.driver is not None:
+            self.driver.power(on)
+            return
         if self.power_type == "simulated":
             return
         if self.power_type == "gpio":
@@ -289,9 +394,13 @@ class Hardware:
             (self.serial or SerialLink(self.power_cfg.get("port", "/dev/ttyACM0"))).cmd("PWR %d" % (1 if on else 0))
         else:
             if self.interactive:
-                input("  >> Turn DUT power %s and press Enter " % ("ON" if on else "OFF"))
+                input("  >> Turn DUT power %s%s and press Enter " % ("ON" if on else "OFF",
+                                                                   " (site %d)" % self.site if self.nsites > 1 else ""))
 
     def current_a(self) -> Optional[float]:
+        if self.driver is not None:
+            f = getattr(self.driver, "current_a", None)
+            return None if f is None else f()
         if self.sim:
             return 0.02
         if self.cur:
@@ -301,10 +410,30 @@ class Hardware:
         return None
 
     def can_measure_resistance(self) -> bool:
+        if self.driver is not None:
+            return hasattr(self.driver, "resistance")
         return bool(self.sim) or self.res_cfg.get("type") == "source_resistor"
+
+    def bus_test(self, step: Dict[str, Any]) -> Optional[Tuple[bool, str]]:
+        """A bus check (CAN, USB, Ethernet, UART, I2C, RS-485) by the facility driver: (passed, note), or None
+        when nothing here can run it (the operator then checks it)."""
+        if self.sim:
+            return True, "simulated"
+        f = getattr(self.driver, "bus_test", None) if self.driver is not None else None
+        if f is None:
+            return None
+        ok, note = f(step)
+        return bool(ok), str(note or "")
+
+    def close(self) -> None:
+        f = getattr(self.driver, "close", None) if self.driver is not None else None
+        if f is not None:
+            f()
 
     def resistance(self, ch: str, settle_s: float = 0.3) -> float:
         """Drive the rail through R_ref from a GPIO, read the node, compute DUT resistance to ground."""
+        if self.driver is not None:
+            return float(self.driver.resistance(ch))
         if self.sim:
             return 5000.0
         r_ref = float(self.res_cfg.get("r_ref_ohm", 1000))
@@ -328,6 +457,12 @@ class Hardware:
         return r_par
 
     def gpio_out(self, pin: int, level: int) -> None:
+        if self.driver is not None:
+            f = getattr(self.driver, "gpio_out", None)
+            if f is None:
+                raise HardwareError("the facility driver has no gpio_out")
+            f(pin, level)
+            return
         if self.sim:
             return
         if self.serial:

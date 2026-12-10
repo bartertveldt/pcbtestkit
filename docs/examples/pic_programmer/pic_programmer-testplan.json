@@ -37,6 +37,19 @@
   "adc": {
     "max_input_v": 3.3
   },
+  "facility": {
+    "id": "raspberry-pi",
+    "name": "Raspberry Pi + ADC (built-in)",
+    "analog_inputs": null,
+    "max_input_v": null,
+    "shared": false,
+    "buses": {},
+    "plate_mm": null,
+    "connectors": [],
+    "max_sites": null,
+    "driver": false,
+    "bus_checks": []
+  },
   "supply": {
     "net": "/pic_sockets/VCC_PIC",
     "voltage": null,
@@ -68,7 +81,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP02",
@@ -83,7 +98,9 @@
       "channel": null,
       "header_pin": null,
       "divider": null,
-      "expected": null
+      "expected": null,
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP03",
@@ -98,7 +115,9 @@
       "channel": null,
       "header_pin": null,
       "divider": null,
-      "expected": null
+      "expected": null,
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP04",
@@ -113,7 +132,9 @@
       "channel": null,
       "header_pin": null,
       "divider": null,
-      "expected": null
+      "expected": null,
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP05",
@@ -138,7 +159,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP06",
@@ -163,7 +186,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP07",
@@ -188,7 +213,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP08",
@@ -213,7 +240,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP09",
@@ -238,7 +267,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP10",
@@ -263,7 +294,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP11",
@@ -288,7 +321,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP12",
@@ -313,7 +348,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP13",
@@ -338,7 +375,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     },
     {
       "id": "PP14",
@@ -363,7 +402,9 @@
         "min_v": null,
         "max_v": null,
         "voltage_source": null
-      }
+      },
+      "side": "bottom",
+      "pogo": null
     }
   ],
   "header": [
@@ -498,6 +539,7 @@
             "D10",
             "D11",
             "D12",
+            "J1",
             "L1",
             "P1",
             "P2",
@@ -535,7 +577,8 @@
             "U6"
           ]
         }
-      ]
+      ],
+      "phase": "unpowered"
     },
     {
       "id": "S2",
@@ -573,7 +616,8 @@
           "min_ohm": 100.0
         }
       ],
-      "note": "Needs the source-resistor circuit described in runner/README; skipped otherwise."
+      "note": "Needs the source-resistor circuit described in runner/README; skipped otherwise.",
+      "phase": "unpowered"
     },
     {
       "id": "S3",
@@ -597,7 +641,8 @@
           "min_v": null,
           "max_v": null
         }
-      ]
+      ],
+      "phase": "power"
     },
     {
       "id": "S4",
@@ -632,7 +677,8 @@
           "nominal_v": null,
           "learn": true
         }
-      ]
+      ],
+      "phase": "powered"
     },
     {
       "id": "S5",
@@ -703,13 +749,15 @@
           "learn": true,
           "learn_tolerance_v": 0.15
         }
-      ]
+      ],
+      "phase": "powered"
     },
     {
       "id": "S9",
       "name": "Remove power",
       "type": "power",
-      "action": "off"
+      "action": "off",
+      "phase": "end"
     }
   ],
   "coverage": {
@@ -721,5 +769,161 @@
     "percent": 35.3
   },
   "fixture_keepouts": [],
-  "warnings": []
+  "plates": [
+    "bottom"
+  ],
+  "headers": null,
+  "probe_side_hint": null,
+  "stack": [],
+  "after_test": [],
+  "batch": {
+    "count": 1,
+    "cols": 1,
+    "rows": 1,
+    "spacing_mm": 10.0,
+    "source": "single board"
+  },
+  "program": null,
+  "firmware": {
+    "programmed": [],
+    "firmware_nets": []
+  },
+  "warnings": [],
+  "mux": null,
+  "timing": {
+    "assumptions": {
+      "board_handling_s": 8.0,
+      "serial_entry_s": 3.0,
+      "visual_s": 15.0,
+      "short_check_s": 0.5,
+      "read_s": 0.05,
+      "bus_s": 3.0,
+      "place_part_s": 6.0,
+      "solder_joint_s": 2.5,
+      "jig_cycle_s": 45.0,
+      "fold_s": 3.0,
+      "latch_s": 4.0,
+      "swing_s": 3.0,
+      "program_s": 30.0
+    },
+    "batch": 1,
+    "test": {
+      "one_board_s": 29.5,
+      "sequential_s": 29.5,
+      "batch_s": 29.5,
+      "per_board_s": 29.5,
+      "saved_s": 0.0,
+      "timeline": [
+        {
+          "site": 1,
+          "segments": [
+            {
+              "phase": "load, check, power up",
+              "start": 0.0,
+              "end": 28.8
+            },
+            {
+              "phase": "checks",
+              "start": 28.8,
+              "end": 29.5
+            }
+          ]
+        }
+      ],
+      "phases_s": {
+        "unpowered": 17.0,
+        "power": 0.8,
+        "powered": 0.5,
+        "end": 0.2
+      }
+    },
+    "assembly": {
+      "per_board_s": 978.5,
+      "batch_s": 978.5,
+      "parts": 56,
+      "joints": 239,
+      "jig_loads": 1,
+      "boards_per_jig": 1
+    },
+    "per_board_s": 1008.0,
+    "by_batch_size": [
+      {
+        "boards": 1,
+        "test_per_board_s": 29.5,
+        "assembly_per_board_s": 978.5,
+        "per_board_s": 1008.0
+      },
+      {
+        "boards": 2,
+        "test_per_board_s": 29.5,
+        "assembly_per_board_s": 978.5,
+        "per_board_s": 1008.0
+      },
+      {
+        "boards": 3,
+        "test_per_board_s": 29.5,
+        "assembly_per_board_s": 978.5,
+        "per_board_s": 1008.0
+      },
+      {
+        "boards": 4,
+        "test_per_board_s": 29.5,
+        "assembly_per_board_s": 978.5,
+        "per_board_s": 1008.0
+      },
+      {
+        "boards": 5,
+        "test_per_board_s": 29.5,
+        "assembly_per_board_s": 978.5,
+        "per_board_s": 1008.0
+      },
+      {
+        "boards": 6,
+        "test_per_board_s": 29.5,
+        "assembly_per_board_s": 978.5,
+        "per_board_s": 1008.0
+      },
+      {
+        "boards": 7,
+        "test_per_board_s": 29.5,
+        "assembly_per_board_s": 978.5,
+        "per_board_s": 1008.0
+      },
+      {
+        "boards": 8,
+        "test_per_board_s": 29.5,
+        "assembly_per_board_s": 978.5,
+        "per_board_s": 1008.0
+      }
+    ],
+    "suggested_batch": 1,
+    "note": "Estimates; set your own durations in 'timing' in pcbtestkit.json. The runner records the real ones in every result file."
+  },
+  "assembly": {
+    "phases": [
+      {
+        "kind": "hand",
+        "side": "top",
+        "pass": 1,
+        "parts": 56
+      }
+    ],
+    "smd": false,
+    "hand": true,
+    "smd_by": null
+  },
+  "wear": {
+    "warn_at": 0.9,
+    "fixture": {
+      "rated_cycles": 250000,
+      "pins": 14,
+      "family": "P75",
+      "replace": "about EUR 14 for 14 P75 pins per site"
+    },
+    "jigs": {
+      "rated_cycles": 3000,
+      "why": "PLA jigs",
+      "replace": "about EUR 28 to print the set again"
+    }
+  }
 }

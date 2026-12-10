@@ -29,13 +29,14 @@ Never read generated files whole (`*-spec.json`, `*.html`, `*.kicad_pcb`, `*.stl
 
 | Task | Command |
 |---|---|
-| Run all tests (about 30 s) | `python3 -m unittest discover -s tests` |
+| Run all tests (about 12 minutes; CI runs them all) | `python3 -m unittest discover -s tests` |
+| The fast set while working (about 1.5 minutes: no environment builds or whole pipelines) | `PCBTESTKIT_FAST=1 python3 -m unittest discover -s tests` |
 | One test class | `python3 -m unittest tests.test_toolkit.TestAnimation -v` |
 | Regenerate reference docs after changing CLI options, tools or config defaults | `python3 tools/gen_docs.py` (CI runs `--check`) |
 | Validate class-system JSON | `python3 -m pcbtestkit classes validate` |
 | Build the KiCad Plugin Manager zip | `python3 tools/build_pcm.py` (`--check` validates only) |
 | Install into the local KiCad for a live test | `python3 install.py --version 10.0 --no-ipc`, then Tools > External Plugins > Refresh Plugins |
-| Regenerate the published examples (slow: about 35 min with video) | see CONTRIBUTING.md |
+| Regenerate the published examples (slow: about four hours with video) | see CONTRIBUTING.md |
 
 ### Repository map
 
@@ -47,17 +48,40 @@ Never read generated files whole (`*-spec.json`, `*.html`, `*.kicad_pcb`, `*.stl
 | `pcbtestkit/project.py`, `config.py` | `Design` (board + schematic + `pcbtestkit.json`), defaults. |
 | `pcbtestkit/analysis.py`, `classify.py`, `measure.py`, `geometry.py` | Weak-point checks, part/net classification, board measurement streams. |
 | `pcbtestkit/classsys/` | Fab class-system engine; one JSON per system in `systems/`. Data, not code. |
-| `pcbtestkit/testplan.py`, `fixture.py`, `jig.py`, `kicad_writer.py` | Test plan, fixture PCB writer, solder-jig mesher, KiCad file writer. |
+| `pcbtestkit/testplan.py`, `fixture.py`, `router.py`, `jig.py`, `kicad_writer.py` | Test plan, fixture PCB writer, its two-layer autorouter, solder-jig mesher, KiCad file writer. |
+| `pcbtestkit/parts3d.py`, `jigfit.py`, `heat.py` | Every part's real 3D shape (KiCad's own 3D export, cached; VRML; a box) and exact envelopes the jigs are cut to; the independent fit check of every jig against those shapes; parts that get hot while soldered (room for an insert). |
+| `pcbtestkit/facility.py`, `facilities/` | Test facilities (the tester a fixture plugs into: connector, plate, buses, runner driver). Data, not code; see `docs/FACILITIES.md`. Also stations (a shared connector) and `facility_from_pcb`. |
+| `pcbtestkit/station.py`, `station_video.py` | Several board types on one station: batch per board type (`station plan/run`), `station.html`, the station video. |
+| `pcbtestkit/layered.py`, `interlock.py`, `multimat.py` | Multi-material jigs (E5): the layered heightmap and its mesher, woodpile interlocks with their checks, the part needs as geometry and materials, strategies, 3MF. |
+| `pcbtestkit/needs/`, `materials/`, `printers/`, `pricing/`, `interfaces/` | Data with validators and test vectors: part-need rules and tolerances, materials, printer profiles, price tables, interface checks (`pcbtestkit data validate`). |
+| `pcbtestkit/slides/` | The drop-in placer (E10): which packages slide (data), chutes, tray, gate, checks, the loading map. |
+| `pcbtestkit/downgrade.py`, `costs.py`, `registry.py` | Downgrading an environment to a budget (E6), what everything costs, the registry of test environments (E1). |
+| `pcbtestkit/beds.py`, `wear.py` | Every printed part packed on printer beds, a 3MF each (A2); rated lives of the pogo pins and jigs the runner counts against (A5). |
+| `pcbtestkit/nest.py` | Every board's nest (rails, sprung standoffs) and toggle clamp: geometry, printable heightmaps, 3D models. |
+| `pcbtestkit/environment.py`, `station_board.py`, `environment_job.py` | Test environments for 100+ boards: profiling, layouts by worth and cost, the station designer, station KiCad boards (pin-stable upgrades), add / upgrade, the background job. See `docs/ENVIRONMENTS.md`. |
+| `pcbtestkit/upgrades.py` | What limits every board on its environment, upgrade options and paths, goals at the lowest cost, the cost model. |
+| `pcbtestkit/power.py` | Long runs: keep the computer awake (lid closed too), then sleep / hibernate / shut down; the job's watcher. |
+| `plugin/environment_dialog.py` | The KiCad dialog for many boards (second action plugin). |
+| `pcbtestkit/settings.py` | Settings for every project (`~/.pcbtestkit/settings.json`, `PCBTESTKIT_HOME`): the remembered test environment, caches. |
 | `pcbtestkit/spec.py`, `report.py`, `guide.py`, `visuals.py` | Spec JSON, HTML report, visual guide, KiCad 3D renders. |
-| `pcbtestkit/animate.py`, `video.py`, `video_frames.py` | 3D-animated explainer (kicad-cli per frame), storyboard, wx captions. |
-| `pcbtestkit/agent.py` | The tool registry (`@tool`), `Workspace`, guardrails, profiles. 1,500 lines: grep, don't read whole. |
+| `pcbtestkit/htmlkit.py` | The one design every page shares (guide, report, station page, environment catalog): stylesheet, hero, video blocks, cards, sortable tables, the Content-Security-Policy and its one hashed script, breadcrumbs (`set_context`). |
+| `pcbtestkit/animate.py`, `video.py`, `video_frames.py`, `video_job.py` | 3D-animated explainer (kicad-cli per frame, ray-tracing presets), storyboard, wx captions, the background job with its progress window. |
+| `pcbtestkit/placer_video.py` | The drop-in placer's video (`<board>-placer.mp4`): its printed parts as meshes from the plan, cut-aways, shuttle, spring and part motion. |
+| `pcbtestkit/datasheets.py` | A datasheet for every output (A9): printed parts, stencils, beds, KiCad projects (fixture and station boards), as pages and JSON in `datasheets/`; `MANIFEST.json`. |
+| `pcbtestkit/datasheet_pdf.py`, `pdfdoc.py`, `pdfread.py` | The datasheets as PDF in the user's style (style file, layout, the book); the PDF writer (standard and TrueType fonts, PNG/JPEG, links, bookmarks); one page of another PDF as a letterhead. See `docs/DATASHEETS.md`. |
+| `pcbtestkit/phases.py`, `timing.py` | What needs the firmware (test phases, batch programmed at once); production timing per batch size. |
+| `pcbtestkit/agent.py` | The tool registry (`@tool`), `Workspace`, guardrails, profiles. 2,000 lines: grep, don't read whole. |
 | `pcbtestkit/mcp_server.py`, `cli.py`, `quickref.py` | MCP server, CLI, the agent quick reference. |
 | `pcbtestkit/runner/` | Raspberry Pi / MCU test runner copied into every output. |
 | `skills/pcbtestkit/` | Agent skill. `references/{cli,tools,config}.md` are generated. |
 | `.claude-plugin/` | Claude Code plugin + marketplace manifests (skill + MCP server). |
-| `pcm/`, `tools/` | KiCad package metadata + icon; build, docs, icon and owner scripts. |
-| `docs/` | Human docs; `docs/reference/` is generated; `docs/examples/` are generated outputs. |
+| `pcm/`, `tools/` | KiCad package metadata + icon; build, docs, icon and owner scripts; `sbom.py` (CycloneDX SBOM) and `release_notes.py` for releases. |
+| `SECURITY.md`, `PRIVACY.md`, `THIRD_PARTY_NOTICES.md`, `docs/examples/LICENSES.md` | Disclosure policy and threat model, privacy notice, licences (the examples keep their demo boards' licences). |
+| `ROADMAP.md`, `docs/roadmap/` | What is planned; `docs/roadmap/v1.3.0.md` is the 1.3.0 specification (ids E1-E10, A, B). |
+| `docs/` | Human docs; `docs/reference/` is generated; `docs/examples/` are generated outputs (`docs/examples/environment/.gitignore` lists the catalog boards kept). |
 | `tests/test_toolkit.py`, `examples/make_sample.py` | Tests on a generated sample board with seeded weak points. |
+| `examples/make_station.py` | Generates the example test station board (`examples/station/`). |
+| `examples/make_collection.py` | Generates a collection of varied boards to try test environments on. |
 
 ### Rules
 
@@ -67,6 +91,11 @@ Never read generated files whole (`*-spec.json`, `*.html`, `*.kicad_pcb`, `*.stl
 - **Relative imports only** inside the plugin: the KiCad Plugin Manager installs it under a package name derived
   from the identifier (`com_github_<owner>_pcbtestkit`).
 - **No absolute paths in output files.** Outputs are shared; write file names relative to the project/output folder.
+- **Pages go through `htmlkit`.** Escape every text from a board, a schematic or a setting with `htmlkit.esc`; load
+  nothing from the network; no inline event handlers or new scripts (the page's Content-Security-Policy allows only
+  `htmlkit.TABLE_JS` by its hash). Bump `htmlkit.PAGE_REV` when a page changes visibly.
+- **Workflows**: pin every action to a full commit SHA (with the version in a comment), keep `permissions` minimal
+  and `persist-credentials: false` on checkouts.
 - **Tools never raise**: `Workspace.call` returns `{"ok": false, "error": {"code", "message", "hint"?}}`. New tools
   use the `@tool` decorator in `agent.py`, validate their arguments, and keep descriptions to one or two sentences
   (every MCP client sends the tool list with each request).
@@ -75,7 +104,8 @@ Never read generated files whole (`*-spec.json`, `*.html`, `*.kicad_pcb`, `*.stl
 - **Docs are generated** where marked: change the code, then run `python3 tools/gen_docs.py`.
 - **Class systems are data**: a new fab is a JSON file with test vectors, validated by `classes validate`.
   Engine changes belong in `pcbtestkit/classsys/engine.py` with a test.
-- Video/animation code may only import `wx` in `video_frames.py` (run as a separate process with KiCad's Python).
+- Video/animation code may only import `wx` in `video_frames.py` and in `video_job.py`'s own process (both run as
+  separate processes with KiCad's Python; never import wx from the pipeline or the plugin's code paths).
 
 ### Definition of done
 
@@ -88,6 +118,6 @@ Never read generated files whole (`*-spec.json`, `*.html`, `*.kicad_pcb`, `*.stl
 
 - `python3 -m pcbtestkit tools --brief` (one line per tool) and `tools --name X` (one schema) instead of
   `docs/reference/tools.md` (18 KB) unless you need everything.
-- MCP: `--profile core` exposes 16 tools (about 3k tokens of tool definitions) instead of 31 (about 6k).
+- MCP: `--profile core` exposes 16 tools (about 3k tokens of tool definitions) instead of 51 (about 11k).
 - Large files to avoid reading whole: `pcbtestkit/agent.py`, `pcbtestkit/analysis.py`, `pcbtestkit/pcb.py`,
   everything under `docs/examples/`, any `.kicad_pcb`, `.stl`, `.mp4`, `.html`.

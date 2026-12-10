@@ -1,0 +1,1053 @@
+{
+ "board": "jetson-agx-thor-baseboard",
+ "facts": {
+  "class": "8C",
+  "layers": 2,
+  "nets": 25,
+  "outline_mm": [
+   300.0,
+   220.0
+  ],
+  "thickness_mm": 1.6,
+  "tracks": 1277,
+  "vias": 88
+ },
+ "file": "jetson-agx-thor-baseboard-fixture.kicad_pcb",
+ "files": [
+  "jetson-agx-thor-baseboard-fixture.kicad_pcb",
+  "jetson-agx-thor-baseboard-fixture.kicad_pro",
+  "jetson-agx-thor-baseboard-fixture-probes.csv",
+  "jetson-agx-thor-baseboard-fixture.json",
+  "jetson-agx-thor-baseboard-testplan.json",
+  "pcbtestkit-models/clamp_jetson-agx-thor-baseboard.wrl",
+  "pcbtestkit-models/nest_jetson-agx-thor-baseboard.wrl",
+  "pcbtestkit-models/nest_post_jetson-agx-thor-baseboard.wrl",
+  "pcbtestkit-models/pogo_P75_crown.wrl",
+  "pcbtestkit-models/pogo_P75_spear.wrl"
+ ],
+ "generator": "PCB TestKit 1.3.0",
+ "id": "jetson-agx-thor-baseboard-fixture.kicad_pcb",
+ "image": "../visuals/fixture_iso.png",
+ "kind": "pcb",
+ "pdf": "jetson-agx-thor-baseboard-fixture.kicad_pcb.pdf",
+ "rev": 2,
+ "revision": "1.1.0",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Board file",
+     "jetson-agx-thor-baseboard-fixture.kicad_pcb"
+    ],
+    [
+     "Project",
+     "jetson-agx-thor-baseboard-fixture.kicad_pro"
+    ],
+    [
+     "Made by",
+     "PCB TestKit 1.3.0"
+    ],
+    [
+     "Made from",
+     "jetson-agx-thor-baseboard.kicad_pcb (sha256 e61179b68ac1) rev 1.1.0"
+    ]
+   ],
+   "text": "The pogo-pin test fixture for jetson-agx-thor-baseboard: a KiCad board with a probe under every test point of every board of the batch, the connector to the test environment, the measurement dividers and the nest and clamp mounting.",
+   "title": "What it is"
+  },
+  {
+   "rows": [
+    [
+     "Outline",
+     "300.0 x 220.0 mm (660.0 cm2)"
+    ],
+    [
+     "Thickness",
+     "1.60 mm"
+    ],
+    [
+     "Copper layers",
+     "2 (F.Cu, B.Cu)"
+    ],
+    [
+     "Base copper",
+     "35 um"
+    ],
+    [
+     "Finish",
+     "any (HASL lead-free or ENIG)"
+    ],
+    [
+     "Fab class needed",
+     "8C (Eurocircuits pattern + drill classes)"
+    ],
+    [
+     "Fits the fab's standard service",
+     "yes"
+    ]
+   ],
+   "title": "Board"
+  },
+  {
+   "rows": [
+    [
+     "Nets",
+     "25"
+    ],
+    [
+     "Footprints",
+     "41 (9 SMD)"
+    ],
+    [
+     "Tracks",
+     "1277, 3.507 m in all"
+    ],
+    [
+     "Track widths",
+     "0.250 mm, 0.500 mm"
+    ],
+    [
+     "Vias",
+     "88 (0.60 mm / 0.30 mm pad / drill)"
+    ],
+    [
+     "Copper zones",
+     "none"
+    ],
+    [
+     "Plated holes",
+     "148"
+    ],
+    [
+     "Unplated holes",
+     "12"
+    ],
+    [
+     "Smallest plated drill",
+     "1.000 mm"
+    ],
+    [
+     "Smallest unplated drill",
+     "3.200 mm"
+    ],
+    [
+     "Smallest annular ring",
+     "0.200 mm"
+    ],
+    [
+     "Drill aspect ratio",
+     "4.00"
+    ]
+   ],
+   "title": "Copper and drills"
+  },
+  {
+   "table": {
+    "head": [
+     "Drill (mm)",
+     "Holes"
+    ],
+    "rows": [
+     [
+      "0.30",
+      "88"
+     ],
+     [
+      "1.00",
+      "132"
+     ],
+     [
+      "1.40",
+      "16"
+     ]
+    ]
+   },
+   "title": "Drill table"
+  },
+  {
+   "table": {
+    "head": [
+     "Footprint",
+     "X (mm)",
+     "Y (mm)",
+     "Drill (mm)"
+    ],
+    "rows": [
+     [
+      "NP1",
+      "53.18",
+      "157.96",
+      "3.20"
+     ],
+     [
+      "NP2",
+      "246.68",
+      "157.96",
+      "3.20"
+     ],
+     [
+      "NP3",
+      "53.18",
+      "55.21",
+      "3.20"
+     ],
+     [
+      "NP4",
+      "246.68",
+      "55.21",
+      "3.20"
+     ],
+     [
+      "NK1",
+      "134.93",
+      "42.46",
+      "3.20"
+     ],
+     [
+      "NK2",
+      "134.93",
+      "12.46",
+      "3.20"
+     ],
+     [
+      "NK3",
+      "164.93",
+      "42.46",
+      "3.20"
+     ],
+     [
+      "NK4",
+      "164.93",
+      "12.46",
+      "3.20"
+     ],
+     [
+      "H1",
+      "4.93",
+      "8.60",
+      "3.20"
+     ],
+     [
+      "H2",
+      "294.93",
+      "8.60",
+      "3.20"
+     ],
+     [
+      "H3",
+      "4.93",
+      "218.59",
+      "3.20"
+     ],
+     [
+      "H4",
+      "294.93",
+      "218.59",
+      "3.20"
+     ]
+    ]
+   },
+   "title": "Mounting and locating holes (unplated)"
+  },
+  {
+   "table": {
+    "head": [
+     "Fab / system",
+     "Class needed",
+     "Makes it",
+     "Why not",
+     "Data"
+    ],
+    "rows": [
+     [
+      "AISLER design rules (all published stack-ups)",
+      "-",
+      "no",
+      "component hole annular ring (outer)",
+      "verified"
+     ],
+     [
+      "ALLPCB standard PCB capability",
+      "standard",
+      "no",
+      "via annular ring (outer)",
+      "verified"
+     ],
+     [
+      "Eurocircuits pattern + drill classes",
+      "8C",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "IPC-2221 conductor spacing by voltage (Table 6-1)",
+      "B2",
+      "yes",
+      "-",
+      "secondary"
+     ],
+     [
+      "IPC-6012 performance class: annular ring and plating",
+      "2",
+      "yes",
+      "-",
+      "partial"
+     ],
+     [
+      "JLCPCB rigid PCB capabilities",
+      "standard",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "Multi-CB design parameters (35 um copper)",
+      "standard",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "NextPCB standard PCB capabilities",
+      "1oz",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "OSH Park services",
+      "2-layer",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "PCBWay standard PCB capabilities",
+      "standard",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "Seeed Fusion PCB (standard FR4 specification)",
+      "1oz",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "Wurth Elektronik BASIC design rules",
+      "-",
+      "no",
+      "via annular ring (outer)",
+      "verified"
+     ]
+    ]
+   },
+   "title": "Fabs that make it"
+  },
+  {
+   "rows": [
+    [
+     "Board under test",
+     "jetson-agx-thor-baseboard rev 1.1.0"
+    ],
+    [
+     "Boards per fixture",
+     "1 (1 x 1, 3.0 mm apart)"
+    ],
+    [
+     "Pogo pins",
+     "16, P75 family, in press-fit receptacles"
+    ],
+    [
+     "Probe pitch / drill",
+     "1.91 mm / 1.40 mm"
+    ],
+    [
+     "Probed from",
+     "the bottom side (auto: bottom side scored higher (bottom 52, top 52))"
+    ],
+    [
+     "Test environment",
+     "PCB TestKit catalog station 1 via J1, J2"
+    ],
+    [
+     "Fits the plate",
+     "yes"
+    ],
+    [
+     "Rated life",
+     "250000 cycles per pogo pin (P75), counted by the runner"
+    ]
+   ],
+   "title": "Test fixture"
+  },
+  {
+   "table": {
+    "head": [
+     "Pin",
+     "DUT net",
+     "Role",
+     "X (mm)",
+     "Y (mm)",
+     "Target (mm)",
+     "Tip",
+     "Channel",
+     "Header pin",
+     "Expected"
+    ],
+    "rows": [
+     [
+      "PP01",
+      "/Expansion connector/+12V_FMC",
+      "supply",
+      "73.00",
+      "140.65",
+      "1.20",
+      "spear",
+      "CH01",
+      "3",
+      "12.00 V (11.40 to 12.60)"
+     ],
+     [
+      "PP02",
+      "GND",
+      "ground",
+      "227.64",
+      "79.21",
+      "1.00",
+      "crown",
+      "",
+      "",
+      "-"
+     ],
+     [
+      "PP03",
+      "GND",
+      "ground",
+      "235.74",
+      "79.21",
+      "1.00",
+      "crown",
+      "",
+      "",
+      "-"
+     ],
+     [
+      "PP04",
+      "+3V3",
+      "measure",
+      "102.51",
+      "60.17",
+      "0.92",
+      "spear",
+      "CH02",
+      "8",
+      "3.30 V (3.13 to 3.46)"
+     ],
+     [
+      "PP05",
+      "/Expansion connector/+3V3_FMC",
+      "measure",
+      "99.10",
+      "127.60",
+      "1.20",
+      "spear",
+      "CH03",
+      "6",
+      "3.30 V (3.13 to 3.46)"
+     ],
+     [
+      "PP06",
+      "/Expansion connector/+5V_FMC",
+      "measure",
+      "99.00",
+      "132.30",
+      "1.20",
+      "spear",
+      "CH04",
+      "5",
+      "5.00 V (4.75 to 5.25)"
+     ],
+     [
+      "PP07",
+      "/Expansion connector/+VCC_FMC",
+      "measure",
+      "99.10",
+      "135.50",
+      "1.20",
+      "spear",
+      "CH05",
+      "7",
+      "-"
+     ],
+     [
+      "PP08",
+      "/Recovery USB/USBC2_VBUS",
+      "measure",
+      "229.10",
+      "109.40",
+      "1.20",
+      "spear",
+      "CH06",
+      "13",
+      "5.00 V (4.75 to 5.25)"
+     ],
+     [
+      "PP09",
+      "/USB Debug, PD/USBC0_VBUS",
+      "measure",
+      "230.50",
+      "82.40",
+      "1.20",
+      "spear",
+      "CH07",
+      "18",
+      "5.00 V (4.75 to 5.25)"
+     ],
+     [
+      "PP10",
+      "/USB DP Alt mode/USBC1_VBUS",
+      "measure",
+      "229.10",
+      "96.20",
+      "1.20",
+      "spear",
+      "CH08",
+      "14",
+      "5.00 V (4.75 to 5.25)"
+     ],
+     [
+      "PP11",
+      "/USB Hub/USBC3_VBUS",
+      "measure",
+      "229.40",
+      "122.70",
+      "1.20",
+      "spear",
+      "CH09",
+      "15",
+      "5.00 V (4.75 to 5.25)"
+     ],
+     [
+      "PP12",
+      "/USB Hub/USBC4_VBUS",
+      "measure",
+      "229.40",
+      "134.90",
+      "1.20",
+      "spear",
+      "CH10",
+      "17",
+      "5.00 V (4.75 to 5.25)"
+     ],
+     [
+      "PP13",
+      "SYS_VIN_HV",
+      "measure",
+      "86.30",
+      "67.20",
+      "1.20",
+      "spear",
+      "CH11",
+      "4",
+      "-"
+     ],
+     [
+      "PP14",
+      "VCC_IN",
+      "measure",
+      "226.96",
+      "59.49",
+      "2.40",
+      "crown",
+      "CH12",
+      "12",
+      "-"
+     ],
+     [
+      "PP15",
+      "/SoM_IO2/SFI_CLK+",
+      "measure",
+      "105.09",
+      "60.17",
+      "0.92",
+      "spear",
+      "CH13",
+      "10",
+      "-"
+     ],
+     [
+      "PP16",
+      "/SFP/SH",
+      "measure",
+      "199.50",
+      "152.03",
+      "2.00",
+      "crown",
+      "CH14",
+      "11",
+      "-"
+     ]
+    ]
+   },
+   "title": "Pogo pins (every site the same; site 1 shown)"
+  },
+  {
+   "table": {
+    "head": [
+     "Site",
+     "Channel",
+     "Header",
+     "Pin",
+     "DUT net",
+     "Divider"
+    ],
+    "rows": [
+     [
+      "1",
+      "CH01",
+      "J1",
+      "3",
+      "/Expansion connector/+12V_FMC",
+      "1:1.43"
+     ],
+     [
+      "1",
+      "CH11",
+      "J1",
+      "4",
+      "SYS_VIN_HV",
+      "1:2.50"
+     ],
+     [
+      "1",
+      "CH04",
+      "J1",
+      "5",
+      "/Expansion connector/+5V_FMC",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH03",
+      "J1",
+      "6",
+      "/Expansion connector/+3V3_FMC",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH05",
+      "J1",
+      "7",
+      "/Expansion connector/+VCC_FMC",
+      "1:2.50"
+     ],
+     [
+      "1",
+      "CH02",
+      "J1",
+      "8",
+      "+3V3",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH13",
+      "J1",
+      "10",
+      "/SoM_IO2/SFI_CLK+",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH14",
+      "J1",
+      "11",
+      "/SFP/SH",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH12",
+      "J1",
+      "12",
+      "VCC_IN",
+      "1:2.50"
+     ],
+     [
+      "1",
+      "CH06",
+      "J1",
+      "13",
+      "/Recovery USB/USBC2_VBUS",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH08",
+      "J1",
+      "14",
+      "/USB DP Alt mode/USBC1_VBUS",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH09",
+      "J1",
+      "15",
+      "/USB Hub/USBC3_VBUS",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH10",
+      "J1",
+      "17",
+      "/USB Hub/USBC4_VBUS",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH07",
+      "J1",
+      "18",
+      "/USB Debug, PD/USBC0_VBUS",
+      "1:1.00"
+     ]
+    ]
+   },
+   "title": "Measurement channels"
+  },
+  {
+   "rows": [
+    [
+     "net",
+     "/Expansion connector/+12V_FMC"
+    ],
+    [
+     "voltage",
+     "12.0"
+    ],
+    [
+     "reason",
+     "highest rail on connector J18"
+    ],
+    [
+     "current limit a",
+     "0.5"
+    ]
+   ],
+   "title": "Supplies"
+  },
+  {
+   "rows": [
+    [
+     "Style",
+     "slide (front entry), toggle clamp"
+    ],
+    [
+     "Working / rest height",
+     "6.00 mm / 10.30 mm"
+    ],
+    [
+     "Pin travel",
+     "4.30 mm"
+    ]
+   ],
+   "title": "Nest and clamp"
+  },
+  {
+   "table": {
+    "head": [
+     "Qty",
+     "Part"
+    ],
+    "rows": [
+     [
+      "1",
+      "nest (print, PETG)"
+     ],
+     [
+      "4",
+      "M3 hex standoff, female-female, 15 mm"
+     ],
+     [
+      "4",
+      "M3 x 6 screw + M3 large washer (DIN 9021, 9 mm), on top of each standoff"
+     ],
+     [
+      "4",
+      "M3 x 6 screw + M3 nylon washer, standoff to fixture board (from below)"
+     ],
+     [
+      "4",
+      "compression spring, outer 8 mm, wire 0.5 mm, free length 10 mm (solid 3.5 mm or less)"
+     ],
+     [
+      "1",
+      "vertical toggle clamp, about 25 kg, flanged base (e.g. GH-101-A)"
+     ],
+     [
+      "1",
+      "clamp adapter (print)"
+     ],
+     [
+      "1",
+      "press plate (print)"
+     ],
+     [
+      "4",
+      "M4 x 12 screw + M4 nut, clamp to adapter (nuts in the adapter's channels)"
+     ],
+     [
+      "4",
+      "M3 x 10 screw + M3 nylon washer, adapter to fixture board from below (cuts its own thread)"
+     ],
+     [
+      "2",
+      "nut + washer for the clamp's spindle, one each side of the press plate"
+     ]
+    ]
+   },
+   "title": "Nest and clamp parts (per site)"
+  },
+  {
+   "rows": [
+    [
+     "nets",
+     "19"
+    ],
+    [
+     "routed nets",
+     "19"
+    ],
+    [
+     "connections",
+     "338"
+    ],
+    [
+     "unrouted connections",
+     "0"
+    ],
+    [
+     "length mm",
+     "3507.2"
+    ],
+    [
+     "vias",
+     "88"
+    ],
+    [
+     "grid mm",
+     "0.254"
+    ],
+    [
+     "passes",
+     "1"
+    ],
+    [
+     "best pass",
+     "1"
+    ],
+    [
+     "ripups",
+     "0"
+    ],
+    [
+     "track mm",
+     "0.25"
+    ],
+    [
+     "power track mm",
+     "0.5"
+    ]
+   ],
+   "title": "Routing"
+  },
+  {
+   "table": {
+    "head": [
+     "Qty",
+     "Value",
+     "Footprint",
+     "References"
+    ],
+    "rows": [
+     [
+      "1",
+      "J2",
+      "Connector_PinHeader_2.54mm:PinHeader_2x26_P2.54mm_Vertical",
+      "J2"
+     ],
+     [
+      "1",
+      "J1",
+      "Connector_PinHeader_2.54mm:PinHeader_2x40_P2.54mm_Vertical",
+      "J1"
+     ],
+     [
+      "1",
+      "+12V_FMC",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P1"
+     ],
+     [
+      "1",
+      "+3V3",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P4"
+     ],
+     [
+      "1",
+      "+3V3_FMC",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P5"
+     ],
+     [
+      "1",
+      "+5V_FMC",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P6"
+     ],
+     [
+      "1",
+      "+VCC_FMC",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P7"
+     ],
+     [
+      "2",
+      "GND",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P2, P3"
+     ],
+     [
+      "1",
+      "SFI_CLK+",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P15"
+     ],
+     [
+      "1",
+      "SH",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P16"
+     ],
+     [
+      "1",
+      "SYS_VIN_HV",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P13"
+     ],
+     [
+      "1",
+      "USBC0_VBUS",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P9"
+     ],
+     [
+      "1",
+      "USBC1_VBUS",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P10"
+     ],
+     [
+      "1",
+      "USBC2_VBUS",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P8"
+     ],
+     [
+      "1",
+      "USBC3_VBUS",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P11"
+     ],
+     [
+      "1",
+      "USBC4_VBUS",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P12"
+     ],
+     [
+      "1",
+      "VCC_IN",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P14"
+     ],
+     [
+      "4",
+      "10k",
+      "Resistor_SMD:R_0805_2012Metric",
+      "R2, R4, R6, R8"
+     ],
+     [
+      "3",
+      "15k",
+      "Resistor_SMD:R_0805_2012Metric",
+      "R3, R5, R7"
+     ],
+     [
+      "1",
+      "4.3k",
+      "Resistor_SMD:R_0805_2012Metric",
+      "R1"
+     ],
+     [
+      "1",
+      "PROG J1",
+      "antmicro-footprints:Conn_Hermaphroditic_Molex_203456-0003_mirrored",
+      "PRG1"
+     ]
+    ]
+   },
+   "title": "Bill of materials (on the board)"
+  },
+  {
+   "rows": [
+    [
+     "Gerbers",
+     "kicad-cli pcb export gerbers -o gerbers/ jetson-agx-thor-baseboard-fixture.kicad_pcb"
+    ],
+    [
+     "Drill files",
+     "kicad-cli pcb export drill -o gerbers/ jetson-agx-thor-baseboard-fixture.kicad_pcb"
+    ],
+    [
+     "Pick and place",
+     "kicad-cli pcb export pos --side both -o jetson-agx-thor-baseboard-fixture-pos.csv jetson-agx-thor-baseboard-fixture.kicad_pcb"
+    ],
+    [
+     "Design rule check",
+     "kicad-cli pcb drc jetson-agx-thor-baseboard-fixture.kicad_pcb (or KiCad's DRC dialog)"
+    ],
+    [
+     "Order",
+     "the fab of your choice, 2 copper layers, 1.60 mm thick, class 8C"
+    ],
+    [
+     "Board cost (5 pieces, rough)",
+     "\u20ac289 (142 to 588)"
+    ]
+   ],
+   "title": "Ordering"
+  },
+  {
+   "list": [
+    "Order the board (see Ordering) and check it against this sheet.",
+    "Press a P75 receptacle into each of the 16 probe holes, from the top side, flush with the board.",
+    "Insert the pogo pins: the tip in the table for each pin.",
+    "Solder the header and the divider resistors (bill of materials).",
+    "Mount the nest posts, the nest and the toggle clamp (nest parts list).",
+    "Plug it into the test environment and run python3 pcbtest_runner.py selftest."
+   ],
+   "title": "Assembly"
+  }
+ ],
+ "summary": "The pogo-pin test fixture for jetson-agx-thor-baseboard: a KiCad board with a probe under every test point of every board of the batch, the connector to the test environment, the measurement dividers and the nest and clamp mounting.",
+ "title": "Test fixture board"
+}

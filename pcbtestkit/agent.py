@@ -37,7 +37,8 @@ GUIDE = """PCB TestKit agent workflow (follow in order, batch your writes):
 2. get_open_decisions -> each decision has evidence, a suggestion and example_args for the tool to call.
 3. Resolve decisions with the set_* tools. Batch: set_net_specs takes many nets at once. Give a short rationale.
    Use list_nets / get_net / get_component / list_findings only when a decision needs more evidence.
-4. Optionally add_test_step for functional checks (they can only measure nets that have a probe channel).
+4. Optionally add_test_step for functional checks (they can only measure nets that have a probe channel);
+   set_batch_and_programming for boards per batch and how each board is programmed on the fixture.
 5. validate -> fix every error; warnings are advisory.
 6. generate_outputs -> spec JSON, test plan, fixture .kicad_pcb, solder jig STL/SCAD, HTML report, Pi runner.
 Rules: never invent net names or refs (use the names returned by the tools); units are in field names
@@ -348,7 +349,11 @@ def t_overview(ws: Workspace):
             "layers": len(b.copper_layers), "thickness_mm": b.thickness,
             "parts": {"total": len(comps), "smd_top": sum(1 for f in comps if f.is_smd and f.side == "top"),
                       "smd_bottom": sum(1 for f in comps if f.is_smd and f.side == "bottom"),
-                      "tht": sum(1 for f in comps if f.is_tht)},
+                      "tht": sum(1 for f in comps if f.is_tht),
+                      "tht_bottom": sum(1 for f in comps if f.is_tht and f.side == "bottom")},
+            "stacked_boards": [st["name"] for st in plan.get("stack") or []],
+            "batch": (plan.get("batch") or {}).get("count", 1),
+            "program_headers": ["%s:%s" % (h["ref"], h["protocol"]) for h in (plan.get("program") or {}).get("headers") or []],
             "nets": len(b.net_names()), "ground": d.nets_of_kind("ground"), "rails": rails,
             "supply": {k: plan["supply"].get(k) for k in ("net", "voltage", "reason")},
             "readiness": summarize(findings), "coverage_pct": plan["coverage"]["percent"],
@@ -474,6 +479,32 @@ def _decisions(ws: Workspace) -> List[Dict[str, Any]]:
             "missing/reversed parts. Needs a current sensor on the tester; skip if none.", [], "set_supply",
             {"net": sup.get("net"), "max_idle_current_a": 0.05, "min_idle_current_a": 0.002,
              "rationale": "MCU idle + LDO quiescent current"})
+    from .stack import candidates as stack_candidates
+    if not d.cfg.get("stack"):
+        cands = stack_candidates(d)
+        if cands:
+            strong = [c for c in cands if not c["why"].startswith("pin socket")]
+            c0 = (strong or cands)[0]
+            add("stacked_boards", "medium" if strong else "low",
+                "Is a board stacked on any of these parts (daughter board, shield, display)? If so, give its outline, "
+                "height above this board and whether it is fitted during the test: probes then stay clear of it and the "
+                "fixture gets a window. Answer with an empty list if not.", cands, "set_stacked_boards",
+                {"boards": [{"name": "daughter", "refs": [c0["ref"]], "outline": c0["outline"],
+                             "height_mm": round(c0["height_mm"] + 4.6, 1), "fitted_at_test": True}],
+                 "rationale": "display board plugs into %s" % c0["ref"]})
+    est = [st for st in plan.get("stack") or [] if st.get("valid") and
+           (str(st.get("outline_source", "")).startswith("estimate") or str(st.get("height_source", "")).startswith("estimate"))]
+    if est:
+        add("confirm_stack", "medium", "Outline and height of these stacked boards are estimates. Give the real outline "
+            "(board mm, KiCad coordinates) and height of the top of the stack above this board.",
+            est, "set_stacked_boards", {"boards": [{"name": st["name"], "refs": st["refs"], "outline": st["outline"],
+                                                    "height_mm": st["height_mm"], "fitted_at_test": st["fitted_at_test"]}
+                                                   for st in est]})
+    hint = (plan.get("probe_side_hint") or {}).get("both_sides_reach")
+    if hint:
+        add("probe_both_sides", "medium", "These power nets can only be reached from the other side. Probe from both "
+            "sides (two fixture plates, the board between them) or add test pads?",
+            [{"net": n} for n in hint], "set_test_options", {"probe_side": "both", "rationale": "rails only reachable on the other side"})
     ev = plan.get("probe_side_eval") or {}
     if ev:
         other = "top" if plan["probe_side"] == "bottom" else "bottom"
@@ -492,7 +523,7 @@ def _decisions(ws: Workspace) -> List[Dict[str, Any]]:
             [u for u in plan["coverage"]["untestable"] if "channel limit" in u["reason"]][:20], "set_test_options",
             {"max_channels": d.cfg["testplan"]["max_channels"] + 16})
     from .jig import select_parts
-    sel, _ = select_parts(d)
+    sel = select_parts(d, "top")[0] + select_parts(d, "bottom")[0]
     weak_h = []
     confirmed = set(((d.cfg.get("jig") or {}).get("heights") or {}).keys())
     for fp in sel:
@@ -500,12 +531,39 @@ def _decisions(ws: Workspace) -> List[Dict[str, Any]]:
             continue
         h, src = d.height_of(fp)
         weak_h.append({"ref": fp.ref, "value": fp.value, "mpn": C.mpn_of(fp) or None, "footprint": fp.name,
-                       "height_mm": round(h, 2), "source": src})
+                       "side": fp.side, "height_mm": round(h, 2), "source": src})
     if weak_h:
         add("part_heights", "medium", "Confirm the body height above the PCB (mm) of each hand-placed part: the jig "
             "pocket depth equals it. Library 3D models are often generic (e.g. all radial caps as tall as wide) - use "
             "the datasheet of the actual part number.", weak_h, "set_jig_options",
             {"heights": {weak_h[0]["ref"]: weak_h[0]["height_mm"]}, "rationale": "datasheet body height"})
+    from .heat import room_for
+    hot = {r: v for r, v in room_for(d, sel).items() if v["why"] == "heat insert"}
+    if hot and "hot_parts" not in (d.user_config.get("jig") or {}):
+        add("hot_parts", "low", "These hand-soldered parts get hot all over while soldered (heavy ground pins on a metal "
+            "body); the holding jig gives them room for a heat-resistant insert. Confirm, change the list, or set "
+            "'none'.", [{"ref": r, "room_mm": v["mm"], "why": v["hot"][:2]} for r, v in hot.items()], "set_jig_options",
+            {"hot_parts": sorted(hot), "rationale": "ground pins on a plane heat the shell"})
+    if str(d.cfg["jig"].get("needs_auto", "suggest")) == "suggest":
+        from . import needs as N
+        sug = N.table(d, suggested_only=True)
+        if sug:
+            add("jig_needs", "low", "The jigs could serve these parts better (a flexible liner for parts whose size "
+                "varies, a cushion for fragile ones, ...). Accept, change or switch off each; nothing changes until "
+                "you do.", [{"ref": r["ref"], "need": r["need"], "preset": r["preset"], "why": r["reason"]}
+                            for r in sug[:20]], "set_jig_needs",
+                {"updates": [{"ref": sug[0]["ref"], "need": sug[0]["need"], "value": N.value_of(sug[0])}],
+                 "rationale": sug[0]["reason"]})
+    try:
+        from .slides import suggest as slide_suggest
+        sg = slide_suggest(d, int((d.cfg.get("batch") or {}).get("count") or 1))
+    except Exception:  # noqa: BLE001 - a suggestion never costs the list
+        sg = None
+    if sg:
+        add("drop_in_placer", "low", "A drop-in placer could place %d parts of every board of the batch of %d at once "
+            "(load a printed tray, pull a gate; parts slide onto their pads). Off until you switch it on."
+            % (sg["parts"], sg["boards"]), [sg], "set_slide_options",
+            {"enabled": True, "rationale": "a batch of %d with %d parts that slide" % (sg["boards"], sg["parts"])})
     if not isinstance(d.cfg["jig"].get("parts"), list):
         add("jig_parts", "low", "Parts the solder jig holds for hand soldering (auto = all through-hole parts).",
             [{"ref": f.ref, "value": f.value} for f in sel], "set_jig_options", {"parts": [f.ref for f in sel]})
@@ -685,8 +743,8 @@ def t_get_finding(ws: Workspace, uid: str, max_items: int = 10):
 def t_get_testplan(ws: Workspace, section: str = "summary"):
     plan = ws.plan()
     if section == "probes":
-        return {"columns": ["id", "net", "role", "x", "y", "label", "channel", "header_pin", "divider_ratio", "min_v", "max_v"],
-                "rows": [[p["id"], p["net"], p["role"], p["x"], p["y"], p["label"], p.get("channel"), p.get("header_pin"),
+        return {"columns": ["id", "net", "role", "side", "x", "y", "label", "channel", "header_pin", "divider_ratio", "min_v", "max_v"],
+                "rows": [[p["id"], p["net"], p["role"], p.get("side"), p["x"], p["y"], p["label"], p.get("channel"), p.get("header_pin"),
                           (p.get("divider") or {}).get("ratio"), (p.get("expected") or {}).get("min_v"),
                           (p.get("expected") or {}).get("max_v")] for p in plan["probes"]]}
     if section == "sequence":
@@ -694,8 +752,9 @@ def t_get_testplan(ws: Workspace, section: str = "summary"):
     if section == "coverage":
         return {"coverage": plan["coverage"]}
     if section == "header":
-        return {"header": plan["header"]}
-    return {"probe_side": plan["probe_side"], "pogo": plan["pogo"], "supply": plan["supply"], "probes": len(plan["probes"]),
+        return {"header": plan["header"], "headers": plan.get("headers")} if plan.get("headers") else {"header": plan["header"]}
+    return {"probe_side": plan["probe_side"], "plates": plan.get("plates"), "pogo": plan["pogo"], "supply": plan["supply"],
+            "probes": len(plan["probes"]), "stacked_boards": plan.get("stack") or [],
             "channels": sum(1 for p in plan["probes"] if p.get("channel")),
             "steps": [[s["id"], s["name"], s["type"], len(s.get("checks", []) or s.get("items", []) or [])] for s in plan["sequence"]],
             "coverage_pct": plan["coverage"]["percent"], "untestable": len(plan["coverage"]["untestable"]),
@@ -716,10 +775,21 @@ def t_get_config(ws: Workspace, scope: str = "overrides", section: Optional[str]
 
 
 @tool("get_schema", "JSON schema/allowed values for: test_step | net_spec | testplan_options | jig_options | fixture_options | "
-      "profiles | tech_classes (the ordered class system) | class_system (format, metric names and a template for add_class_system).",
+      "stacked_boards | profiles | tech_classes (the ordered class system) | class_system (format, metric names, template) | "
+      "facilities (testers to pick with set_facility) | jig_needs (every part need, preset and parameter).",
       {"properties": {"name": {"type": "string", "enum": ["test_step", "net_spec", "testplan_options", "jig_options",
-                                                          "fixture_options", "profiles", "tech_classes", "class_system"]}}, "required": ["name"]})
+                                                          "fixture_options", "stacked_boards", "profiles", "tech_classes",
+                                                          "class_system", "facilities", "jig_needs"]}}, "required": ["name"]})
 def t_schema(ws: Workspace, name: str):
+    if name == "jig_needs":
+        from . import needs as N
+        return N.schema()
+    if name == "facilities":
+        from .facility import facility_for, load_facilities, summary
+        d = ws.design
+        found, warns = load_facilities(d.cfg if d else None, d.project_dir if d else None)
+        return {"selected": facility_for(d)["id"] if d else None, "facilities": [summary(f) for _k, f in sorted(found.items())],
+                "warnings": warns, "write_your_own": "pcbtestkit facilities template --out <folder>; see docs/FACILITIES.md"}
     if name == "profiles":
         return {"fab_profiles": FAB_PROFILES, "pogo_profiles": POGO_PROFILES}
     if name == "tech_classes":
@@ -733,7 +803,7 @@ def t_schema(ws: Workspace, name: str):
                             for k, v in METRICS.items()},
                 "aliases": ALIASES, "context_keys": CONTEXT_KEYS, "streams": STREAMS}
     m = {"test_step": STEP_SCHEMA, "net_spec": NET_UPDATE_SCHEMA, "testplan_options": TESTPLAN_OPTS,
-         "jig_options": JIG_OPTS, "fixture_options": FIXTURE_OPTS}
+         "jig_options": JIG_OPTS, "fixture_options": FIXTURE_OPTS, "stacked_boards": STACK_SCHEMA}
     return {"schema": m[name]}
 
 
@@ -858,7 +928,9 @@ def t_set_supply(ws: Workspace, net: Optional[str] = None, voltage=None, current
 
 
 TESTPLAN_OPTS = {
-    "probe_side": {"type": "string", "enum": ["auto", "bottom", "top"]},
+    "probe_side": {"type": "string", "enum": ["auto", "bottom", "top", "both"],
+                   "description": "both = two fixture plates, the board between them (nets covered on one side are probed "
+                                  "from the other)."},
     "pogo": {"type": "string", "enum": sorted(POGO_PROFILES)},
     "pogo_mount": {"type": "string", "enum": ["receptacle", "direct"]},
     "pogo_drill_mm": {"type": "number", "description": "Override the fixture drill for the pogo pins/receptacles."},
@@ -870,6 +942,7 @@ TESTPLAN_OPTS = {
     "supply_points": {"type": "integer"}, "default_tolerance_pct": {"type": "number"},
     "signal_tolerance_v": {"type": "number"}, "adc_max_v": {"type": "number"}, "max_signal_voltage": {"type": "number"},
     "probe_clearance_mm": {"type": "number"}, "short_test_min_ohm": {"type": "number"}, "settle_ms": {"type": "integer"},
+    "stack_clearance_mm": {"type": "number", "description": "Probes stay this far outside a fitted stacked board."},
 }
 _RANGES = {"pogo_drill_mm": (0.4, 3.0), "max_channels": (1, 512), "edge_keepout_mm": (0, 20), "min_target_mm": (0.3, 5), "gnd_points": (1, 8),
            "supply_points": (1, 8), "default_tolerance_pct": (0.1, 50), "signal_tolerance_v": (0.01, 5),
@@ -880,8 +953,13 @@ _RANGES = {"pogo_drill_mm": (0.4, 3.0), "max_channels": (1, 512), "edge_keepout_
            "rim_height_mm": (0, 10), "edge_clearance_mm": (0, 2), "post_clearance_mm": (0, 1),
            "placement_clearance_mm": (2, 40), "placement_border_mm": (3, 30), "lead_well_margin_mm": (0, 5),
            "stop_length_mm": (3, 30), "stop_width_mm": (1, 10), "stop_clearance_mm": (0, 1),
-           "bottom_part_clearance_mm": (0, 5),
-           "divider_r_bottom_rail": (100, 1e6), "divider_r_bottom_signal": (1e3, 1e7)}
+           "bottom_part_clearance_mm": (0, 5), "stack_clearance_mm": (0, 10), "lead_relief_mm": (0, 10),
+           "overhang_clearance_mm": (0, 5), "heat_insert_mm": (0, 5), "mate_clearance_mm": (0.05, 1.0),
+           "pin_diameter_mm": (2, 10),
+           "nest_border_mm": (5, 50),
+           "divider_r_bottom_rail": (100, 1e6), "divider_r_bottom_signal": (1e3, 1e7),
+           "track_mm": (0.1, 2.0), "power_track_mm": (0.1, 5.0), "clearance_mm": (0.1, 2.0), "via_mm": (0.3, 2.0),
+           "via_drill_mm": (0.15, 1.2)}
 
 
 def _set_section(ws: Workspace, section: str, opts: Dict[str, Any], schema: Dict[str, Any], rationale, dry_run, confirm):
@@ -938,7 +1016,31 @@ def _probe_notes(ws: Workspace, nets: List[str]) -> List[str]:
 
 JIG_OPTS = {
     "parts": {"type": ["array", "string"], "items": {"type": "string"}, "description": "Refs to hold, or 'auto' (all THT)."},
-    "exclude": {"type": "array", "items": {"type": "string"}},
+    "exclude": {"type": "array", "items": {"type": "string"}, "description": "Refs the jig doesn't hold (still cleared)."},
+    "ignore": {"type": "array", "items": {"type": "string"},
+               "description": "Left out of the jigs completely (no pocket, no 3D model, no stand-in): refs, values or "
+                              "footprint names, wildcards allowed, e.g. an enclosure drawn in the KiCad files."},
+    "ignore_models": {"type": "array", "items": {"type": "string"},
+                      "description": "3D model files the jigs leave out, e.g. '*case*.step' (a part whose every model "
+                                     "is left out is ignored)."},
+    "pair": {"type": "string", "enum": ["matched", "separate"],
+             "description": "matched (default): both jigs one outline, slotting together with a lip and pins."},
+    "registration": {"type": "string", "enum": ["lip+pins", "lip", "pins"]},
+    "mate_clearance_mm": {"type": "number"}, "pin_diameter_mm": {"type": "number"},
+    "frame_style": {"type": "string", "enum": ["ribbed", "solid"]}, "paste_nest_matched": {"type": "boolean"},
+    "hinge": {"type": "string", "enum": ["none", "pin", "print_in_place", "lift_off", "slotted", "living"],
+              "description": "Join the matched pair on a hinge so it folds and latches (E4)."},
+    "hinge_edge": {"type": "string", "enum": ["auto", "north", "south", "east", "west"]},
+    "latch": {"type": "string", "enum": ["auto", "briefcase", "snap", "magnet", "screw", "none"]},
+    "pocket_floor": {"type": "string", "enum": ["shaped", "flat"],
+                     "description": "shaped (default): pockets follow each part's 3D shape; flat: one depth per part."},
+    "overhang_clearance_mm": {"type": "number", "description": "Placement jig: room around leads and overhanging parts."},
+    "heat_insert_mm": {"type": "number", "description": "Room in the holding jig for a heat-resistant insert under parts "
+                                                         "that get hot all over while soldered (0 = none)."},
+    "hot_parts": {"type": ["array", "string"], "items": {"type": "string"},
+                  "description": "'auto' (detected: heavy ground pins on a metal body), 'none', or refs / wildcards."},
+    "room": {"type": "object", "description": "{ref or wildcard: mm} extra room around the part in the holding jig "
+             "(horizontal; 0 = none), or {x_mm, y_mm, xy_mm, z_mm} per direction (x, y in the part's own frame)."},
     "heights": {"type": "object", "description": "{ref: body height above PCB in mm}"},
     "relief_all_top": {"type": "boolean"}, "resolution_mm": {"type": "number"}, "hold_clearance_mm": {"type": "number"},
     "relief_clearance_mm": {"type": "number"}, "relief_extra_depth_mm": {"type": "number"},
@@ -952,10 +1054,19 @@ JIG_OPTS = {
     "placement_border_mm": {"type": "number"}, "lead_well_margin_mm": {"type": "number"},
     "stop_length_mm": {"type": "number"}, "stop_width_mm": {"type": "number"}, "stop_clearance_mm": {"type": "number"},
     "bottom_part_clearance_mm": {"type": "number"},
+    "sides": {"type": ["array", "string"], "items": {"type": "string", "enum": ["top", "bottom"]},
+              "description": "Hand-solder passes, in order: 'auto' (every side with hand-soldered parts, top first) or e.g. "
+                             "['bottom', 'top']. Each side gets its own jig set."},
+    "smt_first": {"type": "string", "enum": ["auto", "top", "bottom"], "description": "SMD side reflowed first."},
+    "paste_nest": {"type": "string", "enum": ["auto", "both", "none"],
+                   "description": "Paste-print nest: auto = for the second SMD side (rests on the first side's parts)."},
+    "lead_relief_mm": {"type": "number", "description": "Relief depth for the soldered leads of the other side's parts."},
+    "nest_border_mm": {"type": "number"},
 }
 
 
-@tool("set_jig_options", "Solder-jig options: workflow (two jigs or one), which parts it holds, part heights, clearances. "
+@tool("set_jig_options", "Solder-jig options: workflow (two jigs or one), which parts it holds, parts or 3D models it leaves "
+      "out, part heights, clearances. "
       "See get_schema('jig_options').",
       {"properties": dict(JIG_OPTS, **WRITE_COMMON)}, read_only=False, writes=True)
 def t_set_jig_options(ws: Workspace, rationale: str = "", dry_run: bool = False, confirm: bool = False, **opts):
@@ -966,6 +1077,42 @@ def t_set_jig_options(ws: Workspace, rationale: str = "", dry_run: bool = False,
         opts["parts"] = [ws.resolve_ref(r).ref for r in opts["parts"]]
     if "exclude" in opts:
         opts["exclude"] = [ws.resolve_ref(r).ref for r in opts["exclude"]]
+    if "room" in opts and opts["room"] is not None:
+        from . import needs as N
+        if not isinstance(opts["room"], dict):
+            raise ToolError("BAD_VALUE", "room must be {ref or wildcard: mm or {x_mm, y_mm, xy_mm, z_mm}}")
+        room = {}
+        for k, v in opts["room"].items():
+            if isinstance(v, dict):
+                err = N.room_error(v)
+                if err:
+                    raise ToolError("OUT_OF_RANGE" if "0..10" in err else "BAD_VALUE", "%s: %s" % (k, err))
+                room[str(k)] = {kk: float(vv) for kk, vv in v.items()}
+            else:
+                room[str(k)] = _num(v, "room of %s" % k, 0, 10)
+        opts["room"] = room
+    if "hot_parts" in opts and opts["hot_parts"] is not None:
+        hp = opts["hot_parts"]
+        if not (hp in ("auto", "none") or (isinstance(hp, list) and all(isinstance(x, str) for x in hp))):
+            raise ToolError("BAD_VALUE", "hot_parts must be 'auto', 'none' or a list of refs")
+    for k in ("ignore", "ignore_models"):
+        if k in opts and opts[k] is not None:
+            if not isinstance(opts[k], list) or not all(isinstance(x, str) and x.strip() for x in opts[k]):
+                raise ToolError("BAD_VALUE", "%s must be a list of names or wildcard patterns" % k)
+            opts[k] = [x.strip() for x in opts[k]]
+    if opts.get("ignore"):
+        import fnmatch
+        keys = [k.lower() for fp in d.components() for k in (fp.ref, fp.value, fp.lib_id, fp.lib_id.rpartition(":")[2]) if k]
+        unknown = [p for p in opts["ignore"] if not any(fnmatch.fnmatchcase(k, p.lower()) for k in keys)]
+        if unknown:
+            raise ToolError("UNKNOWN_PART", "no part matches %s" % ", ".join(unknown),
+                            hint="use refs, values or footprint names as list_parts returns them; wildcards: * and ?")
+    if "sides" in opts and opts["sides"] is not None:
+        sd = opts["sides"]
+        sd = [sd] if isinstance(sd, str) and sd != "auto" else sd
+        if sd != "auto" and (not isinstance(sd, list) or not sd or any(x not in ("top", "bottom") for x in sd) or len(set(sd)) != len(sd)):
+            raise ToolError("BAD_VALUE", "sides must be 'auto' or a list of distinct 'top'/'bottom'")
+        opts["sides"] = sd
     if "heights" in opts:
         hs = {}
         for r, h in (opts["heights"] or {}).items():
@@ -976,7 +1123,8 @@ def t_set_jig_options(ws: Workspace, rationale: str = "", dry_run: bool = False,
     for k in [k for k in opts if k in ("parts", "exclude", "heights")]:
         pass
     clean = {k: v for k, v in opts.items() if v is not None}
-    special = {k: clean.pop(k) for k in ("parts", "exclude", "heights") if k in clean}
+    special = {k: clean.pop(k) for k in ("parts", "exclude", "heights", "sides", "ignore", "ignore_models", "room",
+                                         "hot_parts") if k in clean}
     res = None
     if clean:
         res = _set_section(ws, "jig", clean, JIG_OPTS, rationale, dry_run, confirm)
@@ -990,6 +1138,239 @@ def t_set_jig_options(ws: Workspace, rationale: str = "", dry_run: bool = False,
     return res
 
 
+@tool("get_jig_needs", "Part needs of the held parts (flexible liner, heat, cushion, ...) as rows [ref, need, state "
+      "(suggested|accepted|off), preset, confidence, reason]. Every need and parameter: get_schema('jig_needs').",
+      {"properties": {"suggested_only": {"type": "boolean"}, "ref": {"type": "string"},
+                      "with_params": {"type": "boolean", "description": "Add every parameter's value per row."}}})
+def t_get_jig_needs(ws: Workspace, suggested_only: bool = False, ref: Optional[str] = None, with_params: bool = False):
+    from . import needs as N
+    d = ws._d()
+    if ref:
+        ref = ws.resolve_ref(ref).ref
+    rows = N.table(d, suggested_only, ref)
+    out = [[r["ref"], r["need"], r["state"], r["preset"], r["confidence"], r["reason"]] + (
+        [r.get("params")] if with_params else []) for r in rows]
+    return {"columns": ["ref", "need", "state", "preset", "confidence", "reason"] + (["params"] if with_params else []),
+            "rows": out, "needs_auto": d.cfg["jig"].get("needs_auto", "suggest"),
+            "accept": "set_jig_needs {updates: [{ref, need, value}]} or {accept_all: true}"}
+
+
+@tool("set_jig_needs", "Set, switch off or clear part needs (batch up to 200): value is a preset, true, 'off', an object "
+      "of parameters, or null to clear. accept_all takes every suggestion as it is.",
+      {"properties": dict({"updates": {"type": "array", "maxItems": 200, "items": {
+          "type": "object", "additionalProperties": False, "required": ["ref", "need"],
+          "properties": {"ref": {"type": "string", "description": "Reference, value or footprint name; wildcards."},
+                         "need": {"type": "string"}, "value": {}}}},
+          "accept_all": {"type": "boolean"},
+          "needs_auto": {"type": "string", "enum": ["suggest", "apply", "off"]}}, **WRITE_COMMON)},
+      read_only=False, writes=True)
+def t_set_jig_needs(ws: Workspace, updates: Optional[List[Dict[str, Any]]] = None, accept_all: bool = False,
+                    needs_auto: Optional[str] = None, rationale: str = "", dry_run: bool = False, confirm: bool = False):
+    from . import needs as N
+    d = ws._d()
+    ups = list(updates or [])
+    if accept_all:
+        ups += [{"ref": r["ref"], "need": r["need"], "value": N.value_of(r)} for r in N.table(d, suggested_only=True)]
+    if not ups and needs_auto is None:
+        raise ToolError("NOTHING_TO_DO", "no updates given", hint="get_jig_needs lists what is suggested")
+    import fnmatch
+    keys = [k.lower() for fp in d.components() for k in (fp.ref, fp.value, fp.lib_id, fp.lib_id.rpartition(":")[2]) if k]
+    unknown = sorted({str(u.get("ref")) for u in ups if not any(fnmatch.fnmatchcase(k, str(u.get("ref", "")).lower())
+                                                                 for k in keys)})
+    if unknown:
+        raise ToolError("UNKNOWN_PART", "no part matches %s" % ", ".join(unknown))
+    cur = (d.user_config.get("jig") or {}).get("needs") or {}
+    new, errs = N.apply_updates(cur, ups)
+    if errs:
+        raise ToolError("BAD_VALUE", "; ".join(errs[:5]), hint="get_schema('jig_needs') lists every need and parameter")
+
+    def mutate(cfg):
+        jg = cfg.setdefault("jig", {})
+        if new:
+            jg["needs"] = new
+        else:
+            jg.pop("needs", None)
+        if needs_auto is not None:
+            jg["needs_auto"] = needs_auto
+        return []
+    return ws.apply(mutate, rationale, dry_run, confirm, what="set jig needs (%d update%s)" % (
+        len(ups), "" if len(ups) == 1 else "s"))
+
+
+@tool("set_assembly_options", "The assembly phases: smd (auto = soldered in house, fab = the fab assembles them, none), "
+      "placement (hand or machine), the reflow (process, paste, stencil_mm, peak_c, flux), and printed_stencil.",
+      {"properties": dict({"smd": {"type": "string", "enum": ["auto", "fab", "none"]},
+                           "placement": {"type": "string", "enum": ["hand", "machine"]},
+                           "process": {"type": "string", "enum": ["auto", "oven", "hot_plate", "hot_air", "vapour_phase"]},
+                           "paste": {"type": "string", "enum": ["sac305", "sn63pb37", "snbi"]},
+                           "stencil_mm": {"type": ["number", "string"]}, "peak_c": {"type": ["number", "string"]},
+                           "flux": {"type": "string", "enum": ["no_clean", "water_soluble", "rosin"]},
+                           "printed_stencil": {"type": ["boolean", "string"],
+                                               "description": "true, false or auto (with an SMD drop-in placer)"}},
+                          **WRITE_COMMON)},
+      read_only=False, writes=True)
+def t_set_assembly_options(ws: Workspace, smd: Optional[str] = None, placement: Optional[str] = None,
+                           process: Optional[str] = None, paste: Optional[str] = None, stencil_mm: Any = None,
+                           peak_c: Any = None, flux: Optional[str] = None, printed_stencil: Any = None,
+                           rationale: str = "", dry_run: bool = False, confirm: bool = False):
+    top = {k: v for k, v in (("smd", smd), ("placement", placement)) if v is not None}
+    if printed_stencil is not None:
+        if isinstance(printed_stencil, str):
+            if printed_stencil.lower() not in ("auto", "true", "false"):
+                raise ToolError("BAD_VALUE", "printed_stencil: true, false or auto")
+            top["printed_stencil"] = "auto" if printed_stencil.lower() == "auto" else printed_stencil.lower() == "true"
+        else:
+            top["printed_stencil"] = bool(printed_stencil)
+    rf: Dict[str, Any] = {k: v for k, v in (("process", process), ("paste", paste), ("flux", flux)) if v is not None}
+    if stencil_mm is not None:
+        rf["stencil_mm"] = "auto" if str(stencil_mm) == "auto" else _num(stencil_mm, "stencil_mm", 0.05, 0.3)
+    if peak_c is not None:
+        rf["peak_c"] = "auto" if str(peak_c) == "auto" else _num(peak_c, "peak_c", 140, 270)
+    if not top and not rf:
+        raise ToolError("NOTHING_TO_DO", "no options given")
+
+    def mutate(cfg):
+        a = cfg.setdefault("assembly", {})
+        a.update(top)
+        if rf:
+            a["reflow"] = dict(a.get("reflow") or {}, **rf)
+        w = []
+        if rf.get("paste") == "snbi":
+            w.append("SnBi joints are more brittle: fine for most boards, not for parts that see shock or heat")
+        return w
+    return ws.apply(mutate, rationale, dry_run, confirm, what="set assembly options")
+
+
+@tool("set_slide_options", "The drop-in placer (E10): enabled, kinds (both, smd, tht: which passes get one), the gate "
+      "(pull, lever, sequential, none), tray (batch, per_board, magazine), actuator, layout, parts or exclude (refs), "
+      "order, allow_small and the clearances.",
+      {"properties": dict({"enabled": {"type": "boolean"},
+                           "kinds": {"type": "string", "enum": ["both", "smd", "tht"]},
+                           "gate": {"type": "string", "enum": ["pull", "lever", "sequential", "none"]},
+                           "tray": {"type": "string", "enum": ["batch", "per_board", "magazine"]},
+                           "actuator": {"type": "string", "enum": ["button", "slider"]},
+                           "layout": {"type": "string", "enum": ["auto", "vertical", "radial"]},
+                           "parts": {"type": ["array", "string"], "items": {"type": "string"}},
+                           "exclude": {"type": "array", "items": {"type": "string"}},
+                           "order": {"type": ["array", "string"], "items": {"type": "string"}},
+                           "allow_small": {"type": "boolean"}, "min_angle_deg": {"type": ["number", "string"]},
+                           "load_clearance_mm": {"type": "number"}, "exit_clearance_mm": {"type": ["number", "string"]},
+                           "landing_gap_mm": {"type": "number"}, "max_height_mm": {"type": "number"}}, **WRITE_COMMON)},
+      read_only=False, writes=True)
+def t_set_slide_options(ws: Workspace, rationale: str = "", dry_run: bool = False, confirm: bool = False, **kw):
+    sl: Dict[str, Any] = {}
+    for k, v in kw.items():
+        if v is None:
+            continue
+        if k in ("parts", "order") and isinstance(v, str) and v != "auto":
+            raise ToolError("BAD_VALUE", "%s: 'auto' or a list of references" % k)
+        if k == "min_angle_deg" and v != "auto":
+            v = _num(v, k, 30, 89)
+        elif k == "exit_clearance_mm" and v != "auto":
+            v = _num(v, k, 0.02, 1.0)
+        elif k in ("load_clearance_mm", "landing_gap_mm"):
+            v = _num(v, k, 0.0, 3.0)
+        elif k == "max_height_mm":
+            v = _num(v, k, 20, 300)
+        sl[k] = v
+    if not sl:
+        raise ToolError("NOTHING_TO_DO", "no options given")
+
+    def mutate(cfg):
+        cfg["slide"] = dict(cfg.get("slide") or {}, **sl)
+        return []
+    return ws.apply(mutate, rationale, dry_run, confirm, what="set drop-in placer options")
+
+
+@tool("get_costs", "What this board's kit costs (jigs, fixture, pins, nest, tester) as ranges, and per tested board at a "
+      "volume; or a whole test environment with path. Rough list prices (your own: pcbtestkit.json costs).",
+      {"properties": {"volume": {"type": "integer", "minimum": 1}, "path": {"type": "string",
+                                                                            "description": "A test environment folder."},
+                      "items": {"type": "boolean", "description": "Every item (default: totals by group)."}}})
+def t_get_costs(ws: Workspace, volume: Optional[int] = None, path: Optional[str] = None, items: bool = False):
+    from . import costs as K
+    if path:
+        d_, env = _env_load(ws, path)
+        return K.environment_costs(env, d_)
+    kit = K.kit_for_board(ws._d())
+    out = {k: kit[k] for k in ("currency", "one_off", "groups", "prices")}
+    out["per_tested_board"] = {"volume": volume or kit["per_tested_board"]["volume"] or 100,
+                               "range": K.at_volume(kit, volume or kit["per_tested_board"]["volume"] or 100)}
+    if items:
+        out["items"] = [[i["group"], i["item"], i["qty"], i["total"]] for i in kit["items"]]
+    return out
+
+
+@tool("list_materials", "Materials a jig can be made of, as rows [id, name, kind, shore, hdt_c, price_per_kg, printed], "
+      "and the printer profile in use with the materials on hand.", {"properties": {"kind": {
+          "type": "string", "enum": ["rigid", "flexible", "elastomer_cast", "sheet"]}}})
+def t_list_materials(ws: Workspace, kind: Optional[str] = None):
+    from . import material as M
+    from . import printer as PR
+    d = ws.design
+    lib = M.library(d.cfg if d else None, d.project_dir if d else "")
+    rows = [r for r in M.rows(lib) if not kind or r[2] == kind]
+    prof = PR.resolve(d.cfg, d.project_dir, d.user_config) if d else PR.resolve({})
+    return {"columns": ["id", "name", "kind", "shore", "hdt_c", "price_per_kg", "printed"], "rows": rows,
+            "printer": {k: prof.get(k) for k in ("id", "name", "tool_type", "tools", "bed_mm", "inventory")},
+            "printers": sorted(PR.load(d.project_dir if d else "")[0])}
+
+
+@tool("set_printer", "The printer this board's jigs are printed on: a profile id (list_materials lists them) and/or "
+      "fields that override it (inventory of material ids, bed_mm), and whether and how jigs combine materials.",
+      {"properties": dict({"printer": {"type": "string"}, "inventory": {"type": "array", "items": {"type": "string"}},
+                           "bed_mm": {"type": "array", "items": {"type": "number"}},
+                           "materials": {"type": "object", "description": "{rigid, flexible, heat, esd}: material ids."},
+                           "allow_multi_material": {"type": "boolean"},
+                           "strategy": {"type": "string", "enum": ["auto", "multi_tool", "inserts", "cast", "cut",
+                                                                   "single"]}}, **WRITE_COMMON)},
+      read_only=False, writes=True)
+def t_set_printer(ws: Workspace, printer: Optional[str] = None, inventory: Optional[List[str]] = None,
+                  bed_mm: Optional[List[float]] = None, materials: Optional[Dict[str, str]] = None,
+                  allow_multi_material: Optional[bool] = None, strategy: Optional[str] = None, rationale: str = "",
+                  dry_run: bool = False, confirm: bool = False):
+    from . import material as M
+    from . import printer as PR
+    d = ws._d()
+    lib = M.library(d.cfg, d.project_dir)
+    if printer is not None and printer not in PR.load(d.project_dir)[0]:
+        raise ToolError("UNKNOWN_PRINTER", "no printer profile %r" % printer, hint="list_materials lists the profiles")
+    for mid in list(inventory or []) + list((materials or {}).values()):
+        if str(mid).lower() not in lib:
+            raise ToolError("UNKNOWN_MATERIAL", "no material %r" % mid, hint="list_materials lists them")
+    for k in (materials or {}):
+        if k not in ("rigid", "flexible", "heat", "esd", "sturdy", "cushion", "label", "clear", "chemical"):
+            raise ToolError("BAD_VALUE", "materials keys: rigid, flexible, heat, esd, sturdy, cushion, label, clear, "
+                                         "chemical")
+    if strategy is not None and strategy not in ("auto", "multi_tool", "inserts", "cast", "cut", "single"):
+        raise ToolError("BAD_VALUE", "strategy: auto, multi_tool, inserts, cast, cut or single")
+    if bed_mm is not None and not (2 <= len(bed_mm) <= 3 and all(40 <= float(x) <= 2000 for x in bed_mm)):
+        raise ToolError("OUT_OF_RANGE", "bed_mm must be [x, y] or [x, y, z], 40..2000 mm")
+    if all(v is None for v in (printer, inventory, bed_mm, materials, allow_multi_material, strategy)):
+        raise ToolError("NOTHING_TO_DO", "nothing given")
+
+    def mutate(cfg):
+        cur = cfg.get("printer")
+        pr: Dict[str, Any] = dict(cur) if isinstance(cur, dict) else ({"id": cur} if cur else {})
+        if printer is not None:
+            pr["id"] = printer
+        if inventory is not None:
+            pr["inventory"] = [str(x).lower() for x in inventory]
+        if bed_mm is not None:
+            pr["bed_mm"] = [float(x) for x in bed_mm]
+        if pr:
+            cfg["printer"] = pr if set(pr) != {"id"} else pr["id"]
+        jg = cfg.setdefault("jig", {})
+        if materials:
+            jg["materials"] = dict(jg.get("materials") or {}, **{k: str(v).lower() for k, v in materials.items()})
+        if allow_multi_material is not None:
+            jg["multi_material"] = dict(jg.get("multi_material") or {}, allow=bool(allow_multi_material))
+        if strategy is not None:
+            jg["multi_material"] = dict(jg.get("multi_material") or {}, strategy=strategy)
+        return []
+    return ws.apply(mutate, rationale, dry_run, confirm, what="set printer")
+
+
 FIXTURE_OPTS = {
     "mode": {"type": "string", "enum": ["generate", "own", "none"],
              "description": "generate the fixture board, own = the user designs it (probe-point CSV), none = no fixture"},
@@ -998,12 +1379,46 @@ FIXTURE_OPTS = {
     "mounting_holes": {"type": "boolean"}, "mounting_hole_d_mm": {"type": "number"}, "dividers": {"type": "boolean"},
     "divider_r_bottom_rail": {"type": "number"}, "divider_r_bottom_signal": {"type": "number"},
     "draw_dut_components": {"type": "boolean"}, "cut_tall_components": {"type": "boolean"},
+    "route": {"type": "boolean", "description": "Route the fixture board with the built-in router (default true)."},
+    "track_mm": {"type": "number"}, "power_track_mm": {"type": "number", "description": "GND and VIN tracks."},
+    "clearance_mm": {"type": "number"}, "via_mm": {"type": "number"}, "via_drill_mm": {"type": "number"},
+    "nest": {"type": "boolean", "description": "A nest (rails, end stop, sprung standoffs) and a toggle clamp per board."},
+    "nest_entry": {"type": "string", "enum": ["front", "back", "left", "right"], "description": "Side the boards slide in from."},
+    "nest_style": {"type": "string", "enum": ["auto", "slide", "drop"]},
+    "nest_clamp": {"type": "string", "enum": ["toggle", "none"]},
+    "nest_clamp_holes_mm": {"type": "array", "items": {"type": "number"},
+                            "description": "The toggle clamp base's hole pattern [along, across] in mm."},
+    "nest_lead_in_mm": {"type": "number"}, "nest_tip_gap_mm": {"type": "number"},
+    "router_effort": {"type": "string", "enum": ["fast", "balanced", "thorough"]},
+    "gnd_plane": {"type": "string", "enum": ["auto", "on", "F.Cu", "B.Cu", "off"],
+                  "description": "auto: a GND plane only when tracks alone leave connections unrouted."},
+    "pin_assignment": {"type": "string", "enum": ["position", "fixed"],
+                       "description": "Station connector pins by where the probes are (position) or by number."},
+    "copy_sites": {"type": "boolean", "description": "A batch: route board 1 and copy it to the others."},
 }
+NEST_RANGES = {"lead_in_mm": (0.0, 40.0), "tip_gap_mm": (0.3, 5.0)}
 
 
-@tool("set_fixture_options", "Fixture options: mode (generate|own|none), outline, margin, panel of N x M sites, dividers, holes.",
+@tool("set_fixture_options", "Fixture options: mode (generate|own|none), outline, margin, panel of N x M sites, dividers, "
+      "holes, routing (route, track and via sizes), every board's nest and clamp (nest_*).",
       {"properties": dict(FIXTURE_OPTS, **WRITE_COMMON)}, read_only=False, writes=True)
 def t_set_fixture_options(ws: Workspace, rationale: str = "", dry_run: bool = False, confirm: bool = False, **opts):
+    nest: Dict[str, Any] = {}
+    for k in [k_ for k_ in list(opts) if k_ == "nest" or k_.startswith("nest_")]:
+        v = opts.pop(k)
+        if v is None:
+            continue
+        key = "enabled" if k == "nest" else k[5:]
+        p = FIXTURE_OPTS[k]
+        if "enum" in p and v not in p["enum"]:
+            raise ToolError("BAD_VALUE", "%s must be one of %s" % (k, p["enum"]))
+        if key in NEST_RANGES:
+            v = _num(v, k, *NEST_RANGES[key])
+        if key == "clamp_holes_mm":
+            if not isinstance(v, list) or len(v) != 2:
+                raise ToolError("BAD_VALUE", "nest_clamp_holes_mm is [along, across] in mm")
+            v = [_num(x, k, 5.0, 60.0) for x in v]
+        nest[key] = v
     panel = {}
     for k, pk in (("panel_cols", "cols"), ("panel_rows", "rows"), ("panel_spacing_mm", "spacing_mm")):
         if opts.get(k) is not None:
@@ -1013,23 +1428,463 @@ def t_set_fixture_options(ws: Workspace, rationale: str = "", dry_run: bool = Fa
                 panel[pk] = int(panel[pk])
         else:
             opts.pop(k, None)
+    eff = opts.pop("router_effort", None)
+    gp = opts.pop("gnd_plane", None)
+    for k, allowed in (("router_effort", ("fast", "balanced", "thorough")), ("gnd_plane", ("auto", "on", "F.Cu", "B.Cu",
+                                                                                           "off"))):
+        v = eff if k == "router_effort" else gp
+        if v is not None and v not in allowed:
+            raise ToolError("BAD_VALUE", "%s must be one of %s" % (k, ", ".join(allowed)))
     clean = {k: v for k, v in opts.items() if v is not None}
-    if panel:
+    if eff is not None or gp is not None:
+        nest = dict(nest)
+
+        def mutate_route(cfg):
+            fx_ = cfg.setdefault("fixture", {})
+            if eff is not None:
+                fx_["router"] = dict(fx_.get("router") or {}, effort=eff)
+            if gp is not None:
+                fx_["planes"] = {} if gp == "off" else dict(fx_.get("planes") or {}, GND=gp)
+            fx_.update(clean)
+            if nest:
+                fx_["nest"] = dict(fx_.get("nest") or {}, **nest)
+            return []
+        return ws.apply(mutate_route, rationale, dry_run, confirm, what="set fixture routing options")
+    if panel or nest:
         cur = dict(ws._d().cfg["fixture"].get("panel") or {})
         cur.update(panel)
         if cur.get("cols", 1) * cur.get("rows", 1) > 24:
             raise ToolError("OUT_OF_RANGE", "more than 24 sites per fixture is not supported")
 
         def mutate(cfg):
-            cfg.setdefault("fixture", {})["panel"] = cur
+            fx_ = cfg.setdefault("fixture", {})
+            if panel:
+                fx_["panel"] = cur
+            if nest:
+                fx_["nest"] = dict(fx_.get("nest") or {}, **nest)
             if clean:
-                cfg["fixture"].update(clean)
+                fx_.update(clean)
             return []
         for k, v in clean.items():
             if k in _RANGES:
                 _num(v, k, *_RANGES[k])
         return ws.apply(mutate, rationale, dry_run, confirm, what="set fixture options")
     return _set_section(ws, "fixture", clean, FIXTURE_OPTS, rationale, dry_run, confirm)
+
+
+PRODUCTION_OPTS = {
+    "batch_count": {"type": "integer", "description": "Boards per batch: one fixture site per board, jigs that hold them."},
+    "batch_cols": {"type": "integer", "description": "Columns of boards (0 = automatic)."},
+    "bed_mm": {"type": "array", "items": {"type": "number"}, "description": "3D-printer bed [x, y] mm for the jigs."},
+    "program_headers": {"type": "array", "items": {"type": "string"},
+                        "description": "Programming headers the fixture serves (refs); omit = auto-detected, [] = none."},
+    "program_connector": {"type": "string", "enum": ["same", "swd10", "jtag20", "avr_isp6", "pic_icsp6", "pins"],
+                          "description": "Fixture connector per board: same = copy of the board's header."},
+    "program_command": {"type": "array", "items": {"type": "string"},
+                        "description": "argv the runner uses to flash each board ({site}, {serial} filled in)."},
+}
+
+
+@tool("set_batch_and_programming", "Batch size (boards per fixture and jig set) and programming: headers, fixture connector "
+      "type, flash command.", {"properties": dict(PRODUCTION_OPTS, **WRITE_COMMON)}, read_only=False, writes=True)
+def t_set_batch_and_programming(ws: Workspace, rationale: str = "", dry_run: bool = False, confirm: bool = False, **opts):
+    batch: Dict[str, Any] = {}
+    prog: Dict[str, Any] = {}
+    if opts.get("batch_count") is not None:
+        batch["count"] = int(_num(opts["batch_count"], "batch_count", 1, 48))
+    if opts.get("batch_cols") is not None:
+        batch["cols"] = int(_num(opts["batch_cols"], "batch_cols", 0, 12))
+    if opts.get("bed_mm") is not None:
+        bed = opts["bed_mm"]
+        if not isinstance(bed, list) or len(bed) != 2:
+            raise ToolError("BAD_VALUE", "bed_mm must be [x, y] in mm")
+        batch["bed_mm"] = [_num(bed[0], "bed_mm", 50, 1000), _num(bed[1], "bed_mm", 50, 1000)]
+    if opts.get("program_headers") is not None:
+        prog["headers"] = [ws.resolve_ref(r).ref for r in opts["program_headers"]]
+    if opts.get("program_connector") is not None:
+        if opts["program_connector"] not in PRODUCTION_OPTS["program_connector"]["enum"]:
+            raise ToolError("BAD_VALUE", "program_connector must be one of %s" % PRODUCTION_OPTS["program_connector"]["enum"])
+        prog["connector"] = opts["program_connector"]
+    if opts.get("program_command") is not None:
+        cmd = [str(a) for a in opts["program_command"]]
+        prog["command"] = cmd
+    if not batch and not prog:
+        raise ToolError("NOTHING_TO_DO", "no options given")
+
+    def mutate(cfg):
+        if batch:
+            cfg.setdefault("batch", {}).update(batch)
+        if prog:
+            cfg.setdefault("program", {}).update(prog)
+        w = []
+        if prog.get("command"):
+            w.append("CONFIRM: the test runner will run %r on the test station for every board (with --allow-commands)"
+                     % " ".join(prog["command"])[:120])
+        if batch.get("count", 1) > 16:
+            w.append("CONFIRM: %d boards per batch makes a large fixture; check it fits your test station" % batch["count"])
+        return w
+    return ws.apply(mutate, rationale, dry_run, confirm, what="set batch/programming %s" % sorted(list(batch) + list(prog)))
+
+
+@tool("set_facility", "Pick the test facility (tester) the fixture plugs into, by id from get_schema('facilities'): its "
+      "channel count and range, fixed connector and plate, buses and runner driver.",
+      {"properties": dict({"facility": {"type": "string", "description": "Facility id, e.g. raspberry-pi."}}, **WRITE_COMMON),
+       "required": ["facility"]}, read_only=False, writes=True)
+def t_set_facility(ws: Workspace, facility: str, rationale: str = "", dry_run: bool = False, confirm: bool = False):
+    from .facility import load_facilities
+    d = ws._d()
+    found, _w = load_facilities(d.cfg, d.project_dir)
+    if facility not in found:
+        raise ToolError("UNKNOWN_FACILITY", "no facility %r (known: %s)" % (facility, ", ".join(sorted(found))),
+                        hint="get_schema('facilities') lists them; pcbtestkit facilities template writes a new one")
+
+    def mutate(cfg):
+        cfg["facility"] = facility
+        fac = found[facility]
+        n = (fac.get("batch") or {}).get("max_sites")
+        count = int(((cfg.get("batch") or {}).get("count")) or 1)
+        return ["facility %s tests at most %d board(s) per fixture; the batch is %d" % (facility, n, count)] if n and count > n else []
+    return ws.apply(mutate, rationale, dry_run, confirm, what="set facility %s" % facility)
+
+
+@tool("set_test_environment", "Make this board's fixture and jigs for an existing test environment (a folder an "
+      "environment build made, or a station board): station (auto = the one that takes most) and batch (auto = as many "
+      "as it allows, or N); remember=true uses it for every future build. path 'none' switches it off; 'auto' (or "
+      "'auto:throughput' etc.) picks the best registered environment at every run.",
+      {"properties": dict({"path": {"type": "string"}, "station": {"type": "string"},
+                           "batch": {"description": "'auto' or a number"}, "remember": {"type": "boolean"}},
+                          **WRITE_COMMON), "required": ["path"]}, read_only=False, writes=True)
+def t_set_test_environment(ws: Workspace, path: str, station: str = "auto", batch: Any = "auto", remember: bool = False,
+                           rationale: str = "", dry_run: bool = False, confirm: bool = False):
+    from .environment import board_setup
+    p = str(path or "").strip()
+    auto = p.lower().startswith("auto")
+    if auto:                                  # the best registered environment at every run (E1)
+        from . import registry as RG
+        obj = p.partition(":")[2] or "batch"
+        if obj not in RG.OBJECTIVES:
+            raise ToolError("BAD_VALUE", "auto:<objective>: one of %s" % ", ".join(RG.OBJECTIVES))
+        m = RG.match(ws._d().board.path, obj, 3)
+        ch = m["chosen"]
+
+        def mutate_auto(cfg):
+            cfg["environment"] = {"path": "auto" if obj == "batch" else "auto:" + obj, "station": "auto", "batch": "auto"}
+            return ["now: %s / %s, %d per load" % (ch["env"], ch["station"], ch["batch"]) if ch else
+                    "CONFIRM: none of the registered environments takes this board yet"]
+        return ws.apply(mutate_auto, rationale, dry_run, confirm, what="set test environment auto (%s)" % obj)
+    if p.lower() not in ("none", ""):
+        p = os.path.abspath(p if os.path.isabs(p) else os.path.join(ws._d().project_dir, p))
+        if not os.path.exists(p):
+            raise ToolError("NOT_FOUND", "no test environment at %s" % p, hint="a folder with environment.json, or a station .kicad_pcb")
+    b_ = "auto" if str(batch).lower() == "auto" else int(_num(batch, "batch", 1, 64))
+    setting = {"path": p, "station": station or "auto", "batch": b_}
+    warns: List[str] = []
+    if p.lower() not in ("none", ""):
+        setup = board_setup(ws._d().board.path, setting, ws._d().config_path)
+        if setup.get("ok"):
+            warns.append("station %s, %d board(s) per batch%s" % (setup["station"], setup["batch"],
+                                                                 " (as many as it allows: %s)" % setup.get("limit") if setup.get("auto") else ""))
+        else:
+            warns.append("CONFIRM: %s" % setup.get("reason"))
+
+    def mutate(cfg):
+        cfg["environment"] = setting
+        return list(warns)
+    res = ws.apply(mutate, rationale, dry_run, confirm, what="set test environment %s" % (p or "remembered"))
+    if remember and not dry_run and p.lower() not in ("none", "") and res.get("saved", True):
+        from . import settings
+        settings.remember_environment(setting)
+    return res
+
+
+def _env_dir(ws: Workspace, path: str) -> str:
+    """An environment folder (relative to the open project's folder, else the working folder)."""
+    p = str(path or "").strip()
+    if not p:
+        raise ToolError("BAD_VALUE", "path is the test environment's folder (made by pcbtestkit environment build)")
+    if not os.path.isabs(p):
+        base = ws.design.project_dir if ws.design is not None else os.getcwd()
+        p = os.path.join(base, p)
+    p = os.path.abspath(p)
+    if not os.path.exists(os.path.join(p, "environment.json")):
+        raise ToolError("NOT_FOUND", "no environment.json in %s" % p, hint="the folder an environment build made")
+    return p
+
+
+def _env_load(ws: Workspace, path: str) -> Tuple[str, Dict[str, Any]]:
+    from .environment import _env_json
+    d = _env_dir(ws, path)
+    try:
+        return d, _env_json(d)
+    except ValueError as exc:
+        raise ToolError("BAD_ENVIRONMENT", str(exc))
+
+
+UPGRADE_ARGS = {
+    "options": {"type": "array", "items": {"type": "string"}, "description": "Option ids from get_environment (U1, ...)."},
+    "path_name": {"type": "string", "enum": ["value", "fit", "batch"], "description": "Take a path's changes: best value, "
+                  "most boards, biggest batches."},
+    "steps": {"type": "integer", "description": "Only the path's first N changes."},
+    "changes": {"type": "string", "description": "Changes of your own: 'station-1:can+1,ethernet+1,ain+8,supplies+2,"
+                "plate=400x300; supply_v=48; max_batch=16; new_station'."},
+    "fit": {"type": "array", "items": {"type": "string"}, "description": "Boards that must fit."},
+    "batch": {"type": "object", "description": "Board -> the batch it must have, e.g. {\"sensor_04\": 8}."},
+    "budget": {"type": "number", "description": "At most this much (the spec's currency)."},
+    "direction": {"type": "string", "enum": ["up", "down"], "description": "down: changes that save money (fewer "
+                  "resources, stations or boards), ranked by saving minus lost worth; with budget, keep or "
+                  "drop_unprofitable a plan."},
+    "keep": {"type": "array", "items": {"type": "string"}, "description": "down: boards that must stay (['all']: "
+             "every board that fits now)."},
+    "drop_unprofitable": {"type": "boolean", "description": "down: leave out boards that cost more than they are worth."},
+}
+
+
+def _upgrade_goal(env: Dict[str, Any], options: Optional[List[str]] = None, path_name: Optional[str] = None,
+                  steps: Optional[int] = None, changes: Optional[str] = None, fit: Optional[List[str]] = None,
+                  batch: Optional[Dict[str, Any]] = None, budget: Optional[float] = None, direction: str = "up",
+                  keep: Optional[List[str]] = None, drop_unprofitable: bool = False) -> Dict[str, Any]:
+    from . import upgrades as U
+    if str(direction or "up") == "down":
+        from . import downgrade as D
+        if budget is not None:
+            _num(budget, "budget", 0, 1e9)
+        if budget is None and not keep and not drop_unprofitable:
+            opt = D.options(env)
+            return dict(opt, direction="down", changes=[], note="give budget, keep or drop_unprofitable for a plan")
+        k = "all" if keep and [str(x).lower() for x in keep] == ["all"] else keep
+        p = D.plan(env, budget=budget, keep=k, drop_unprofitable=bool(drop_unprofitable))
+        return dict(p, direction="down")
+    chs: List[Dict[str, Any]] = []
+    if options or path_name:
+        opt = U.options(env)
+        ids = {o["id"]: o for o in opt["options"]}
+        for oid in options or []:
+            if str(oid).upper() not in ids:
+                raise ToolError("NOT_FOUND", "no option %s" % oid, hint="get_environment lists them (%s)" % ", ".join(ids))
+            chs.append(dict(ids[str(oid).upper()]["change"]))
+        if path_name:
+            st_ = (opt["paths"].get(path_name) or {}).get("steps") or []
+            chs += [dict(x["change"]) for x in st_[:steps or len(st_)]]
+    if changes:
+        try:
+            chs += U.parse_changes(changes)
+        except ValueError as exc:
+            raise ToolError("BAD_VALUE", str(exc))
+    for ch in chs:
+        if ch.get("kind") == "station" and "resources" in ch:
+            ch["res"] = ch.pop("resources")
+    try:
+        bt = {str(k): int(_num(v, "batch.%s" % k, 1, 64)) for k, v in (batch or {}).items()}
+        return U.plan_goal(env, fit=fit or [], batch=bt, budget=budget, changes=chs)
+    except ValueError as exc:
+        raise ToolError("BAD_VALUE", str(exc))
+
+
+@tool("get_environment", "A built test environment: its stations, layout, what limits the boards and the best upgrade "
+      "options with what they gain and cost; board=NAME gives that board's constraints.",
+      {"properties": {"path": {"type": "string"}, "board": {"type": "string"},
+                      "top": {"type": "integer", "description": "Upgrade options to list (default 8)."}},
+       "required": ["path"]})
+def t_get_environment(ws: Workspace, path: str, board: Optional[str] = None, top: int = 8):
+    from . import upgrades as U
+    d, env = _env_load(ws, path)
+    if board:
+        cons = [c for c in U.constraints(env) if str(board).lower() in (c["board"].lower(), c["folder"].lower())]
+        if not cons:
+            raise ToolError("NOT_FOUND", "no board %s in this environment" % board)
+        return {"board": cons[0]}
+    cons = U.constraints(env)
+    opt = U.options(env, top=max(1, min(30, int(top or 8))))
+    tally: Dict[str, int] = {}
+    for c in cons:
+        for w in c.get("limited_by") or []:
+            tally[w] = tally.get(w, 0) + 1
+    return {"name": env.get("name"), "summary": env["summary"], "layout": env.get("layout"),
+            "stations": [{"name": s_["name"], "rev": s_.get("rev", "A"), "focus": s_.get("focus"), "plate_mm": s_["plate_mm"],
+                          "resources": s_["resources"], "boards": len(s_["boards"]), "own": s_.get("own", False)}
+                         for s_ in env["stations"]],
+            "limited_by": dict(sorted(tally.items(), key=lambda kv: -kv[1])),
+            "fit_none": [{"board": c["board"], "fix": (c.get("to_fit") or {}).get("changes") or (c.get("to_fit") or {}).get("note"),
+                          "cost": (c.get("to_fit") or {}).get("cost")} for c in cons if c["status"] != "compatible"][:30],
+            "now": {k: v for k, v in opt["now"].items() if k != "cost_parts"}, "currency": opt["currency"],
+            "options": [{"id": o["id"], "text": o["text"], "boards_fit": o["gain"]["boards_fit"], "slots": o["gain"]["slots"],
+                         "cost": o["gain"]["cost"], "net": o["gain"]["net"], "flags": o["flags"]} for o in opt["options"]],
+            "paths": {k: {"steps": [x["text"] for x in v["steps"]], "total": v["total"]} for k, v in opt["paths"].items()},
+            "files": {"constraints": os.path.join(d, "constraints.md"), "upgrades": os.path.join(d, "upgrades.md")}}
+
+
+@tool("plan_environment_upgrade", "What changing a test environment gains and costs, without changing it: option ids, "
+      "a path, changes of your own, or goals (boards that must fit, batches, a budget) solved at the lowest cost; "
+      "direction=down for savings (fit to a budget, keep boards, drop unprofitable ones).",
+      {"properties": dict({"path": {"type": "string"}}, **UPGRADE_ARGS), "required": ["path"]})
+def t_plan_environment_upgrade(ws: Workspace, path: str, **kw):
+    _d, env = _env_load(ws, path)
+    return _upgrade_goal(env, **kw)
+
+
+@tool("upgrade_environment", "Make a test environment upgrade and rebuild it in the background (hours for 100+ boards): "
+      "the stations keep every pin, so existing fixtures still plug in. Same arguments as plan_environment_upgrade; "
+      "needs confirm=true.",
+      {"properties": dict(dict({"path": {"type": "string"}}, **UPGRADE_ARGS),
+                          **{"dry_run": WRITE_COMMON["dry_run"], "confirm": WRITE_COMMON["confirm"],
+                             "when_done": {"type": "string", "enum": ["none", "sleep", "hibernate", "shutdown"]}}),
+       "required": ["path"]}, read_only=False)
+def t_upgrade_environment(ws: Workspace, path: str, dry_run: bool = False, confirm: bool = False,
+                          when_done: str = "none", **kw):
+    d, env = _env_load(ws, path)
+    goal = _upgrade_goal(env, **kw)
+    if not goal["changes"]:
+        return dict(goal, started=False, note="nothing to change")
+    if goal.get("direction") == "down":
+        from .downgrade import next_folder
+        out = next_folder(d)
+        if dry_run or not confirm:
+            return dict(goal, started=False, out=out, note="CONFIRM: call again with confirm=true to build the "
+                                                           "downgraded environment into %s (this one stays)" % out)
+        from .environment_job import launch
+        res = launch({"action": "downgrade", "env_dir": d, "out": out, "boards": [], "changes": goal["changes"],
+                      "power": {"after": when_done}}, window=False)
+        if not res.get("ok"):
+            raise ToolError("NOT_STARTED", res.get("reason") or "the job did not start")
+        return dict(goal, started=True, out=out, pid=res["pid"], log=res["log"], status_tool="get_environment_job")
+    if dry_run or not confirm:
+        return dict(goal, started=False, note="CONFIRM: call again with confirm=true to make these changes and rebuild "
+                                               "the environment in the background")
+    from .environment_job import launch
+    res = launch({"action": "upgrade", "env_dir": d, "out": d, "boards": [],
+                  "changes": [{k: v for k, v in c.items() if k != "text"} for c in goal["changes"]],
+                  "power": {"after": when_done}}, window=False)
+    if not res.get("ok"):
+        raise ToolError("NOT_STARTED", res.get("reason") or "the job did not start")
+    return dict(goal, started=True, pid=res["pid"], log=res["log"], status_tool="get_environment_job")
+
+
+@tool("add_boards_to_environment", "Add boards (project folders or .kicad_pcb files) to a built test environment in the "
+      "background: its stations stay, its boards are reused, the swap videos get the new boards. Needs confirm=true.",
+      {"properties": {"path": {"type": "string"}, "boards": {"type": "array", "items": {"type": "string"}},
+                      "new_stations": {"type": "boolean", "description": "Design a further station for new boards no "
+                                       "station takes (within max_stations; default true)."},
+                      "dry_run": WRITE_COMMON["dry_run"], "confirm": WRITE_COMMON["confirm"],
+                      "when_done": {"type": "string", "enum": ["none", "sleep", "hibernate", "shutdown"]}},
+       "required": ["path", "boards"]}, read_only=False)
+def t_add_boards_to_environment(ws: Workspace, path: str, boards: List[str], new_stations: bool = True,
+                                dry_run: bool = False, confirm: bool = False, when_done: str = "none"):
+    from .environment import discover
+    d, env = _env_load(ws, path)
+    base = ws.design.project_dir if ws.design is not None else os.getcwd()
+    full = [b if os.path.isabs(b) else os.path.abspath(os.path.join(base, b)) for b in boards or []]
+    found, warns = discover(full)
+    known = {b["folder"] for b in env.get("boards") or []}
+    new = [f for f in found if os.path.basename(os.path.dirname(f)) not in known]
+    if not found:
+        raise ToolError("NOT_FOUND", "no KiCad boards in %s" % ", ".join(boards or []), hint="project folders or .kicad_pcb files")
+    info = {"boards_found": len(found), "new": [os.path.splitext(os.path.basename(f))[0] for f in new][:40],
+            "warnings": warns[:10]}
+    if dry_run or not confirm:
+        return dict(info, started=False, note="CONFIRM: call again with confirm=true to build them into the environment")
+    from .environment_job import launch
+    res = launch({"action": "add", "env_dir": d, "out": d, "boards": found, "new_stations": bool(new_stations),
+                  "power": {"after": when_done}}, window=False)
+    if not res.get("ok"):
+        raise ToolError("NOT_STARTED", res.get("reason") or "the job did not start")
+    return dict(info, started=True, pid=res["pid"], log=res["log"], status_tool="get_environment_job")
+
+
+@tool("match_test_environments", "Rank every registered test environment and station for this board, mainly by batch "
+      "size: rows [env, station, batch, limit, s_per_board, new_cost, score] and the chosen one. Builds nothing.",
+      {"properties": {"objective": {"type": "string", "enum": ["batch", "throughput", "cost", "coverage", "reuse"]},
+                      "exact": {"type": "integer", "minimum": 0, "maximum": 10}}})
+def t_match_test_environments(ws: Workspace, objective: str = "batch", exact: int = 3):
+    from . import registry as RG
+    d = ws._d()
+    return RG.compact(RG.match(d.board.path, objective, exact))
+
+
+@tool("describe_test_environment", "What every station of a test environment connects to: compact rows [station, "
+      "connection, count, used, free, via], each station's summary line, plate and locating pins.",
+      {"properties": {"path": {"type": "string"}, "station": {"type": "string"},
+                      "mechanics": {"type": "boolean", "description": "Add each station's plate, pins and connectors."}},
+       "required": ["path"]})
+def t_describe_test_environment(ws: Workspace, path: str, station: Optional[str] = None, mechanics: bool = False):
+    from . import interfaces as IF
+    d_, env = _env_load(ws, path)
+    desc = IF.describe(env, d_, station, shareable=True)
+    out = {"summary": desc["summary"], "derived": desc["derived"],
+           "columns": ["station", "connection", "count", "used", "free", "via"], "rows": IF.rows(desc),
+           "stations": {s_["station"]: s_["summary"] for s_ in desc["stations"]}}
+    if mechanics:
+        out["mechanics"] = {s_["station"]: {k: s_["mechanics"].get(k) for k in ("plate_mm", "locating", "fixings", "keying")}
+                            for s_ in desc["stations"]}
+    return out
+
+
+@tool("get_environment_job", "How far a test environment's background job is (build, add, upgrade): state, message, "
+      "fraction; and what it will do with the computer's power afterwards.",
+      {"properties": {"path": {"type": "string"}}, "required": ["path"]})
+def t_get_environment_job(ws: Workspace, path: str):
+    from . import environment_job as J
+    from . import power as PW
+    p = str(path or "")
+    p = os.path.abspath(p if os.path.isabs(p) else os.path.join(ws.design.project_dir if ws.design is not None else os.getcwd(), p))
+    st = J.status(p)
+    if not st:
+        raise ToolError("NOT_FOUND", "no environment job in %s" % p)
+    pw = PW.status(p) or {}
+    return {"state": st.get("state"), "message": st.get("message"), "fraction": st.get("fraction"),
+            "elapsed_s": st.get("elapsed_s"), "running": J.running(p), "summary": st.get("summary"),
+            "power": {k: pw.get(k) for k in ("state", "after", "describe", "at") if pw.get(k) is not None} or None}
+
+
+STACK_SCHEMA = {
+    "type": "object", "additionalProperties": False,
+    "properties": {
+        "name": {"type": "string"},
+        "refs": {"type": "array", "items": {"type": "string"}, "description": "Connectors it plugs into, or the footprint "
+                 "that draws the stacked board."},
+        "side": {"type": "string", "enum": ["top", "bottom"]},
+        "outline": {"type": "array", "items": {"type": "number"}, "description": "[x0, y0, x1, y1]: its shadow on this "
+                    "board, KiCad board coordinates in mm. Default: outline of refs (an estimate for connectors)."},
+        "height_mm": {"type": "number", "description": "Top of the stack above this board's surface."},
+        "fitted_at_test": {"type": "boolean", "description": "true (default): on the board during the test; false: "
+                           "fitted after it."},
+    },
+}
+
+
+@tool("set_stacked_boards", "Declare boards stacked on this one (daughter board, shield, display): parts, outline, height, "
+      "fitted during the test or after. Replaces the whole list; [] clears it.",
+      {"properties": dict({"boards": {"type": "array", "items": STACK_SCHEMA}}, **WRITE_COMMON), "required": ["boards"]},
+      read_only=False, writes=True)
+def t_set_stacked_boards(ws: Workspace, boards: List[Dict[str, Any]], rationale: str = "", dry_run: bool = False,
+                         confirm: bool = False):
+    from .stack import validate_entry
+    d = ws._d()
+    clean, names = [], set()
+    for i, e in enumerate(boards or []):
+        if not isinstance(e, dict):
+            raise ToolError("BAD_VALUE", "boards[%d] must be an object" % i)
+        e = dict(e)
+        e["refs"] = [ws.resolve_ref(r).ref for r in e.get("refs") or []]
+        if e.get("outline") is not None:
+            if not isinstance(e["outline"], list) or len(e["outline"]) != 4:
+                raise ToolError("BAD_VALUE", "outline must be [x0, y0, x1, y1] in mm")
+            e["outline"] = [round(_num(v, "outline", -5000, 5000), 3) for v in e["outline"]]
+        if e.get("height_mm") is not None:
+            e["height_mm"] = _num(e["height_mm"], "height_mm", 0.5, 150)
+        e["name"] = str(e.get("name") or "stack%d" % (i + 1))
+        if e["name"] in names:
+            raise ToolError("BAD_VALUE", "two stacked boards are called %r" % e["name"])
+        names.add(e["name"])
+        problem = validate_entry(e, set(d.board.by_ref))
+        if problem:
+            raise ToolError("BAD_VALUE", problem)
+        clean.append({k: e[k] for k in ("name", "refs", "side", "outline", "height_mm", "fitted_at_test") if e.get(k) is not None})
+
+    def mutate(cfg):
+        cfg["stack"] = clean
+        return ["%s: no outline given; the outline of %s is used (likely smaller than the board)" % (e["name"], ", ".join(e["refs"]))
+                for e in clean if "outline" not in e and e.get("refs")]
+    return ws.apply(mutate, rationale, dry_run, confirm, what="set stacked boards %s" % sorted(names))
 
 
 _UNSET = object()
@@ -1457,6 +2312,11 @@ def t_validate(ws: Workspace):
     for u in plan["coverage"]["untestable"]:
         if d.net_kind(u["net"]) in ("power", "ground"):
             warnings.append({"code": "UNTESTABLE_RAIL", "message": "%s: %s" % (u["net"], u["reason"]), "fix": "add a test pad or exclude"})
+    for st in plan.get("stack") or []:
+        for k in ("outline_source", "height_source"):
+            if str(st.get(k, "")).startswith("estimate"):
+                warnings.append({"code": "STACK_ESTIMATE", "message": "stacked board %s: %s" % (st["name"], st[k]),
+                                 "fix": "set_stacked_boards"})
     crit = [f.uid for f in findings if f.severity == "critical"]
     if crit:
         warnings.append({"code": "CRITICAL_FINDINGS", "message": "%d critical weak point(s) open: %s" % (len(crit), ", ".join(crit))})
@@ -1478,6 +2338,85 @@ def t_generate(ws: Workspace, out_dir: Optional[str] = None, outputs: Optional[D
     res = run_pipeline(d, out_dir=out_dir, outputs=outputs, include_kicad=run_kicad_checks)
     res["validation"] = {"valid": v["valid"], "errors": v["errors"]}
     return res
+
+
+@tool("set_datasheet_options", "The PDF datasheets: pdf (on/off) and style (your style JSON: page, fonts, colours, logo, "
+      "letterhead, header and footer, sections; relative to the project, '' = the default lookup).",
+      {"properties": dict({"pdf": {"type": "boolean"},
+                           "style": {"type": "string", "description": "e.g. datasheet-style.json; make one with "
+                                                                     "'pcbtestkit datasheet-style init'"}},
+                          **WRITE_COMMON)},
+      read_only=False, writes=True)
+def t_set_datasheet_options(ws: Workspace, pdf: Optional[bool] = None, style: Optional[str] = None,
+                            rationale: str = "", dry_run: bool = False, confirm: bool = False):
+    from . import datasheet_pdf as DP
+    d = ws._d()
+    up: Dict[str, Any] = {}
+    if pdf is not None:
+        up["pdf"] = bool(pdf)
+    notes: List[str] = []
+    if style is not None:
+        st = style.strip()
+        if st:
+            fp = os.path.expanduser(st)
+            fp = fp if os.path.isabs(fp) else os.path.join(d.project_dir, fp)
+            if not os.path.isfile(fp):
+                raise ToolError("NOT_FOUND", "no style file %s" % st,
+                                hint="write one with 'python3 -m pcbtestkit datasheet-style init %s'" % st)
+            notes = DP.load_style(fp)[1]
+        up["style"] = st
+    if not up:
+        raise ToolError("NOTHING_TO_DO", "no options given")
+
+    def mutate(cfg):
+        cfg.setdefault("datasheets", {}).update(up)
+        return notes
+    return ws.apply(mutate, rationale, dry_run, confirm, what="set datasheet options")
+
+
+@tool("get_datasheet", "The datasheet of an output (a printed part, stencil, bed or KiCad project): without file, the "
+      "list [file, kind, title]; with file (its name in the output folder), the datasheet, or part of it via pointer.",
+      {"properties": {"file": {"type": "string", "description": "e.g. myboard-fixture.kicad_pcb or myboard-jig.stl"},
+                      "pointer": {"type": "string", "description": "e.g. /facts or /sections/0"},
+                      "out_dir": {"type": "string"}, "max_chars": {"type": "integer"}}})
+def t_get_datasheet(ws: Workspace, file: Optional[str] = None, pointer: str = "", out_dir: Optional[str] = None,
+                    max_chars: int = 4000):
+    import re as _re
+    d = ws._d()
+    od = out_dir or os.path.join(d.project_dir, "production_test")
+    ddir = os.path.join(od, "datasheets")
+    if not os.path.isdir(ddir):
+        raise ToolError("NOT_GENERATED", "no datasheets in %s" % od, hint="call generate_outputs first")
+    if not file:
+        rows = []
+        for f in sorted(os.listdir(ddir)):
+            if f.endswith(".json"):
+                with open(os.path.join(ddir, f), encoding="utf-8") as fh:
+                    it = json.load(fh)
+                rows.append([it.get("file"), it.get("kind"), it.get("title")])
+        return {"datasheets": rows}
+    base = os.path.basename(file)
+    path = os.path.join(ddir, _re.sub(r"[^A-Za-z0-9._-]+", "_", base) + ".json")
+    if not os.path.exists(path):
+        raise ToolError("NOT_FOUND", "no datasheet for %s" % base, hint="call get_datasheet without file for the list")
+    with open(path, encoding="utf-8") as fh:
+        data = json.load(fh)
+    for part in [p for p in pointer.split("/") if p]:
+        part = part.replace("~1", "/").replace("~0", "~")
+        if isinstance(data, list):
+            try:
+                data = data[int(part)]
+            except (ValueError, IndexError):
+                raise ToolError("BAD_POINTER", "index %r invalid (list of %d)" % (part, len(data)))
+        elif isinstance(data, dict):
+            if part not in data:
+                raise ToolError("BAD_POINTER", "key %r not found" % part, keys=sorted(data)[:40])
+            data = data[part]
+        else:
+            raise ToolError("BAD_POINTER", "cannot descend into a scalar")
+    text = json.dumps(data, separators=(",", ":"), default=str)
+    lim = max(200, min(100000, int(max_chars or 4000)))
+    return {"value": json.loads(text)} if len(text) <= lim else {"value": None, "truncated_text": text[:lim]}
 
 
 @tool("read_output", "Read part of a generated JSON file (spec|testplan|fixture|jig) via a JSON pointer, truncated to max_chars.",
@@ -1534,6 +2473,7 @@ PROFILES: Dict[str, Optional[List[str]]] = {
 DESTRUCTIVE = {"generate_outputs", "add_class_system"}
 # Writes that give the same result when repeated with the same arguments.
 IDEMPOTENT_WRITES = {"set_net_specs", "set_supply", "set_test_options", "set_jig_options", "set_fixture_options",
+                     "set_stacked_boards", "set_batch_and_programming",
                      "set_analysis_options", "waive_finding", "generate_outputs", "add_class_system"}
 
 

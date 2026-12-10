@@ -1,18 +1,19 @@
 {
   "jig_size_mm": [
-    167.25,
-    123.25,
-    17.74
+    182.75,
+    127.5,
+    18.2
   ],
-  "support_height_mm": 15.14,
+  "support_height_mm": 14.6,
   "floor_mm": 2.0,
   "resolution_mm": 0.25,
   "board_bbox_in_jig_mm": [
-    3.825,
-    20.853,
-    163.845,
-    119.913
+    11.4,
+    17.017,
+    171.42,
+    116.077
   ],
+  "side": "top",
   "orientation": "PCB top side faces down into the jig; jig X = board X, jig Y = board Y (view from above shows the board's bottom side)",
   "parts_to_place": [
     "C1",
@@ -31,6 +32,7 @@
     "D11",
     "D7",
     "D6",
+    "J1",
     "Q3",
     "Q2",
     "Q1",
@@ -76,974 +78,1187 @@
       "ref": "C1",
       "type": "hold",
       "center": [
-        28.155,
-        59.08
+        35.75,
+        55.25
       ],
-      "depth_mm": 7.06,
-      "part_height_mm": 6.96,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        26.4,
-        7.02
+        26.5,
+        7.0
       ],
-      "rotation_deg": 180.0
+      "rotation_deg": 180.0,
+      "depth_mm": 6.51,
+      "part_height_mm": 6.51,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 2262
     },
     {
       "ref": "C2",
       "type": "hold",
       "center": [
-        27.247,
-        70.383
+        34.75,
+        66.5
       ],
-      "depth_mm": 7.06,
-      "part_height_mm": 6.96,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        26.4,
-        7.02
+        26.5,
+        7.0
       ],
-      "rotation_deg": 0.0
+      "rotation_deg": 0.0,
+      "depth_mm": 6.51,
+      "part_height_mm": 6.51,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 2264
     },
     {
       "ref": "C3",
       "type": "hold",
       "center": [
-        64.277,
-        52.443
+        71.875,
+        48.625
       ],
-      "depth_mm": 6.6,
-      "part_height_mm": 6.5,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        21.0,
-        7.0
+        21.25,
+        7.25
       ],
-      "rotation_deg": -90.0
+      "rotation_deg": -90.0,
+      "depth_mm": 6.5,
+      "part_height_mm": 6.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 1645
     },
     {
       "ref": "C4",
       "type": "hold",
       "center": [
-        46.965,
-        32.283
+        54.5,
+        28.375
       ],
-      "depth_mm": 5.3,
-      "part_height_mm": 5.2,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        6.16,
-        8.63
+        6.0,
+        3.75
       ],
-      "rotation_deg": 0.0
+      "rotation_deg": 0.0,
+      "depth_mm": 5.19,
+      "part_height_mm": 5.19,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 268
     },
     {
       "ref": "C5",
       "type": "hold",
       "center": [
-        62.205,
-        29.743
+        69.75,
+        25.875
       ],
-      "depth_mm": 5.3,
-      "part_height_mm": 5.2,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        6.16,
-        8.63
+        6.0,
+        3.75
       ],
-      "rotation_deg": 0.0
+      "rotation_deg": 0.0,
+      "depth_mm": 5.19,
+      "part_height_mm": 5.19,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 270
     },
     {
       "ref": "C6",
       "type": "hold",
       "center": [
-        127.015,
-        95.108
+        134.625,
+        91.25
       ],
-      "depth_mm": 5.3,
-      "part_height_mm": 5.2,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        6.16,
-        8.63
+        6.0,
+        3.75
       ],
-      "rotation_deg": -90.0
+      "rotation_deg": -90.0,
+      "depth_mm": 5.19,
+      "part_height_mm": 5.19,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 270
     },
     {
       "ref": "C7",
       "type": "hold",
       "center": [
-        128.92,
-        53.833
+        136.375,
+        50.0
       ],
-      "depth_mm": 5.3,
-      "part_height_mm": 5.2,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        6.16,
-        8.63
+        6.0,
+        3.75
       ],
-      "rotation_deg": -90.0
+      "rotation_deg": -90.0,
+      "depth_mm": 5.19,
+      "part_height_mm": 5.19,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 264
     },
     {
       "ref": "C9",
       "type": "hold",
       "center": [
-        75.667,
-        29.997
+        83.25,
+        26.125
       ],
-      "depth_mm": 5.3,
-      "part_height_mm": 5.2,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        6.16,
-        8.63
+        6.0,
+        3.75
       ],
-      "rotation_deg": 0.0
+      "rotation_deg": 0.0,
+      "depth_mm": 5.19,
+      "part_height_mm": 5.19,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 269
     },
     {
       "ref": "D1",
       "type": "hold",
       "center": [
-        8.465,
-        63.563
+        16.0,
+        59.625
       ],
-      "depth_mm": 2.61,
-      "part_height_mm": 2.51,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        13.7,
-        2.52
+        13.75,
+        2.5
       ],
-      "rotation_deg": 90.0
+      "rotation_deg": 90.0,
+      "depth_mm": 2.51,
+      "part_height_mm": 2.51,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 327
     },
     {
       "ref": "D2",
       "type": "hold",
       "center": [
-        34.305,
-        98.45
+        41.875,
+        94.625
       ],
-      "depth_mm": 2.61,
-      "part_height_mm": 2.51,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        8.62,
-        2.52
+        8.75,
+        2.75
       ],
-      "rotation_deg": 180.0
+      "rotation_deg": 180.0,
+      "depth_mm": 2.51,
+      "part_height_mm": 2.51,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 278
     },
     {
       "ref": "D3",
       "type": "hold",
       "center": [
-        34.305,
-        102.133
+        41.875,
+        98.25
       ],
-      "depth_mm": 2.61,
-      "part_height_mm": 2.51,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        8.62,
-        2.52
+        8.75,
+        2.5
       ],
-      "rotation_deg": 180.0
+      "rotation_deg": 180.0,
+      "depth_mm": 2.51,
+      "part_height_mm": 2.51,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 250
     },
     {
       "ref": "D4",
       "type": "hold",
       "center": [
-        34.305,
-        92.1
+        41.875,
+        88.25
       ],
-      "depth_mm": 2.61,
-      "part_height_mm": 2.51,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        8.62,
-        2.52
+        8.75,
+        2.5
       ],
-      "rotation_deg": 180.0
+      "rotation_deg": 180.0,
+      "depth_mm": 2.51,
+      "part_height_mm": 2.51,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 250
     },
     {
       "ref": "D5",
       "type": "hold",
       "center": [
-        34.305,
-        88.798
+        41.875,
+        85.0
       ],
-      "depth_mm": 2.61,
-      "part_height_mm": 2.51,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        8.62,
-        2.52
+        8.75,
+        2.5
       ],
-      "rotation_deg": 180.0
+      "rotation_deg": 180.0,
+      "depth_mm": 2.51,
+      "part_height_mm": 2.51,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 250
     },
     {
       "ref": "D6",
       "type": "hold",
       "center": [
-        34.305,
-        105.308
+        41.875,
+        101.5
       ],
-      "depth_mm": 2.61,
-      "part_height_mm": 2.51,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        8.62,
-        2.52
+        8.75,
+        2.5
       ],
-      "rotation_deg": 180.0
+      "rotation_deg": 180.0,
+      "depth_mm": 2.51,
+      "part_height_mm": 2.51,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 250
     },
     {
       "ref": "D7",
       "type": "hold",
       "center": [
-        34.305,
-        95.529
+        41.875,
+        91.75
       ],
-      "depth_mm": 2.61,
-      "part_height_mm": 2.51,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        8.62,
-        2.52
+        8.75,
+        2.5
       ],
-      "rotation_deg": 180.0
+      "rotation_deg": 180.0,
+      "depth_mm": 2.51,
+      "part_height_mm": 2.51,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 250
     },
     {
       "ref": "D8",
       "type": "hold",
       "center": [
-        85.105,
-        57.683
+        92.5,
+        53.875
       ],
-      "depth_mm": 11.7,
-      "part_height_mm": 11.6,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        6.3,
-        6.3
+        6.0,
+        6.25
       ],
-      "rotation_deg": 180.0
+      "rotation_deg": 180.0,
+      "depth_mm": 11.6,
+      "part_height_mm": 11.6,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 513
     },
     {
       "ref": "D9",
       "type": "hold",
       "center": [
-        85.105,
-        67.843
+        92.5,
+        64.0
       ],
-      "depth_mm": 11.7,
-      "part_height_mm": 11.6,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        6.3,
-        6.3
+        6.0,
+        6.5
       ],
-      "rotation_deg": 180.0
+      "rotation_deg": 180.0,
+      "depth_mm": 11.6,
+      "part_height_mm": 11.6,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 513
     },
     {
       "ref": "D10",
       "type": "hold",
       "center": [
-        60.975,
-        37.363
+        68.625,
+        33.5
       ],
-      "depth_mm": 2.61,
-      "part_height_mm": 2.51,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        13.7,
-        2.52
+        13.75,
+        2.5
       ],
-      "rotation_deg": 180.0
+      "rotation_deg": 180.0,
+      "depth_mm": 2.51,
+      "part_height_mm": 2.51,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 327
     },
     {
       "ref": "D11",
       "type": "hold",
       "center": [
-        73.04,
-        60.858
+        80.625,
+        57.0
       ],
-      "depth_mm": 2.61,
-      "part_height_mm": 2.51,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        8.62,
-        2.52
+        8.75,
+        2.5
       ],
-      "rotation_deg": 0.0
+      "rotation_deg": 0.0,
+      "depth_mm": 2.51,
+      "part_height_mm": 2.51,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 250
     },
     {
       "ref": "D12",
       "type": "hold",
       "center": [
-        85.105,
-        77.368
+        92.5,
+        73.5
       ],
-      "depth_mm": 11.7,
-      "part_height_mm": 11.6,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        6.3,
-        6.3
+        6.0,
+        6.5
       ],
-      "rotation_deg": 180.0
+      "rotation_deg": 180.0,
+      "depth_mm": 11.6,
+      "part_height_mm": 11.6,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 514
+    },
+    {
+      "ref": "J1",
+      "type": "hold",
+      "center": [
+        12.875,
+        91.0
+      ],
+      "size_mm": [
+        31.5,
+        19.25
+      ],
+      "rotation_deg": -90.0,
+      "depth_mm": 12.5,
+      "part_height_mm": 12.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 8213
     },
     {
       "ref": "L1",
       "type": "hold",
       "center": [
-        55.895,
-        44.943
+        63.5,
+        41.125
       ],
-      "depth_mm": 7.7,
+      "size_mm": [
+        8.25,
+        8.5
+      ],
+      "rotation_deg": -90.0,
+      "depth_mm": 7.6,
       "part_height_mm": 7.6,
-      "height_source": "3D model; outline fab circle",
-      "diameter_mm": 8.3
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 898
     },
     {
       "ref": "P1",
       "type": "hold",
       "center": [
-        12.111,
-        42.713
+        19.25,
+        38.875
       ],
-      "depth_mm": 13.14,
-      "part_height_mm": 13.04,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        10.5,
-        13.79
+        10.75,
+        13.0
       ],
-      "rotation_deg": -90.0
+      "rotation_deg": -90.0,
+      "depth_mm": 12.6,
+      "part_height_mm": 12.6,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 2236
     },
     {
       "ref": "P2",
       "type": "hold",
       "center": [
-        141.62,
-        47.523
+        149.125,
+        43.75
       ],
-      "depth_mm": 4.11,
-      "part_height_mm": 4.01,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        10.66,
-        36.18
+        10.75,
+        36.0
       ],
-      "rotation_deg": 0.0
+      "rotation_deg": 0.0,
+      "depth_mm": 4.01,
+      "part_height_mm": 4.01,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 4600
     },
     {
       "ref": "P3",
       "type": "hold",
       "center": [
-        112.95,
-        43.858
+        120.5,
+        40.125
       ],
-      "depth_mm": 7.61,
-      "part_height_mm": 7.51,
-      "height_source": "3D model; outline 3D model",
       "size_mm": [
-        34.79,
-        77.24
+        35.0,
+        77.25
       ],
-      "rotation_deg": 0.0
+      "rotation_deg": 0.0,
+      "depth_mm": 7.51,
+      "part_height_mm": 7.51,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 23130
     },
     {
       "ref": "Q1",
       "type": "hold",
       "center": [
-        77.485,
-        50.03
+        85.125,
+        45.625
       ],
-      "depth_mm": 7.4,
-      "part_height_mm": 7.3,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        5.45,
-        5.39
+        5.25,
+        4.25
       ],
-      "rotation_deg": 0.0
+      "rotation_deg": 0.0,
+      "depth_mm": 7.3,
+      "part_height_mm": 7.3,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 315
     },
     {
       "ref": "Q2",
       "type": "hold",
       "center": [
-        76.977,
-        40.951
+        84.5,
+        37.625
       ],
-      "depth_mm": 7.4,
-      "part_height_mm": 7.3,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        5.45,
-        5.39
+        5.5,
+        4.25
       ],
-      "rotation_deg": 180.0
+      "rotation_deg": 180.0,
+      "depth_mm": 7.3,
+      "part_height_mm": 7.3,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 322
     },
     {
       "ref": "Q3",
       "type": "hold",
       "center": [
-        73.675,
-        77.97
+        81.25,
+        73.625
       ],
-      "depth_mm": 7.4,
-      "part_height_mm": 7.3,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        5.45,
-        5.39
+        5.5,
+        4.25
       ],
-      "rotation_deg": 0.0
+      "rotation_deg": 0.0,
+      "depth_mm": 7.3,
+      "part_height_mm": 7.3,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 322
     },
     {
       "ref": "R1",
       "type": "hold",
       "center": [
-        22.875,
-        98.323
+        30.375,
+        94.5
       ],
-      "depth_mm": 2.6,
-      "part_height_mm": 2.5,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        11.26,
+        11.25,
         3.0
       ],
-      "rotation_deg": 0.0
+      "rotation_deg": 0.0,
+      "depth_mm": 2.5,
+      "part_height_mm": 2.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 394
     },
     {
       "ref": "R2",
       "type": "hold",
       "center": [
-        22.875,
-        94.767
+        30.375,
+        91.0
       ],
-      "depth_mm": 2.6,
-      "part_height_mm": 2.5,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        11.26,
+        11.25,
         3.0
       ],
-      "rotation_deg": 0.0
+      "rotation_deg": 0.0,
+      "depth_mm": 2.5,
+      "part_height_mm": 2.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 400
     },
     {
       "ref": "R3",
       "type": "hold",
       "center": [
-        22.875,
-        91.338
+        30.375,
+        87.5
       ],
-      "depth_mm": 2.6,
-      "part_height_mm": 2.5,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        11.26,
+        11.25,
         3.0
       ],
-      "rotation_deg": 0.0
+      "rotation_deg": 0.0,
+      "depth_mm": 2.5,
+      "part_height_mm": 2.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 394
     },
     {
       "ref": "R4",
       "type": "hold",
       "center": [
-        22.875,
-        88.036
+        30.375,
+        84.25
       ],
-      "depth_mm": 2.6,
-      "part_height_mm": 2.5,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        11.26,
+        11.25,
         3.0
       ],
-      "rotation_deg": 0.0
+      "rotation_deg": 0.0,
+      "depth_mm": 2.5,
+      "part_height_mm": 2.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 399
     },
     {
       "ref": "R5",
       "type": "hold",
       "center": [
-        23.002,
-        105.689
+        30.625,
+        101.875
       ],
-      "depth_mm": 2.6,
-      "part_height_mm": 2.5,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        11.26,
-        3.0
+        11.25,
+        3.25
       ],
-      "rotation_deg": 0.0
+      "rotation_deg": 0.0,
+      "depth_mm": 2.5,
+      "part_height_mm": 2.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 410
     },
     {
       "ref": "R6",
       "type": "hold",
       "center": [
-        23.002,
-        102.133
+        30.625,
+        98.25
       ],
-      "depth_mm": 2.6,
-      "part_height_mm": 2.5,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        11.26,
+        11.25,
         3.0
       ],
-      "rotation_deg": 0.0
+      "rotation_deg": 0.0,
+      "depth_mm": 2.5,
+      "part_height_mm": 2.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 382
     },
     {
       "ref": "R7",
       "type": "hold",
       "center": [
-        74.945,
-        34.823
+        82.5,
+        31.0
       ],
-      "depth_mm": 2.6,
-      "part_height_mm": 2.5,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        11.26,
+        11.5,
         3.0
       ],
-      "rotation_deg": 0.0
+      "rotation_deg": 0.0,
+      "depth_mm": 2.5,
+      "part_height_mm": 2.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 400
     },
     {
       "ref": "R8",
       "type": "hold",
       "center": [
-        74.31,
-        71.272
+        81.875,
+        67.5
       ],
-      "depth_mm": 2.6,
-      "part_height_mm": 2.5,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        11.26,
+        11.25,
         3.0
       ],
-      "rotation_deg": 0.0
+      "rotation_deg": 0.0,
+      "depth_mm": 2.5,
+      "part_height_mm": 2.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 399
     },
     {
       "ref": "R9",
       "type": "hold",
       "center": [
-        74.31,
-        57.683
+        81.875,
+        53.75
       ],
-      "depth_mm": 2.6,
-      "part_height_mm": 2.5,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        11.26,
+        11.25,
         3.0
       ],
-      "rotation_deg": 0.0
+      "rotation_deg": 0.0,
+      "depth_mm": 2.5,
+      "part_height_mm": 2.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 401
     },
     {
       "ref": "R10",
       "type": "hold",
       "center": [
-        49.545,
-        28.473
+        57.125,
+        24.625
       ],
-      "depth_mm": 2.6,
-      "part_height_mm": 2.5,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        11.26,
-        3.0
+        11.25,
+        3.25
       ],
-      "rotation_deg": 0.0
+      "rotation_deg": 0.0,
+      "depth_mm": 2.5,
+      "part_height_mm": 2.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 412
     },
     {
       "ref": "R11",
       "type": "hold",
       "center": [
-        70.246,
-        46.126
+        77.75,
+        42.375
       ],
-      "depth_mm": 2.6,
-      "part_height_mm": 2.5,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        11.26,
+        11.25,
         3.0
       ],
-      "rotation_deg": 90.0
+      "rotation_deg": 90.0,
+      "depth_mm": 2.5,
+      "part_height_mm": 2.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 403
     },
     {
       "ref": "R12",
       "type": "hold",
       "center": [
-        65.42,
-        97.053
+        73.0,
+        93.125
       ],
-      "depth_mm": 2.6,
-      "part_height_mm": 2.5,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        11.26,
+        11.25,
         3.0
       ],
-      "rotation_deg": 90.0
+      "rotation_deg": 90.0,
+      "depth_mm": 2.5,
+      "part_height_mm": 2.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 398
     },
     {
       "ref": "R13",
       "type": "hold",
       "center": [
-        70.5,
-        97.053
+        78.0,
+        93.125
       ],
-      "depth_mm": 2.6,
-      "part_height_mm": 2.5,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        11.26,
+        11.25,
         3.0
       ],
-      "rotation_deg": -90.0
+      "rotation_deg": -90.0,
+      "depth_mm": 2.5,
+      "part_height_mm": 2.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 402
     },
     {
       "ref": "R14",
       "type": "hold",
       "center": [
-        74.31,
-        67.843
+        81.875,
+        64.0
       ],
-      "depth_mm": 2.6,
-      "part_height_mm": 2.5,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        11.26,
+        11.25,
         3.0
       ],
-      "rotation_deg": 0.0
+      "rotation_deg": 0.0,
+      "depth_mm": 2.5,
+      "part_height_mm": 2.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 392
     },
     {
       "ref": "R15",
       "type": "hold",
       "center": [
-        53.355,
-        58.953
+        60.875,
+        55.125
       ],
-      "depth_mm": 2.6,
-      "part_height_mm": 2.5,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        11.26,
-        3.0
+        11.25,
+        3.25
       ],
-      "rotation_deg": 0.0
+      "rotation_deg": 0.0,
+      "depth_mm": 2.5,
+      "part_height_mm": 2.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 413
     },
     {
       "ref": "R16",
       "type": "hold",
       "center": [
-        53.355,
-        55.397
+        60.875,
+        51.5
       ],
-      "depth_mm": 2.6,
-      "part_height_mm": 2.5,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        11.26,
+        11.25,
         3.0
       ],
-      "rotation_deg": 0.0
+      "rotation_deg": 0.0,
+      "depth_mm": 2.5,
+      "part_height_mm": 2.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 399
     },
     {
       "ref": "R17",
       "type": "hold",
       "center": [
-        86.375,
-        43.713
+        94.0,
+        39.875
       ],
-      "depth_mm": 2.6,
-      "part_height_mm": 2.5,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        11.26,
+        11.25,
         3.0
       ],
-      "rotation_deg": 90.0
+      "rotation_deg": 90.0,
+      "depth_mm": 2.5,
+      "part_height_mm": 2.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 399
     },
     {
       "ref": "R18",
       "type": "hold",
       "center": [
-        82.565,
-        43.713
+        90.125,
+        39.875
       ],
-      "depth_mm": 2.6,
-      "part_height_mm": 2.5,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        11.26,
-        3.0
+        11.25,
+        3.25
       ],
-      "rotation_deg": 90.0
+      "rotation_deg": 90.0,
+      "depth_mm": 2.5,
+      "part_height_mm": 2.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 413
     },
     {
       "ref": "R19",
       "type": "hold",
       "center": [
-        74.31,
-        64.033
+        81.875,
+        60.25
       ],
-      "depth_mm": 2.6,
-      "part_height_mm": 2.5,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        11.26,
+        11.25,
         3.0
       ],
-      "rotation_deg": 180.0
+      "rotation_deg": 180.0,
+      "depth_mm": 2.5,
+      "part_height_mm": 2.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 398
     },
     {
       "ref": "R20",
       "type": "hold",
       "center": [
-        69.865,
-        82.448
+        77.375,
+        78.625
       ],
-      "depth_mm": 2.6,
-      "part_height_mm": 2.5,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        11.26,
-        3.0
+        11.25,
+        3.25
       ],
-      "rotation_deg": 180.0
+      "rotation_deg": 180.0,
+      "depth_mm": 2.5,
+      "part_height_mm": 2.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 412
     },
     {
       "ref": "R21",
       "type": "hold",
       "center": [
-        83.2,
-        82.448
+        90.75,
+        78.625
       ],
-      "depth_mm": 2.6,
-      "part_height_mm": 2.5,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        11.26,
-        3.0
+        11.5,
+        3.25
       ],
-      "rotation_deg": 180.0
+      "rotation_deg": 180.0,
+      "depth_mm": 2.5,
+      "part_height_mm": 2.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 417
     },
     {
       "ref": "RV1",
       "type": "hold",
       "center": [
-        52.446,
-        68.513
+        60.0,
+        64.625
       ],
-      "depth_mm": 7.22,
-      "part_height_mm": 7.12,
-      "height_source": "3D model; outline 3D model",
       "size_mm": [
-        13.78,
-        8.22
+        14.0,
+        8.25
       ],
-      "rotation_deg": 180.0
+      "rotation_deg": 180.0,
+      "depth_mm": 7.12,
+      "part_height_mm": 7.12,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 1725
     },
     {
       "ref": "U1",
       "type": "hold",
       "center": [
-        113.045,
-        93.243
+        120.625,
+        89.375
       ],
-      "depth_mm": 4.11,
-      "part_height_mm": 4.01,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        10.66,
-        10.78
+        10.75,
+        10.75
       ],
-      "rotation_deg": 0.0
+      "rotation_deg": 0.0,
+      "depth_mm": 4.01,
+      "part_height_mm": 4.01,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 1501
     },
     {
       "ref": "U2",
       "type": "hold",
       "center": [
-        53.142,
-        95.783
+        61.0,
+        92.0
       ],
-      "depth_mm": 3.78,
-      "part_height_mm": 3.68,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        8.37,
-        19.98
+        8.5,
+        19.5
       ],
-      "rotation_deg": 90.0
+      "rotation_deg": 90.0,
+      "depth_mm": 3.68,
+      "part_height_mm": 3.68,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 2508
     },
     {
       "ref": "U3",
       "type": "hold",
       "center": [
-        29.225,
-        41.727
+        36.875,
+        37.875
       ],
-      "depth_mm": 4.55,
-      "part_height_mm": 4.45,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
         10.75,
-        20.24
+        20.25
       ],
-      "rotation_deg": 0.0
+      "rotation_deg": 0.0,
+      "depth_mm": 4.45,
+      "part_height_mm": 4.45,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 3043
     },
     {
       "ref": "U4",
       "type": "hold",
       "center": [
-        44.465,
-        41.173
+        52.0,
+        37.375
       ],
-      "depth_mm": 3.78,
-      "part_height_mm": 3.68,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        8.37,
-        10.66
+        8.5,
+        9.75
       ],
-      "rotation_deg": 0.0
+      "rotation_deg": 0.0,
+      "depth_mm": 3.68,
+      "part_height_mm": 3.68,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 1272
     },
     {
       "ref": "U5",
       "type": "hold",
       "center": [
-        141.874,
-        98.323
+        149.375,
+        94.5
       ],
-      "depth_mm": 4.11,
-      "part_height_mm": 4.01,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        10.66,
-        23.48
+        10.75,
+        23.5
       ],
-      "rotation_deg": 0.0
+      "rotation_deg": 0.0,
+      "depth_mm": 4.01,
+      "part_height_mm": 4.01,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 3139
     },
     {
       "ref": "U6",
       "type": "hold",
       "center": [
-        113.045,
-        104.673
+        120.625,
+        100.875
       ],
-      "depth_mm": 4.11,
-      "part_height_mm": 4.01,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        10.66,
-        10.78
+        10.75,
+        10.75
       ],
-      "rotation_deg": 0.0
+      "rotation_deg": 0.0,
+      "depth_mm": 4.01,
+      "part_height_mm": 4.01,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 1510
     }
   ],
   "posts": [
     {
       "hole": "P101",
       "center": [
-        7.63,
-        116.1
+        15.21,
+        112.27
       ],
       "diameter_mm": 3.9
     },
     {
       "hole": "P102",
       "center": [
-        88.91,
-        116.1
+        96.49,
+        112.27
       ],
       "diameter_mm": 3.9
     },
     {
       "hole": "P103",
       "center": [
-        160.03,
-        116.1
+        167.61,
+        112.27
       ],
       "diameter_mm": 3.9
     },
     {
       "hole": "P104",
       "center": [
-        160.03,
-        24.66
+        167.61,
+        20.83
       ],
       "diameter_mm": 3.9
     },
     {
       "hole": "P105",
       "center": [
-        88.91,
-        24.66
+        96.49,
+        20.83
       ],
       "diameter_mm": 3.9
     },
     {
       "hole": "P106",
       "center": [
-        7.63,
-        24.66
+        15.21,
+        20.83
       ],
       "diameter_mm": 3.9
-    },
-    {
-      "hole": "J1",
-      "center": [
-        11.34,
-        82.37
-      ],
-      "diameter_mm": 2.8
-    },
-    {
-      "hole": "J1",
-      "center": [
-        11.34,
-        107.37
-      ],
-      "diameter_mm": 2.8
     }
   ],
+  "pocket_floor": "shaped",
+  "room": {},
+  "engraved": {
+    "label": {
+      "text": "PIC_PROGRAMMER H",
+      "at_cells": [
+        40,
+        10
+      ],
+      "size_mm": [
+        47.5,
+        3.5
+      ],
+      "cells": 944,
+      "level_mm": 15.8
+    },
+    "marks": [
+      {
+        "ref": "C1",
+        "mark": "+"
+      },
+      {
+        "ref": "C2",
+        "mark": "+"
+      },
+      {
+        "ref": "P3",
+        "mark": "*"
+      },
+      {
+        "ref": "U6",
+        "mark": "*"
+      },
+      {
+        "ref": "U1",
+        "mark": "*"
+      },
+      {
+        "ref": "U4",
+        "mark": "*"
+      },
+      {
+        "ref": "P2",
+        "mark": "*"
+      },
+      {
+        "ref": "U5",
+        "mark": "*"
+      },
+      {
+        "ref": "U2",
+        "mark": "*"
+      },
+      {
+        "ref": "D2",
+        "mark": "K"
+      },
+      {
+        "ref": "D3",
+        "mark": "K"
+      },
+      {
+        "ref": "D4",
+        "mark": "K"
+      },
+      {
+        "ref": "D5",
+        "mark": "K"
+      },
+      {
+        "ref": "D11",
+        "mark": "K"
+      },
+      {
+        "ref": "D7",
+        "mark": "K"
+      },
+      {
+        "ref": "D6",
+        "mark": "K"
+      },
+      {
+        "ref": "J1",
+        "mark": "*"
+      },
+      {
+        "ref": "D8",
+        "mark": "K"
+      },
+      {
+        "ref": "D9",
+        "mark": "K"
+      },
+      {
+        "ref": "D12",
+        "mark": "K"
+      },
+      {
+        "ref": "D10",
+        "mark": "K"
+      },
+      {
+        "ref": "P1",
+        "mark": "*"
+      },
+      {
+        "ref": "U3",
+        "mark": "*"
+      },
+      {
+        "ref": "D1",
+        "mark": "K"
+      }
+    ]
+  },
+  "ignored": {},
   "notes": [
-    "Hold pocket depth = part height + 0.10 mm; adjust jig.heights.<REF> if a part sits proud.",
-    "Two-jig workflow: put the PCB top side up in the placement jig, fit the parts, put this holding jig on top (pockets down), turn the stack over, lift off the placement jig and solder from above."
+    "Shape estimated as a box for 1 part(s): JP1. Their fit can't be guaranteed: add a 3D model, set jig.heights, or leave them out with jig.ignore.",
+    "Pockets follow each part's 3D shape; a hold pocket's floor is the part's own top, so every part touches its pocket as the board lands (jig.hold_depth_offset_mm +0.00 mm).",
+    "the frame was widened to 182.8 x 127.5 mm so the locating pins fit beside the board",
+    "Matched pair: both jigs are 182.8 x 127.5 mm; the holding jig's lip slides over the placement jig's frame and two tapered pins find their sockets (one round, one slot), so the stack closes in one position only (jig.pair matched).",
+    "Two-jig workflow: put the PCB top side up in the placement jig, fit the parts, put this holding jig on top (pockets down), turn the stack over, lift off the placement jig and solder from above.",
+    "FIT CHECK FAILED: parts reach into the holding jig: P3 10.34 mm. Estimated (box) shapes: JP1."
   ],
   "preview_png": "pic_programmer-jig.png",
   "mesh": {
-    "triangles": 105656,
+    "triangles": 391588,
     "unmatched_edges": 0,
-    "volume_mm3": 277796.7,
+    "volume_mm3": 321507.2,
     "watertight": true
   },
   "stl": "pic_programmer-jig.stl",
   "scad": "pic_programmer-jig.scad",
+  "pair": {
+    "mode": "matched",
+    "registration": "lip+pins",
+    "outline_mm": [
+      182.75,
+      127.5
+    ],
+    "pins": [
+      {
+        "corner": "sw",
+        "at": [
+          69.26,
+          30.62
+        ],
+        "socket": "round"
+      },
+      {
+        "corner": "ne",
+        "at": [
+          238.01,
+          144.12
+        ],
+        "socket": "slot"
+      }
+    ],
+    "mate_clearance_mm": 0.25,
+    "lip_mm": [
+      2.0,
+      2.0
+    ],
+    "pin_diameter_mm": 4.0,
+    "frame_style": "ribbed"
+  },
   "workflow": "two_jig",
   "placement": {
     "jig_size_mm": [
-      172.25,
-      111.25,
-      13.4
+      182.75,
+      127.5,
+      15.0
     ],
     "pcb_rest_height_mm": 12.0,
     "lead_clearance_mm": 10.0,
     "floor_mm": 2.0,
     "resolution_mm": 0.25,
     "board_bbox_in_jig_mm": [
-      6.0,
-      6.0,
-      166.02,
-      105.06
+      11.4,
+      11.423,
+      171.42,
+      110.483
     ],
     "orientation": "PCB top side up; jig X = board X, jig Y = -board Y (the view from above matches KiCad)",
     "stops": [
@@ -1051,7 +1266,7 @@
         "side": "left",
         "at": [
           73.66,
-          65.15
+          46.14
         ]
       },
       {
@@ -1071,14 +1286,14 @@
       {
         "side": "top",
         "at": [
-          114.29,
+          98.24,
           40.64
         ]
       },
       {
         "side": "top",
         "at": [
-          98.24,
+          208.89,
           40.64
         ]
       },
@@ -1097,20 +1312,1906 @@
         ]
       }
     ],
-    "lead_wells": 236,
+    "lead_wells": 238,
     "bottom_pockets": [
       "JP1"
     ],
+    "engraved": {
+      "label": {
+        "text": "PIC_PROGRAMMER P",
+        "at_cells": [
+          530,
+          456
+        ],
+        "size_mm": [
+          47.5,
+          3.5
+        ],
+        "cells": 936,
+        "level_mm": 12.0
+      }
+    },
     "notes": [
       "Trim the leads to at most 10 mm below the board, or raise jig.placement_clearance_mm."
     ],
     "preview_png": "pic_programmer-jig-placement.png",
     "mesh": {
-      "triangles": 262534,
+      "triangles": 310050,
       "unmatched_edges": 0,
-      "volume_mm3": 200775.8,
+      "volume_mm3": 240608.6,
       "watertight": true
     },
     "stl": "pic_programmer-jig-placement.stl"
-  }
+  },
+  "fit": {
+    "parts_checked": 57,
+    "shapes": {
+      "kicad": 56,
+      "box (default for SMD height)": 1
+    },
+    "room": {},
+    "room_xy": {},
+    "holding_collisions": {
+      "P3": 10.337
+    },
+    "touching": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C9",
+      "D1",
+      "D10",
+      "D11",
+      "D12",
+      "D2",
+      "D3",
+      "D4",
+      "D5",
+      "D6",
+      "D7",
+      "D8",
+      "D9",
+      "J1",
+      "L1",
+      "P1",
+      "P2",
+      "Q1",
+      "Q2",
+      "Q3",
+      "R1",
+      "R10",
+      "R11",
+      "R12",
+      "R13",
+      "R14",
+      "R15",
+      "R16",
+      "R17",
+      "R18",
+      "R19",
+      "R2",
+      "R20",
+      "R21",
+      "R3",
+      "R4",
+      "R5",
+      "R6",
+      "R7",
+      "R8",
+      "R9",
+      "RV1",
+      "U1",
+      "U2",
+      "U3",
+      "U4",
+      "U5",
+      "U6"
+    ],
+    "loose": {},
+    "side_play": {
+      "C1": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "C2": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "P3": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "U6": {
+        "+x": 0.225,
+        "-x": 0.225,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "U1": {
+        "+x": 0.225,
+        "-x": 0.225,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "U4": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "P2": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "U5": {
+        "+x": 0.225,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "U2": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "D2": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "D3": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "D4": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "D5": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "D11": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "D7": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "D6": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "J1": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "Q3": {
+        "+x": 0.225,
+        "-x": 0.225,
+        "+y": 0.262,
+        "-y": 0.262
+      },
+      "Q2": {
+        "+x": 0.262,
+        "-x": 0.188,
+        "+y": 0.262,
+        "-y": 0.262
+      },
+      "Q1": {
+        "+x": 0.262,
+        "-x": 0.188,
+        "+y": 0.225,
+        "-y": 0.225
+      },
+      "R18": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "R10": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "R9": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "R1": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "R2": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "R3": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "R4": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "R5": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "R7": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "R6": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "R21": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "R20": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "R19": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "R17": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "R16": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "R15": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "R14": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "R13": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "R8": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "R12": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "D8": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "D9": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "D12": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "C4": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "C5": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "C7": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "C9": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "C6": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "D10": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "RV1": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "P1": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "U3": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "R11": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "C3": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "L1": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "D1": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      }
+    },
+    "side_play_limit_mm": 0.45,
+    "not_held_sideways": [],
+    "held_by_parts": {},
+    "snug": {
+      "bands": [
+        0.2,
+        0.5,
+        1.0
+      ],
+      "holding": {
+        "C1": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 2.781,
+          "cells": 1770,
+          "share_pct": [
+            91.1,
+            8.8,
+            0.0,
+            0.1
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "C2": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 2.776,
+          "cells": 1840,
+          "share_pct": [
+            87.2,
+            12.7,
+            0.0,
+            0.1
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "C3": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 3.0,
+          "cells": 1213,
+          "share_pct": [
+            92.1,
+            7.7,
+            0.0,
+            0.2
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "C4": {
+          "min_gap_mm": 0.005,
+          "max_gap_mm": 0.482,
+          "cells": 175,
+          "share_pct": [
+            51.4,
+            48.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "C5": {
+          "min_gap_mm": 0.005,
+          "max_gap_mm": 0.543,
+          "cells": 176,
+          "share_pct": [
+            50.6,
+            48.9,
+            0.6,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "C6": {
+          "min_gap_mm": 0.005,
+          "max_gap_mm": 0.538,
+          "cells": 176,
+          "share_pct": [
+            51.7,
+            47.7,
+            0.6,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "C7": {
+          "min_gap_mm": 0.005,
+          "max_gap_mm": 0.526,
+          "cells": 174,
+          "share_pct": [
+            52.3,
+            47.1,
+            0.6,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "C9": {
+          "min_gap_mm": 0.005,
+          "max_gap_mm": 0.504,
+          "cells": 174,
+          "share_pct": [
+            52.9,
+            46.0,
+            1.1,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D1": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.65,
+          "cells": 146,
+          "share_pct": [
+            97.3,
+            2.1,
+            0.7,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D10": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.62,
+          "cells": 146,
+          "share_pct": [
+            99.3,
+            0.0,
+            0.7,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D11": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.51,
+          "cells": 125,
+          "share_pct": [
+            98.4,
+            0.8,
+            0.8,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D12": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 6.09,
+          "cells": 382,
+          "share_pct": [
+            51.3,
+            31.7,
+            5.0,
+            12.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D2": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.5,
+          "cells": 125,
+          "share_pct": [
+            98.4,
+            1.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D3": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.5,
+          "cells": 125,
+          "share_pct": [
+            98.4,
+            1.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D4": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.5,
+          "cells": 125,
+          "share_pct": [
+            98.4,
+            1.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D5": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.5,
+          "cells": 125,
+          "share_pct": [
+            98.4,
+            1.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D6": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.5,
+          "cells": 125,
+          "share_pct": [
+            98.4,
+            1.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D7": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.5,
+          "cells": 125,
+          "share_pct": [
+            98.4,
+            1.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D8": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 6.05,
+          "cells": 378,
+          "share_pct": [
+            53.4,
+            29.9,
+            6.3,
+            10.3
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "D9": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 6.06,
+          "cells": 382,
+          "share_pct": [
+            51.3,
+            31.7,
+            5.2,
+            11.8
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "J1": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 10.0,
+          "cells": 7357,
+          "share_pct": [
+            98.4,
+            0.1,
+            0.0,
+            1.6
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "L1": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.094,
+          "cells": 733,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "P1": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 2.856,
+          "cells": 1911,
+          "share_pct": [
+            96.5,
+            1.7,
+            0.6,
+            1.2
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "P2": {
+          "min_gap_mm": 0.003,
+          "max_gap_mm": 2.34,
+          "cells": 3466,
+          "share_pct": [
+            91.5,
+            6.9,
+            0.0,
+            1.7
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "P3": {
+          "min_gap_mm": -9.712,
+          "max_gap_mm": 4.993,
+          "cells": 21620,
+          "share_pct": [
+            95.9,
+            3.9,
+            0.0,
+            0.1
+          ],
+          "interference_pct": 0.1,
+          "side_play_min_mm": 0.188,
+          "verdict": "interference"
+        },
+        "Q1": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": -0.0,
+          "cells": 224,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "Q2": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": -0.0,
+          "cells": 211,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "Q3": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": -0.0,
+          "cells": 212,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.225,
+          "verdict": "snug"
+        },
+        "R1": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.662,
+          "cells": 242,
+          "share_pct": [
+            95.9,
+            3.3,
+            0.8,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R10": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.291,
+          "cells": 231,
+          "share_pct": [
+            97.4,
+            2.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R11": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.65,
+          "cells": 226,
+          "share_pct": [
+            96.0,
+            3.5,
+            0.4,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R12": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.641,
+          "cells": 242,
+          "share_pct": [
+            95.9,
+            3.3,
+            0.8,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R13": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.64,
+          "cells": 226,
+          "share_pct": [
+            95.6,
+            4.0,
+            0.4,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R14": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.348,
+          "cells": 246,
+          "share_pct": [
+            95.9,
+            4.1,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R15": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.69,
+          "cells": 226,
+          "share_pct": [
+            96.0,
+            3.5,
+            0.4,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R16": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.69,
+          "cells": 225,
+          "share_pct": [
+            96.9,
+            2.7,
+            0.4,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R17": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.287,
+          "cells": 232,
+          "share_pct": [
+            97.4,
+            2.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R18": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.286,
+          "cells": 232,
+          "share_pct": [
+            97.4,
+            2.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R19": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.328,
+          "cells": 232,
+          "share_pct": [
+            96.6,
+            3.4,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R2": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.66,
+          "cells": 226,
+          "share_pct": [
+            96.5,
+            3.1,
+            0.4,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R20": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.68,
+          "cells": 226,
+          "share_pct": [
+            96.5,
+            3.1,
+            0.4,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R21": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.62,
+          "cells": 226,
+          "share_pct": [
+            96.5,
+            3.1,
+            0.4,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R3": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.66,
+          "cells": 241,
+          "share_pct": [
+            96.7,
+            2.5,
+            0.8,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R4": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.66,
+          "cells": 225,
+          "share_pct": [
+            96.4,
+            3.1,
+            0.4,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R5": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.7,
+          "cells": 227,
+          "share_pct": [
+            98.2,
+            1.3,
+            0.4,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R6": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.706,
+          "cells": 244,
+          "share_pct": [
+            98.4,
+            0.8,
+            0.8,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R7": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.612,
+          "cells": 242,
+          "share_pct": [
+            95.0,
+            3.3,
+            1.7,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R8": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.326,
+          "cells": 232,
+          "share_pct": [
+            97.0,
+            3.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "R9": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.331,
+          "cells": 231,
+          "share_pct": [
+            97.4,
+            2.6,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "RV1": {
+          "min_gap_mm": 0.003,
+          "max_gap_mm": 2.383,
+          "cells": 1463,
+          "share_pct": [
+            92.1,
+            2.4,
+            0.0,
+            5.5
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "U1": {
+          "min_gap_mm": 0.003,
+          "max_gap_mm": 2.34,
+          "cells": 1089,
+          "share_pct": [
+            92.7,
+            6.0,
+            0.0,
+            1.4
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "U2": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.714,
+          "cells": 2020,
+          "share_pct": [
+            92.6,
+            2.8,
+            4.6,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "U3": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 2.27,
+          "cells": 2525,
+          "share_pct": [
+            96.8,
+            1.6,
+            0.0,
+            1.6
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "U4": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.714,
+          "cells": 976,
+          "share_pct": [
+            92.5,
+            2.6,
+            4.9,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "U5": {
+          "min_gap_mm": 0.003,
+          "max_gap_mm": 2.32,
+          "cells": 2358,
+          "share_pct": [
+            91.3,
+            6.5,
+            0.0,
+            2.2
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "U6": {
+          "min_gap_mm": 0.003,
+          "max_gap_mm": 2.33,
+          "cells": 1089,
+          "share_pct": [
+            93.2,
+            6.0,
+            0.0,
+            0.8
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        }
+      },
+      "loose": [],
+      "placement": {
+        "min_gap_mm": 0.0,
+        "max_gap_mm": 0.0,
+        "share_pct": [
+          100.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "intentional_cells": 54878
+      },
+      "png": {
+        "holding": "pic_programmer-jig-fit-top.png",
+        "placement": "pic_programmer-jig-fit-top-placement.png"
+      }
+    },
+    "placement_collisions": {},
+    "board_contacts": {
+      "holding": 0,
+      "placement": 0
+    },
+    "stack_collisions": 0,
+    "estimated_shapes": [
+      "JP1"
+    ],
+    "ok": false,
+    "summary": "FIT CHECK FAILED: parts reach into the holding jig: P3 10.34 mm. Estimated (box) shapes: JP1."
+  },
+  "key": "hand_top",
+  "passes": [
+    {
+      "pass": 1,
+      "process": "hand",
+      "side": "top",
+      "parts": [
+        "C1",
+        "C2",
+        "P3",
+        "U6",
+        "U1",
+        "U4",
+        "P2",
+        "U5",
+        "U2",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D11",
+        "D7",
+        "D6",
+        "J1",
+        "Q3",
+        "Q2",
+        "Q1",
+        "R18",
+        "R10",
+        "R9",
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R7",
+        "R6",
+        "R21",
+        "R20",
+        "R19",
+        "R17",
+        "R16",
+        "R15",
+        "R14",
+        "R13",
+        "R8",
+        "R12",
+        "D8",
+        "D9",
+        "D12",
+        "C4",
+        "C5",
+        "C7",
+        "C9",
+        "C6",
+        "D10",
+        "RV1",
+        "P1",
+        "U3",
+        "R11",
+        "C3",
+        "L1",
+        "D1"
+      ],
+      "jig": "hand_top"
+    }
+  ],
+  "extra": {},
+  "needs": [
+    {
+      "ref": "C1",
+      "value": "100\u00b5F",
+      "need": "flex",
+      "state": "suggested",
+      "preset": "medium",
+      "source": "suggested (wound-caps)",
+      "confidence": 0.8,
+      "reason": "diameters vary by up to 0.5 mm between makers"
+    },
+    {
+      "ref": "C1",
+      "value": "100\u00b5F",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "C1",
+      "value": "100\u00b5F",
+      "need": "polarity_key",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (polarised)",
+      "confidence": 0.5,
+      "reason": "polarised with a symmetric body: it fits the wrong way round otherwise"
+    },
+    {
+      "ref": "C2",
+      "value": "220uF",
+      "need": "flex",
+      "state": "suggested",
+      "preset": "medium",
+      "source": "suggested (wound-caps)",
+      "confidence": 0.8,
+      "reason": "diameters vary by up to 0.5 mm between makers"
+    },
+    {
+      "ref": "C2",
+      "value": "220uF",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "C2",
+      "value": "220uF",
+      "need": "polarity_key",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (polarised)",
+      "confidence": 0.5,
+      "reason": "polarised with a symmetric body: it fits the wrong way round otherwise"
+    },
+    {
+      "ref": "C3",
+      "value": "22uF/25V",
+      "need": "flex",
+      "state": "suggested",
+      "preset": "medium",
+      "source": "suggested (wound-caps)",
+      "confidence": 0.8,
+      "reason": "diameters vary by up to 0.5 mm between makers"
+    },
+    {
+      "ref": "C3",
+      "value": "22uF/25V",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "D1",
+      "value": "1N4004",
+      "need": "cushion",
+      "state": "suggested",
+      "preset": "gentle",
+      "source": "suggested (fragile)",
+      "confidence": 0.7,
+      "reason": "fragile: glass, crystal, ceramic or optics"
+    },
+    {
+      "ref": "D1",
+      "value": "1N4004",
+      "need": "polarity_key",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (polarised)",
+      "confidence": 0.5,
+      "reason": "polarised with a symmetric body: it fits the wrong way round otherwise"
+    },
+    {
+      "ref": "D2",
+      "value": "BAT43",
+      "need": "cushion",
+      "state": "suggested",
+      "preset": "gentle",
+      "source": "suggested (fragile)",
+      "confidence": 0.7,
+      "reason": "fragile: glass, crystal, ceramic or optics"
+    },
+    {
+      "ref": "D2",
+      "value": "BAT43",
+      "need": "polarity_key",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (polarised)",
+      "confidence": 0.5,
+      "reason": "polarised with a symmetric body: it fits the wrong way round otherwise"
+    },
+    {
+      "ref": "D3",
+      "value": "BAT43",
+      "need": "cushion",
+      "state": "suggested",
+      "preset": "gentle",
+      "source": "suggested (fragile)",
+      "confidence": 0.7,
+      "reason": "fragile: glass, crystal, ceramic or optics"
+    },
+    {
+      "ref": "D3",
+      "value": "BAT43",
+      "need": "polarity_key",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (polarised)",
+      "confidence": 0.5,
+      "reason": "polarised with a symmetric body: it fits the wrong way round otherwise"
+    },
+    {
+      "ref": "D4",
+      "value": "BAT43",
+      "need": "cushion",
+      "state": "suggested",
+      "preset": "gentle",
+      "source": "suggested (fragile)",
+      "confidence": 0.7,
+      "reason": "fragile: glass, crystal, ceramic or optics"
+    },
+    {
+      "ref": "D4",
+      "value": "BAT43",
+      "need": "polarity_key",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (polarised)",
+      "confidence": 0.5,
+      "reason": "polarised with a symmetric body: it fits the wrong way round otherwise"
+    },
+    {
+      "ref": "D5",
+      "value": "BAT43",
+      "need": "cushion",
+      "state": "suggested",
+      "preset": "gentle",
+      "source": "suggested (fragile)",
+      "confidence": 0.7,
+      "reason": "fragile: glass, crystal, ceramic or optics"
+    },
+    {
+      "ref": "D5",
+      "value": "BAT43",
+      "need": "polarity_key",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (polarised)",
+      "confidence": 0.5,
+      "reason": "polarised with a symmetric body: it fits the wrong way round otherwise"
+    },
+    {
+      "ref": "D6",
+      "value": "BAT43",
+      "need": "cushion",
+      "state": "suggested",
+      "preset": "gentle",
+      "source": "suggested (fragile)",
+      "confidence": 0.7,
+      "reason": "fragile: glass, crystal, ceramic or optics"
+    },
+    {
+      "ref": "D6",
+      "value": "BAT43",
+      "need": "polarity_key",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (polarised)",
+      "confidence": 0.5,
+      "reason": "polarised with a symmetric body: it fits the wrong way round otherwise"
+    },
+    {
+      "ref": "D7",
+      "value": "BAT43",
+      "need": "cushion",
+      "state": "suggested",
+      "preset": "gentle",
+      "source": "suggested (fragile)",
+      "confidence": 0.7,
+      "reason": "fragile: glass, crystal, ceramic or optics"
+    },
+    {
+      "ref": "D7",
+      "value": "BAT43",
+      "need": "polarity_key",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (polarised)",
+      "confidence": 0.5,
+      "reason": "polarised with a symmetric body: it fits the wrong way round otherwise"
+    },
+    {
+      "ref": "D8",
+      "value": "RED-LED",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "D8",
+      "value": "RED-LED",
+      "need": "polarity_key",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (polarised)",
+      "confidence": 0.5,
+      "reason": "polarised with a symmetric body: it fits the wrong way round otherwise"
+    },
+    {
+      "ref": "D9",
+      "value": "GREEN-LED",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "D9",
+      "value": "GREEN-LED",
+      "need": "polarity_key",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (polarised)",
+      "confidence": 0.5,
+      "reason": "polarised with a symmetric body: it fits the wrong way round otherwise"
+    },
+    {
+      "ref": "D10",
+      "value": "SCHOTTKY",
+      "need": "cushion",
+      "state": "suggested",
+      "preset": "gentle",
+      "source": "suggested (fragile)",
+      "confidence": 0.7,
+      "reason": "fragile: glass, crystal, ceramic or optics"
+    },
+    {
+      "ref": "D10",
+      "value": "SCHOTTKY",
+      "need": "polarity_key",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (polarised)",
+      "confidence": 0.5,
+      "reason": "polarised with a symmetric body: it fits the wrong way round otherwise"
+    },
+    {
+      "ref": "D11",
+      "value": "BAT43",
+      "need": "cushion",
+      "state": "suggested",
+      "preset": "gentle",
+      "source": "suggested (fragile)",
+      "confidence": 0.7,
+      "reason": "fragile: glass, crystal, ceramic or optics"
+    },
+    {
+      "ref": "D11",
+      "value": "BAT43",
+      "need": "polarity_key",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (polarised)",
+      "confidence": 0.5,
+      "reason": "polarised with a symmetric body: it fits the wrong way round otherwise"
+    },
+    {
+      "ref": "D12",
+      "value": "YELLOW-LED",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "D12",
+      "value": "YELLOW-LED",
+      "need": "polarity_key",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (polarised)",
+      "confidence": 0.5,
+      "reason": "polarised with a symmetric body: it fits the wrong way round otherwise"
+    },
+    {
+      "ref": "J1",
+      "value": "DB9-FEMAL",
+      "need": "flex",
+      "state": "suggested",
+      "preset": "medium",
+      "source": "suggested (shell-connectors)",
+      "confidence": 0.75,
+      "reason": "shield and ground lugs often stand further out than the 3D model"
+    },
+    {
+      "ref": "L1",
+      "value": "22uH",
+      "need": "flex",
+      "state": "suggested",
+      "preset": "medium",
+      "source": "suggested (wound-caps)",
+      "confidence": 0.8,
+      "reason": "diameters vary by up to 0.5 mm between makers"
+    },
+    {
+      "ref": "P1",
+      "value": "CONN_2",
+      "need": "flex",
+      "state": "suggested",
+      "preset": "firm",
+      "source": "suggested (bodies-with-tolerance)",
+      "confidence": 0.6,
+      "reason": "body tolerance 0.25 to 1.0 mm"
+    },
+    {
+      "ref": "R1",
+      "value": "10K",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R2",
+      "value": "10K",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R3",
+      "value": "10K",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R4",
+      "value": "10K",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R5",
+      "value": "10K",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R6",
+      "value": "10K",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R7",
+      "value": "10K",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R8",
+      "value": "1K",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R9",
+      "value": "2.2K",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R10",
+      "value": "5,1K",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R11",
+      "value": "22K",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R12",
+      "value": "470",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R13",
+      "value": "470",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R14",
+      "value": "470",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R15",
+      "value": "6.2K",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R16",
+      "value": "62K",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R17",
+      "value": "22K",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R18",
+      "value": "220",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R19",
+      "value": "2.2K",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R20",
+      "value": "2.2K",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "R21",
+      "value": "470",
+      "need": "support_leads",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (long-leads)",
+      "confidence": 0.5,
+      "reason": "long thin leads bend"
+    },
+    {
+      "ref": "U3",
+      "value": "7805",
+      "need": "heat",
+      "state": "suggested",
+      "preset": "hot",
+      "source": "suggested (tab-packages)",
+      "confidence": 0.8,
+      "reason": "the metal tab gets hot"
+    }
+  ]
 }

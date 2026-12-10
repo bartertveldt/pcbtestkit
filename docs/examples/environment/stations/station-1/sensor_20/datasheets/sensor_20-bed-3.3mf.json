@@ -1,0 +1,95 @@
+{
+ "board": "sensor_20",
+ "facts": {
+  "grams": 91.0,
+  "print_h": 5.3
+ },
+ "file": "sensor_20-bed-3.3mf",
+ "files": [
+  "sensor_20-bed-3.3mf"
+ ],
+ "generator": "PCB TestKit 1.3.0",
+ "id": "sensor_20-bed-3.3mf",
+ "image": null,
+ "kind": "bed",
+ "pdf": "sensor_20-bed-3.3mf.pdf",
+ "rev": 2,
+ "revision": "A",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Printer",
+     "generic-single"
+    ],
+    [
+     "Bed",
+     "220 x 220 mm"
+    ],
+    [
+     "Materials",
+     "PLA"
+    ],
+    [
+     "Mass",
+     "91 g"
+    ],
+    [
+     "Print time",
+     "about 5.3 h"
+    ],
+    [
+     "Too big for the bed",
+     "no"
+    ]
+   ],
+   "text": "A 3MF with these parts placed on one bed of your printer, grouped by material; open it in your slicer.",
+   "title": "What it is"
+  },
+  {
+   "table": {
+    "head": [
+     "Part"
+    ],
+    "rows": [
+     [
+      "Fixture press plate (turned)"
+     ],
+     [
+      "Fixture press plate (turned)"
+     ],
+     [
+      "Fixture press plate (turned)"
+     ],
+     [
+      "Fixture clamp adapter"
+     ],
+     [
+      "Fixture clamp adapter"
+     ],
+     [
+      "Fixture clamp adapter"
+     ],
+     [
+      "Fixture clamp adapter"
+     ],
+     [
+      "Fixture clamp adapter"
+     ],
+     [
+      "Fixture clamp adapter"
+     ],
+     [
+      "Fixture clamp adapter"
+     ],
+     [
+      "Fixture clamp adapter"
+     ]
+    ]
+   },
+   "title": "Parts on it"
+  }
+ ],
+ "summary": "One printer bed, ready to slice: Fixture press plate (turned), Fixture press plate (turned), Fixture press plate (turned), Fixture clamp adapter, Fixture clamp adapter, Fixture clamp adapter, Fixture clamp adapter, Fixture clamp adap.",
+ "title": "Printer bed 3"
+}

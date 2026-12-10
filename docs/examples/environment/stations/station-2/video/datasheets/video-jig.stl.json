@@ -1,0 +1,774 @@
+{
+ "board": "video",
+ "facts": {
+  "layer_mm": 0.2,
+  "material": "pla",
+  "size_mm": [
+   323.75,
+   113.5,
+   16.3
+  ],
+  "volume_mm3": 428875.0
+ },
+ "file": "video-jig.stl",
+ "files": [
+  "video-jig.stl",
+  "video-jig.scad",
+  "video-jig.png",
+  "video-jig.json"
+ ],
+ "generator": "PCB TestKit 1.3.0",
+ "id": "video-jig.stl",
+ "image": "../video-jig.png",
+ "kind": "printed",
+ "pdf": "video-jig.stl.pdf",
+ "rev": 2,
+ "revision": "1.A",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Used for",
+     "Hand-soldering"
+    ],
+    [
+     "File",
+     "video-jig.stl"
+    ]
+   ],
+   "text": "Holds every part of the pass in its pocket while the board is turned over and soldered from the other side.",
+   "title": "What it is"
+  },
+  {
+   "rows": [
+    [
+     "Size (X x Y x Z, as printed)",
+     "323.8 x 113.5 x 16.3 mm"
+    ],
+    [
+     "Volume",
+     "428.9 cm3"
+    ],
+    [
+     "Triangles",
+     "274264"
+    ],
+    [
+     "Jig size (from the jig plan)",
+     "323.8 x 113.5 x 16.3 mm"
+    ]
+   ],
+   "title": "Dimensions"
+  },
+  {
+   "rows": [
+    [
+     "Board rests at",
+     "15.10 mm"
+    ],
+    [
+     "Floor under the pockets",
+     "2.00 mm"
+    ],
+    [
+     "Model resolution",
+     "0.25 mm"
+    ],
+    [
+     "Pockets",
+     "86 (one per part held; sizes in the table below)"
+    ],
+    [
+     "Registration with its partner",
+     " (separate)"
+    ]
+   ],
+   "title": "Fits and tolerances"
+  },
+  {
+   "rows": [
+    [
+     "Material",
+     "PLA (or any rigid filament that holds 50 C)"
+    ],
+    [
+     "Mass",
+     "266 g (186 to 425 g with the walls and infill a slicer chooses)"
+    ],
+    [
+     "Print time",
+     "about 10.7 h (5.6 to 23.6 h)"
+    ],
+    [
+     "Cost",
+     "\u20ac21.4 (8.21 to 79.3)"
+    ],
+    [
+     "Layer height",
+     "0.20 mm"
+    ],
+    [
+     "Walls / infill",
+     "4 walls, 40 % infill"
+    ],
+    [
+     "Orientation",
+     "as in the file: its flat face on the bed"
+    ],
+    [
+     "Nozzle / bed",
+     "210 C / 60 C"
+    ],
+    [
+     "Supports",
+     "none needed"
+    ]
+   ],
+   "title": "Material and printing"
+  },
+  {
+   "rows": [
+    [
+     "Mesh",
+     "watertight"
+    ],
+    [
+     "Fit check",
+     "189 parts checked against their 3D shapes; collisions: none"
+    ]
+   ],
+   "title": "Checks passed"
+  },
+  {
+   "table": {
+    "head": [
+     "Part",
+     "Type",
+     "Size (mm)",
+     "Depth (mm)",
+     "Turned"
+    ],
+    "rows": [
+     [
+      "C49",
+      "hold",
+      "3.5 x 2.5 mm",
+      "3.1",
+      "180"
+     ],
+     [
+      "C50",
+      "hold",
+      "3.5 x 2.5 mm",
+      "3.1",
+      "0"
+     ],
+     [
+      "CV1",
+      "hold",
+      "8.0 x 8.0 mm",
+      "10.0",
+      "180"
+     ],
+     [
+      "D1",
+      "hold",
+      "8.8 x 2.2 mm",
+      "2.1",
+      "0"
+     ],
+     [
+      "D2",
+      "hold",
+      "8.8 x 2.2 mm",
+      "2.1",
+      "0"
+     ],
+     [
+      "D3",
+      "hold",
+      "8.8 x 2.0 mm",
+      "2.1",
+      "0"
+     ],
+     [
+      "D4",
+      "hold",
+      "8.8 x 2.0 mm",
+      "2.1",
+      "0"
+     ],
+     [
+      "D6",
+      "hold",
+      "4.0 x 4.2 mm",
+      "8.3",
+      "0"
+     ],
+     [
+      "J4",
+      "hold",
+      "31.2 x 26.0 mm",
+      "12.5",
+      "-90"
+     ],
+     [
+      "L6",
+      "hold",
+      "28.0 x 2.5 mm",
+      "10.0",
+      "-90"
+     ],
+     [
+      "P1",
+      "hold",
+      "15.8 x 8.8 mm",
+      "9.0",
+      "180"
+     ],
+     [
+      "P2",
+      "hold",
+      "15.8 x 9.0 mm",
+      "9.0",
+      "180"
+     ],
+     [
+      "P3",
+      "hold",
+      "15.8 x 8.8 mm",
+      "9.0",
+      "180"
+     ],
+     [
+      "P4",
+      "hold",
+      "3.2 x 5.8 mm",
+      "8.5",
+      "180"
+     ],
+     [
+      "P5",
+      "hold",
+      "3.2 x 13.2 mm",
+      "8.5",
+      "90"
+     ],
+     [
+      "P8",
+      "hold",
+      "15.8 x 8.8 mm",
+      "9.0",
+      "180"
+     ],
+     [
+      "P9",
+      "hold",
+      "3.0 x 3.0 mm",
+      "8.5",
+      "0"
+     ],
+     [
+      "P10",
+      "hold",
+      "3.0 x 3.2 mm",
+      "8.5",
+      "0"
+     ],
+     [
+      "P11",
+      "hold",
+      "3.0 x 3.0 mm",
+      "8.5",
+      "0"
+     ],
+     [
+      "P12",
+      "hold",
+      "3.2 x 3.0 mm",
+      "8.5",
+      "0"
+     ],
+     [
+      "RR1",
+      "hold",
+      "23.2 x 3.2 mm",
+      "5.3",
+      "180"
+     ],
+     [
+      "RR2",
+      "hold",
+      "23.2 x 3.0 mm",
+      "5.3",
+      "180"
+     ],
+     [
+      "RR3",
+      "hold",
+      "23.2 x 3.2 mm",
+      "5.3",
+      "180"
+     ],
+     [
+      "RR4",
+      "hold",
+      "23.5 x 3.0 mm",
+      "5.3",
+      "0"
+     ],
+     [
+      "RR5",
+      "hold",
+      "23.5 x 3.0 mm",
+      "5.3",
+      "0"
+     ],
+     [
+      "RR6",
+      "hold",
+      "23.5 x 3.0 mm",
+      "5.3",
+      "0"
+     ],
+     [
+      "RR7",
+      "hold",
+      "23.2 x 3.0 mm",
+      "5.3",
+      "90"
+     ],
+     [
+      "RR8",
+      "hold",
+      "23.5 x 3.0 mm",
+      "5.3",
+      "-90"
+     ],
+     [
+      "U1",
+      "hold",
+      "8.5 x 9.8 mm",
+      "3.7",
+      "90"
+     ],
+     [
+      "U8",
+      "hold",
+      "34.2 x 34.0 mm",
+      "10.0",
+      "90"
+     ],
+     [
+      "U9",
+      "hold",
+      "29.0 x 29.0 mm",
+      "10.0",
+      "-90"
+     ],
+     [
+      "U12",
+      "hold",
+      "116.5 x 8.5 mm",
+      "10.0",
+      "0"
+     ],
+     [
+      "U13",
+      "hold",
+      "116.5 x 8.5 mm",
+      "10.0",
+      "0"
+     ],
+     [
+      "U14",
+      "hold",
+      "116.5 x 8.8 mm",
+      "10.0",
+      "0"
+     ],
+     [
+      "U15",
+      "hold",
+      "116.5 x 8.8 mm",
+      "10.0",
+      "0"
+     ],
+     [
+      "U16",
+      "hold",
+      "116.5 x 8.8 mm",
+      "10.0",
+      "0"
+     ],
+     [
+      "U17",
+      "hold",
+      "116.5 x 8.8 mm",
+      "10.0",
+      "0"
+     ],
+     [
+      "U18",
+      "hold",
+      "116.5 x 8.8 mm",
+      "10.0",
+      "0"
+     ],
+     [
+      "U19",
+      "hold",
+      "116.5 x 8.5 mm",
+      "10.0",
+      "0"
+     ],
+     [
+      "U21",
+      "hold",
+      "8.5 x 9.8 mm",
+      "3.7",
+      "90"
+     ],
+     [
+      "W4",
+      "hold",
+      "3.0 x 5.8 mm",
+      "8.5",
+      "0"
+     ],
+     [
+      "W5",
+      "hold",
+      "3.0 x 5.8 mm",
+      "8.5",
+      "90"
+     ],
+     [
+      "X1",
+      "hold",
+      "11.5 x 5.2 mm",
+      "13.1",
+      "180"
+     ],
+     [
+      "X2",
+      "hold",
+      "11.5 x 5.2 mm",
+      "13.1",
+      "-90"
+     ],
+     [
+      "X3",
+      "hold",
+      "11.5 x 15.8 mm",
+      "4.8",
+      "180"
+     ],
+     [
+      "BUS1",
+      "relief",
+      "81.2 x 8.8 mm",
+      "3.5",
+      "0"
+     ],
+     [
+      "C1",
+      "relief",
+      "5.5 x 3.8 mm",
+      "1.6",
+      "0"
+     ],
+     [
+      "C3",
+      "relief",
+      "5.5 x 3.8 mm",
+      "1.6",
+      "-90"
+     ],
+     [
+      "C39",
+      "relief",
+      "5.0 x 4.5 mm",
+      "1.6",
+      "0"
+     ],
+     [
+      "C40",
+      "relief",
+      "5.0 x 4.5 mm",
+      "1.6",
+      "0"
+     ],
+     [
+      "C41",
+      "relief",
+      "5.0 x 4.2 mm",
+      "1.6",
+      "180"
+     ],
+     [
+      "C47",
+      "relief",
+      "5.5 x 3.8 mm",
+      "1.6",
+      "0"
+     ],
+     [
+      "C58",
+      "relief",
+      "5.2 x 4.0 mm",
+      "1.6",
+      "0"
+     ],
+     [
+      "C60",
+      "relief",
+      "5.2 x 3.8 mm",
+      "1.6",
+      "0"
+     ],
+     [
+      "C61",
+      "relief",
+      "5.0 x 3.5 mm",
+      "1.6",
+      "180"
+     ],
+     [
+      "C63",
+      "relief",
+      "5.5 x 4.8 mm",
+      "1.6",
+      "0"
+     ],
+     [
+      "L1",
+      "relief",
+      "6.8 x 5.5 mm",
+      "1.6",
+      "0"
+     ],
+     [
+      "L2",
+      "relief",
+      "6.2 x 5.0 mm",
+      "1.6",
+      "180"
+     ],
+     [
+      "L3",
+      "relief",
+      "6.2 x 5.0 mm",
+      "1.6",
+      "0"
+     ],
+     [
+      "L4",
+      "relief",
+      "6.5 x 5.0 mm",
+      "1.6",
+      "0"
+     ],
+     [
+      "L5",
+      "relief",
+      "6.5 x 5.2 mm",
+      "1.6",
+      "180"
+     ],
+     [
+      "POT1",
+      "relief",
+      "6.5 x 8.0 mm",
+      "3.5",
+      "180"
+     ],
+     [
+      "R1",
+      "relief",
+      "5.5 x 3.8 mm",
+      "1.6",
+      "0"
+     ],
+     [
+      "R4",
+      "relief",
+      "5.0 x 3.5 mm",
+      "1.6",
+      "0"
+     ],
+     [
+      "R8",
+      "relief",
+      "5.0 x 3.5 mm",
+      "1.6",
+      "180"
+     ],
+     [
+      "R10",
+      "relief",
+      "5.0 x 3.2 mm",
+      "1.6",
+      "180"
+     ],
+     [
+      "R11",
+      "relief",
+      "5.0 x 3.2 mm",
+      "1.6",
+      "0"
+     ],
+     [
+      "R14",
+      "relief",
+      "5.5 x 3.8 mm",
+      "1.6",
+      "180"
+     ],
+     [
+      "R22",
+      "relief",
+      "5.0 x 3.2 mm",
+      "1.6",
+      "0"
+     ],
+     [
+      "R23",
+      "relief",
+      "5.0 x 3.2 mm",
+      "1.6",
+      "180"
+     ],
+     [
+      "R24",
+      "relief",
+      "5.0 x 3.2 mm",
+      "1.6",
+      "180"
+     ],
+     [
+      "R28",
+      "relief",
+      "5.0 x 3.5 mm",
+      "1.6",
+      "0"
+     ],
+     [
+      "R29",
+      "relief",
+      "5.5 x 4.0 mm",
+      "1.6",
+      "0"
+     ],
+     [
+      "R35",
+      "relief",
+      "5.5 x 4.0 mm",
+      "1.6",
+      "90"
+     ],
+     [
+      "R45",
+      "relief",
+      "5.0 x 3.5 mm",
+      "1.6",
+      "0"
+     ],
+     [
+      "U2",
+      "relief",
+      "12.5 x 20.2 mm",
+      "3.8",
+      "90"
+     ],
+     [
+      "U6",
+      "relief",
+      "12.0 x 14.8 mm",
+      "3.8",
+      "0"
+     ],
+     [
+      "U7",
+      "relief",
+      "8.2 x 7.2 mm",
+      "4.3",
+      "90"
+     ],
+     [
+      "U10",
+      "relief",
+      "33.2 x 33.2 mm",
+      "2.6",
+      "-90"
+     ],
+     [
+      "U11",
+      "relief",
+      "33.5 x 33.5 mm",
+      "2.6",
+      "90"
+     ],
+     [
+      "U20",
+      "relief",
+      "12.8 x 17.8 mm",
+      "3.8",
+      "90"
+     ],
+     [
+      "U22",
+      "relief",
+      "18.2 x 18.2 mm",
+      "2.1",
+      "-90"
+     ],
+     [
+      "U23",
+      "relief",
+      "19.0 x 25.0 mm",
+      "3.8",
+      "90"
+     ],
+     [
+      "U24",
+      "relief",
+      "33.5 x 33.5 mm",
+      "2.6",
+      "90"
+     ],
+     [
+      "W2",
+      "relief",
+      "5.0 x 4.2 mm",
+      "2.0",
+      "-90"
+     ],
+     [
+      "W3",
+      "relief",
+      "5.5 x 4.8 mm",
+      "2.0",
+      "-90"
+     ]
+    ]
+   },
+   "title": "Pockets"
+  },
+  {
+   "rows": [
+    [
+     "Rated life",
+     "about 3000 cycles in PLA (wear counter in the runner)"
+    ],
+    [
+     "Care",
+     "keep it below 50 C; clean flux and paste off with isopropyl alcohol"
+    ]
+   ],
+   "title": "Life and care"
+  }
+ ],
+ "summary": "Holds every part of the pass in its pocket while the board is turned over and soldered from the other side.",
+ "title": "Holding (soldering) jig"
+}

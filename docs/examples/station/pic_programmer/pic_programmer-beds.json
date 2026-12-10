@@ -1,0 +1,64 @@
+{
+ "bed_mm": [
+  220.0,
+  220.0
+ ],
+ "printer": "generic-single",
+ "beds": [
+  {
+   "bed": 1,
+   "materials": [
+    "PLA"
+   ],
+   "parts": [
+    "Holding jig (top side)",
+    "Fixture clamp adapter"
+   ],
+   "grams": 209.0,
+   "print_h": 8.6,
+   "too_big": false,
+   "file": "pic_programmer-bed-1.3mf"
+  },
+  {
+   "bed": 2,
+   "materials": [
+    "PLA"
+   ],
+   "parts": [
+    "Placement jig (top side)"
+   ],
+   "grams": 149.0,
+   "print_h": 6.1,
+   "too_big": false,
+   "file": "pic_programmer-bed-2.3mf"
+  },
+  {
+   "bed": 3,
+   "materials": [
+    "PLA"
+   ],
+   "parts": [
+    "Fixture nest"
+   ],
+   "grams": 8.0,
+   "print_h": 0.5,
+   "too_big": false,
+   "file": "pic_programmer-bed-3.3mf"
+  },
+  {
+   "bed": 4,
+   "materials": [
+    "PLA"
+   ],
+   "parts": [
+    "Fixture press plate"
+   ],
+   "grams": 55.0,
+   "print_h": 2.3,
+   "too_big": false,
+   "file": "pic_programmer-bed-4.3mf"
+  }
+ ],
+ "parts": 5,
+ "note": "grams and hours are the cost model's middle values (pricing tables); the slicer has the real ones"
+}

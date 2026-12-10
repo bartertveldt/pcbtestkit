@@ -1,0 +1,610 @@
+{
+ "schema": "pcbtestkit-manifest/1",
+ "files": [
+  {
+   "path": "CM5_MINIMA_3-bed-1.3mf",
+   "kind": "3mf",
+   "bytes": 1275608,
+   "sha256": "bc4c69d252d1dbc7b04be9baef1a874ab55fcf4539869897fe7a2e70aeb981cf",
+   "datasheet": "datasheets/CM5_MINIMA_3-bed-1.3mf.html"
+  },
+  {
+   "path": "CM5_MINIMA_3-bed-2.3mf",
+   "kind": "3mf",
+   "bytes": 1887580,
+   "sha256": "c10811c61faaf505567a342da0155932e7e8d7ae18b37f9b6024655b726e5c16",
+   "datasheet": "datasheets/CM5_MINIMA_3-bed-2.3mf.html"
+  },
+  {
+   "path": "CM5_MINIMA_3-bed-3.3mf",
+   "kind": "3mf",
+   "bytes": 1971281,
+   "sha256": "675636dd4ca329e29f4b01894ab695a86b5c7767a33e617ef766da4d00d0728d",
+   "datasheet": "datasheets/CM5_MINIMA_3-bed-3.3mf.html"
+  },
+  {
+   "path": "CM5_MINIMA_3-bed-4.3mf",
+   "kind": "3mf",
+   "bytes": 711966,
+   "sha256": "6cdefdf3bf2bfcb7794396a1a33e11882150690ea49ad35568454245307a4709",
+   "datasheet": "datasheets/CM5_MINIMA_3-bed-4.3mf.html"
+  },
+  {
+   "path": "CM5_MINIMA_3-bed-5.3mf",
+   "kind": "3mf",
+   "bytes": 194486,
+   "sha256": "7e613436a3ecb3f0532114e0bd40085a73a201510475791d33102be2619b6013",
+   "datasheet": "datasheets/CM5_MINIMA_3-bed-5.3mf.html"
+  },
+  {
+   "path": "CM5_MINIMA_3-beds.json",
+   "kind": "data",
+   "bytes": 1457,
+   "sha256": "87273fec0cdb4ee3fa5f2601294b9749cc53b6714651df0294b558a739492bed"
+  },
+  {
+   "path": "CM5_MINIMA_3-costs.csv",
+   "kind": "table",
+   "bytes": 2380,
+   "sha256": "777291481930c816eba22b43fb1055c138183669b8e80b3721a35f2c4d71a85c"
+  },
+  {
+   "path": "CM5_MINIMA_3-costs.json",
+   "kind": "data",
+   "bytes": 7168,
+   "sha256": "0750a338d2d66df8071d8639b612d029fc0dd3932bead1b4d99af4996ebc02f2"
+  },
+  {
+   "path": "CM5_MINIMA_3-explainer.mp4",
+   "kind": "video",
+   "bytes": 11081465,
+   "sha256": "39f6056252043acb8d05c7e811d0ae6546bc19b8c036d166d5fcf894b1c94a3e"
+  },
+  {
+   "path": "CM5_MINIMA_3-fixture-clamp-adapter.png",
+   "kind": "image",
+   "bytes": 778,
+   "sha256": "0bf5bc5309acf424e2fdbfe9c6cbb6508bde6ce1fb6c3b500434d368acd80429",
+   "datasheet": "datasheets/CM5_MINIMA_3-fixture-clamp-adapter.stl.html"
+  },
+  {
+   "path": "CM5_MINIMA_3-fixture-clamp-adapter.stl",
+   "kind": "stl",
+   "bytes": 635484,
+   "sha256": "c903282c62f078a62e049b509be9fbef58f07f6778b50a073ac248a4a59a8eab",
+   "datasheet": "datasheets/CM5_MINIMA_3-fixture-clamp-adapter.stl.html"
+  },
+  {
+   "path": "CM5_MINIMA_3-fixture-nest.png",
+   "kind": "image",
+   "bytes": 2881,
+   "sha256": "3374ca0574f54617a10432d841cfe8a415e45358c43c9ef4dc6f38ce4d41e88e",
+   "datasheet": "datasheets/CM5_MINIMA_3-fixture-nest.stl.html"
+  },
+  {
+   "path": "CM5_MINIMA_3-fixture-nest.stl",
+   "kind": "stl",
+   "bytes": 3536584,
+   "sha256": "611be93601a157f5f7e6a9c3da49c80dce9ab9fc59cc0219b846fc09f5337176",
+   "datasheet": "datasheets/CM5_MINIMA_3-fixture-nest.stl.html"
+  },
+  {
+   "path": "CM5_MINIMA_3-fixture-press-plate.png",
+   "kind": "image",
+   "bytes": 1282,
+   "sha256": "a3ebb21343163e6c3fdf98562198885b150a4377b222bcff5bfd80374fbf0792",
+   "datasheet": "datasheets/CM5_MINIMA_3-fixture-press-plate.stl.html"
+  },
+  {
+   "path": "CM5_MINIMA_3-fixture-press-plate.stl",
+   "kind": "stl",
+   "bytes": 1337984,
+   "sha256": "86e20187e0cbdc23cbb199bab59af6301f22c634e2cd41ba22b1d5f10797c116",
+   "datasheet": "datasheets/CM5_MINIMA_3-fixture-press-plate.stl.html"
+  },
+  {
+   "path": "CM5_MINIMA_3-fixture-probes.csv",
+   "kind": "table",
+   "bytes": 1590,
+   "sha256": "350f19b6ebeb78a8693426a40d462290299ef0117b535d14b570aa08ecb13aa9",
+   "datasheet": "datasheets/CM5_MINIMA_3-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "CM5_MINIMA_3-fixture.json",
+   "kind": "data",
+   "bytes": 11948,
+   "sha256": "1e621f9bc48231ff87a5c65b7cc1d6b13f63a42a190be33404564da9ac4e0252",
+   "datasheet": "datasheets/CM5_MINIMA_3-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "CM5_MINIMA_3-fixture.kicad_pcb",
+   "kind": "kicad",
+   "bytes": 436608,
+   "sha256": "247aa9635e3f9246eacb3cc812d1d85c78463412916c629bf9fc9e62e796049d",
+   "datasheet": "datasheets/CM5_MINIMA_3-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "CM5_MINIMA_3-fixture.kicad_pro",
+   "kind": "kicad",
+   "bytes": 256,
+   "sha256": "5555513559e6b95fe73f9d8a275508e8dd16ae99817e2fc7cbc33977b9cf8bb0",
+   "datasheet": "datasheets/CM5_MINIMA_3-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "CM5_MINIMA_3-guide.html",
+   "kind": "page",
+   "bytes": 6508163,
+   "sha256": "ada7acc5a84d7b994eb84348daca34e2d279e0c74b922c709eed594a61f859cb"
+  },
+  {
+   "path": "CM5_MINIMA_3-jig-fit-top-placement.png",
+   "kind": "image",
+   "bytes": 16549,
+   "sha256": "ccad2e18637e69988776ae9931ea25e1ce680e20264bd26955d28caceb1e4ad3"
+  },
+  {
+   "path": "CM5_MINIMA_3-jig-fit-top.png",
+   "kind": "image",
+   "bytes": 12889,
+   "sha256": "0e72c0046ee36a6bc55f6051cda6189167c5f45b13375d3e09c7588df7aa24d6"
+  },
+  {
+   "path": "CM5_MINIMA_3-jig-fit.json",
+   "kind": "data",
+   "bytes": 1347,
+   "sha256": "2a1937f50ca1854dd5be8cd554446a5309a7545457d22b9c47176b5651a84720"
+  },
+  {
+   "path": "CM5_MINIMA_3-jig-placement.png",
+   "kind": "image",
+   "bytes": 12933,
+   "sha256": "f21d9a90bf6e869e3744bfcfa6a949b668b59a31555df3adc8156f0bef1ffada",
+   "datasheet": "datasheets/CM5_MINIMA_3-jig-placement.stl.html"
+  },
+  {
+   "path": "CM5_MINIMA_3-jig-placement.stl",
+   "kind": "stl",
+   "bytes": 13231984,
+   "sha256": "19fc33db64ee40a90b49fab207c10840c8b504e61de080d6d71dd82da69f8cb1",
+   "datasheet": "datasheets/CM5_MINIMA_3-jig-placement.stl.html"
+  },
+  {
+   "path": "CM5_MINIMA_3-jig.json",
+   "kind": "data",
+   "bytes": 32210,
+   "sha256": "2fa503142b154081bd614c177e3756ffa3efee51c731f58042efd5dc34b69625",
+   "datasheet": "datasheets/CM5_MINIMA_3-jig.stl.html"
+  },
+  {
+   "path": "CM5_MINIMA_3-jig.png",
+   "kind": "image",
+   "bytes": 14804,
+   "sha256": "75d2fc4934fe3714e1f619e5b9926b180b284eb30a7dd15333c5c76dd60b4dda",
+   "datasheet": "datasheets/CM5_MINIMA_3-jig.stl.html"
+  },
+  {
+   "path": "CM5_MINIMA_3-jig.scad",
+   "kind": "openscad",
+   "bytes": 26409,
+   "sha256": "19921cf671e1b0c281d46d3c417c80f5973628b337ad2f7c430978dc4f86d517",
+   "datasheet": "datasheets/CM5_MINIMA_3-jig.stl.html"
+  },
+  {
+   "path": "CM5_MINIMA_3-jig.stl",
+   "kind": "stl",
+   "bytes": 11724984,
+   "sha256": "459b3df8ea8f322ffbbabaa5ccc61516068647030fd1e63d5d81d4f97b79919f",
+   "datasheet": "datasheets/CM5_MINIMA_3-jig.stl.html"
+  },
+  {
+   "path": "CM5_MINIMA_3-paste-nest-top.png",
+   "kind": "image",
+   "bytes": 8245,
+   "sha256": "71640e5aa5c31d06bea1d145eef5ee283a9da1a57520b1521ced74ca6b22c2fa",
+   "datasheet": "datasheets/CM5_MINIMA_3-paste-nest-top.stl.html"
+  },
+  {
+   "path": "CM5_MINIMA_3-paste-nest-top.stl",
+   "kind": "stl",
+   "bytes": 8696384,
+   "sha256": "bdb1e6b0141a5c5556624fa4cf85f15d43820a9c4fde6181eb928f1df1c69582",
+   "datasheet": "datasheets/CM5_MINIMA_3-paste-nest-top.stl.html"
+  },
+  {
+   "path": "CM5_MINIMA_3-pos-bottom.csv",
+   "kind": "table",
+   "bytes": 1226,
+   "sha256": "e813e81f455adb0a48d62e955895678744a4ef510483f50b5309e271ca63f81d"
+  },
+  {
+   "path": "CM5_MINIMA_3-pos-top.csv",
+   "kind": "table",
+   "bytes": 4042,
+   "sha256": "b96b530ff1a2ae857a78556957a3eecaced85f1836d588457d5b531f08e117a9"
+  },
+  {
+   "path": "CM5_MINIMA_3-report.html",
+   "kind": "page",
+   "bytes": 218836,
+   "sha256": "d38448a1a5ae147803cf9c3405f787057c79d8d6ca0f2040020d8ac700000045"
+  },
+  {
+   "path": "CM5_MINIMA_3-spec.json",
+   "kind": "data",
+   "bytes": 152039,
+   "sha256": "f1301e6a58e37d1e26cf1c1c29fda6afe7ad435ed3ac5411ea00739ef96f9086"
+  },
+  {
+   "path": "CM5_MINIMA_3-testplan.json",
+   "kind": "data",
+   "bytes": 46176,
+   "sha256": "15afa1342e14f674ce92665b0586728232158c172f07ced6032f34dbedc17c7c",
+   "datasheet": "datasheets/CM5_MINIMA_3-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-bed-1.3mf.html",
+   "kind": "page",
+   "bytes": 17900,
+   "sha256": "ab43a2c859315045ee0e93c912befa441d5d27b13b84af3e3c283d67e0f1dcee"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-bed-1.3mf.json",
+   "kind": "data",
+   "bytes": 1070,
+   "sha256": "f4f63e12b11efbba7e2cb1aa436576dbb83cbc72facc3f4c7fa2b04ff7d01478"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-bed-1.3mf.pdf",
+   "kind": "pdf",
+   "bytes": 2533,
+   "sha256": "54458a50f2daf20c363e6b48317757f10eddc97c34e9056a26d31e0f2cc93f46"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-bed-2.3mf.html",
+   "kind": "page",
+   "bytes": 18140,
+   "sha256": "04976644a2656ee4a63d9254bce4fb9909ce2dc827c1b0a92e3b4e70c134409a"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-bed-2.3mf.json",
+   "kind": "data",
+   "bytes": 1264,
+   "sha256": "16eef0f190a414213bd463b29d3a6f6e1d12aa11902022497a74cd1b8d07eb50"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-bed-2.3mf.pdf",
+   "kind": "pdf",
+   "bytes": 2700,
+   "sha256": "7eb74258b941cbad1a2b68c4d2d29a8a5501e6beb9ce26fea02685200385dcf0"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-bed-3.3mf.html",
+   "kind": "page",
+   "bytes": 17891,
+   "sha256": "f851c3bdda60e78f3259e052f378ac5c68a90ef5b35c531a1eb6aff90abe9b09"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-bed-3.3mf.json",
+   "kind": "data",
+   "bytes": 1064,
+   "sha256": "48a51f3b5b77773ea68574773f5975f106eb150b32d0cc2e764a7cd18a50cb43"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-bed-3.3mf.pdf",
+   "kind": "pdf",
+   "bytes": 2529,
+   "sha256": "63db05e2b67ff3edc4890bd13f1ca50d5dbf08853fddfc50093a6b84acd545cb"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-bed-4.3mf.html",
+   "kind": "page",
+   "bytes": 18130,
+   "sha256": "6214749695828c63de1a99182a6235d7c158f7fc6bef86a86495f4381b330b97"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-bed-4.3mf.json",
+   "kind": "data",
+   "bytes": 1256,
+   "sha256": "60a91fe0dd7dc8db52bf88c53b496e0ab31fdc99bf9bab463aeb7e6dcb318700"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-bed-4.3mf.pdf",
+   "kind": "pdf",
+   "bytes": 2680,
+   "sha256": "1df889413acf271b3978633b3c65ca2a4f5dd6dea2bc831cdbcbec12d0e2e507"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-bed-5.3mf.html",
+   "kind": "page",
+   "bytes": 17981,
+   "sha256": "d549427aaccb3d8c60e3f8e405af2acb0338efa03759f343b3ae42d7c9a3c8cc"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-bed-5.3mf.json",
+   "kind": "data",
+   "bytes": 1134,
+   "sha256": "87905b3e684ee59fd4ac5e6b9db0ae6db4b6241deec7c5cbe983586350280d6c"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-bed-5.3mf.pdf",
+   "kind": "pdf",
+   "bytes": 2577,
+   "sha256": "d090e92edbc98ef5980a5954c55c7caa01a44945f2cbd18904d411a6aeccdc91"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-datasheets.pdf",
+   "kind": "pdf",
+   "bytes": 1104445,
+   "sha256": "460640e1de04ac186afa179b320bf8daa7aa489768b5f4e64bee648606e5c287"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-fixture-clamp-adapter.stl.html",
+   "kind": "page",
+   "bytes": 19641,
+   "sha256": "96772b23b7403ac16355b793e03f74acbd758ecaa0a5cb24926018fb9d05d043"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-fixture-clamp-adapter.stl.json",
+   "kind": "data",
+   "bytes": 2467,
+   "sha256": "07cd6a2ab36121acd873179dfc0af9f7470c893737c032db9734696cf5949534"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-fixture-clamp-adapter.stl.pdf",
+   "kind": "pdf",
+   "bytes": 5371,
+   "sha256": "b5f146671bbc6b3b968b7663309e377f2547c16ec19767e22d71451a531f4e3d"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-fixture-nest.stl.html",
+   "kind": "page",
+   "bytes": 19503,
+   "sha256": "82cb3a9d00a0a239018c82c8c805bdb6966489586bc94dc3229ee21201931918"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-fixture-nest.stl.json",
+   "kind": "data",
+   "bytes": 2402,
+   "sha256": "114b89ae7ea2acc2cc16a84ca724ca6cebcdd7c680b7586cc05fd2c28145fbfa"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-fixture-nest.stl.pdf",
+   "kind": "pdf",
+   "bytes": 7441,
+   "sha256": "2bf33439d2f52be4f2eaf615327e31f425666a9e59e2fab58911d0fa0e3fc2c3"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-fixture-press-plate.stl.html",
+   "kind": "page",
+   "bytes": 19628,
+   "sha256": "53b99e08d1b21c183a5c9d92b5db5a40cd51f191b89fc73b3e4f3f1bd99bd532"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-fixture-press-plate.stl.json",
+   "kind": "data",
+   "bytes": 2449,
+   "sha256": "a48025fd4bebcf950962bd970d26a13731e8d3c06df9c567e78e4b366a0bb06f"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-fixture-press-plate.stl.pdf",
+   "kind": "pdf",
+   "bytes": 5877,
+   "sha256": "f77dc185792e6b3312367e37758df8775f0d1b08ac8ae381d94be3a99f447dc6"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-fixture.kicad_pcb.html",
+   "kind": "page",
+   "bytes": 33517,
+   "sha256": "71c8bd5e556db7f875c4cf8eb912cfd6e2660acb97b6bb4a42edea10de0a3fd8"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-fixture.kicad_pcb.json",
+   "kind": "data",
+   "bytes": 15809,
+   "sha256": "4b008827bc968d024b531bb9cf3989aae3393e1614d100c1532e8f6ac845da6f"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-fixture.kicad_pcb.pdf",
+   "kind": "pdf",
+   "bytes": 557324,
+   "sha256": "345173eb1a02c5672c1ac6596fb658bdfbe2e380aae22f5e6abae0289c0d23c0"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-jig-placement.stl.html",
+   "kind": "page",
+   "bytes": 19967,
+   "sha256": "75d573205c2e15527287652345809057b5ca8fced9a29df060916545f6e0cadb"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-jig-placement.stl.json",
+   "kind": "data",
+   "bytes": 2731,
+   "sha256": "4f4936149864c1a2d6541ab793cc78c954820b74b0fd3cf0db38620bc7cea96a"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-jig-placement.stl.pdf",
+   "kind": "pdf",
+   "bytes": 17900,
+   "sha256": "774b873ae7e21f2ad0498c991db79056aef5e16667c8c8a7a1656e515ae7fc29"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-jig.stl.html",
+   "kind": "page",
+   "bytes": 25651,
+   "sha256": "893205df1e1c5706e41dbd2c369f5f16d6d1295e2b599d42e3f4f8311c56fe19"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-jig.stl.json",
+   "kind": "data",
+   "bytes": 8805,
+   "sha256": "4ba6621e7d1a8ca68c9c6e4364435a49f9bdcf5668d30a3b79dbf81640120122"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-jig.stl.pdf",
+   "kind": "pdf",
+   "bytes": 24163,
+   "sha256": "ba23d727406ed7d18deb121a529b8292afe4b416d428deeb0aaf38ff4765d1fa"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-paste-nest-top.stl.html",
+   "kind": "page",
+   "bytes": 19660,
+   "sha256": "9dc2e0b6090a40b5ab01e62afac548374bf2739ca901d1ec620c3ff34c9e3186"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-paste-nest-top.stl.json",
+   "kind": "data",
+   "bytes": 2495,
+   "sha256": "d800312cba988d77ac1a2a1b0532c804ba0ba8476ee8e4386e619c0fa3c7eaaf"
+  },
+  {
+   "path": "datasheets/CM5_MINIMA_3-paste-nest-top.stl.pdf",
+   "kind": "pdf",
+   "bytes": 13018,
+   "sha256": "8e184bb4649b59d0c5d62b804d5313d24c1fccda44c04d3442f5336f23399bf2"
+  },
+  {
+   "path": "datasheets/index.html",
+   "kind": "page",
+   "bytes": 21423,
+   "sha256": "4ea2cca316dd68a1c36411eaec5eb9de5b74010ae234a1ab597e1298cc9627bc"
+  },
+  {
+   "path": "pcbtestkit-models/clamp_CM5_MINIMA_3.wrl",
+   "kind": "3d-model",
+   "bytes": 70836,
+   "sha256": "fc3be11d5b77a578b11d5d6c612aef791612d31bb103c2d97dcbbf89728d7939",
+   "datasheet": "datasheets/CM5_MINIMA_3-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/nest_CM5_MINIMA_3.wrl",
+   "kind": "3d-model",
+   "bytes": 98096,
+   "sha256": "11e306f2b9939e0fc7dc6e450ac298d531d22cf658780bf9d2e7c3c70615ddf8",
+   "datasheet": "datasheets/CM5_MINIMA_3-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/nest_post_CM5_MINIMA_3.wrl",
+   "kind": "3d-model",
+   "bytes": 15349,
+   "sha256": "f617492a9da4d2a5a236fb16adf272579141023841a85d4a15cac93d8f3e5ae6",
+   "datasheet": "datasheets/CM5_MINIMA_3-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/pogo_P75_crown.wrl",
+   "kind": "3d-model",
+   "bytes": 11800,
+   "sha256": "0f693a758367688246fa7bed3d2ccfa61a7d0aa97dc52fe75d485694b5bbe426",
+   "datasheet": "datasheets/CM5_MINIMA_3-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "pcbtestkit-models/pogo_P75_spear.wrl",
+   "kind": "3d-model",
+   "bytes": 10022,
+   "sha256": "02afd3f357a3ed7caf684c142dfa373c0c12f7e68ba35942f81c7de934ea9c3e",
+   "datasheet": "datasheets/CM5_MINIMA_3-fixture.kicad_pcb.html"
+  },
+  {
+   "path": "runner/hardware.json",
+   "kind": "data",
+   "bytes": 1840,
+   "sha256": "8eb273359c86866fccfb4c5930ea8daa0da85ae2642e3b99df7597fb6c98a2fb"
+  },
+  {
+   "path": "runner/testplan.json",
+   "kind": "data",
+   "bytes": 46176,
+   "sha256": "15afa1342e14f674ce92665b0586728232158c172f07ced6032f34dbedc17c7c"
+  },
+  {
+   "path": "visuals/.render-hashes.json",
+   "kind": "data",
+   "bytes": 1138,
+   "sha256": "06f15edb3a13cad569330271312c28787d5ef8af947763a87493ac54c6106ccd"
+  },
+  {
+   "path": "visuals/dut_bottom.png",
+   "kind": "image",
+   "bytes": 239663,
+   "sha256": "8ff434cd9be48bae92df134f8f9b884dd2b33c57ee695cd2dc2d1fc88621025d"
+  },
+  {
+   "path": "visuals/dut_iso.png",
+   "kind": "image",
+   "bytes": 522302,
+   "sha256": "64c623d4da4694580c5158547db997bd2d0b7c44b2e31c9bcd0227d17bfb9cc1"
+  },
+  {
+   "path": "visuals/dut_top.png",
+   "kind": "image",
+   "bytes": 310664,
+   "sha256": "8fcba2850950e5cae3d67b2e5900ad3e4996cc0e6a4e804330905c10991f74bb"
+  },
+  {
+   "path": "visuals/fixture_dut_exploded.png",
+   "kind": "image",
+   "bytes": 279284,
+   "sha256": "5080b2e092dd5ad519bbf70c798dad5a5426be8a0da5f30a9c2a525dee0067b3"
+  },
+  {
+   "path": "visuals/fixture_dut_loaded.png",
+   "kind": "image",
+   "bytes": 458274,
+   "sha256": "6c89956ede1a04acbd1a4ebd263ecb0ffe53b9cd911edf3a7ba86175f7dd18f2"
+  },
+  {
+   "path": "visuals/fixture_dut_seated.png",
+   "kind": "image",
+   "bytes": 326146,
+   "sha256": "c23811ec96a71e27949545c6ab799e2e140d1477027e41aad100ccff6b8a0a2e"
+  },
+  {
+   "path": "visuals/fixture_iso.png",
+   "kind": "image",
+   "bytes": 582431,
+   "sha256": "9f42f8fae2bbc576bc3f633e13af295610f70698f7a09f15b5e8d2b02c7228dd"
+  },
+  {
+   "path": "visuals/jig2_cover.png",
+   "kind": "image",
+   "bytes": 118473,
+   "sha256": "d15d8645b632679c438355dba745efc2a70d6ddc82d720ce8607d8e521c2e5b4"
+  },
+  {
+   "path": "visuals/jig2_fit.png",
+   "kind": "image",
+   "bytes": 452450,
+   "sha256": "c034849c56126c1a33012f5cb670205e232738edef0ff80eee2d47fa211b9e48"
+  },
+  {
+   "path": "visuals/jig2_print.png",
+   "kind": "image",
+   "bytes": 328596,
+   "sha256": "ef06da5bb19ffa9c729fddf712e3d947144bf64c504f6521fda384fa92bad8e9"
+  },
+  {
+   "path": "visuals/jig2_solder.png",
+   "kind": "image",
+   "bytes": 884420,
+   "sha256": "41bdb4da8880c3da89e233aab56a0de0ac1f40497f43444f96571843e99f3860"
+  },
+  {
+   "path": "visuals/jig2_unload.png",
+   "kind": "image",
+   "bytes": 261697,
+   "sha256": "2fe5f1df290c00bd8e78cc9ba4fc99ccd9ed9e6dffd4424955dccbc17b0166bb"
+  },
+  {
+   "path": "visuals/jig_iso.png",
+   "kind": "image",
+   "bytes": 427848,
+   "sha256": "70f4b6ede755d2d4eaea3bba9aabe42f53384ac222a873385e77b156d4ece77d"
+  },
+  {
+   "path": "visuals/render.log",
+   "kind": "file",
+   "bytes": 746,
+   "sha256": "552920963ccf9432b8ef4b299525a9472e1d8c5f33fecbfed128c740107e9227"
+  }
+ ]
+}

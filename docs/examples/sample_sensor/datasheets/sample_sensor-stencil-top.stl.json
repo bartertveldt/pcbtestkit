@@ -1,0 +1,144 @@
+{
+ "board": "sample_sensor",
+ "facts": {
+  "layer_mm": 0.1,
+  "material": "pla",
+  "size_mm": [
+   180.5,
+   150.5,
+   1.4
+  ],
+  "volume_mm3": 21670.0
+ },
+ "file": "sample_sensor-stencil-top.stl",
+ "files": [
+  "sample_sensor-stencil-top.stl",
+  "sample_sensor-paste-top.svg",
+  "sample_sensor-paste-top.gbr"
+ ],
+ "generator": "PCB TestKit 1.3.0",
+ "id": "sample_sensor-stencil-top.stl",
+ "image": null,
+ "kind": "stencil",
+ "pdf": "sample_sensor-stencil-top.stl.pdf",
+ "rev": 2,
+ "revision": "",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Used for",
+     "SMD phase: printing the paste"
+    ],
+    [
+     "File",
+     "sample_sensor-stencil-top.stl"
+    ]
+   ],
+   "text": "A printed solder-paste stencil from the board's own paste layer, with a stiff frame and two holes that drop over the paste-print nest's pins. Spread the paste along one edge, pull it across with a card, lift straight up.",
+   "title": "What it is"
+  },
+  {
+   "rows": [
+    [
+     "Thickness",
+     "0.20 mm"
+    ],
+    [
+     "Openings shrunk by",
+     "0.02 mm per side (a printed stencil is thicker than steel)"
+    ],
+    [
+     "Openings",
+     "288 (72 pads x 4 boards)"
+    ],
+    [
+     "From",
+     "KiCad's F.Paste layer, with each pad's paste margin and ratio"
+    ],
+    [
+     "Registration",
+     "two holes over the paste-print nest's pins"
+    ],
+    [
+     "Steel alternative",
+     "order a laser-cut steel stencil from the Gerber (better below 0.65 mm pitch)"
+    ]
+   ],
+   "title": "Stencil"
+  },
+  {
+   "rows": [
+    [
+     "Size (X x Y x Z, as printed)",
+     "180.5 x 150.5 x 1.4 mm"
+    ],
+    [
+     "Volume",
+     "21.7 cm3"
+    ],
+    [
+     "Triangles",
+     "591278"
+    ]
+   ],
+   "title": "Dimensions"
+  },
+  {
+   "rows": [
+    [
+     "Material",
+     "PLA (or any rigid filament that holds 50 C)"
+    ],
+    [
+     "Mass",
+     "13 g (9 to 22 g with the walls and infill a slicer chooses)"
+    ],
+    [
+     "Print time",
+     "about 0.7 h (0.3 to 1.5 h)"
+    ],
+    [
+     "Cost",
+     "\u20ac1.30 (0.45 to 4.86)"
+    ],
+    [
+     "Layer height",
+     "0.10 mm"
+    ],
+    [
+     "Walls / infill",
+     "100 % (solid)"
+    ],
+    [
+     "Orientation",
+     "as in the file: its flat face on the bed"
+    ],
+    [
+     "Nozzle / bed",
+     "210 C / 60 C"
+    ],
+    [
+     "Supports",
+     "none needed"
+    ]
+   ],
+   "title": "Material and printing"
+  },
+  {
+   "rows": [
+    [
+     "Rated life",
+     "about 3000 cycles in PLA (wear counter in the runner)"
+    ],
+    [
+     "Care",
+     "keep it below 50 C; clean flux and paste off with isopropyl alcohol"
+    ]
+   ],
+   "title": "Life and care"
+  }
+ ],
+ "summary": "A printed solder-paste stencil from the board's own paste layer, with a stiff frame and two holes that drop over the paste-print nest's pins.",
+ "title": "Printed paste stencil (top side)"
+}

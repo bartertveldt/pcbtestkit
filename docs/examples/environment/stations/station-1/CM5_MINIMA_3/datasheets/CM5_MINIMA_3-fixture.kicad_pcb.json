@@ -1,0 +1,1013 @@
+{
+ "board": "CM5_MINIMA_3",
+ "facts": {
+  "class": "8C",
+  "layers": 2,
+  "nets": 25,
+  "outline_mm": [
+   300.0,
+   220.0
+  ],
+  "thickness_mm": 1.6,
+  "tracks": 335,
+  "vias": 27
+ },
+ "file": "CM5_MINIMA_3-fixture.kicad_pcb",
+ "files": [
+  "CM5_MINIMA_3-fixture.kicad_pcb",
+  "CM5_MINIMA_3-fixture.kicad_pro",
+  "CM5_MINIMA_3-fixture-probes.csv",
+  "CM5_MINIMA_3-fixture.json",
+  "CM5_MINIMA_3-testplan.json",
+  "pcbtestkit-models/clamp_CM5_MINIMA_3.wrl",
+  "pcbtestkit-models/nest_CM5_MINIMA_3.wrl",
+  "pcbtestkit-models/nest_post_CM5_MINIMA_3.wrl",
+  "pcbtestkit-models/pogo_P75_crown.wrl",
+  "pcbtestkit-models/pogo_P75_spear.wrl"
+ ],
+ "generator": "PCB TestKit 1.3.0",
+ "id": "CM5_MINIMA_3-fixture.kicad_pcb",
+ "image": "../visuals/fixture_iso.png",
+ "kind": "pcb",
+ "pdf": "CM5_MINIMA_3-fixture.kicad_pcb.pdf",
+ "rev": 2,
+ "revision": "2",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Board file",
+     "CM5_MINIMA_3-fixture.kicad_pcb"
+    ],
+    [
+     "Project",
+     "CM5_MINIMA_3-fixture.kicad_pro"
+    ],
+    [
+     "Made by",
+     "PCB TestKit 1.3.0"
+    ],
+    [
+     "Made from",
+     "CM5_MINIMA_3.kicad_pcb (sha256 123e209e6245) rev 2"
+    ]
+   ],
+   "text": "The pogo-pin test fixture for CM5_MINIMA_3: a KiCad board with a probe under every test point of every board of the batch, the connector to the test environment, the measurement dividers and the nest and clamp mounting.",
+   "title": "What it is"
+  },
+  {
+   "rows": [
+    [
+     "Outline",
+     "300.0 x 220.0 mm (660.0 cm2)"
+    ],
+    [
+     "Thickness",
+     "1.60 mm"
+    ],
+    [
+     "Copper layers",
+     "2 (F.Cu, B.Cu)"
+    ],
+    [
+     "Base copper",
+     "35 um"
+    ],
+    [
+     "Finish",
+     "any (HASL lead-free or ENIG)"
+    ],
+    [
+     "Fab class needed",
+     "8C (Eurocircuits pattern + drill classes)"
+    ],
+    [
+     "Fits the fab's standard service",
+     "yes"
+    ]
+   ],
+   "title": "Board"
+  },
+  {
+   "rows": [
+    [
+     "Nets",
+     "25"
+    ],
+    [
+     "Footprints",
+     "60 (0 SMD)"
+    ],
+    [
+     "Tracks",
+     "335, 3.144 m in all"
+    ],
+    [
+     "Track widths",
+     "0.250 mm, 0.500 mm"
+    ],
+    [
+     "Vias",
+     "27 (0.60 mm / 0.30 mm pad / drill)"
+    ],
+    [
+     "Copper zones",
+     "none"
+    ],
+    [
+     "Plated holes",
+     "156"
+    ],
+    [
+     "Unplated holes",
+     "28"
+    ],
+    [
+     "Smallest plated drill",
+     "1.000 mm"
+    ],
+    [
+     "Smallest unplated drill",
+     "3.200 mm"
+    ],
+    [
+     "Smallest annular ring",
+     "0.200 mm"
+    ],
+    [
+     "Drill aspect ratio",
+     "4.00"
+    ]
+   ],
+   "title": "Copper and drills"
+  },
+  {
+   "table": {
+    "head": [
+     "Drill (mm)",
+     "Holes"
+    ],
+    "rows": [
+     [
+      "0.30",
+      "27"
+     ],
+     [
+      "1.00",
+      "132"
+     ],
+     [
+      "1.40",
+      "24"
+     ]
+    ]
+   },
+   "title": "Drill table"
+  },
+  {
+   "table": {
+    "head": [
+     "Footprint",
+     "X (mm)",
+     "Y (mm)",
+     "Drill (mm)"
+    ],
+    "rows": [
+     [
+      "NP1",
+      "68.30",
+      "82.95",
+      "3.20"
+     ],
+     [
+      "NP2",
+      "142.99",
+      "82.95",
+      "3.20"
+     ],
+     [
+      "NP3",
+      "68.30",
+      "21.75",
+      "3.20"
+     ],
+     [
+      "NP4",
+      "142.99",
+      "21.75",
+      "3.20"
+     ],
+     [
+      "NK1",
+      "90.65",
+      "9.00",
+      "3.20"
+     ],
+     [
+      "NK2",
+      "90.65",
+      "-21.00",
+      "3.20"
+     ],
+     [
+      "NK3",
+      "120.65",
+      "9.00",
+      "3.20"
+     ],
+     [
+      "NK4",
+      "120.65",
+      "-21.00",
+      "3.20"
+     ],
+     [
+      "NP5",
+      "159.74",
+      "82.95",
+      "3.20"
+     ],
+     [
+      "NP6",
+      "234.43",
+      "82.95",
+      "3.20"
+     ],
+     [
+      "NP7",
+      "159.74",
+      "21.75",
+      "3.20"
+     ],
+     [
+      "NP8",
+      "234.43",
+      "21.75",
+      "3.20"
+     ],
+     [
+      "NK5",
+      "182.09",
+      "9.00",
+      "3.20"
+     ],
+     [
+      "NK6",
+      "182.09",
+      "-21.00",
+      "3.20"
+     ],
+     [
+      "NK7",
+      "212.09",
+      "9.00",
+      "3.20"
+     ],
+     [
+      "NK8",
+      "212.09",
+      "-21.00",
+      "3.20"
+     ],
+     [
+      "NP9",
+      "251.18",
+      "82.95",
+      "3.20"
+     ],
+     [
+      "NP10",
+      "325.87",
+      "82.95",
+      "3.20"
+     ],
+     [
+      "NP11",
+      "251.18",
+      "21.75",
+      "3.20"
+     ],
+     [
+      "NP12",
+      "325.87",
+      "21.75",
+      "3.20"
+     ],
+     [
+      "NK9",
+      "273.53",
+      "9.00",
+      "3.20"
+     ],
+     [
+      "NK10",
+      "273.53",
+      "-21.00",
+      "3.20"
+     ],
+     [
+      "NK11",
+      "303.53",
+      "9.00",
+      "3.20"
+     ],
+     [
+      "NK12",
+      "303.53",
+      "-21.00",
+      "3.20"
+     ],
+     [
+      "H1",
+      "52.21",
+      "-54.38",
+      "3.20"
+     ],
+     [
+      "H2",
+      "342.21",
+      "-54.38",
+      "3.20"
+     ],
+     [
+      "H3",
+      "52.21",
+      "155.62",
+      "3.20"
+     ],
+     [
+      "H4",
+      "342.21",
+      "155.62",
+      "3.20"
+     ]
+    ]
+   },
+   "title": "Mounting and locating holes (unplated)"
+  },
+  {
+   "table": {
+    "head": [
+     "Fab / system",
+     "Class needed",
+     "Makes it",
+     "Why not",
+     "Data"
+    ],
+    "rows": [
+     [
+      "AISLER design rules (all published stack-ups)",
+      "-",
+      "no",
+      "component hole annular ring (outer)",
+      "verified"
+     ],
+     [
+      "ALLPCB standard PCB capability",
+      "standard",
+      "no",
+      "via annular ring (outer)",
+      "verified"
+     ],
+     [
+      "Eurocircuits pattern + drill classes",
+      "8C",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "IPC-2221 conductor spacing by voltage (Table 6-1)",
+      "B2",
+      "yes",
+      "-",
+      "secondary"
+     ],
+     [
+      "IPC-6012 performance class: annular ring and plating",
+      "2",
+      "yes",
+      "-",
+      "partial"
+     ],
+     [
+      "JLCPCB rigid PCB capabilities",
+      "standard",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "Multi-CB design parameters (35 um copper)",
+      "standard",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "NextPCB standard PCB capabilities",
+      "1oz",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "OSH Park services",
+      "2-layer",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "PCBWay standard PCB capabilities",
+      "standard",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "Seeed Fusion PCB (standard FR4 specification)",
+      "1oz",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "Wurth Elektronik BASIC design rules",
+      "-",
+      "no",
+      "via annular ring (outer)",
+      "verified"
+     ]
+    ]
+   },
+   "title": "Fabs that make it"
+  },
+  {
+   "rows": [
+    [
+     "Board under test",
+     "CM5_MINIMA_3 rev 2"
+    ],
+    [
+     "Boards per fixture",
+     "3 (3 x 1, 3.0 mm apart)"
+    ],
+    [
+     "Pogo pins",
+     "24, P75 family, in press-fit receptacles"
+    ],
+    [
+     "Probe pitch / drill",
+     "1.91 mm / 1.40 mm"
+    ],
+    [
+     "Probed from",
+     "the top side (auto: top side scored higher (bottom 8, top 27))"
+    ],
+    [
+     "Test environment",
+     "PCB TestKit catalog station 1 via J1, J2"
+    ],
+    [
+     "Fits the plate",
+     "yes"
+    ],
+    [
+     "Rated life",
+     "250000 cycles per pogo pin (P75), counted by the runner"
+    ]
+   ],
+   "title": "Test fixture"
+  },
+  {
+   "table": {
+    "head": [
+     "Pin",
+     "DUT net",
+     "Role",
+     "X (mm)",
+     "Y (mm)",
+     "Target (mm)",
+     "Tip",
+     "Channel",
+     "Header pin",
+     "Expected"
+    ],
+    "rows": [
+     [
+      "PP01",
+      "VBUS_USB2.0",
+      "supply",
+      "82.55",
+      "67.27",
+      "1.32",
+      "spear",
+      "CH01",
+      "8",
+      "5.00 V (4.75 to 5.25)"
+     ],
+     [
+      "PP02",
+      "GND",
+      "ground",
+      "82.55",
+      "70.34",
+      "1.32",
+      "spear",
+      "",
+      "",
+      "-"
+     ],
+     [
+      "PP03",
+      "GND",
+      "ground",
+      "128.19",
+      "68.54",
+      "1.00",
+      "spear",
+      "",
+      "",
+      "-"
+     ],
+     [
+      "PP04",
+      "+3V3_PI",
+      "measure",
+      "101.34",
+      "59.39",
+      "1.00",
+      "spear",
+      "CH02",
+      "7",
+      "3.30 V (3.13 to 3.46)"
+     ],
+     [
+      "PP05",
+      "+5V",
+      "measure",
+      "126.29",
+      "66.56",
+      "1.00",
+      "spear",
+      "CH03",
+      "3",
+      "5.00 V (4.75 to 5.25)"
+     ],
+     [
+      "PP06",
+      "M2_3V3",
+      "measure",
+      "122.00",
+      "70.16",
+      "1.18",
+      "spear",
+      "CH04",
+      "4",
+      "3.30 V (3.13 to 3.46)"
+     ],
+     [
+      "PP07",
+      "/PCIe-M2/M2_LX",
+      "measure",
+      "122.00",
+      "73.47",
+      "1.18",
+      "spear",
+      "CH05",
+      "5",
+      "-"
+     ],
+     [
+      "PP08",
+      "Net-(J701-SUSCLK)",
+      "measure",
+      "121.55",
+      "35.02",
+      "1.20",
+      "spear",
+      "CH06",
+      "6",
+      "-"
+     ]
+    ]
+   },
+   "title": "Pogo pins (every site the same; site 1 shown)"
+  },
+  {
+   "table": {
+    "head": [
+     "Site",
+     "Channel",
+     "Header",
+     "Pin",
+     "DUT net",
+     "Divider"
+    ],
+    "rows": [
+     [
+      "1",
+      "CH03",
+      "J1",
+      "3",
+      "+5V",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH04",
+      "J1",
+      "4",
+      "M2_3V3",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH05",
+      "J1",
+      "5",
+      "/PCIe-M2/M2_LX",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH06",
+      "J1",
+      "6",
+      "Net-(J701-SUSCLK)",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH02",
+      "J1",
+      "7",
+      "+3V3_PI",
+      "1:1.00"
+     ],
+     [
+      "1",
+      "CH01",
+      "J1",
+      "8",
+      "VBUS_USB2.0",
+      "1:1.00"
+     ],
+     [
+      "2",
+      "CH03",
+      "J1",
+      "10",
+      "+5V",
+      "1:1.00"
+     ],
+     [
+      "2",
+      "CH04",
+      "J1",
+      "11",
+      "M2_3V3",
+      "1:1.00"
+     ],
+     [
+      "2",
+      "CH05",
+      "J1",
+      "12",
+      "/PCIe-M2/M2_LX",
+      "1:1.00"
+     ],
+     [
+      "2",
+      "CH06",
+      "J1",
+      "13",
+      "Net-(J701-SUSCLK)",
+      "1:1.00"
+     ],
+     [
+      "2",
+      "CH02",
+      "J1",
+      "14",
+      "+3V3_PI",
+      "1:1.00"
+     ],
+     [
+      "2",
+      "CH01",
+      "J1",
+      "15",
+      "VBUS_USB2.0",
+      "1:1.00"
+     ],
+     [
+      "3",
+      "CH03",
+      "J1",
+      "17",
+      "+5V",
+      "1:1.00"
+     ],
+     [
+      "3",
+      "CH04",
+      "J1",
+      "18",
+      "M2_3V3",
+      "1:1.00"
+     ],
+     [
+      "3",
+      "CH05",
+      "J1",
+      "19",
+      "/PCIe-M2/M2_LX",
+      "1:1.00"
+     ],
+     [
+      "3",
+      "CH06",
+      "J1",
+      "20",
+      "Net-(J701-SUSCLK)",
+      "1:1.00"
+     ],
+     [
+      "3",
+      "CH02",
+      "J1",
+      "21",
+      "+3V3_PI",
+      "1:1.00"
+     ],
+     [
+      "3",
+      "CH01",
+      "J1",
+      "22",
+      "VBUS_USB2.0",
+      "1:1.00"
+     ]
+    ]
+   },
+   "title": "Measurement channels"
+  },
+  {
+   "rows": [
+    [
+     "net",
+     "VBUS_USB2.0"
+    ],
+    [
+     "voltage",
+     "5.0"
+    ],
+    [
+     "reason",
+     "highest rail on connector USB701"
+    ],
+    [
+     "current limit a",
+     "0.5"
+    ]
+   ],
+   "title": "Supplies"
+  },
+  {
+   "rows": [
+    [
+     "Style",
+     "drop (front entry), toggle clamp"
+    ],
+    [
+     "Working / rest height",
+     "6.00 mm / 8.50 mm"
+    ],
+    [
+     "Pin travel",
+     "2.50 mm"
+    ]
+   ],
+   "title": "Nest and clamp"
+  },
+  {
+   "table": {
+    "head": [
+     "Qty",
+     "Part"
+    ],
+    "rows": [
+     [
+      "1",
+      "nest (print, PETG)"
+     ],
+     [
+      "4",
+      "M3 hex standoff, female-female, 15 mm"
+     ],
+     [
+      "4",
+      "M3 x 6 screw + M3 large washer (DIN 9021, 9 mm), on top of each standoff"
+     ],
+     [
+      "4",
+      "M3 x 6 screw + M3 nylon washer, standoff to fixture board (from below)"
+     ],
+     [
+      "4",
+      "compression spring, outer 8 mm, wire 0.5 mm, free length 10 mm (solid 3.5 mm or less)"
+     ],
+     [
+      "1",
+      "vertical toggle clamp, about 25 kg, flanged base (e.g. GH-101-A)"
+     ],
+     [
+      "1",
+      "clamp adapter (print)"
+     ],
+     [
+      "1",
+      "press plate (print)"
+     ],
+     [
+      "4",
+      "M4 x 12 screw + M4 nut, clamp to adapter (nuts in the adapter's channels)"
+     ],
+     [
+      "4",
+      "M3 x 10 screw + M3 nylon washer, adapter to fixture board from below (cuts its own thread)"
+     ],
+     [
+      "2",
+      "nut + washer for the clamp's spindle, one each side of the press plate"
+     ]
+    ]
+   },
+   "title": "Nest and clamp parts (per site)"
+  },
+  {
+   "rows": [
+    [
+     "nets",
+     "19"
+    ],
+    [
+     "routed nets",
+     "19"
+    ],
+    [
+     "connections",
+     "50"
+    ],
+    [
+     "unrouted connections",
+     "0"
+    ],
+    [
+     "length mm",
+     "3143.8"
+    ],
+    [
+     "vias",
+     "27"
+    ],
+    [
+     "grid mm",
+     "0.254"
+    ],
+    [
+     "passes",
+     "1"
+    ],
+    [
+     "best pass",
+     "1"
+    ],
+    [
+     "ripups",
+     "0"
+    ],
+    [
+     "track mm",
+     "0.25"
+    ],
+    [
+     "power track mm",
+     "0.5"
+    ]
+   ],
+   "title": "Routing"
+  },
+  {
+   "table": {
+    "head": [
+     "Qty",
+     "Value",
+     "Footprint",
+     "References"
+    ],
+    "rows": [
+     [
+      "1",
+      "J2",
+      "Connector_PinHeader_2.54mm:PinHeader_2x26_P2.54mm_Vertical",
+      "J2"
+     ],
+     [
+      "1",
+      "J1",
+      "Connector_PinHeader_2.54mm:PinHeader_2x40_P2.54mm_Vertical",
+      "J1"
+     ],
+     [
+      "3",
+      "+3V3_PI",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P12, P20, P4"
+     ],
+     [
+      "3",
+      "+5V",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P13, P21, P5"
+     ],
+     [
+      "6",
+      "GND",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P10, P11, P18, P19, P2, P3"
+     ],
+     [
+      "3",
+      "M2_3V3",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P14, P22, P6"
+     ],
+     [
+      "3",
+      "M2_LX",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P15, P23, P7"
+     ],
+     [
+      "3",
+      "Net-(J701-SUSCLK)",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P16, P24, P8"
+     ],
+     [
+      "3",
+      "VBUS_USB2.0",
+      "PCBTestKit:Pogo_P75_receptacle",
+      "P1, P17, P9"
+     ]
+    ]
+   },
+   "title": "Bill of materials (on the board)"
+  },
+  {
+   "rows": [
+    [
+     "Gerbers",
+     "kicad-cli pcb export gerbers -o gerbers/ CM5_MINIMA_3-fixture.kicad_pcb"
+    ],
+    [
+     "Drill files",
+     "kicad-cli pcb export drill -o gerbers/ CM5_MINIMA_3-fixture.kicad_pcb"
+    ],
+    [
+     "Pick and place",
+     "kicad-cli pcb export pos --side both -o CM5_MINIMA_3-fixture-pos.csv CM5_MINIMA_3-fixture.kicad_pcb"
+    ],
+    [
+     "Design rule check",
+     "kicad-cli pcb drc CM5_MINIMA_3-fixture.kicad_pcb (or KiCad's DRC dialog)"
+    ],
+    [
+     "Order",
+     "the fab of your choice, 2 copper layers, 1.60 mm thick, class 8C"
+    ],
+    [
+     "Board cost (5 pieces, rough)",
+     "\u20ac289 (142 to 588)"
+    ]
+   ],
+   "title": "Ordering"
+  },
+  {
+   "list": [
+    "Order the board (see Ordering) and check it against this sheet.",
+    "Press a P75 receptacle into each of the 24 probe holes, from the top side, flush with the board.",
+    "Insert the pogo pins: the tip in the table for each pin.",
+    "Solder the header and the divider resistors (bill of materials).",
+    "Mount the nest posts, the nest and the toggle clamp (nest parts list).",
+    "Plug it into the test environment and run python3 pcbtest_runner.py selftest."
+   ],
+   "title": "Assembly"
+  }
+ ],
+ "summary": "The pogo-pin test fixture for CM5_MINIMA_3: a KiCad board with a probe under every test point of every board of the batch, the connector to the test environment, the measurement dividers and the nest and clamp mounting.",
+ "title": "Test fixture board"
+}

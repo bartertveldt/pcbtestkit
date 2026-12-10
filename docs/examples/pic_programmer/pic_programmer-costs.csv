@@ -1,0 +1,22 @@
+group,item,qty,unit_low,unit_typical,unit_high,total_typical,currency,how
+printed,Top side holding jig,1,6.16,16.12,59.67,16.12,EUR,"322 cm3, PLA, about 199 g and 8.1 h to print"
+printed,Top side placement jig,1,4.62,12.12,44.88,12.12,EUR,"241 cm3, PLA, about 149 g and 6.1 h to print"
+fixture,"Fixture board (201 x 212 mm, 2 layers)",1,19.08,39.16,80.31,39.16,EUR,"pool price curve, 427 cm2, shared setup over the minimum order"
+fixture,Pogo pins P75,14,0.5,1.0,2.5,14.0,EUR,one per probe
+fixture,Pogo receptacles P75,14,0.3,0.6,1.2,8.4,EUR,pins are swapped without soldering
+fixture,Wiring,14,0.05,0.1,0.2,1.4,EUR,per connection
+printed,Nest (fixture),1,0.27,0.81,3.08,0.81,EUR,"12 cm3, PLA, about 7 g and 0.4 h to print"
+printed,Press plate (fixture),1,1.7,4.55,16.88,4.55,EUR,"87 cm3, PLA, about 54 g and 2.3 h to print"
+printed,Clamp adapter (fixture),1,0.33,0.98,3.7,0.98,EUR,"15 cm3, PLA, about 9 g and 0.5 h to print"
+fixture,"M3 hex standoff, female-female, 15 mm",4,0.1,0.25,0.6,1.0,EUR,nest and clamp
+fixture,"M3 x 6 screw + M3 large washer (DIN 9021, 9 mm), on top of e",4,0.1,0.25,0.6,1.0,EUR,nest and clamp
+fixture,"M3 x 6 screw + M3 nylon washer, standoff to fixture board (f",4,0.1,0.25,0.6,1.0,EUR,nest and clamp
+fixture,"compression spring, outer 8 mm, wire 0.5 mm, free length 10 ",4,0.1,0.3,0.8,1.2,EUR,nest and clamp
+fixture,"vertical toggle clamp, about 25 kg, flanged base (e.g. GH-10",1,5.0,12.0,25.0,12.0,EUR,nest and clamp
+fixture,"M4 x 12 screw + M4 nut, clamp to adapter (nuts in the adapte",4,0.05,0.1,0.25,0.4,EUR,nest and clamp
+fixture,"M3 x 10 screw + M3 nylon washer, adapter to fixture board fr",4,0.03,0.08,0.2,0.32,EUR,nest and clamp
+fixture,Connector to the tester,1,1.0,3.0,8.0,3.0,EUR,fixture header
+tester,ADC boards (4 channels),3,3.0,8.0,15.0,24.0,EUR,11 analog channels
+tester,Runner computer (Raspberry Pi or similar),1,45.0,65.0,95.0,65.0,EUR,runs the test; one per tester
+tester,SD card,1,5.0,8.0,12.0,8.0,EUR,for the runner
+tester,Bench supply or adapter,1,8.0,15.0,30.0,15.0,EUR,DUT power

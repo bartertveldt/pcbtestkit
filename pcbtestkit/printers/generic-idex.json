@@ -1,0 +1,22 @@
+{
+  "id": "generic-idex",
+  "name": "Two independent nozzles (IDEX)",
+  "tool_type": "idex",
+  "tools": 2,
+  "bed_mm": [
+    300,
+    300,
+    300
+  ],
+  "nozzle_mm": 0.4,
+  "max_nozzle_c": 300,
+  "enclosed": true,
+  "hardened": false,
+  "purge_mm3": 0,
+  "inventory": [
+    "petg",
+    "tpu-95a",
+    "asa"
+  ],
+  "calibration": {}
+}

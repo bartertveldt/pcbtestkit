@@ -53,7 +53,7 @@ def chip(lib, size, ref, value, x, y, n1, n2, angle=0, side="F", props=None, pin
                        extra_props=props, models=[M3D + "%s.3dshapes/%s.wrl" % (libname, name)])
 
 
-def build_board():
+def build_board(variant=None):
     items = []
     # ---- outline 60 x 45 mm with 3 mm corner radius --------------------------------
     x0, y0, x1, y1, r = 100.0, 80.0, 160.0, 125.0, 3.0
@@ -113,11 +113,29 @@ def build_board():
     usb = [courtyard(-4.25, -3.8, 4.25, 2.7)]
     for i, (px, net) in enumerate([(-1.3, "VBUS"), (-0.65, "/D-"), (0, "/D+"), (0.65, "unconnected-(J1-ID-Pad4)"), (1.3, "GND")], 1):
         usb.append(W.pad(str(i), "smd", "rect", px, -2.7, 0.4, 1.35, FCU, net=NET[net], angle=270, pintype="passive"))
-    for sx, sy, sw, sh in ((-3.1, -2.55, 2.1, 1.6), (3.1, -2.55, 2.1, 1.6), (-1.2, 0, 1.9, 1.9), (1.2, 0, 1.9, 1.9)):
-        usb.append(W.pad("6", "smd", "rect", sx, sy, sw, sh, FCU, net=NET["GND"], angle=270, pintype="passive"))
-    items.append(W.footprint("Connector_USB:USB_Micro-B_Molex-105017-0001", 103.2, 108, "J1", "USB_B_Micro", usb,
-                             angle=270, extra_props={"MPN": "105017-0001"},
-                             models=[M3D + "Connector_USB.3dshapes/USB_Micro-B_Molex-105017-0001.wrl"]))
+    if variant == "needs":
+        # E5 acceptance: a micro-B whose shield lugs go through the board (soldered by hand, held in the jig)
+        for sx, sy in ((-3.5, -1.45), (3.5, -1.45), (-2.5, 1.2), (2.5, 1.2)):
+            usb.append(W.pad("S%d" % (1 + (sx > 0) + 2 * (sy > 0)), "thru_hole", "circle", sx, sy, 1.8, 1.8, THT,
+                             drill=1.0, net=NET["GND"], pintype="passive"))
+        items.append(W.footprint("Connector_USB:USB_Micro-B_Molex_47346-0001", 103.2, 108, "J1", "USB_B_Micro", usb,
+                                 angle=270, attr=("through_hole",), extra_props={"MPN": "47346-0001"},
+                                 models=[M3D + "Connector_USB.3dshapes/USB_Micro-B_Molex_47346-0001.wrl"]))
+        # ... and a glass diode (a clamp across the 3.3 V rail), fragile
+        dio = [courtyard(-1.05, -1.25, 8.67, 1.25), fab(0.0, -1.0, 7.62, 1.0)]
+        dio.append(W.pad("1", "thru_hole", "rect", 0, 0, 1.6, 1.6, THT, drill=0.8, net=NET["+3V3"], pinfunction="K",
+                         pintype="passive"))
+        dio.append(W.pad("2", "thru_hole", "oval", 7.62, 0, 1.6, 1.6, THT, drill=0.8, net=NET["GND"], pinfunction="A",
+                         pintype="passive"))
+        items.append(W.footprint("Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal", 114, 122.5, "D10", "1N4148", dio,
+                                 attr=("through_hole",), extra_props={"MPN": "1N4148"},
+                                 models=[M3D + "Diode_THT.3dshapes/D_DO-35_SOD27_P7.62mm_Horizontal.wrl"]))
+    else:
+        for sx, sy, sw, sh in ((-3.1, -2.55, 2.1, 1.6), (3.1, -2.55, 2.1, 1.6), (-1.2, 0, 1.9, 1.9), (1.2, 0, 1.9, 1.9)):
+            usb.append(W.pad("6", "smd", "rect", sx, sy, sw, sh, FCU, net=NET["GND"], angle=270, pintype="passive"))
+        items.append(W.footprint("Connector_USB:USB_Micro-B_Molex-105017-0001", 103.2, 108, "J1", "USB_B_Micro", usb,
+                                 angle=270, extra_props={"MPN": "105017-0001"},
+                                 models=[M3D + "Connector_USB.3dshapes/USB_Micro-B_Molex-105017-0001.wrl"]))
 
     def sod(lib, name, ref, value, x, y, n1, n2, angle, w=0.9, h=1.2, px=1.65, props=None):
         its = [courtyard(-2.35, -1.15, 2.35, 1.15), fab(-1.4, -0.9, 1.4, 0.9),
@@ -186,6 +204,9 @@ def build_board():
                                  layer="B.Cu", attr=("exclude_from_pos_files", "exclude_from_bom")))
     items.append(chip("C", "0402", "C9", "100nF", 140, 104, "+3V3", "GND", side="B"))
 
+    if variant == "stacked":
+        items += stacked_extras()
+
     # ---- tracks ----------------------------------------------------------------------------------
     n = {k: v[0] for k, v in NET.items()}
     items += [W.segment(110, 89, 122, 88, 1.0, "F.Cu", n["VIN_12V"]),
@@ -207,6 +228,28 @@ def build_board():
     items.append(W.zone(n["GND"], "GND", "B.Cu", [(100.5, 80.5), (159.5, 80.5), (159.5, 124.5), (100.5, 124.5)], connect="yes"))
     items.append(W.zone(n["GND"], "GND", "F.Cu", [(129, 102), (134, 102), (134, 105), (129, 105)], connect="yes"))
     return W.board(NETS, items, thickness=1.6, title="Sensor Node", company="Example Co", date="2026-11-19")
+
+
+def stacked_extras():
+    """Test variant: a daughter board plugs into pin socket J6 (over the MCU area) and a power header J7 sits on
+    the bottom side (through-hole, soldered from the top), so stacked-board probing and two-sided jigs apply."""
+    out = []
+    sock = [courtyard(-1.8, -1.8, 1.8, 9.4), fab(-1.27, -1.27, 1.27, 8.89)]
+    for i, net in enumerate(["+3V3", "/SDA", "/SCL", "GND"], 1):
+        sock.append(W.pad(str(i), "thru_hole", "rect" if i == 1 else "oval", 0, 2.54 * (i - 1), 1.7, 1.7, THT, drill=1.0,
+                          net=NET[net], pinfunction="Pin_%d" % i, pintype="passive"))
+    out.append(W.footprint("Connector_PinSocket_2.54mm:PinSocket_1x04_P2.54mm_Vertical", 144, 103, "J6", "DISPLAY", sock,
+                           attr=("through_hole",),
+                           models=[M3D + "Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x04_P2.54mm_Vertical.wrl"]))
+    # bottom side: KiCad stores a flipped footprint's local geometry mirrored (local y changes sign)
+    hdr = [courtyard(-1.8, -4.35, 1.8, 1.8, side="B"), fab(-1.27, -3.81, 1.27, 1.27, side="B")]
+    for i, net in enumerate(["+5V", "GND"], 1):
+        hdr.append(W.pad(str(i), "thru_hole", "rect" if i == 1 else "oval", 0, -2.54 * (i - 1), 1.7, 1.7, THT, drill=1.0,
+                         net=NET[net], pinfunction="Pin_%d" % i, pintype="passive"))
+    out.append(W.footprint("Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical", 153, 113, "J7", "5V AUX", hdr,
+                           layer="B.Cu", attr=("through_hole",),
+                           models=[M3D + "Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x02_P2.54mm_Vertical.wrl"]))
+    return out
 
 
 # =========================================================================== #
@@ -340,10 +383,10 @@ def build_project():
                                           "via_drill": 0.3}]}}
 
 
-def main(out=OUT):
+def main(out=OUT, variant=None):
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, NAME + ".kicad_pcb"), "w") as fh:
-        fh.write(build_board())
+        fh.write(build_board(variant))
     root, sub = build_schematics()
     with open(os.path.join(out, NAME + ".kicad_sch"), "w") as fh:
         fh.write(root)
@@ -355,4 +398,11 @@ def main(out=OUT):
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    ap = argparse.ArgumentParser(description="Write the sample project (or a test variant of it).")
+    ap.add_argument("out", nargs="?", default=OUT)
+    ap.add_argument("--variant", choices=["stacked", "needs"], default=None,
+                    help="stacked: a daughter board and a bottom-side header; needs: a micro-USB with through-hole "
+                         "shield lugs and a glass diode (E5)")
+    a = ap.parse_args()
+    main(a.out, a.variant)

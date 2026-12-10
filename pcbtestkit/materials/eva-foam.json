@@ -1,0 +1,27 @@
+{
+  "id": "eva-foam",
+  "name": "EVA foam",
+  "family": "eva",
+  "kind": "sheet",
+  "shore": "30A",
+  "modulus_mpa": 1,
+  "elongation_pct": 300,
+  "tensile_mpa": 2,
+  "hdt_c": null,
+  "max_service_c": 60,
+  "density_g_cm3": 0.1,
+  "price_per_kg": 15,
+  "currency": "EUR",
+  "print": null,
+  "surface_resistivity_ohm": null,
+  "thermal_conductivity_w_mk": 0.04,
+  "chemical": {
+    "flux": "good",
+    "ipa": "fair"
+  },
+  "bonds_with": {},
+  "color": "#9ec5a0",
+  "printed": false,
+  "source": "typical values (rough)",
+  "verified": null
+}

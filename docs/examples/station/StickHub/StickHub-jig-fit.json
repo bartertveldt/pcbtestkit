@@ -1,0 +1,49 @@
+{
+  "bands_mm": [
+    0.2,
+    0.5,
+    1.0
+  ],
+  "jigs": {
+    "hand_bottom": {
+      "bands": [
+        0.2,
+        0.5,
+        1.0
+      ],
+      "holding": {
+        "J9": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.0,
+          "cells": 49,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        }
+      },
+      "loose": [],
+      "placement": {
+        "min_gap_mm": 0.0,
+        "max_gap_mm": 1.0,
+        "share_pct": [
+          97.9,
+          0.0,
+          2.1,
+          0.0
+        ],
+        "intentional_cells": 9229
+      },
+      "png": {
+        "holding": "StickHub-jig-fit-bottom.png",
+        "placement": "StickHub-jig-fit-bottom-placement.png"
+      }
+    }
+  },
+  "how": "gap between each held part's faces and its pocket (holding jig), and under the board (placement jig); see the guide's 'How snug every part sits'"
+}

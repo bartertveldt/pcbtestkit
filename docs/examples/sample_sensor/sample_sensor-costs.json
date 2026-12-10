@@ -1,0 +1,782 @@
+{
+ "currency": "EUR",
+ "one_off": [
+  208.17,
+  451.95,
+  1156.34
+ ],
+ "groups": {
+  "printed": [
+   52.77,
+   139.83,
+   518.66
+  ],
+  "bought": [
+   0.5,
+   2.0,
+   5.0
+  ],
+  "smd": [
+   10.0,
+   30.0,
+   80.0
+  ],
+  "fixture": [
+   80.9,
+   176.12,
+   385.68
+  ],
+  "tester": [
+   64.0,
+   104.0,
+   167.0
+  ]
+ },
+ "items": [
+  {
+   "item": "Top side holding jig",
+   "group": "printed",
+   "qty": 1,
+   "unit": [
+    10.02,
+    26.13,
+    96.7
+   ],
+   "total": [
+    10.02,
+    26.13,
+    96.7
+   ],
+   "how": "524 cm3, PLA, about 325 g and 13.1 h to print",
+   "grams": [
+    227.4,
+    324.9,
+    519.9
+   ],
+   "print_h": [
+    6.84,
+    13.09,
+    28.77
+   ],
+   "material": "pla"
+  },
+  {
+   "item": "Top side placement jig",
+   "group": "printed",
+   "qty": 1,
+   "unit": [
+    5.61,
+    14.68,
+    54.34
+   ],
+   "total": [
+    5.61,
+    14.68,
+    54.34
+   ],
+   "how": "292 cm3, PLA, about 181 g and 7.4 h to print",
+   "grams": [
+    126.9,
+    181.3,
+    290.0
+   ],
+   "print_h": [
+    3.84,
+    7.37,
+    16.18
+   ],
+   "material": "pla"
+  },
+  {
+   "item": "Paste-print nest, bottom side",
+   "group": "printed",
+   "qty": 1,
+   "unit": [
+    1.99,
+    5.29,
+    19.64
+   ],
+   "total": [
+    1.99,
+    5.29,
+    19.64
+   ],
+   "how": "103 cm3, PLA, about 64 g and 2.7 h to print",
+   "grams": [
+    44.5,
+    63.6,
+    101.7
+   ],
+   "print_h": [
+    1.38,
+    2.68,
+    5.87
+   ],
+   "material": "pla"
+  },
+  {
+   "item": "Paste-print nest, top side",
+   "group": "printed",
+   "qty": 1,
+   "unit": [
+    2.14,
+    5.66,
+    21.01
+   ],
+   "total": [
+    2.14,
+    5.66,
+    21.01
+   ],
+   "how": "110 cm3, PLA, about 68 g and 2.9 h to print",
+   "grams": [
+    47.7,
+    68.2,
+    109.1
+   ],
+   "print_h": [
+    1.48,
+    2.87,
+    6.28
+   ],
+   "material": "pla"
+  },
+  {
+   "item": "Heat-resistant inserts (U1)",
+   "group": "bought",
+   "qty": 1,
+   "unit": [
+    0.5,
+    2.0,
+    5.0
+   ],
+   "total": [
+    0.5,
+    2.0,
+    5.0
+   ],
+   "how": "silicone, PTFE or FR-4 sheet cut to the pocket"
+  },
+  {
+   "item": "Drop-in placer magazines, SMD top",
+   "group": "printed",
+   "qty": 1,
+   "unit": [
+    0.4,
+    1.16,
+    4.36
+   ],
+   "total": [
+    0.4,
+    1.16,
+    4.36
+   ],
+   "how": "19 cm3, PLA, about 12 g and 0.6 h to print",
+   "grams": [
+    8.2,
+    11.7,
+    18.8
+   ],
+   "print_h": [
+    0.3,
+    0.62,
+    1.33
+   ],
+   "material": "pla"
+  },
+  {
+   "item": "Drop-in placer rod, SMD top",
+   "group": "printed",
+   "qty": 1,
+   "unit": [
+    0.06,
+    0.27,
+    1.05
+   ],
+   "total": [
+    0.06,
+    0.27,
+    1.05
+   ],
+   "how": "1 cm3, PLA, about 1 g and 0.2 h to print",
+   "grams": [
+    0.4,
+    0.5,
+    0.8
+   ],
+   "print_h": [
+    0.06,
+    0.17,
+    0.34
+   ],
+   "material": "pla"
+  },
+  {
+   "item": "Drop-in placer shuttle, SMD top",
+   "group": "printed",
+   "qty": 1,
+   "unit": [
+    0.45,
+    1.28,
+    4.8
+   ],
+   "total": [
+    0.45,
+    1.28,
+    4.8
+   ],
+   "how": "21 cm3, PLA, about 13 g and 0.7 h to print",
+   "grams": [
+    9.2,
+    13.2,
+    21.1
+   ],
+   "print_h": [
+    0.33,
+    0.68,
+    1.46
+   ],
+   "material": "pla"
+  },
+  {
+   "item": "Drop-in placer slides, SMD top",
+   "group": "printed",
+   "qty": 1,
+   "unit": [
+    3.36,
+    8.84,
+    32.75
+   ],
+   "total": [
+    3.36,
+    8.84,
+    32.75
+   ],
+   "how": "174 cm3, PLA, about 108 g and 4.5 h to print",
+   "grams": [
+    75.6,
+    108.0,
+    172.8
+   ],
+   "print_h": [
+    2.31,
+    4.45,
+    9.76
+   ],
+   "material": "pla"
+  },
+  {
+   "item": "Drop-in placer gate, THT top",
+   "group": "printed",
+   "qty": 1,
+   "unit": [
+    1.45,
+    3.89,
+    14.43
+   ],
+   "total": [
+    1.45,
+    3.89,
+    14.43
+   ],
+   "how": "74 cm3, PLA, about 46 g and 2.0 h to print",
+   "grams": [
+    32.1,
+    45.9,
+    73.4
+   ],
+   "print_h": [
+    1.01,
+    1.98,
+    4.32
+   ],
+   "material": "pla"
+  },
+  {
+   "item": "Drop-in placer rod, THT top",
+   "group": "printed",
+   "qty": 1,
+   "unit": [
+    0.06,
+    0.27,
+    1.06
+   ],
+   "total": [
+    0.06,
+    0.27,
+    1.06
+   ],
+   "how": "1 cm3, PLA, about 1 g and 0.2 h to print",
+   "grams": [
+    0.4,
+    0.6,
+    0.9
+   ],
+   "print_h": [
+    0.06,
+    0.17,
+    0.35
+   ],
+   "material": "pla"
+  },
+  {
+   "item": "Drop-in placer slides, THT top",
+   "group": "printed",
+   "qty": 1,
+   "unit": [
+    21.66,
+    56.34,
+    208.4
+   ],
+   "total": [
+    21.66,
+    56.34,
+    208.4
+   ],
+   "how": "1135 cm3, PLA, about 704 g and 28.2 h to print",
+   "grams": [
+    492.6,
+    703.8,
+    1126.0
+   ],
+   "print_h": [
+    14.76,
+    28.18,
+    61.96
+   ],
+   "material": "pla"
+  },
+  {
+   "item": "Drop-in placer tray, THT top",
+   "group": "printed",
+   "qty": 1,
+   "unit": [
+    1.61,
+    4.3,
+    15.97
+   ],
+   "total": [
+    1.61,
+    4.3,
+    15.97
+   ],
+   "how": "82 cm3, PLA, about 51 g and 2.2 h to print",
+   "grams": [
+    35.8,
+    51.1,
+    81.8
+   ],
+   "print_h": [
+    1.12,
+    2.19,
+    4.78
+   ],
+   "material": "pla"
+  },
+  {
+   "item": "Stencil, bottom side (0.10 mm)",
+   "group": "smd",
+   "qty": 1,
+   "unit": [
+    5.0,
+    15.0,
+    40.0
+   ],
+   "total": [
+    5.0,
+    15.0,
+    40.0
+   ],
+   "how": "laser-cut, from the fab with the boards"
+  },
+  {
+   "item": "Stencil, top side (0.10 mm)",
+   "group": "smd",
+   "qty": 1,
+   "unit": [
+    5.0,
+    15.0,
+    40.0
+   ],
+   "total": [
+    5.0,
+    15.0,
+    40.0
+   ],
+   "how": "laser-cut, from the fab with the boards"
+  },
+  {
+   "item": "Fixture board (191 x 301 mm, 2 layers)",
+   "group": "fixture",
+   "qty": 1,
+   "unit": [
+    25.02,
+    51.04,
+    104.08
+   ],
+   "total": [
+    25.02,
+    51.04,
+    104.08
+   ],
+   "how": "pool price curve, 575 cm2, shared setup over the minimum order"
+  },
+  {
+   "item": "Pogo pins P75",
+   "group": "fixture",
+   "qty": 32,
+   "unit": [
+    0.5,
+    1.0,
+    2.5
+   ],
+   "total": [
+    16.0,
+    32.0,
+    80.0
+   ],
+   "how": "one per probe"
+  },
+  {
+   "item": "Pogo receptacles P75",
+   "group": "fixture",
+   "qty": 32,
+   "unit": [
+    0.3,
+    0.6,
+    1.2
+   ],
+   "total": [
+    9.6,
+    19.2,
+    38.4
+   ],
+   "how": "pins are swapped without soldering"
+  },
+  {
+   "item": "Wiring",
+   "group": "fixture",
+   "qty": 32,
+   "unit": [
+    0.05,
+    0.1,
+    0.2
+   ],
+   "total": [
+    1.6,
+    3.2,
+    6.4
+   ],
+   "how": "per connection"
+  },
+  {
+   "item": "Nest (fixture)",
+   "group": "printed",
+   "qty": 4,
+   "unit": [
+    0.16,
+    0.53,
+    2.02
+   ],
+   "total": [
+    0.63,
+    2.11,
+    8.07
+   ],
+   "how": "6 cm3, PLA, about 4 g and 0.3 h to print",
+   "grams": [
+    2.7,
+    3.8,
+    6.1
+   ],
+   "print_h": [
+    0.13,
+    0.3,
+    0.63
+   ],
+   "material": "pla"
+  },
+  {
+   "item": "Press plate (fixture)",
+   "group": "printed",
+   "qty": 4,
+   "unit": [
+    0.37,
+    1.09,
+    4.1
+   ],
+   "total": [
+    1.49,
+    4.36,
+    16.4
+   ],
+   "how": "18 cm3, PLA, about 11 g and 0.6 h to print",
+   "grams": [
+    7.6,
+    10.9,
+    17.4
+   ],
+   "print_h": [
+    0.28,
+    0.58,
+    1.25
+   ],
+   "material": "pla"
+  },
+  {
+   "item": "Clamp adapter (fixture)",
+   "group": "printed",
+   "qty": 4,
+   "unit": [
+    0.46,
+    1.31,
+    4.92
+   ],
+   "total": [
+    1.84,
+    5.25,
+    19.68
+   ],
+   "how": "22 cm3, PLA, about 14 g and 0.7 h to print",
+   "grams": [
+    9.5,
+    13.6,
+    21.8
+   ],
+   "print_h": [
+    0.34,
+    0.69,
+    1.49
+   ],
+   "material": "pla"
+  },
+  {
+   "item": "M3 hex standoff, female-female, 15 mm",
+   "group": "fixture",
+   "qty": 16,
+   "unit": [
+    0.1,
+    0.25,
+    0.6
+   ],
+   "total": [
+    1.6,
+    4.0,
+    9.6
+   ],
+   "how": "nest and clamp"
+  },
+  {
+   "item": "M3 x 6 screw + M3 large washer (DIN 9021, 9 mm), on top of e",
+   "group": "fixture",
+   "qty": 16,
+   "unit": [
+    0.1,
+    0.25,
+    0.6
+   ],
+   "total": [
+    1.6,
+    4.0,
+    9.6
+   ],
+   "how": "nest and clamp"
+  },
+  {
+   "item": "M3 x 6 screw + M3 nylon washer, standoff to fixture board (f",
+   "group": "fixture",
+   "qty": 16,
+   "unit": [
+    0.1,
+    0.25,
+    0.6
+   ],
+   "total": [
+    1.6,
+    4.0,
+    9.6
+   ],
+   "how": "nest and clamp"
+  },
+  {
+   "item": "compression spring, outer 8 mm, wire 0.5 mm, free length 10 ",
+   "group": "fixture",
+   "qty": 16,
+   "unit": [
+    0.1,
+    0.3,
+    0.8
+   ],
+   "total": [
+    1.6,
+    4.8,
+    12.8
+   ],
+   "how": "nest and clamp"
+  },
+  {
+   "item": "vertical toggle clamp, about 25 kg, flanged base (e.g. GH-10",
+   "group": "fixture",
+   "qty": 4,
+   "unit": [
+    5.0,
+    12.0,
+    25.0
+   ],
+   "total": [
+    20.0,
+    48.0,
+    100.0
+   ],
+   "how": "nest and clamp"
+  },
+  {
+   "item": "M4 x 12 screw + M4 nut, clamp to adapter (nuts in the adapte",
+   "group": "fixture",
+   "qty": 16,
+   "unit": [
+    0.05,
+    0.1,
+    0.25
+   ],
+   "total": [
+    0.8,
+    1.6,
+    4.0
+   ],
+   "how": "nest and clamp"
+  },
+  {
+   "item": "M3 x 10 screw + M3 nylon washer, adapter to fixture board fr",
+   "group": "fixture",
+   "qty": 16,
+   "unit": [
+    0.03,
+    0.08,
+    0.2
+   ],
+   "total": [
+    0.48,
+    1.28,
+    3.2
+   ],
+   "how": "nest and clamp"
+  },
+  {
+   "item": "Connector to the tester",
+   "group": "fixture",
+   "qty": 1,
+   "unit": [
+    1.0,
+    3.0,
+    8.0
+   ],
+   "total": [
+    1.0,
+    3.0,
+    8.0
+   ],
+   "how": "fixture header"
+  },
+  {
+   "item": "ADC boards (4 channels)",
+   "group": "tester",
+   "qty": 2,
+   "unit": [
+    3.0,
+    8.0,
+    15.0
+   ],
+   "total": [
+    6.0,
+    16.0,
+    30.0
+   ],
+   "how": "5 analog channels"
+  },
+  {
+   "item": "Runner computer (Raspberry Pi or similar)",
+   "group": "tester",
+   "qty": 1,
+   "unit": [
+    45.0,
+    65.0,
+    95.0
+   ],
+   "total": [
+    45.0,
+    65.0,
+    95.0
+   ],
+   "how": "runs the test; one per tester"
+  },
+  {
+   "item": "SD card",
+   "group": "tester",
+   "qty": 1,
+   "unit": [
+    5.0,
+    8.0,
+    12.0
+   ],
+   "total": [
+    5.0,
+    8.0,
+    12.0
+   ],
+   "how": "for the runner"
+  },
+  {
+   "item": "Bench supply or adapter",
+   "group": "tester",
+   "qty": 1,
+   "unit": [
+    8.0,
+    15.0,
+    30.0
+   ],
+   "total": [
+    8.0,
+    15.0,
+    30.0
+   ],
+   "how": "DUT power"
+  }
+ ],
+ "per_tested_board": {
+  "volume": 0,
+  "per_board": null,
+  "examples": {
+   "10": [
+    23.99,
+    50.0,
+    123.06
+   ],
+   "100": [
+    5.25,
+    9.32,
+    18.99
+   ],
+   "1000": [
+    3.38,
+    5.26,
+    8.58
+   ]
+  },
+  "running": [
+   3.17,
+   4.8,
+   7.42
+  ],
+  "how": "one-off costs over the volume, plus 562 s of assembly and test at the operator rate, plus consumables"
+ },
+ "on_environment": false,
+ "prices": {
+  "source": "rough generic list prices: set your own in pcbtestkit.json costs or settings.json",
+  "verified": null,
+  "own_prices": true,
+  "fab_table": "pool",
+  "labour": false,
+  "note": "rough list prices: set your own in pcbtestkit.json costs or settings.json"
+ }
+}

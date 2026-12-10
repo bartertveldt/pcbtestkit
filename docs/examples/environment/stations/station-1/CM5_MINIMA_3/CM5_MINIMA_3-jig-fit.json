@@ -1,0 +1,63 @@
+{
+  "bands_mm": [
+    0.2,
+    0.5,
+    1.0
+  ],
+  "jigs": {
+    "hand_top": {
+      "bands": [
+        0.2,
+        0.5,
+        1.0
+      ],
+      "holding": {
+        "J1": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.0,
+          "cells": 8544,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "J501": {
+          "min_gap_mm": 0.005,
+          "max_gap_mm": 5.693,
+          "cells": 2760,
+          "share_pct": [
+            93.2,
+            1.5,
+            1.3,
+            3.9
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        }
+      },
+      "loose": [],
+      "placement": {
+        "min_gap_mm": 0.0,
+        "max_gap_mm": 0.94,
+        "share_pct": [
+          99.9,
+          0.0,
+          0.1,
+          0.0
+        ],
+        "intentional_cells": 12845
+      },
+      "png": {
+        "holding": "CM5_MINIMA_3-jig-fit-top.png",
+        "placement": "CM5_MINIMA_3-jig-fit-top-placement.png"
+      }
+    }
+  },
+  "how": "gap between each held part's faces and its pocket (holding jig), and under the board (placement jig); see the guide's 'How snug every part sits'"
+}

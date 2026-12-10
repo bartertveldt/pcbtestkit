@@ -115,6 +115,16 @@ How the tester powers the board: net, voltage, current limit and the expected id
 }
 ```
 
+## `stack`
+
+
+
+```json
+{
+  "stack": []
+}
+```
+
 ## `testplan`
 
 Probe side, pogo family and mounting, signal policy, channel budget, ADC range, timing.
@@ -130,6 +140,17 @@ Probe side, pogo family and mounting, signal policy, channel budget, ADC range, 
     "include_nets": [],
     "exclude_nets": [],
     "max_channels": 32,
+    "mux": {
+      "enabled": false,
+      "ratio": 16,
+      "settle_ms": 2.0,
+      "select_gpio": [
+        20,
+        21,
+        26,
+        27
+      ]
+    },
     "edge_keepout_mm": 1.5,
     "min_target_mm": null,
     "allow_vias": false,
@@ -141,18 +162,40 @@ Probe side, pogo family and mounting, signal policy, channel budget, ADC range, 
     "adc_max_v": 3.3,
     "max_signal_voltage": null,
     "probe_clearance_mm": 6.0,
+    "stack_clearance_mm": 1.0,
     "short_test_min_ohm": 100.0,
     "settle_ms": 500,
     "fine_pitch_exclude_mm": 0.8,
     "custom_steps": [],
-    "manual_checks": []
+    "manual_checks": [],
+    "bus_nets": {}
   }
+}
+```
+
+## `facility`
+
+
+
+```json
+{
+  "facility": "raspberry-pi"
+}
+```
+
+## `facility_dirs`
+
+
+
+```json
+{
+  "facility_dirs": []
 }
 ```
 
 ## `fixture`
 
-Fixture PCB outline, margins, N x M panel, mounting holes, dividers.
+Fixture PCB outline, margins, N x M panel, mounting holes, dividers, routing (tracks, vias, clearance).
 
 ```json
 {
@@ -171,7 +214,208 @@ Fixture PCB outline, margins, N x M panel, mounting holes, dividers.
     "divider_r_bottom_rail": 10000.0,
     "divider_r_bottom_signal": 100000.0,
     "draw_dut_components": true,
-    "cut_tall_components": true
+    "cut_tall_components": true,
+    "batch_connector": "central",
+    "route": true,
+    "track_mm": 0.25,
+    "power_track_mm": 0.5,
+    "clearance_mm": 0.2,
+    "via_mm": 0.6,
+    "via_drill_mm": 0.3,
+    "planes": {
+      "GND": "auto"
+    },
+    "router": {
+      "effort": "balanced"
+    },
+    "pin_assignment": "position",
+    "copy_sites": true,
+    "nest": {
+      "enabled": true,
+      "entry": "front",
+      "style": "auto",
+      "clamp": "toggle",
+      "clamp_holes_mm": [
+        20.0,
+        16.0
+      ],
+      "clearance_mm": 0.25,
+      "rail_mm": 4.0,
+      "ledge_mm": 2.0,
+      "rail_above_mm": 1.5,
+      "lead_in_mm": 10.0,
+      "tip_gap_mm": 1.0,
+      "spring_free_mm": 10.0,
+      "spring_solid_mm": 3.5,
+      "finger_mm": 4.0,
+      "site_gap_mm": 3.0
+    }
+  }
+}
+```
+
+## `environment`
+
+
+
+```json
+{
+  "environment": {
+    "path": "",
+    "station": "auto",
+    "batch": "auto"
+  }
+}
+```
+
+## `slide`
+
+
+
+```json
+{
+  "slide": {
+    "enabled": false,
+    "parts": "auto",
+    "exclude": [],
+    "layout": "auto",
+    "decks": "auto",
+    "gate": "pull",
+    "tray": "batch",
+    "indexer": "slider",
+    "order": "auto",
+    "tray_scale": "auto",
+    "min_angle_deg": "auto",
+    "load_clearance_mm": 0.6,
+    "exit_clearance_mm": "auto",
+    "settle_mm": "auto",
+    "landing_gap_mm": 0.3,
+    "max_height_mm": 120.0,
+    "allow_small": false,
+    "max_mass_g": 10.0,
+    "print_tolerance_mm": 0.05,
+    "actuator": "button",
+    "layer_mm": 0.1,
+    "kinds": "both"
+  }
+}
+```
+
+## `assembly`
+
+
+
+```json
+{
+  "assembly": {
+    "smd": "auto",
+    "placement": "hand",
+    "printed_stencil": "auto",
+    "stencil_print_mm": 0.2,
+    "stencil_shrink_mm": 0.02,
+    "reflow": {
+      "process": "auto",
+      "paste": "sac305",
+      "stencil_mm": "auto",
+      "peak_c": "auto",
+      "flux": "no_clean"
+    }
+  }
+}
+```
+
+## `printer`
+
+The printer the jigs are printed on: a profile id (pcbtestkit printers list) or an object that overrides a profile's fields, e.g. {"id": "generic-idex", "inventory": ["petg", "tpu-95a"]}. Empty: settings.json's printer, else generic-single.
+
+```json
+{
+  "printer": ""
+}
+```
+
+## `costs`
+
+
+
+```json
+{
+  "costs": {
+    "currency": "",
+    "fab_table": "pool",
+    "labour": false,
+    "items": {},
+    "rates": {}
+  }
+}
+```
+
+## `production`
+
+
+
+```json
+{
+  "production": {
+    "volume": 0,
+    "years": 1
+  }
+}
+```
+
+## `batch`
+
+Boards per batch: one fixture site per board, jigs that hold them all (fewer per jig if the printer bed is too small); column count, site spacing, printer bed.
+
+```json
+{
+  "batch": {
+    "count": 1,
+    "cols": 0,
+    "spacing_mm": 10.0,
+    "bed_mm": [
+      220.0,
+      220.0
+    ]
+  }
+}
+```
+
+## `program`
+
+Programming headers (auto-detected SWD/JTAG/ISP/ICSP/UPDI/UART-boot or by ref), the fixture's programming connector per board (copy of the header or a standard pinout) and the runner's flash command.
+
+```json
+{
+  "program": {
+    "headers": "auto",
+    "connector": "same",
+    "command": [],
+    "timeout_s": 180,
+    "estimate_s": 30
+  }
+}
+```
+
+## `timing`
+
+
+
+```json
+{
+  "timing": {
+    "board_handling_s": 8.0,
+    "serial_entry_s": 3.0,
+    "visual_s": 15.0,
+    "short_check_s": 0.5,
+    "read_s": 0.05,
+    "bus_s": 3.0,
+    "place_part_s": 6.0,
+    "solder_joint_s": 2.5,
+    "jig_cycle_s": 45.0,
+    "fold_s": 3.0,
+    "latch_s": 4.0,
+    "swing_s": 3.0
   }
 }
 ```
@@ -185,12 +429,29 @@ Solder-jig parts (auto = all THT), pocket clearances and depths, part heights by
   "jig": {
     "parts": "auto",
     "exclude": [],
+    "ignore": [],
+    "ignore_models": [],
     "relief_all_top": true,
     "resolution_mm": 0.25,
-    "hold_clearance_mm": 0.25,
+    "pocket_floor": "shaped",
+    "hold_clearance_mm": 0.15,
     "relief_clearance_mm": 0.8,
     "relief_extra_depth_mm": 1.0,
-    "hold_depth_offset_mm": 0.1,
+    "hold_depth_offset_mm": 0.0,
+    "heat_insert_mm": 1.0,
+    "hot_parts": "auto",
+    "room": {},
+    "needs": {},
+    "needs_auto": "suggest",
+    "needs_esd": "off",
+    "materials": {},
+    "multi_material": {
+      "allow": false,
+      "strategy": "auto",
+      "interlock": {},
+      "max_soft_fraction": 0.15,
+      "min_anchor_ratio": 0.3
+    },
     "floor_mm": 2.0,
     "rim_mm": 3.0,
     "rim_height_mm": 1.2,
@@ -202,11 +463,41 @@ Solder-jig parts (auto = all THT), pocket clearances and depths, part heights by
     "workflow": "two_jig",
     "placement_clearance_mm": 10.0,
     "placement_border_mm": 6.0,
+    "pair": "matched",
+    "registration": "lip+pins",
+    "mate_clearance_mm": 0.25,
+    "lip_height_mm": "auto",
+    "lip_width_mm": 2.0,
+    "lip_chamfer_mm": 0.8,
+    "pin_diameter_mm": 4.0,
+    "pin_height_mm": 3.0,
+    "pin_taper_deg": 5.0,
+    "pin_slot_mm": 1.5,
+    "min_frame_mm": 4.0,
+    "frame_style": "ribbed",
+    "paste_nest_matched": false,
+    "engrave": true,
+    "engrave_mm": 0.4,
+    "hinge": "none",
+    "hinge_edge": "auto",
+    "hinge_clearance_mm": 0.35,
+    "hinge_pin_mm": 3.0,
+    "latch": "auto",
+    "latch_every_mm": 120.0,
+    "latch_force_n": 15.0,
+    "magnet": "6x3",
+    "lead_trim_mm": "auto",
     "lead_well_margin_mm": 1.0,
     "stop_length_mm": 8.0,
     "stop_width_mm": 2.5,
     "stop_clearance_mm": 0.15,
-    "bottom_part_clearance_mm": 0.8
+    "bottom_part_clearance_mm": 0.8,
+    "overhang_clearance_mm": 0.5,
+    "sides": "auto",
+    "smt_first": "auto",
+    "paste_nest": "auto",
+    "lead_relief_mm": 2.5,
+    "nest_border_mm": 15.0
   }
 }
 ```
@@ -219,11 +510,14 @@ Explainer video: real 3D animation on/off, frame rate, size, parallel renders, r
 {
   "video": {
     "animate": true,
+    "clay": "auto",
+    "foil_mm": 0.3,
     "fps": 24,
     "width": 1280,
     "height": 720,
     "workers": 0,
-    "quality": "basic"
+    "quality": "standard",
+    "placer_quality": "basic"
   }
 }
 ```
@@ -241,10 +535,44 @@ Which files a run writes by default.
     "jig": true,
     "report": true,
     "runner": true,
+    "costs": true,
+    "beds": true,
+    "bed_3mf": true,
     "guide": true,
     "visuals": true,
     "video": false,
-    "keep_scenes": false
+    "keep_scenes": false,
+    "placer_video": "auto",
+    "datasheets": true,
+    "jig_fit_check": true
+  }
+}
+```
+
+## `datasheets`
+
+The datasheets as PDF in your own style: page, fonts, colours, logo, letterhead, header and footer, sections (`pcbtestkit datasheet-style init` writes a starter style with every key).
+
+```json
+{
+  "datasheets": {
+    "pdf": true,
+    "style": ""
+  }
+}
+```
+
+## `visuals`
+
+
+
+```json
+{
+  "visuals": {
+    "quality": "best",
+    "width": 1600,
+    "height": 1000,
+    "workers": 0
   }
 }
 ```

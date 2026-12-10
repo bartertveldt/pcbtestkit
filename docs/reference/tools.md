@@ -2,7 +2,7 @@
 
 # Tool reference (agent API and MCP)
 
-The same 31 tools are available through `pcbtestkit api <tool> --args '<json>' --compact`, the MCP server (`pcbtestkit mcp`) and Python (`pcbtestkit.agent.Workspace.call`). Every call returns one JSON object with `"ok": true|false`; errors carry `code`, `message` and often `hint` or `did_you_mean`.
+The same 51 tools are available through `pcbtestkit api <tool> --args '<json>' --compact`, the MCP server (`pcbtestkit mcp`) and Python (`pcbtestkit.agent.Workspace.call`). Every call returns one JSON object with `"ok": true|false`; errors carry `code`, `message` and often `hint` or `did_you_mean`.
 
 R = read-only, W = write (stored in `pcbtestkit.json` with an audit entry; `undo_last` reverts up to 20 writes). Every write accepts `rationale` (one sentence), `dry_run` (preview the effects) and `confirm` (needed after a `CONFIRM_REQUIRED` answer). Core = included in the MCP `core` profile (tool profiles: full, core, readonly).
 
@@ -20,12 +20,30 @@ R = read-only, W = write (stored in `pcbtestkit.json` with an audit entry; `undo
 | [`get_finding`](#get_finding) | R | yes | Full detail of one finding (by uid like F003, or check id), items truncated to max_items |
 | [`get_testplan`](#get_testplan) | R |  | Current test plan |
 | [`get_config`](#get_config) | R |  | Project config |
-| [`get_schema`](#get_schema) | R |  | JSON schema/allowed values for: test_step \| net_spec \| testplan_options \| jig_options \| fixture_options \| profiles \| tech_classes (the ordered class system) \| class_system (format, metric names and a template for add_class_system) |
+| [`get_schema`](#get_schema) | R |  | JSON schema/allowed values for: test_step \| net_spec \| testplan_options \| jig_options \| fixture_options \| stacked_boards \| profiles \| tech_classes (the ordered class system) \| class_system (format, metric names, template) \| facilities (testers to pick with set_facility) \| jig_needs (every part need, preset and parameter) |
 | [`set_net_specs`](#set_net_specs) | W | yes | Set expected voltage limits / kind / test inclusion for one or more nets (batch up to 200) |
 | [`set_supply`](#set_supply) | W | yes | Set how the tester powers the DUT: net, voltage, current limit, idle current window |
 | [`set_test_options`](#set_test_options) | W | yes | Test-plan options (probe side, pogo family, signal policy, include/exclude nets, channels, ADC range...) |
-| [`set_jig_options`](#set_jig_options) | W |  | Solder-jig options: workflow (two jigs or one), which parts it holds, part heights, clearances |
-| [`set_fixture_options`](#set_fixture_options) | W |  | Fixture options: mode (generate\|own\|none), outline, margin, panel of N x M sites, dividers, holes |
+| [`set_jig_options`](#set_jig_options) | W |  | Solder-jig options: workflow (two jigs or one), which parts it holds, parts or 3D models it leaves out, part heights, clearances |
+| [`get_jig_needs`](#get_jig_needs) | R |  | Part needs of the held parts (flexible liner, heat, cushion, ...) as rows [ref, need, state (suggested\|accepted\|off), preset, confidence, reason] |
+| [`set_jig_needs`](#set_jig_needs) | W |  | Set, switch off or clear part needs (batch up to 200): value is a preset, true, 'off', an object of parameters, or null to clear |
+| [`set_assembly_options`](#set_assembly_options) | W |  | The assembly phases: smd (auto = soldered in house, fab = the fab assembles them, none), placement (hand or machine), the reflow (process, paste, stencil_mm, peak_c, flux), and printed_stencil |
+| [`set_slide_options`](#set_slide_options) | W |  | The drop-in placer (E10): enabled, kinds (both, smd, tht: which passes get one), the gate (pull, lever, sequential, none), tray (batch, per_board, magazine), actuator, layout, parts or exclude (refs), order, allow_small and the clearances |
+| [`get_costs`](#get_costs) | R |  | What this board's kit costs (jigs, fixture, pins, nest, tester) as ranges, and per tested board at a volume; or a whole test environment with path |
+| [`list_materials`](#list_materials) | R |  | Materials a jig can be made of, as rows [id, name, kind, shore, hdt_c, price_per_kg, printed], and the printer profile in use with the materials on hand |
+| [`set_printer`](#set_printer) | W |  | The printer this board's jigs are printed on: a profile id (list_materials lists them) and/or fields that override it (inventory of material ids, bed_mm), and whether and how jigs combine materials |
+| [`set_fixture_options`](#set_fixture_options) | W |  | Fixture options: mode (generate\|own\|none), outline, margin, panel of N x M sites, dividers, holes, routing (route, track and via sizes), every board's nest and clamp (nest_*) |
+| [`set_batch_and_programming`](#set_batch_and_programming) | W |  | Batch size (boards per fixture and jig set) and programming: headers, fixture connector type, flash command |
+| [`set_facility`](#set_facility) | W |  | Pick the test facility (tester) the fixture plugs into, by id from get_schema('facilities'): its channel count and range, fixed connector and plate, buses and runner driver |
+| [`set_test_environment`](#set_test_environment) | W |  | Make this board's fixture and jigs for an existing test environment (a folder an environment build made, or a station board): station (auto = the one that takes most) and batch (auto = as many as it allows, or N); remember=true uses it for every future build |
+| [`get_environment`](#get_environment) | R |  | A built test environment: its stations, layout, what limits the boards and the best upgrade options with what they gain and cost; board=NAME gives that board's constraints |
+| [`plan_environment_upgrade`](#plan_environment_upgrade) | R |  | What changing a test environment gains and costs, without changing it: option ids, a path, changes of your own, or goals (boards that must fit, batches, a budget) solved at the lowest cost; direction=down for savings (fit to a budget, keep boards, drop unprofitable ones) |
+| [`upgrade_environment`](#upgrade_environment) | W |  | Make a test environment upgrade and rebuild it in the background (hours for 100+ boards): the stations keep every pin, so existing fixtures still plug in |
+| [`add_boards_to_environment`](#add_boards_to_environment) | W |  | Add boards (project folders or .kicad_pcb files) to a built test environment in the background: its stations stay, its boards are reused, the swap videos get the new boards |
+| [`match_test_environments`](#match_test_environments) | R |  | Rank every registered test environment and station for this board, mainly by batch size: rows [env, station, batch, limit, s_per_board, new_cost, score] and the chosen one |
+| [`describe_test_environment`](#describe_test_environment) | R |  | What every station of a test environment connects to: compact rows [station, connection, count, used, free, via], each station's summary line, plate and locating pins |
+| [`get_environment_job`](#get_environment_job) | R |  | How far a test environment's background job is (build, add, upgrade): state, message, fraction; and what it will do with the computer's power afterwards |
+| [`set_stacked_boards`](#set_stacked_boards) | W |  | Declare boards stacked on this one (daughter board, shield, display): parts, outline, height, fitted during the test or after |
 | [`set_analysis_options`](#set_analysis_options) | W | yes | Analysis settings: class system + class you will order (class_system e.g |
 | [`list_class_systems`](#list_class_systems) | R |  | Technology-class systems available (fab class tables, fab capability tiers, IPC standards), with their dimensions and levels |
 | [`describe_class_system`](#describe_class_system) | R |  | Limits of a class system: per level, or resolved for this board (resolved=true with a class) |
@@ -38,6 +56,8 @@ R = read-only, W = write (stored in `pcbtestkit.json` with an audit entry; `undo
 | [`undo_last`](#undo_last) | W | yes | Revert the previous write (up to 20 steps; kept across CLI calls and sessions) |
 | [`validate`](#validate) | R | yes | Check that decisions are complete and consistent |
 | [`generate_outputs`](#generate_outputs) | W | yes | Write spec JSON, test plan, fixture .kicad_pcb (+probes CSV), solder jig STL/SCAD, HTML report and the Pi runner bundle |
+| [`set_datasheet_options`](#set_datasheet_options) | W |  | The PDF datasheets: pdf (on/off) and style (your style JSON: page, fonts, colours, logo, letterhead, header and footer, sections; relative to the project, '' = the default lookup) |
+| [`get_datasheet`](#get_datasheet) | R |  | The datasheet of an output (a printed part, stencil, bed or KiCad project): without file, the list [file, kind, title]; with file (its name in the output folder), the datasheet, or part of it via pointer |
 | [`read_output`](#read_output) | R | yes | Read part of a generated JSON file (spec\|testplan\|fixture\|jig) via a JSON pointer, truncated to max_chars |
 
 ### open_project
@@ -151,11 +171,11 @@ Project config. scope: overrides (what was decided, default) \| effective (all v
 
 ### get_schema
 
-JSON schema/allowed values for: test_step \| net_spec \| testplan_options \| jig_options \| fixture_options \| profiles \| tech_classes (the ordered class system) \| class_system (format, metric names and a template for add_class_system).
+JSON schema/allowed values for: test_step \| net_spec \| testplan_options \| jig_options \| fixture_options \| stacked_boards \| profiles \| tech_classes (the ordered class system) \| class_system (format, metric names, template) \| facilities (testers to pick with set_facility) \| jig_needs (every part need, preset and parameter).
 
 | Argument | Type | Description |
 |---|---|---|
-| `name` (required) | test_step \| net_spec \| testplan_options \| jig_options \| fixture_options \| profiles \| tech_classes \| class_system |  |
+| `name` (required) | test_step \| net_spec \| testplan_options \| jig_options \| fixture_options \| stacked_boards \| profiles \| tech_classes \| class_system \| facilities \| jig_needs |  |
 
 ### set_net_specs
 
@@ -193,7 +213,7 @@ Test-plan options (probe side, pogo family, signal policy, include/exclude nets,
 
 | Argument | Type | Description |
 |---|---|---|
-| `probe_side` | auto \| bottom \| top |  |
+| `probe_side` | auto \| bottom \| top \| both | both = two fixture plates, the board between them (nets covered on one side are probed from the other). |
 | `pogo` | P100 \| P50 \| P75 |  |
 | `pogo_mount` | receptacle \| direct |  |
 | `pogo_drill_mm` | number | Override the fixture drill for the pogo pins/receptacles. |
@@ -214,15 +234,32 @@ Test-plan options (probe side, pogo family, signal policy, include/exclude nets,
 | `probe_clearance_mm` | number |  |
 | `short_test_min_ohm` | number |  |
 | `settle_ms` | integer |  |
+| `stack_clearance_mm` | number | Probes stay this far outside a fitted stacked board. |
 
 ### set_jig_options
 
-Solder-jig options: workflow (two jigs or one), which parts it holds, part heights, clearances. See get_schema('jig_options').
+Solder-jig options: workflow (two jigs or one), which parts it holds, parts or 3D models it leaves out, part heights, clearances. See get_schema('jig_options').
 
 | Argument | Type | Description |
 |---|---|---|
 | `parts` | array \| string | Refs to hold, or 'auto' (all THT). |
-| `exclude` | array of string |  |
+| `exclude` | array of string | Refs the jig doesn't hold (still cleared). |
+| `ignore` | array of string | Left out of the jigs completely (no pocket, no 3D model, no stand-in): refs, values or footprint names, wildcards allowed, e.g. an enclosure drawn in the KiCad files. |
+| `ignore_models` | array of string | 3D model files the jigs leave out, e.g. '*case*.step' (a part whose every model is left out is ignored). |
+| `pair` | matched \| separate | matched (default): both jigs one outline, slotting together with a lip and pins. |
+| `registration` | lip+pins \| lip \| pins |  |
+| `mate_clearance_mm` | number |  |
+| `pin_diameter_mm` | number |  |
+| `frame_style` | ribbed \| solid |  |
+| `paste_nest_matched` | boolean |  |
+| `hinge` | none \| pin \| print_in_place \| lift_off \| slotted \| living | Join the matched pair on a hinge so it folds and latches (E4). |
+| `hinge_edge` | auto \| north \| south \| east \| west |  |
+| `latch` | auto \| briefcase \| snap \| magnet \| screw \| none |  |
+| `pocket_floor` | shaped \| flat | shaped (default): pockets follow each part's 3D shape; flat: one depth per part. |
+| `overhang_clearance_mm` | number | Placement jig: room around leads and overhanging parts. |
+| `heat_insert_mm` | number | Room in the holding jig for a heat-resistant insert under parts that get hot all over while soldered (0 = none). |
+| `hot_parts` | array \| string | 'auto' (detected: heavy ground pins on a metal body), 'none', or refs / wildcards. |
+| `room` | object | {ref or wildcard: mm} extra room around the part in the holding jig (horizontal; 0 = none), or {x_mm, y_mm, xy_mm, z_mm} per direction (x, y in the part's own frame). |
 | `heights` | object | {ref: body height above PCB in mm} |
 | `relief_all_top` | boolean |  |
 | `resolution_mm` | number |  |
@@ -245,10 +282,106 @@ Solder-jig options: workflow (two jigs or one), which parts it holds, part heigh
 | `stop_width_mm` | number |  |
 | `stop_clearance_mm` | number |  |
 | `bottom_part_clearance_mm` | number |  |
+| `sides` | array \| string | Hand-solder passes, in order: 'auto' (every side with hand-soldered parts, top first) or e.g. ['bottom', 'top']. Each side gets its own jig set. |
+| `smt_first` | auto \| top \| bottom | SMD side reflowed first. |
+| `paste_nest` | auto \| both \| none | Paste-print nest: auto = for the second SMD side (rests on the first side's parts). |
+| `lead_relief_mm` | number | Relief depth for the soldered leads of the other side's parts. |
+| `nest_border_mm` | number |  |
+
+### get_jig_needs
+
+Part needs of the held parts (flexible liner, heat, cushion, ...) as rows [ref, need, state (suggested\|accepted\|off), preset, confidence, reason]. Every need and parameter: get_schema('jig_needs').
+
+| Argument | Type | Description |
+|---|---|---|
+| `suggested_only` | boolean |  |
+| `ref` | string |  |
+| `with_params` | boolean | Add every parameter's value per row. |
+
+### set_jig_needs
+
+Set, switch off or clear part needs (batch up to 200): value is a preset, true, 'off', an object of parameters, or null to clear. accept_all takes every suggestion as it is.
+
+| Argument | Type | Description |
+|---|---|---|
+| `updates` | array of object |  |
+| `updates[].ref` (required) | string | Reference, value or footprint name; wildcards. |
+| `updates[].need` (required) | string |  |
+| `updates[].value` | any |  |
+| `accept_all` | boolean |  |
+| `needs_auto` | suggest \| apply \| off |  |
+
+### set_assembly_options
+
+The assembly phases: smd (auto = soldered in house, fab = the fab assembles them, none), placement (hand or machine), the reflow (process, paste, stencil_mm, peak_c, flux), and printed_stencil.
+
+| Argument | Type | Description |
+|---|---|---|
+| `smd` | auto \| fab \| none |  |
+| `placement` | hand \| machine |  |
+| `process` | auto \| oven \| hot_plate \| hot_air \| vapour_phase |  |
+| `paste` | sac305 \| sn63pb37 \| snbi |  |
+| `stencil_mm` | number \| string |  |
+| `peak_c` | number \| string |  |
+| `flux` | no_clean \| water_soluble \| rosin |  |
+| `printed_stencil` | boolean \| string | true, false or auto (with an SMD drop-in placer) |
+
+### set_slide_options
+
+The drop-in placer (E10): enabled, kinds (both, smd, tht: which passes get one), the gate (pull, lever, sequential, none), tray (batch, per_board, magazine), actuator, layout, parts or exclude (refs), order, allow_small and the clearances.
+
+| Argument | Type | Description |
+|---|---|---|
+| `enabled` | boolean |  |
+| `kinds` | both \| smd \| tht |  |
+| `gate` | pull \| lever \| sequential \| none |  |
+| `tray` | batch \| per_board \| magazine |  |
+| `actuator` | button \| slider |  |
+| `layout` | auto \| vertical \| radial |  |
+| `parts` | array \| string |  |
+| `exclude` | array of string |  |
+| `order` | array \| string |  |
+| `allow_small` | boolean |  |
+| `min_angle_deg` | number \| string |  |
+| `load_clearance_mm` | number |  |
+| `exit_clearance_mm` | number \| string |  |
+| `landing_gap_mm` | number |  |
+| `max_height_mm` | number |  |
+
+### get_costs
+
+What this board's kit costs (jigs, fixture, pins, nest, tester) as ranges, and per tested board at a volume; or a whole test environment with path. Rough list prices (your own: pcbtestkit.json costs).
+
+| Argument | Type | Description |
+|---|---|---|
+| `volume` | integer |  |
+| `path` | string | A test environment folder. |
+| `items` | boolean | Every item (default: totals by group). |
+
+### list_materials
+
+Materials a jig can be made of, as rows [id, name, kind, shore, hdt_c, price_per_kg, printed], and the printer profile in use with the materials on hand.
+
+| Argument | Type | Description |
+|---|---|---|
+| `kind` | rigid \| flexible \| elastomer_cast \| sheet |  |
+
+### set_printer
+
+The printer this board's jigs are printed on: a profile id (list_materials lists them) and/or fields that override it (inventory of material ids, bed_mm), and whether and how jigs combine materials.
+
+| Argument | Type | Description |
+|---|---|---|
+| `printer` | string |  |
+| `inventory` | array of string |  |
+| `bed_mm` | array of number |  |
+| `materials` | object | {rigid, flexible, heat, esd}: material ids. |
+| `allow_multi_material` | boolean |  |
+| `strategy` | auto \| multi_tool \| inserts \| cast \| cut \| single |  |
 
 ### set_fixture_options
 
-Fixture options: mode (generate\|own\|none), outline, margin, panel of N x M sites, dividers, holes.
+Fixture options: mode (generate\|own\|none), outline, margin, panel of N x M sites, dividers, holes, routing (route, track and via sizes), every board's nest and clamp (nest_*).
 
 | Argument | Type | Description |
 |---|---|---|
@@ -265,6 +398,154 @@ Fixture options: mode (generate\|own\|none), outline, margin, panel of N x M sit
 | `divider_r_bottom_signal` | number |  |
 | `draw_dut_components` | boolean |  |
 | `cut_tall_components` | boolean |  |
+| `route` | boolean | Route the fixture board with the built-in router (default true). |
+| `track_mm` | number |  |
+| `power_track_mm` | number | GND and VIN tracks. |
+| `clearance_mm` | number |  |
+| `via_mm` | number |  |
+| `via_drill_mm` | number |  |
+| `nest` | boolean | A nest (rails, end stop, sprung standoffs) and a toggle clamp per board. |
+| `nest_entry` | front \| back \| left \| right | Side the boards slide in from. |
+| `nest_style` | auto \| slide \| drop |  |
+| `nest_clamp` | toggle \| none |  |
+| `nest_clamp_holes_mm` | array of number | The toggle clamp base's hole pattern [along, across] in mm. |
+| `nest_lead_in_mm` | number |  |
+| `nest_tip_gap_mm` | number |  |
+| `router_effort` | fast \| balanced \| thorough |  |
+| `gnd_plane` | auto \| on \| F.Cu \| B.Cu \| off | auto: a GND plane only when tracks alone leave connections unrouted. |
+| `pin_assignment` | position \| fixed | Station connector pins by where the probes are (position) or by number. |
+| `copy_sites` | boolean | A batch: route board 1 and copy it to the others. |
+
+### set_batch_and_programming
+
+Batch size (boards per fixture and jig set) and programming: headers, fixture connector type, flash command.
+
+| Argument | Type | Description |
+|---|---|---|
+| `batch_count` | integer | Boards per batch: one fixture site per board, jigs that hold them. |
+| `batch_cols` | integer | Columns of boards (0 = automatic). |
+| `bed_mm` | array of number | 3D-printer bed [x, y] mm for the jigs. |
+| `program_headers` | array of string | Programming headers the fixture serves (refs); omit = auto-detected, [] = none. |
+| `program_connector` | same \| swd10 \| jtag20 \| avr_isp6 \| pic_icsp6 \| pins | Fixture connector per board: same = copy of the board's header. |
+| `program_command` | array of string | argv the runner uses to flash each board ({site}, {serial} filled in). |
+
+### set_facility
+
+Pick the test facility (tester) the fixture plugs into, by id from get_schema('facilities'): its channel count and range, fixed connector and plate, buses and runner driver.
+
+| Argument | Type | Description |
+|---|---|---|
+| `facility` (required) | string | Facility id, e.g. raspberry-pi. |
+
+### set_test_environment
+
+Make this board's fixture and jigs for an existing test environment (a folder an environment build made, or a station board): station (auto = the one that takes most) and batch (auto = as many as it allows, or N); remember=true uses it for every future build. path 'none' switches it off; 'auto' (or 'auto:throughput' etc.) picks the best registered environment at every run.
+
+| Argument | Type | Description |
+|---|---|---|
+| `path` (required) | string |  |
+| `station` | string |  |
+| `batch` | any | 'auto' or a number |
+| `remember` | boolean |  |
+
+### get_environment
+
+A built test environment: its stations, layout, what limits the boards and the best upgrade options with what they gain and cost; board=NAME gives that board's constraints.
+
+| Argument | Type | Description |
+|---|---|---|
+| `path` (required) | string |  |
+| `board` | string |  |
+| `top` | integer | Upgrade options to list (default 8). |
+
+### plan_environment_upgrade
+
+What changing a test environment gains and costs, without changing it: option ids, a path, changes of your own, or goals (boards that must fit, batches, a budget) solved at the lowest cost; direction=down for savings (fit to a budget, keep boards, drop unprofitable ones).
+
+| Argument | Type | Description |
+|---|---|---|
+| `path` (required) | string |  |
+| `options` | array of string | Option ids from get_environment (U1, ...). |
+| `path_name` | value \| fit \| batch | Take a path's changes: best value, most boards, biggest batches. |
+| `steps` | integer | Only the path's first N changes. |
+| `changes` | string | Changes of your own: 'station-1:can+1,ethernet+1,ain+8,supplies+2,plate=400x300; supply_v=48; max_batch=16; new_station'. |
+| `fit` | array of string | Boards that must fit. |
+| `batch` | object | Board -> the batch it must have, e.g. {"sensor_04": 8}. |
+| `budget` | number | At most this much (the spec's currency). |
+| `direction` | up \| down | down: changes that save money (fewer resources, stations or boards), ranked by saving minus lost worth; with budget, keep or drop_unprofitable a plan. |
+| `keep` | array of string | down: boards that must stay (['all']: every board that fits now). |
+| `drop_unprofitable` | boolean | down: leave out boards that cost more than they are worth. |
+
+### upgrade_environment
+
+Make a test environment upgrade and rebuild it in the background (hours for 100+ boards): the stations keep every pin, so existing fixtures still plug in. Same arguments as plan_environment_upgrade; needs confirm=true.
+
+| Argument | Type | Description |
+|---|---|---|
+| `path` (required) | string |  |
+| `options` | array of string | Option ids from get_environment (U1, ...). |
+| `path_name` | value \| fit \| batch | Take a path's changes: best value, most boards, biggest batches. |
+| `steps` | integer | Only the path's first N changes. |
+| `changes` | string | Changes of your own: 'station-1:can+1,ethernet+1,ain+8,supplies+2,plate=400x300; supply_v=48; max_batch=16; new_station'. |
+| `fit` | array of string | Boards that must fit. |
+| `batch` | object | Board -> the batch it must have, e.g. {"sensor_04": 8}. |
+| `budget` | number | At most this much (the spec's currency). |
+| `direction` | up \| down | down: changes that save money (fewer resources, stations or boards), ranked by saving minus lost worth; with budget, keep or drop_unprofitable a plan. |
+| `keep` | array of string | down: boards that must stay (['all']: every board that fits now). |
+| `drop_unprofitable` | boolean | down: leave out boards that cost more than they are worth. |
+| `when_done` | none \| sleep \| hibernate \| shutdown |  |
+
+### add_boards_to_environment
+
+Add boards (project folders or .kicad_pcb files) to a built test environment in the background: its stations stay, its boards are reused, the swap videos get the new boards. Needs confirm=true.
+
+| Argument | Type | Description |
+|---|---|---|
+| `path` (required) | string |  |
+| `boards` (required) | array of string |  |
+| `new_stations` | boolean | Design a further station for new boards no station takes (within max_stations; default true). |
+| `when_done` | none \| sleep \| hibernate \| shutdown |  |
+
+### match_test_environments
+
+Rank every registered test environment and station for this board, mainly by batch size: rows [env, station, batch, limit, s_per_board, new_cost, score] and the chosen one. Builds nothing.
+
+| Argument | Type | Description |
+|---|---|---|
+| `objective` | batch \| throughput \| cost \| coverage \| reuse |  |
+| `exact` | integer |  |
+
+### describe_test_environment
+
+What every station of a test environment connects to: compact rows [station, connection, count, used, free, via], each station's summary line, plate and locating pins.
+
+| Argument | Type | Description |
+|---|---|---|
+| `path` (required) | string |  |
+| `station` | string |  |
+| `mechanics` | boolean | Add each station's plate, pins and connectors. |
+
+### get_environment_job
+
+How far a test environment's background job is (build, add, upgrade): state, message, fraction; and what it will do with the computer's power afterwards.
+
+| Argument | Type | Description |
+|---|---|---|
+| `path` (required) | string |  |
+
+### set_stacked_boards
+
+Declare boards stacked on this one (daughter board, shield, display): parts, outline, height, fitted during the test or after. Replaces the whole list; [] clears it.
+
+| Argument | Type | Description |
+|---|---|---|
+| `boards` (required) | array of object |  |
+| `boards[].name` | string |  |
+| `boards[].refs` | array of string | Connectors it plugs into, or the footprint that draws the stacked board. |
+| `boards[].side` | top \| bottom |  |
+| `boards[].outline` | array of number | [x0, y0, x1, y1]: its shadow on this board, KiCad board coordinates in mm. Default: outline of refs (an estimate for connectors). |
+| `boards[].height_mm` | number | Top of the stack above this board's surface. |
+| `boards[].fitted_at_test` | boolean | true (default): on the board during the test; false: fitted after it. |
 
 ### set_analysis_options
 
@@ -375,6 +656,26 @@ Write spec JSON, test plan, fixture .kicad_pcb (+probes CSV), solder jig STL/SCA
 | `out_dir` | string |  |
 | `outputs` | object | {spec, testplan, fixture, jig, report, runner, guide, visuals, video: bool}; video renders a 3D-animated explainer with KiCad and takes several minutes |
 | `run_kicad_checks` | boolean | Run KiCad DRC/ERC via kicad-cli (slower). |
+
+### set_datasheet_options
+
+The PDF datasheets: pdf (on/off) and style (your style JSON: page, fonts, colours, logo, letterhead, header and footer, sections; relative to the project, '' = the default lookup).
+
+| Argument | Type | Description |
+|---|---|---|
+| `pdf` | boolean |  |
+| `style` | string | e.g. datasheet-style.json; make one with 'pcbtestkit datasheet-style init' |
+
+### get_datasheet
+
+The datasheet of an output (a printed part, stencil, bed or KiCad project): without file, the list [file, kind, title]; with file (its name in the output folder), the datasheet, or part of it via pointer.
+
+| Argument | Type | Description |
+|---|---|---|
+| `file` | string | e.g. myboard-fixture.kicad_pcb or myboard-jig.stl |
+| `pointer` | string | e.g. /facts or /sections/0 |
+| `out_dir` | string |  |
+| `max_chars` | integer |  |
 
 ### read_output
 

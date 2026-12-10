@@ -1,0 +1,27 @@
+{
+  "id": "silicone-cast-60a",
+  "name": "Cast silicone 60A",
+  "family": "silicone",
+  "kind": "elastomer_cast",
+  "shore": "60A",
+  "modulus_mpa": 3.0,
+  "elongation_pct": 300,
+  "tensile_mpa": 8,
+  "hdt_c": null,
+  "max_service_c": 200,
+  "density_g_cm3": 1.15,
+  "price_per_kg": 25,
+  "currency": "EUR",
+  "print": null,
+  "surface_resistivity_ohm": null,
+  "thermal_conductivity_w_mk": 0.2,
+  "chemical": {
+    "flux": "good",
+    "ipa": "good"
+  },
+  "bonds_with": {},
+  "color": "#d95943",
+  "printed": false,
+  "source": "typical values (rough)",
+  "verified": null
+}

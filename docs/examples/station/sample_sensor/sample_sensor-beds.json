@@ -1,0 +1,44 @@
+{
+ "bed_mm": [
+  220.0,
+  220.0
+ ],
+ "printer": "generic-single",
+ "beds": [
+  {
+   "bed": 1,
+   "materials": [
+    "PLA"
+   ],
+   "parts": [
+    "Paste-print nest (top side)",
+    "Holding jig (top side)",
+    "Fixture nest (turned)",
+    "Fixture nest (turned)"
+   ],
+   "grams": 204.0,
+   "print_h": 8.7,
+   "too_big": false,
+   "file": "sample_sensor-bed-1.3mf"
+  },
+  {
+   "bed": 2,
+   "materials": [
+    "PLA"
+   ],
+   "parts": [
+    "Placement jig (top side)",
+    "Fixture press plate (turned)",
+    "Fixture press plate (turned)",
+    "Fixture clamp adapter",
+    "Fixture clamp adapter"
+   ],
+   "grams": 140.0,
+   "print_h": 6.3,
+   "too_big": false,
+   "file": "sample_sensor-bed-2.3mf"
+  }
+ ],
+ "parts": 6,
+ "note": "grams and hours are the cost model's middle values (pricing tables); the slicer has the real ones"
+}

@@ -1,0 +1,131 @@
+{
+ "bed_mm": [
+  220.0,
+  220.0
+ ],
+ "printer": "generic-single",
+ "beds": [
+  {
+   "bed": 1,
+   "materials": [
+    "PLA"
+   ],
+   "parts": [
+    "Drop-in placer gate (THT top) (turned)",
+    "Drop-in placer rod (THT top)",
+    "Drop-in placer rod (SMD top)"
+   ],
+   "grams": 47.0,
+   "print_h": 2.3,
+   "too_big": false,
+   "file": null
+  },
+  {
+   "bed": 2,
+   "materials": [
+    "PLA"
+   ],
+   "parts": [
+    "Drop-in placer slides (THT top)",
+    "Fixture nest (turned)",
+    "Fixture nest (turned)"
+   ],
+   "grams": 711.0,
+   "print_h": 28.8,
+   "too_big": false,
+   "file": null
+  },
+  {
+   "bed": 3,
+   "materials": [
+    "PLA"
+   ],
+   "parts": [
+    "Drop-in placer tray (THT top)",
+    "Fixture nest (turned)",
+    "Fixture nest (turned)"
+   ],
+   "grams": 59.0,
+   "print_h": 2.8,
+   "too_big": false,
+   "file": null
+  },
+  {
+   "bed": 4,
+   "materials": [
+    "PLA"
+   ],
+   "parts": [
+    "Paste-print nest (bottom side)",
+    "Fixture press plate (turned)",
+    "Fixture press plate (turned)",
+    "Fixture press plate (turned)"
+   ],
+   "grams": 96.0,
+   "print_h": 4.4,
+   "too_big": false,
+   "file": null
+  },
+  {
+   "bed": 5,
+   "materials": [
+    "PLA"
+   ],
+   "parts": [
+    "Paste-print nest (top side)",
+    "Fixture press plate (turned)",
+    "Fixture clamp adapter",
+    "Fixture clamp adapter",
+    "Fixture clamp adapter"
+   ],
+   "grams": 120.0,
+   "print_h": 5.5,
+   "too_big": false,
+   "file": null
+  },
+  {
+   "bed": 6,
+   "materials": [
+    "PLA"
+   ],
+   "parts": [
+    "Holding jig (top side)",
+    "Fixture clamp adapter"
+   ],
+   "grams": 338.0,
+   "print_h": 13.8,
+   "too_big": false,
+   "file": null
+  },
+  {
+   "bed": 7,
+   "materials": [
+    "PLA"
+   ],
+   "parts": [
+    "Placement jig (top side)"
+   ],
+   "grams": 181.0,
+   "print_h": 7.4,
+   "too_big": false,
+   "file": null
+  },
+  {
+   "bed": 8,
+   "materials": [
+    "PLA"
+   ],
+   "parts": [
+    "Drop-in placer slides (SMD top)",
+    "Drop-in placer magazines (SMD top)",
+    "Drop-in placer shuttle (SMD top)"
+   ],
+   "grams": 133.0,
+   "print_h": 5.8,
+   "too_big": false,
+   "file": null
+  }
+ ],
+ "parts": 15,
+ "note": "grams and hours are the cost model's middle values (pricing tables); the slicer has the real ones"
+}

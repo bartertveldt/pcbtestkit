@@ -1,0 +1,5701 @@
+{
+  "jig_size_mm": [
+    127.0,
+    207.5,
+    16.57
+  ],
+  "support_height_mm": 13.0,
+  "floor_mm": 2.0,
+  "resolution_mm": 0.25,
+  "board_bbox_in_jig_mm": [
+    11.22,
+    11.3,
+    115.72,
+    92.3
+  ],
+  "side": "top",
+  "orientation": "PCB top side faces down into the jig; jig X = board X, jig Y = board Y (view from above shows the board's bottom side)",
+  "parts_to_place": [
+    "JP7",
+    "JP1",
+    "J13",
+    "JP3",
+    "JP8",
+    "J12",
+    "J3",
+    "J5",
+    "JP2",
+    "JP5",
+    "J14",
+    "JP6",
+    "J6",
+    "JP4"
+  ],
+  "pockets": [
+    {
+      "ref": "J3",
+      "type": "hold",
+      "center": [
+        38.875,
+        93.0
+      ],
+      "size_mm": [
+        13.0,
+        15.75
+      ],
+      "rotation_deg": 90.0,
+      "depth_mm": 5.08,
+      "part_height_mm": 5.08,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 2716
+    },
+    {
+      "ref": "J5",
+      "type": "hold",
+      "center": [
+        61.875,
+        93.0
+      ],
+      "size_mm": [
+        13.0,
+        15.75
+      ],
+      "rotation_deg": 90.0,
+      "depth_mm": 5.08,
+      "part_height_mm": 5.08,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 2700
+    },
+    {
+      "ref": "J6",
+      "type": "hold",
+      "center": [
+        84.625,
+        93.0
+      ],
+      "size_mm": [
+        13.0,
+        15.75
+      ],
+      "rotation_deg": 90.0,
+      "depth_mm": 5.08,
+      "part_height_mm": 5.08,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 2716
+    },
+    {
+      "ref": "J12",
+      "type": "hold",
+      "center": [
+        9.5,
+        74.375
+      ],
+      "size_mm": [
+        13.0,
+        15.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 5.08,
+      "part_height_mm": 5.08,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 2716
+    },
+    {
+      "ref": "J13",
+      "type": "hold",
+      "center": [
+        9.5,
+        51.5
+      ],
+      "size_mm": [
+        13.0,
+        16.0
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 5.08,
+      "part_height_mm": 5.08,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 2736
+    },
+    {
+      "ref": "J14",
+      "type": "hold",
+      "center": [
+        9.5,
+        28.625
+      ],
+      "size_mm": [
+        13.0,
+        15.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 5.08,
+      "part_height_mm": 5.08,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 2716
+    },
+    {
+      "ref": "JP1",
+      "type": "hold",
+      "center": [
+        109.625,
+        60.5
+      ],
+      "size_mm": [
+        3.75,
+        3.0
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 10.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 180
+    },
+    {
+      "ref": "JP2",
+      "type": "hold",
+      "center": [
+        109.625,
+        63.0
+      ],
+      "size_mm": [
+        3.75,
+        3.0
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 10.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 180
+    },
+    {
+      "ref": "JP3",
+      "type": "hold",
+      "center": [
+        109.625,
+        65.5
+      ],
+      "size_mm": [
+        3.75,
+        3.0
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 10.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 180
+    },
+    {
+      "ref": "JP4",
+      "type": "hold",
+      "center": [
+        109.625,
+        68.0
+      ],
+      "size_mm": [
+        3.75,
+        3.0
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 10.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 180
+    },
+    {
+      "ref": "JP5",
+      "type": "hold",
+      "center": [
+        109.625,
+        70.5
+      ],
+      "size_mm": [
+        3.75,
+        3.0
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 10.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 180
+    },
+    {
+      "ref": "JP6",
+      "type": "hold",
+      "center": [
+        109.625,
+        73.0
+      ],
+      "size_mm": [
+        3.75,
+        3.0
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 10.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 180
+    },
+    {
+      "ref": "JP7",
+      "type": "hold",
+      "center": [
+        109.625,
+        75.5
+      ],
+      "size_mm": [
+        3.75,
+        3.0
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 10.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 180
+    },
+    {
+      "ref": "JP8",
+      "type": "hold",
+      "center": [
+        109.625,
+        78.0
+      ],
+      "size_mm": [
+        3.75,
+        3.0
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 10.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 180
+    },
+    {
+      "ref": "C1",
+      "type": "relief",
+      "center": [
+        55.25,
+        78.375
+      ],
+      "size_mm": [
+        3.75,
+        3.0
+      ],
+      "rotation_deg": 90.0,
+      "depth_mm": 1.8,
+      "part_height_mm": 0.8,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 180
+    },
+    {
+      "ref": "C2",
+      "type": "relief",
+      "center": [
+        74.625,
+        77.375
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.5,
+      "part_height_mm": 0.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "C4",
+      "type": "relief",
+      "center": [
+        28.125,
+        85.625
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 90.0,
+      "depth_mm": 1.5,
+      "part_height_mm": 0.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "C5",
+      "type": "relief",
+      "center": [
+        29.625,
+        85.375
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": -90.0,
+      "depth_mm": 1.8,
+      "part_height_mm": 0.8,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "C6",
+      "type": "relief",
+      "center": [
+        26.375,
+        25.0
+      ],
+      "size_mm": [
+        4.25,
+        3.5
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 2.25,
+      "part_height_mm": 1.25,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 238
+    },
+    {
+      "ref": "C7",
+      "type": "relief",
+      "center": [
+        31.125,
+        12.5
+      ],
+      "size_mm": [
+        4.25,
+        3.5
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 2.25,
+      "part_height_mm": 1.25,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 238
+    },
+    {
+      "ref": "C8",
+      "type": "relief",
+      "center": [
+        59.375,
+        81.125
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.5,
+      "part_height_mm": 0.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "C9",
+      "type": "relief",
+      "center": [
+        59.625,
+        82.5
+      ],
+      "size_mm": [
+        3.75,
+        3.0
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 1.8,
+      "part_height_mm": 0.8,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 180
+    },
+    {
+      "ref": "C10",
+      "type": "relief",
+      "center": [
+        27.125,
+        13.75
+      ],
+      "size_mm": [
+        4.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 2.25,
+      "part_height_mm": 1.25,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 238
+    },
+    {
+      "ref": "C11",
+      "type": "relief",
+      "center": [
+        31.375,
+        18.75
+      ],
+      "size_mm": [
+        3.75,
+        3.0
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 1.8,
+      "part_height_mm": 0.8,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 180
+    },
+    {
+      "ref": "C12",
+      "type": "relief",
+      "center": [
+        26.625,
+        12.125
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.5,
+      "part_height_mm": 0.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "C13",
+      "type": "relief",
+      "center": [
+        31.875,
+        20.125
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 1.5,
+      "part_height_mm": 0.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "C14",
+      "type": "relief",
+      "center": [
+        81.375,
+        82.125
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.5,
+      "part_height_mm": 0.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "C15",
+      "type": "relief",
+      "center": [
+        81.625,
+        83.5
+      ],
+      "size_mm": [
+        3.75,
+        3.0
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 1.8,
+      "part_height_mm": 0.8,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 180
+    },
+    {
+      "ref": "C16",
+      "type": "relief",
+      "center": [
+        77.375,
+        79.0
+      ],
+      "size_mm": [
+        3.75,
+        3.0
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.8,
+      "part_height_mm": 0.8,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 180
+    },
+    {
+      "ref": "C17",
+      "type": "relief",
+      "center": [
+        77.375,
+        77.5
+      ],
+      "size_mm": [
+        3.75,
+        3.0
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.8,
+      "part_height_mm": 0.8,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 180
+    },
+    {
+      "ref": "C18",
+      "type": "relief",
+      "center": [
+        79.875,
+        65.875
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 1.5,
+      "part_height_mm": 0.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "C19",
+      "type": "relief",
+      "center": [
+        79.875,
+        22.875
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.5,
+      "part_height_mm": 0.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "C20",
+      "type": "relief",
+      "center": [
+        79.875,
+        36.875
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.5,
+      "part_height_mm": 0.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "C21",
+      "type": "relief",
+      "center": [
+        105.25,
+        17.75
+      ],
+      "size_mm": [
+        4.0,
+        3.0
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 1.8,
+      "part_height_mm": 0.8,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 192
+    },
+    {
+      "ref": "C22",
+      "type": "relief",
+      "center": [
+        79.875,
+        60.875
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.5,
+      "part_height_mm": 0.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "C23",
+      "type": "relief",
+      "center": [
+        79.875,
+        20.375
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.5,
+      "part_height_mm": 0.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "C24",
+      "type": "relief",
+      "center": [
+        79.875,
+        63.375
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.5,
+      "part_height_mm": 0.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "C25",
+      "type": "relief",
+      "center": [
+        105.25,
+        16.25
+      ],
+      "size_mm": [
+        4.0,
+        3.0
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 1.8,
+      "part_height_mm": 0.8,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 192
+    },
+    {
+      "ref": "C26",
+      "type": "relief",
+      "center": [
+        79.875,
+        68.875
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.5,
+      "part_height_mm": 0.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "C27",
+      "type": "relief",
+      "center": [
+        22.875,
+        66.875
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.5,
+      "part_height_mm": 0.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "C28",
+      "type": "relief",
+      "center": [
+        98.375,
+        26.5
+      ],
+      "size_mm": [
+        3.25,
+        3.0
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 1.5,
+      "part_height_mm": 0.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 156
+    },
+    {
+      "ref": "C29",
+      "type": "relief",
+      "center": [
+        33.625,
+        80.875
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 90.0,
+      "depth_mm": 1.5,
+      "part_height_mm": 0.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "C30",
+      "type": "relief",
+      "center": [
+        38.875,
+        80.125
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": -90.0,
+      "depth_mm": 1.5,
+      "part_height_mm": 0.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "C31",
+      "type": "relief",
+      "center": [
+        32.875,
+        58.875
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.5,
+      "part_height_mm": 0.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "C32",
+      "type": "relief",
+      "center": [
+        39.5,
+        65.375
+      ],
+      "size_mm": [
+        3.75,
+        3.0
+      ],
+      "rotation_deg": -90.0,
+      "depth_mm": 1.8,
+      "part_height_mm": 0.8,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 180
+    },
+    {
+      "ref": "C33",
+      "type": "relief",
+      "center": [
+        42.375,
+        65.875
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 90.0,
+      "depth_mm": 1.5,
+      "part_height_mm": 0.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "C34",
+      "type": "relief",
+      "center": [
+        43.375,
+        68.375
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.5,
+      "part_height_mm": 0.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "C35",
+      "type": "relief",
+      "center": [
+        43.875,
+        73.125
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.5,
+      "part_height_mm": 0.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "C36",
+      "type": "relief",
+      "center": [
+        38.625,
+        78.125
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.5,
+      "part_height_mm": 0.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "C37",
+      "type": "relief",
+      "center": [
+        41.0,
+        65.375
+      ],
+      "size_mm": [
+        3.75,
+        3.0
+      ],
+      "rotation_deg": 90.0,
+      "depth_mm": 1.8,
+      "part_height_mm": 0.8,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 180
+    },
+    {
+      "ref": "C38",
+      "type": "relief",
+      "center": [
+        30.875,
+        73.0
+      ],
+      "size_mm": [
+        3.25,
+        3.0
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 1.5,
+      "part_height_mm": 0.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 156
+    },
+    {
+      "ref": "C39",
+      "type": "relief",
+      "center": [
+        32.125,
+        68.125
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 1.5,
+      "part_height_mm": 0.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "C40",
+      "type": "relief",
+      "center": [
+        38.875,
+        77.125
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.5,
+      "part_height_mm": 0.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "C41",
+      "type": "relief",
+      "center": [
+        37.125,
+        65.75
+      ],
+      "size_mm": [
+        3.5,
+        2.75
+      ],
+      "rotation_deg": 90.0,
+      "depth_mm": 1.5,
+      "part_height_mm": 0.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 154
+    },
+    {
+      "ref": "C42",
+      "type": "relief",
+      "center": [
+        98.25,
+        21.125
+      ],
+      "size_mm": [
+        3.75,
+        3.0
+      ],
+      "rotation_deg": 90.0,
+      "depth_mm": 1.8,
+      "part_height_mm": 0.8,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 180
+    },
+    {
+      "ref": "C43",
+      "type": "relief",
+      "center": [
+        106.125,
+        43.5
+      ],
+      "size_mm": [
+        3.25,
+        3.0
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 1.5,
+      "part_height_mm": 0.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 156
+    },
+    {
+      "ref": "C56",
+      "type": "relief",
+      "center": [
+        19.875,
+        68.875
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": -90.0,
+      "depth_mm": 1.5,
+      "part_height_mm": 0.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "C57",
+      "type": "relief",
+      "center": [
+        18.5,
+        69.125
+      ],
+      "size_mm": [
+        3.75,
+        3.0
+      ],
+      "rotation_deg": 90.0,
+      "depth_mm": 1.8,
+      "part_height_mm": 0.8,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 180
+    },
+    {
+      "ref": "C58",
+      "type": "relief",
+      "center": [
+        19.625,
+        22.875
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": -90.0,
+      "depth_mm": 1.5,
+      "part_height_mm": 0.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "C59",
+      "type": "relief",
+      "center": [
+        18.5,
+        23.125
+      ],
+      "size_mm": [
+        3.75,
+        3.0
+      ],
+      "rotation_deg": 90.0,
+      "depth_mm": 1.8,
+      "part_height_mm": 0.8,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 180
+    },
+    {
+      "ref": "C60",
+      "type": "relief",
+      "center": [
+        19.625,
+        45.75
+      ],
+      "size_mm": [
+        3.5,
+        2.75
+      ],
+      "rotation_deg": -90.0,
+      "depth_mm": 1.5,
+      "part_height_mm": 0.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 154
+    },
+    {
+      "ref": "C61",
+      "type": "relief",
+      "center": [
+        18.375,
+        46.125
+      ],
+      "size_mm": [
+        3.75,
+        3.25
+      ],
+      "rotation_deg": 90.0,
+      "depth_mm": 1.8,
+      "part_height_mm": 0.8,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 195
+    },
+    {
+      "ref": "D1",
+      "type": "relief",
+      "center": [
+        112.0,
+        21.375
+      ],
+      "size_mm": [
+        3.75,
+        3.0
+      ],
+      "rotation_deg": 90.0,
+      "depth_mm": 2.1,
+      "part_height_mm": 1.1,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 180
+    },
+    {
+      "ref": "D2",
+      "type": "relief",
+      "center": [
+        107.0,
+        21.375
+      ],
+      "size_mm": [
+        3.75,
+        3.0
+      ],
+      "rotation_deg": 90.0,
+      "depth_mm": 2.1,
+      "part_height_mm": 1.1,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 180
+    },
+    {
+      "ref": "D3",
+      "type": "relief",
+      "center": [
+        103.0,
+        21.375
+      ],
+      "size_mm": [
+        3.75,
+        3.0
+      ],
+      "rotation_deg": 90.0,
+      "depth_mm": 2.1,
+      "part_height_mm": 1.1,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 180
+    },
+    {
+      "ref": "D4",
+      "type": "relief",
+      "center": [
+        103.75,
+        28.75
+      ],
+      "size_mm": [
+        4.0,
+        3.0
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 2.1,
+      "part_height_mm": 1.1,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 192
+    },
+    {
+      "ref": "F1",
+      "type": "relief",
+      "center": [
+        29.875,
+        25.0
+      ],
+      "size_mm": [
+        4.25,
+        3.5
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 1.45,
+      "part_height_mm": 0.45,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 238
+    },
+    {
+      "ref": "FID1",
+      "type": "relief",
+      "center": [
+        12.75,
+        83.875
+      ],
+      "size_mm": [
+        4.5,
+        4.25
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 2.0,
+      "part_height_mm": 1.0,
+      "height_source": "box (default for SMD height)",
+      "cells": 306
+    },
+    {
+      "ref": "FID2",
+      "type": "relief",
+      "center": [
+        19.875,
+        13.875
+      ],
+      "size_mm": [
+        4.75,
+        4.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 2.0,
+      "part_height_mm": 1.0,
+      "height_source": "box (default for SMD height)",
+      "cells": 361
+    },
+    {
+      "ref": "FID3",
+      "type": "relief",
+      "center": [
+        114.125,
+        19.875
+      ],
+      "size_mm": [
+        4.75,
+        4.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 2.0,
+      "part_height_mm": 1.0,
+      "height_source": "box (default for SMD height)",
+      "cells": 361
+    },
+    {
+      "ref": "J4",
+      "type": "relief",
+      "center": [
+        55.25,
+        44.5
+      ],
+      "size_mm": [
+        10.0,
+        53.0
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 10.3,
+      "part_height_mm": 9.3,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 8404
+    },
+    {
+      "ref": "J7",
+      "type": "relief",
+      "center": [
+        73.125,
+        69.375
+      ],
+      "size_mm": [
+        7.25,
+        7.25
+      ],
+      "rotation_deg": -90.0,
+      "depth_mm": 10.3,
+      "part_height_mm": 9.3,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 661
+    },
+    {
+      "ref": "J15",
+      "type": "relief",
+      "center": [
+        39.375,
+        15.0
+      ],
+      "size_mm": [
+        13.75,
+        9.5
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 3.36,
+      "part_height_mm": 2.36,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 1935
+    },
+    {
+      "ref": "J16",
+      "type": "relief",
+      "center": [
+        55.125,
+        44.375
+      ],
+      "size_mm": [
+        2.75,
+        2.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 2.0,
+      "part_height_mm": 1.0,
+      "height_source": "box (default for SMD height)",
+      "cells": 121
+    },
+    {
+      "ref": "J18",
+      "type": "relief",
+      "center": [
+        91.125,
+        44.375
+      ],
+      "size_mm": [
+        2.75,
+        2.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 2.0,
+      "part_height_mm": 1.0,
+      "height_source": "box (default for SMD height)",
+      "cells": 121
+    },
+    {
+      "ref": "NT1",
+      "type": "relief",
+      "center": [
+        22.125,
+        74.125
+      ],
+      "size_mm": [
+        4.25,
+        3.25
+      ],
+      "rotation_deg": -90.0,
+      "depth_mm": 2.0,
+      "part_height_mm": 1.0,
+      "height_source": "box (default for SMD height)",
+      "cells": 221
+    },
+    {
+      "ref": "R1",
+      "type": "relief",
+      "center": [
+        26.125,
+        50.125
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "R2",
+      "type": "relief",
+      "center": [
+        26.125,
+        47.625
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "R3",
+      "type": "relief",
+      "center": [
+        26.125,
+        45.125
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "R4",
+      "type": "relief",
+      "center": [
+        26.125,
+        42.625
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "R5",
+      "type": "relief",
+      "center": [
+        26.125,
+        40.125
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "R6",
+      "type": "relief",
+      "center": [
+        26.125,
+        37.375
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "R7",
+      "type": "relief",
+      "center": [
+        52.75,
+        77.5
+      ],
+      "size_mm": [
+        4.0,
+        3.0
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 1.45,
+      "part_height_mm": 0.45,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 192
+    },
+    {
+      "ref": "R8",
+      "type": "relief",
+      "center": [
+        72.375,
+        78.875
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 90.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "R9",
+      "type": "relief",
+      "center": [
+        18.625,
+        42.875
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "R10",
+      "type": "relief",
+      "center": [
+        26.125,
+        34.875
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "R11",
+      "type": "relief",
+      "center": [
+        26.125,
+        32.375
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "R12",
+      "type": "relief",
+      "center": [
+        52.625,
+        79.125
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "R13",
+      "type": "relief",
+      "center": [
+        72.875,
+        77.375
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "R14",
+      "type": "relief",
+      "center": [
+        12.875,
+        42.75
+      ],
+      "size_mm": [
+        2.75,
+        2.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 110
+    },
+    {
+      "ref": "R15",
+      "type": "relief",
+      "center": [
+        110.625,
+        21.0
+      ],
+      "size_mm": [
+        3.5,
+        2.75
+      ],
+      "rotation_deg": 90.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 154
+    },
+    {
+      "ref": "R17",
+      "type": "relief",
+      "center": [
+        105.875,
+        21.0
+      ],
+      "size_mm": [
+        3.5,
+        2.75
+      ],
+      "rotation_deg": 90.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 154
+    },
+    {
+      "ref": "R18",
+      "type": "relief",
+      "center": [
+        101.625,
+        21.0
+      ],
+      "size_mm": [
+        3.5,
+        2.75
+      ],
+      "rotation_deg": 90.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 154
+    },
+    {
+      "ref": "R19",
+      "type": "relief",
+      "center": [
+        106.375,
+        28.875
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": -90.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "R20",
+      "type": "relief",
+      "center": [
+        38.125,
+        21.125
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": -90.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "R21",
+      "type": "relief",
+      "center": [
+        41.375,
+        21.875
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": -90.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "R22",
+      "type": "relief",
+      "center": [
+        106.5,
+        60.5
+      ],
+      "size_mm": [
+        3.0,
+        2.5
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 120
+    },
+    {
+      "ref": "R23",
+      "type": "relief",
+      "center": [
+        106.5,
+        63.0
+      ],
+      "size_mm": [
+        3.0,
+        2.5
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 120
+    },
+    {
+      "ref": "R24",
+      "type": "relief",
+      "center": [
+        106.5,
+        65.5
+      ],
+      "size_mm": [
+        3.0,
+        2.5
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 120
+    },
+    {
+      "ref": "R25",
+      "type": "relief",
+      "center": [
+        106.5,
+        68.0
+      ],
+      "size_mm": [
+        3.0,
+        2.5
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 120
+    },
+    {
+      "ref": "R26",
+      "type": "relief",
+      "center": [
+        106.5,
+        70.5
+      ],
+      "size_mm": [
+        3.0,
+        2.5
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 120
+    },
+    {
+      "ref": "R27",
+      "type": "relief",
+      "center": [
+        106.5,
+        73.0
+      ],
+      "size_mm": [
+        3.0,
+        2.5
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 120
+    },
+    {
+      "ref": "R28",
+      "type": "relief",
+      "center": [
+        106.5,
+        75.5
+      ],
+      "size_mm": [
+        3.0,
+        2.5
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 120
+    },
+    {
+      "ref": "R29",
+      "type": "relief",
+      "center": [
+        106.5,
+        78.0
+      ],
+      "size_mm": [
+        3.0,
+        2.5
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 120
+    },
+    {
+      "ref": "R30",
+      "type": "relief",
+      "center": [
+        48.125,
+        23.375
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "R31",
+      "type": "relief",
+      "center": [
+        48.125,
+        27.625
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "R32",
+      "type": "relief",
+      "center": [
+        48.125,
+        29.0
+      ],
+      "size_mm": [
+        3.25,
+        3.0
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 156
+    },
+    {
+      "ref": "R33",
+      "type": "relief",
+      "center": [
+        21.625,
+        69.0
+      ],
+      "size_mm": [
+        3.5,
+        2.75
+      ],
+      "rotation_deg": -90.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 154
+    },
+    {
+      "ref": "R34",
+      "type": "relief",
+      "center": [
+        35.125,
+        62.875
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "R35",
+      "type": "relief",
+      "center": [
+        23.375,
+        63.375
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "R36",
+      "type": "relief",
+      "center": [
+        17.875,
+        63.875
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 90.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "R37",
+      "type": "relief",
+      "center": [
+        37.125,
+        77.875
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 90.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "R38",
+      "type": "relief",
+      "center": [
+        35.125,
+        61.25
+      ],
+      "size_mm": [
+        3.25,
+        3.0
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 156
+    },
+    {
+      "ref": "R39",
+      "type": "relief",
+      "center": [
+        35.125,
+        64.625
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "R40",
+      "type": "relief",
+      "center": [
+        23.375,
+        61.875
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "R41",
+      "type": "relief",
+      "center": [
+        50.375,
+        78.375
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": -90.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "R43",
+      "type": "relief",
+      "center": [
+        104.625,
+        32.875
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "R44",
+      "type": "relief",
+      "center": [
+        104.625,
+        31.625
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "R45",
+      "type": "relief",
+      "center": [
+        104.625,
+        44.625
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "R46",
+      "type": "relief",
+      "center": [
+        102.625,
+        45.625
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "R47",
+      "type": "relief",
+      "center": [
+        104.625,
+        45.625
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "R48",
+      "type": "relief",
+      "center": [
+        102.625,
+        44.625
+      ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 1.35,
+      "part_height_mm": 0.35,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH1",
+      "type": "relief",
+      "center": [
+        38.875,
+        73.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH2",
+      "type": "relief",
+      "center": [
+        114.875,
+        58.25
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH3",
+      "type": "relief",
+      "center": [
+        114.875,
+        53.25
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH4",
+      "type": "relief",
+      "center": [
+        114.875,
+        48.25
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH5",
+      "type": "relief",
+      "center": [
+        114.875,
+        43.25
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH6",
+      "type": "relief",
+      "center": [
+        54.125,
+        91.5
+      ],
+      "size_mm": [
+        2.75,
+        3.0
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 132
+    },
+    {
+      "ref": "STITCH6",
+      "type": "relief",
+      "center": [
+        54.125,
+        91.5
+      ],
+      "size_mm": [
+        2.75,
+        3.0
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 132
+    },
+    {
+      "ref": "STITCH6",
+      "type": "relief",
+      "center": [
+        54.125,
+        91.5
+      ],
+      "size_mm": [
+        2.75,
+        3.0
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 132
+    },
+    {
+      "ref": "STITCH7",
+      "type": "relief",
+      "center": [
+        114.875,
+        33.25
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH8",
+      "type": "relief",
+      "center": [
+        114.875,
+        28.25
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH9",
+      "type": "relief",
+      "center": [
+        114.875,
+        23.25
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "STITCH10",
+      "type": "relief",
+      "center": [
+        59.25,
+        91.5
+      ],
+      "size_mm": [
+        3.0,
+        3.0
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 144
+    },
+    {
+      "ref": "STITCH11",
+      "type": "relief",
+      "center": [
+        64.25,
+        91.5
+      ],
+      "size_mm": [
+        3.0,
+        3.0
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 144
+    },
+    {
+      "ref": "STITCH12",
+      "type": "relief",
+      "center": [
+        69.375,
+        91.5
+      ],
+      "size_mm": [
+        2.75,
+        3.0
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 132
+    },
+    {
+      "ref": "STITCH13",
+      "type": "relief",
+      "center": [
+        74.5,
+        91.5
+      ],
+      "size_mm": [
+        3.5,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 196
+    },
+    {
+      "ref": "STITCH14",
+      "type": "relief",
+      "center": [
+        79.5,
+        91.5
+      ],
+      "size_mm": [
+        3.0,
+        3.0
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 144
+    },
+    {
+      "ref": "STITCH15",
+      "type": "relief",
+      "center": [
+        84.5,
+        91.5
+      ],
+      "size_mm": [
+        3.0,
+        3.0
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 144
+    },
+    {
+      "ref": "STITCH16",
+      "type": "relief",
+      "center": [
+        89.75,
+        91.5
+      ],
+      "size_mm": [
+        3.0,
+        3.0
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 144
+    },
+    {
+      "ref": "STITCH17",
+      "type": "relief",
+      "center": [
+        94.75,
+        91.5
+      ],
+      "size_mm": [
+        3.0,
+        3.0
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 144
+    },
+    {
+      "ref": "STITCH18",
+      "type": "relief",
+      "center": [
+        99.875,
+        91.5
+      ],
+      "size_mm": [
+        3.25,
+        3.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 11.0,
+      "part_height_mm": 10.0,
+      "height_source": "box (default for THT (set a 'Height' field to override) height)",
+      "cells": 182
+    },
+    {
+      "ref": "SW1",
+      "type": "relief",
+      "center": [
+        52.75,
+        82.25
+      ],
+      "size_mm": [
+        9.5,
+        6.0
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 3.5,
+      "part_height_mm": 2.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 856
+    },
+    {
+      "ref": "SW2",
+      "type": "relief",
+      "center": [
+        75.25,
+        82.25
+      ],
+      "size_mm": [
+        9.5,
+        6.0
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 3.5,
+      "part_height_mm": 2.5,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 856
+    },
+    {
+      "ref": "SW3",
+      "type": "relief",
+      "center": [
+        16.125,
+        39.375
+      ],
+      "size_mm": [
+        10.25,
+        6.25
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 3.5,
+      "part_height_mm": 2.5,
+      "height_source": "box (default for SMD height)",
+      "cells": 1025
+    },
+    {
+      "ref": "SW4",
+      "type": "relief",
+      "center": [
+        33.25,
+        41.25
+      ],
+      "size_mm": [
+        23.5,
+        12.0
+      ],
+      "rotation_deg": -90.0,
+      "depth_mm": 5.32,
+      "part_height_mm": 4.32,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 4378
+    },
+    {
+      "ref": "TP1",
+      "type": "relief",
+      "center": [
+        96.625,
+        21.375
+      ],
+      "size_mm": [
+        4.75,
+        4.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 2.0,
+      "part_height_mm": 1.0,
+      "height_source": "box (default for SMD height)",
+      "cells": 361
+    },
+    {
+      "ref": "U1",
+      "type": "relief",
+      "center": [
+        101.25,
+        69.375
+      ],
+      "size_mm": [
+        13.25,
+        9.0
+      ],
+      "rotation_deg": 90.0,
+      "depth_mm": 4.05,
+      "part_height_mm": 3.05,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 1908
+    },
+    {
+      "ref": "U2",
+      "type": "relief",
+      "center": [
+        25.875,
+        19.375
+      ],
+      "size_mm": [
+        9.25,
+        8.75
+      ],
+      "rotation_deg": 90.0,
+      "depth_mm": 2.7,
+      "part_height_mm": 1.7,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 1155
+    },
+    {
+      "ref": "U3",
+      "type": "relief",
+      "center": [
+        31.375,
+        15.75
+      ],
+      "size_mm": [
+        5.0,
+        5.25
+      ],
+      "rotation_deg": -90.0,
+      "depth_mm": 2.55,
+      "part_height_mm": 1.55,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 410
+    },
+    {
+      "ref": "U4",
+      "type": "relief",
+      "center": [
+        25.125,
+        71.25
+      ],
+      "size_mm": [
+        8.5,
+        7.25
+      ],
+      "rotation_deg": 90.0,
+      "depth_mm": 2.1,
+      "part_height_mm": 1.1,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 978
+    },
+    {
+      "ref": "U5",
+      "type": "relief",
+      "center": [
+        29.25,
+        62.25
+      ],
+      "size_mm": [
+        11.5,
+        8.0
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 3.5,
+      "part_height_mm": 2.5,
+      "height_source": "box (default for SMD height)",
+      "cells": 1472
+    },
+    {
+      "ref": "U6",
+      "type": "relief",
+      "center": [
+        37.125,
+        71.875
+      ],
+      "size_mm": [
+        9.25,
+        9.25
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.9,
+      "part_height_mm": 0.9,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 1369
+    },
+    {
+      "ref": "X1",
+      "type": "relief",
+      "center": [
+        98.625,
+        24.5
+      ],
+      "size_mm": [
+        5.25,
+        5.5
+      ],
+      "rotation_deg": 180.0,
+      "depth_mm": 2.0,
+      "part_height_mm": 1.0,
+      "height_source": "box (default for SMD height)",
+      "cells": 462
+    },
+    {
+      "ref": "Y1",
+      "type": "relief",
+      "center": [
+        36.25,
+        80.625
+      ],
+      "size_mm": [
+        5.5,
+        4.75
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 1.64,
+      "part_height_mm": 0.64,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 417
+    }
+  ],
+  "posts": [
+    {
+      "hole": "MT3",
+      "center": [
+        14.97,
+        15.05
+      ],
+      "diameter_mm": 2.8
+    },
+    {
+      "hole": "MT4",
+      "center": [
+        111.97,
+        15.05
+      ],
+      "diameter_mm": 2.8
+    },
+    {
+      "hole": "MT2",
+      "center": [
+        111.97,
+        88.55
+      ],
+      "diameter_mm": 2.8
+    },
+    {
+      "hole": "MT1",
+      "center": [
+        14.97,
+        88.55
+      ],
+      "diameter_mm": 2.8
+    }
+  ],
+  "pocket_floor": "shaped",
+  "room": {},
+  "engraved": {
+    "label": {
+      "text": "TINYTAPEOUT-DE R0.9. H",
+      "at_cells": [
+        40,
+        10
+      ],
+      "size_mm": [
+        65.5,
+        3.5
+      ],
+      "cells": 1084,
+      "level_mm": 14.2
+    },
+    "marks": [
+      {
+        "ref": "JP7",
+        "mark": "*"
+      },
+      {
+        "ref": "JP1",
+        "mark": "*"
+      },
+      {
+        "ref": "J13",
+        "mark": "*"
+      },
+      {
+        "ref": "JP3",
+        "mark": "*"
+      },
+      {
+        "ref": "JP8",
+        "mark": "*"
+      },
+      {
+        "ref": "J12",
+        "mark": "*"
+      },
+      {
+        "ref": "J3",
+        "mark": "*"
+      },
+      {
+        "ref": "J5",
+        "mark": "*"
+      },
+      {
+        "ref": "JP2",
+        "mark": "*"
+      },
+      {
+        "ref": "JP5",
+        "mark": "*"
+      },
+      {
+        "ref": "J14",
+        "mark": "*"
+      },
+      {
+        "ref": "JP6",
+        "mark": "*"
+      },
+      {
+        "ref": "J6",
+        "mark": "*"
+      },
+      {
+        "ref": "JP4",
+        "mark": "*"
+      }
+    ]
+  },
+  "ignored": {},
+  "notes": [
+    "Shape estimated as a box for 36 part(s): FID1, FID2, FID3, J16, J18, JP1, JP2, JP3, JP4, JP5, JP6, JP7 .... Their fit can't be guaranteed: add a 3D model, set jig.heights, or leave them out with jig.ignore.",
+    "Pockets follow each part's 3D shape; a hold pocket's floor is the part's own top, so every part touches its pocket as the board lands (jig.hold_depth_offset_mm +0.00 mm).",
+    "the frame was widened to 127.0 x 103.7 mm so the locating pins fit beside the board",
+    "Matched pair: both jigs are 127.0 x 103.7 mm; the holding jig's lip slides over the placement jig's frame and two tapered pins find their sockets (one round, one slot), so the stack closes in one position only (jig.pair matched).",
+    "Two-jig workflow: put the PCB top side up in the placement jig, fit the parts, put this holding jig on top (pockets down), turn the stack over, lift off the placement jig and solder from above.",
+    "Fit check (284 parts, their 3D shapes): nothing touches on the way in; all 14 hand-soldered parts touch their pockets as the board lands on the support (within 0.01 mm) and are held on all four sides (0.19 to 0.30 mm of play); held by the part beside it, too close for a jig wall between them: JP1 +y against JP2 (0.26 mm), JP2 +y against JP3 (0.26 mm), JP2 -y against JP1 (0.19 mm), JP3 +y against JP4 (0.26 mm), JP3 -y against JP2 (0.19 mm), JP4 +y against JP5 (0.26 mm) ...; the holding jig closes over the placement jig without touching it. Estimated (box) shapes: FID1, FID2, FID3, J16, J18, JP1, JP2, JP3, JP4, JP5.",
+    "Batch of 4 boards: a jig set for all of them does not fit the 220 x 220 mm printer bed, so each jig holds 2 boards (1 x 2); print 2 sets."
+  ],
+  "scad": "tinytapeout-demo-jig.scad",
+  "pair": {
+    "mode": "matched",
+    "registration": "lip+pins",
+    "outline_mm": [
+      127.0,
+      103.75
+    ],
+    "pins": [
+      {
+        "corner": "sw",
+        "at": [
+          52.28,
+          49.2
+        ],
+        "socket": "round"
+      },
+      {
+        "corner": "ne",
+        "at": [
+          165.28,
+          138.95
+        ],
+        "socket": "slot"
+      }
+    ],
+    "mate_clearance_mm": 0.25,
+    "lip_mm": [
+      2.0,
+      2.0
+    ],
+    "pin_diameter_mm": 4.0,
+    "frame_style": "ribbed"
+  },
+  "workflow": "two_jig",
+  "placement": {
+    "jig_size_mm": [
+      127.0,
+      207.5,
+      15.0
+    ],
+    "pcb_rest_height_mm": 12.0,
+    "lead_clearance_mm": 10.0,
+    "floor_mm": 2.0,
+    "resolution_mm": 0.25,
+    "board_bbox_in_jig_mm": [
+      11.22,
+      115.2,
+      115.72,
+      196.2
+    ],
+    "orientation": "PCB top side up; jig X = board X, jig Y = -board Y (the view from above matches KiCad)",
+    "stops": [
+      {
+        "side": "top",
+        "at": [
+          133.42,
+          53.5
+        ]
+      },
+      {
+        "side": "bottom",
+        "at": [
+          64.02,
+          134.5
+        ]
+      }
+    ],
+    "lead_wells": 283,
+    "bottom_pockets": [],
+    "engraved": {
+      "label": {
+        "text": "TINYTAPEOUT-DE R0.9. P",
+        "at_cells": [
+          38,
+          390
+        ],
+        "size_mm": [
+          65.5,
+          3.5
+        ],
+        "cells": 1076,
+        "level_mm": 12.0
+      }
+    },
+    "notes": [
+      "only 2 locating stop(s) fit around this outline; place the PCB carefully",
+      "Trim the leads to at most 10 mm below the board, or raise jig.placement_clearance_mm."
+    ],
+    "batch": {
+      "boards": 2,
+      "cols": 1,
+      "rows": 2,
+      "pitch_mm": [
+        127.0,
+        103.75
+      ],
+      "board_offsets_mm": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          103.75
+        ]
+      ],
+      "sets": 2,
+      "batch_count": 4
+    },
+    "preview_png": "tinytapeout-demo-jig-placement.png",
+    "mesh": {
+      "triangles": 445342,
+      "unmatched_edges": 0,
+      "volume_mm3": 252724.3,
+      "watertight": true
+    },
+    "stl": "tinytapeout-demo-jig-placement.stl"
+  },
+  "fit": {
+    "parts_checked": 284,
+    "shapes": {
+      "box (default for THT (set a 'Height' field to override) height)": 157,
+      "kicad": 117,
+      "box (default for SMD height)": 10
+    },
+    "room": {},
+    "room_xy": {},
+    "holding_collisions": {},
+    "touching": [
+      "J12",
+      "J13",
+      "J14",
+      "J3",
+      "J5",
+      "J6",
+      "JP1",
+      "JP2",
+      "JP3",
+      "JP4",
+      "JP5",
+      "JP6",
+      "JP7",
+      "JP8"
+    ],
+    "loose": {},
+    "side_play": {
+      "JP7": {
+        "+x": 0.262,
+        "-x": 0.225,
+        "+y": 0.262,
+        "-y": 0.188
+      },
+      "JP1": {
+        "+x": 0.262,
+        "-x": 0.225,
+        "+y": 0.262,
+        "-y": 0.3
+      },
+      "J13": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "JP3": {
+        "+x": 0.262,
+        "-x": 0.225,
+        "+y": 0.262,
+        "-y": 0.188
+      },
+      "JP8": {
+        "+x": 0.262,
+        "-x": 0.225,
+        "+y": 0.262,
+        "-y": 0.188
+      },
+      "J12": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "J3": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "J5": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "JP2": {
+        "+x": 0.262,
+        "-x": 0.225,
+        "+y": 0.262,
+        "-y": 0.188
+      },
+      "JP5": {
+        "+x": 0.262,
+        "-x": 0.225,
+        "+y": 0.262,
+        "-y": 0.188
+      },
+      "J14": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.225,
+        "-y": 0.188
+      },
+      "JP6": {
+        "+x": 0.262,
+        "-x": 0.225,
+        "+y": 0.262,
+        "-y": 0.188
+      },
+      "J6": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "JP4": {
+        "+x": 0.262,
+        "-x": 0.225,
+        "+y": 0.262,
+        "-y": 0.188
+      }
+    },
+    "side_play_limit_mm": 0.45,
+    "not_held_sideways": [],
+    "held_by_parts": {
+      "JP7": {
+        "+y": "JP8 0.26 mm",
+        "-y": "JP6 0.19 mm"
+      },
+      "JP1": {
+        "+y": "JP2 0.26 mm"
+      },
+      "JP3": {
+        "+y": "JP4 0.26 mm",
+        "-y": "JP2 0.19 mm"
+      },
+      "JP8": {
+        "-y": "JP7 0.19 mm"
+      },
+      "JP2": {
+        "+y": "JP3 0.26 mm",
+        "-y": "JP1 0.19 mm"
+      },
+      "JP5": {
+        "+y": "JP6 0.26 mm",
+        "-y": "JP4 0.19 mm"
+      },
+      "JP6": {
+        "+y": "JP7 0.26 mm",
+        "-y": "JP5 0.19 mm"
+      },
+      "JP4": {
+        "+y": "JP5 0.26 mm",
+        "-y": "JP3 0.19 mm"
+      }
+    },
+    "snug": {
+      "bands": [
+        0.2,
+        0.5,
+        1.0
+      ],
+      "holding": {
+        "J12": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 1.17,
+          "cells": 2128,
+          "share_pct": [
+            99.6,
+            0.0,
+            0.0,
+            0.4
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "J13": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 1.17,
+          "cells": 2128,
+          "share_pct": [
+            99.6,
+            0.0,
+            0.0,
+            0.4
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "J14": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 1.17,
+          "cells": 2145,
+          "share_pct": [
+            99.6,
+            0.0,
+            0.0,
+            0.4
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "J3": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 1.17,
+          "cells": 2128,
+          "share_pct": [
+            99.6,
+            0.0,
+            0.0,
+            0.4
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "J5": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 7.09,
+          "cells": 2145,
+          "share_pct": [
+            85.4,
+            0.0,
+            0.0,
+            14.6
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "J6": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 7.09,
+          "cells": 2128,
+          "share_pct": [
+            84.6,
+            0.0,
+            0.0,
+            15.4
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "JP1": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.0,
+          "cells": 117,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.225,
+          "verdict": "snug"
+        },
+        "JP2": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.0,
+          "cells": 91,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "JP3": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.0,
+          "cells": 117,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "JP4": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.0,
+          "cells": 91,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "JP5": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.0,
+          "cells": 117,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "JP6": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.0,
+          "cells": 91,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "JP7": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.0,
+          "cells": 117,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "JP8": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 0.0,
+          "cells": 104,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        }
+      },
+      "loose": [],
+      "placement": {
+        "min_gap_mm": 0.0,
+        "max_gap_mm": 0.0,
+        "share_pct": [
+          100.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "intentional_cells": 44603
+      },
+      "png": {
+        "holding": "tinytapeout-demo-jig-fit-top.png",
+        "placement": "tinytapeout-demo-jig-fit-top-placement.png"
+      }
+    },
+    "placement_collisions": {},
+    "board_contacts": {
+      "holding": 0,
+      "placement": 0
+    },
+    "stack_collisions": 0,
+    "estimated_shapes": [
+      "FID1",
+      "FID2",
+      "FID3",
+      "J16",
+      "J18",
+      "JP1",
+      "JP2",
+      "JP3",
+      "JP4",
+      "JP5",
+      "JP6",
+      "JP7",
+      "JP8",
+      "NT1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH1",
+      "STITCH2",
+      "STITCH3",
+      "STITCH4",
+      "STITCH5",
+      "STITCH6",
+      "STITCH6",
+      "STITCH6",
+      "STITCH7",
+      "STITCH8",
+      "STITCH9",
+      "STITCH10",
+      "STITCH11",
+      "STITCH12",
+      "STITCH13",
+      "STITCH14",
+      "STITCH15",
+      "STITCH16",
+      "STITCH17",
+      "STITCH18",
+      "SW3",
+      "TP1",
+      "U5",
+      "X1"
+    ],
+    "ok": true,
+    "summary": "Fit check (284 parts, their 3D shapes): nothing touches on the way in; all 14 hand-soldered parts touch their pockets as the board lands on the support (within 0.01 mm) and are held on all four sides (0.19 to 0.30 mm of play); held by the part beside it, too close for a jig wall between them: JP1 +y against JP2 (0.26 mm), JP2 +y against JP3 (0.26 mm), JP2 -y against JP1 (0.19 mm), JP3 +y against JP4 (0.26 mm), JP3 -y against JP2 (0.19 mm), JP4 +y against JP5 (0.26 mm) ...; the holding jig closes over the placement jig without touching it. Estimated (box) shapes: FID1, FID2, FID3, J16, J18, JP1, JP2, JP3, JP4, JP5."
+  },
+  "key": "hand_top",
+  "passes": [
+    {
+      "pass": 1,
+      "process": "smt",
+      "side": "top",
+      "parts": 114,
+      "jig": null
+    },
+    {
+      "pass": 2,
+      "process": "hand",
+      "side": "top",
+      "parts": [
+        "JP7",
+        "JP1",
+        "J13",
+        "JP3",
+        "JP8",
+        "J12",
+        "J3",
+        "J5",
+        "JP2",
+        "JP5",
+        "J14",
+        "JP6",
+        "J6",
+        "JP4"
+      ],
+      "jig": "hand_top"
+    }
+  ],
+  "extra": {},
+  "batch": {
+    "boards_per_jig": 2,
+    "cols": 1,
+    "rows": 2,
+    "sets": 2,
+    "batch_count": 4,
+    "bed_mm": [
+      220.0,
+      220.0
+    ]
+  },
+  "preview_png": "tinytapeout-demo-jig.png",
+  "mesh": {
+    "triangles": 288592,
+    "unmatched_edges": 0,
+    "volume_mm3": 320787.8,
+    "watertight": true
+  },
+  "stl": "tinytapeout-demo-jig.stl",
+  "needs": []
+}

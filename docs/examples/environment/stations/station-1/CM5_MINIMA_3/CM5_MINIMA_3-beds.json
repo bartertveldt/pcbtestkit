@@ -1,0 +1,83 @@
+{
+ "bed_mm": [
+  220.0,
+  220.0
+ ],
+ "printer": "generic-single",
+ "beds": [
+  {
+   "bed": 1,
+   "materials": [
+    "PLA"
+   ],
+   "parts": [
+    "Paste-print nest (top side) (turned)"
+   ],
+   "grams": 131.0,
+   "print_h": 5.3,
+   "too_big": false,
+   "file": "CM5_MINIMA_3-bed-1.3mf"
+  },
+  {
+   "bed": 2,
+   "materials": [
+    "PLA"
+   ],
+   "parts": [
+    "Holding jig (top side) (turned)",
+    "Fixture clamp adapter",
+    "Fixture clamp adapter",
+    "Fixture clamp adapter"
+   ],
+   "grams": 190.0,
+   "print_h": 8.2,
+   "too_big": false,
+   "file": "CM5_MINIMA_3-bed-2.3mf"
+  },
+  {
+   "bed": 3,
+   "materials": [
+    "PLA"
+   ],
+   "parts": [
+    "Placement jig (top side) (turned)"
+   ],
+   "grams": 156.0,
+   "print_h": 6.4,
+   "too_big": false,
+   "file": "CM5_MINIMA_3-bed-3.3mf"
+  },
+  {
+   "bed": 4,
+   "materials": [
+    "PLA"
+   ],
+   "parts": [
+    "Fixture nest (turned)",
+    "Fixture nest (turned)",
+    "Fixture nest (turned)",
+    "Fixture press plate (turned)"
+   ],
+   "grams": 29.0,
+   "print_h": 1.8,
+   "too_big": false,
+   "file": "CM5_MINIMA_3-bed-4.3mf"
+  },
+  {
+   "bed": 5,
+   "materials": [
+    "PLA"
+   ],
+   "parts": [
+    "Fixture press plate (turned)",
+    "Fixture press plate (turned)"
+   ],
+   "grams": 29.0,
+   "print_h": 1.4,
+   "too_big": false,
+   "file": "CM5_MINIMA_3-bed-5.3mf"
+  }
+ ],
+ "parts": 6,
+ "note": "grams and hours are the cost model's middle values (pricing tables); the slicer has the real ones"
+}

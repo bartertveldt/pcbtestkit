@@ -1,0 +1,1354 @@
+{
+ "board": "station-1",
+ "facts": {
+  "class": "3A",
+  "layers": 2,
+  "nets": 109,
+  "outline_mm": [
+   300.0,
+   220.0
+  ],
+  "thickness_mm": 1.6,
+  "tracks": 0,
+  "vias": 0
+ },
+ "file": "station-1.kicad_pcb",
+ "files": [
+  "station-1.kicad_pcb",
+  "station-1.kicad_pro"
+ ],
+ "generator": "PCB TestKit",
+ "id": "station-1.kicad_pcb",
+ "image": null,
+ "kind": "pcb",
+ "pdf": "station-1.kicad_pcb.pdf",
+ "rev": 2,
+ "revision": "",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Board file",
+     "station-1.kicad_pcb"
+    ],
+    [
+     "Project",
+     "station-1.kicad_pro"
+    ],
+    [
+     "Made by",
+     "PCB TestKit"
+    ],
+    [
+     "Made from",
+     "the test environment's needs (its boards)"
+    ]
+   ],
+   "text": "The top of a test station: its outline is the plate every fixture copies, its holes are where every fixture is screwed down, and its socket carries every analog input, supply, bus and digital line of the station, named by net.",
+   "title": "What it is"
+  },
+  {
+   "rows": [
+    [
+     "Outline",
+     "300.0 x 220.0 mm (660.0 cm2)"
+    ],
+    [
+     "Thickness",
+     "1.60 mm"
+    ],
+    [
+     "Copper layers",
+     "2 (F.Cu, B.Cu)"
+    ],
+    [
+     "Base copper",
+     "35 um"
+    ],
+    [
+     "Finish",
+     "ENIG"
+    ],
+    [
+     "Fab class needed",
+     "3A (Eurocircuits pattern + drill classes)"
+    ],
+    [
+     "Fits the fab's standard service",
+     "yes"
+    ]
+   ],
+   "title": "Board"
+  },
+  {
+   "table": {
+    "head": [
+     "Layer",
+     "Type",
+     "Thickness (mm)",
+     "Material / colour"
+    ],
+    "rows": [
+     [
+      "F.SilkS",
+      "Top Silk Screen",
+      "0.000",
+      ""
+     ],
+     [
+      "F.Paste",
+      "Top Solder Paste",
+      "0.000",
+      ""
+     ],
+     [
+      "F.Mask",
+      "Top Solder Mask",
+      "0.010",
+      ""
+     ],
+     [
+      "F.Cu",
+      "copper",
+      "0.035",
+      ""
+     ],
+     [
+      "dielectric 1",
+      "core",
+      "1.510",
+      "FR4"
+     ],
+     [
+      "B.Cu",
+      "copper",
+      "0.035",
+      ""
+     ],
+     [
+      "B.Mask",
+      "Bottom Solder Mask",
+      "0.010",
+      ""
+     ],
+     [
+      "B.Paste",
+      "Bottom Solder Paste",
+      "0.000",
+      ""
+     ],
+     [
+      "B.SilkS",
+      "Bottom Silk Screen",
+      "0.000",
+      ""
+     ]
+    ]
+   },
+   "title": "Stack-up"
+  },
+  {
+   "rows": [
+    [
+     "Nets",
+     "109"
+    ],
+    [
+     "Footprints",
+     "48 (36 SMD)"
+    ],
+    [
+     "Tracks",
+     "none: the socket's pins are named by net, the parts show what to fit (route it in KiCad if you build the electronics on it)"
+    ],
+    [
+     "Track widths",
+     "-"
+    ],
+    [
+     "Vias",
+     "0"
+    ],
+    [
+     "Copper zones",
+     "none"
+    ],
+    [
+     "Plated holes",
+     "202"
+    ],
+    [
+     "Unplated holes",
+     "8"
+    ],
+    [
+     "Smallest plated drill",
+     "0.900 mm"
+    ],
+    [
+     "Smallest unplated drill",
+     "3.200 mm"
+    ],
+    [
+     "Smallest annular ring",
+     "0.240 mm"
+    ],
+    [
+     "Drill aspect ratio",
+     "1.60"
+    ]
+   ],
+   "title": "Copper and drills"
+  },
+  {
+   "table": {
+    "head": [
+     "Drill (mm)",
+     "Holes"
+    ],
+    "rows": [
+     [
+      "0.90",
+      "16"
+     ],
+     [
+      "0.92",
+      "8"
+     ],
+     [
+      "1.00",
+      "172"
+     ],
+     [
+      "1.50",
+      "1"
+     ],
+     [
+      "1.80",
+      "1"
+     ],
+     [
+      "2.30",
+      "4"
+     ]
+    ]
+   },
+   "title": "Drill table"
+  },
+  {
+   "table": {
+    "head": [
+     "Footprint",
+     "X (mm)",
+     "Y (mm)",
+     "Drill (mm)"
+    ],
+    "rows": [
+     [
+      "H1",
+      "55.00",
+      "55.00",
+      "3.20"
+     ],
+     [
+      "H2",
+      "345.00",
+      "55.00",
+      "3.20"
+     ],
+     [
+      "H3",
+      "55.00",
+      "265.00",
+      "3.20"
+     ],
+     [
+      "H4",
+      "345.00",
+      "265.00",
+      "3.20"
+     ],
+     [
+      "J401",
+      "304.79",
+      "145.00",
+      "3.25"
+     ],
+     [
+      "J401",
+      "316.21",
+      "145.00",
+      "3.25"
+     ],
+     [
+      "J402",
+      "66.78",
+      "173.00",
+      "3.25"
+     ],
+     [
+      "J402",
+      "78.22",
+      "173.00",
+      "3.25"
+     ]
+    ]
+   },
+   "title": "Mounting and locating holes (unplated)"
+  },
+  {
+   "table": {
+    "head": [
+     "Fab / system",
+     "Class needed",
+     "Makes it",
+     "Why not",
+     "Data"
+    ],
+    "rows": [
+     [
+      "AISLER design rules (all published stack-ups)",
+      "-",
+      "no",
+      "component hole annular ring (outer)",
+      "verified"
+     ],
+     [
+      "ALLPCB standard PCB capability",
+      "standard",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "Eurocircuits pattern + drill classes",
+      "3A",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "IPC-2221 conductor spacing by voltage (Table 6-1)",
+      "B2",
+      "yes",
+      "-",
+      "secondary"
+     ],
+     [
+      "IPC-6012 performance class: annular ring and plating",
+      "2",
+      "yes",
+      "-",
+      "partial"
+     ],
+     [
+      "JLCPCB rigid PCB capabilities",
+      "standard",
+      "no",
+      "component hole to copper (outer)",
+      "verified"
+     ],
+     [
+      "Multi-CB design parameters (35 um copper)",
+      "standard",
+      "no",
+      "component hole to copper (outer)",
+      "verified"
+     ],
+     [
+      "NextPCB standard PCB capabilities",
+      "1oz",
+      "no",
+      "component hole to copper (outer)",
+      "verified"
+     ],
+     [
+      "OSH Park services",
+      "2-layer",
+      "no",
+      "component hole to copper (outer)",
+      "verified"
+     ],
+     [
+      "PCBWay standard PCB capabilities",
+      "standard",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "Seeed Fusion PCB (standard FR4 specification)",
+      "1oz",
+      "yes",
+      "-",
+      "verified"
+     ],
+     [
+      "Wurth Elektronik BASIC design rules",
+      "standard",
+      "yes",
+      "-",
+      "verified"
+     ]
+    ]
+   },
+   "title": "Fabs that make it"
+  },
+  {
+   "rows": [
+    [
+     "Analog inputs",
+     "56"
+    ],
+    [
+     "Switched supplies",
+     "8"
+    ],
+    [
+     "Digital lines",
+     "4"
+    ],
+    [
+     "CAN",
+     "4"
+    ],
+    [
+     "Ethernet",
+     "2"
+    ],
+    [
+     "I2C",
+     "4"
+    ],
+    [
+     "RS485",
+     "2"
+    ],
+    [
+     "UART",
+     "4"
+    ],
+    [
+     "USB",
+     "2"
+    ],
+    [
+     "Plate (every fixture's outline)",
+     "300.0 x 220.0 mm"
+    ],
+    [
+     "GND",
+     "every 6 pins on the socket"
+    ]
+   ],
+   "title": "What the station offers"
+  },
+  {
+   "table": {
+    "head": [
+     "Socket",
+     "Pin",
+     "Signal"
+    ],
+    "rows": [
+     [
+      "J1",
+      "1",
+      "GND"
+     ],
+     [
+      "J1",
+      "2",
+      "GND"
+     ],
+     [
+      "J1",
+      "3",
+      "AIN1"
+     ],
+     [
+      "J1",
+      "4",
+      "AIN2"
+     ],
+     [
+      "J1",
+      "5",
+      "AIN3"
+     ],
+     [
+      "J1",
+      "6",
+      "AIN4"
+     ],
+     [
+      "J1",
+      "7",
+      "AIN5"
+     ],
+     [
+      "J1",
+      "8",
+      "AIN6"
+     ],
+     [
+      "J1",
+      "9",
+      "GND"
+     ],
+     [
+      "J1",
+      "10",
+      "AIN7"
+     ],
+     [
+      "J1",
+      "11",
+      "AIN8"
+     ],
+     [
+      "J1",
+      "12",
+      "AIN9"
+     ],
+     [
+      "J1",
+      "13",
+      "AIN10"
+     ],
+     [
+      "J1",
+      "14",
+      "AIN11"
+     ],
+     [
+      "J1",
+      "15",
+      "AIN12"
+     ],
+     [
+      "J1",
+      "16",
+      "GND"
+     ],
+     [
+      "J1",
+      "17",
+      "AIN13"
+     ],
+     [
+      "J1",
+      "18",
+      "AIN14"
+     ],
+     [
+      "J1",
+      "19",
+      "AIN15"
+     ],
+     [
+      "J1",
+      "20",
+      "AIN16"
+     ],
+     [
+      "J1",
+      "21",
+      "AIN17"
+     ],
+     [
+      "J1",
+      "22",
+      "AIN18"
+     ],
+     [
+      "J1",
+      "23",
+      "GND"
+     ],
+     [
+      "J1",
+      "24",
+      "AIN19"
+     ],
+     [
+      "J1",
+      "25",
+      "AIN20"
+     ],
+     [
+      "J1",
+      "26",
+      "AIN21"
+     ],
+     [
+      "J1",
+      "27",
+      "AIN22"
+     ],
+     [
+      "J1",
+      "28",
+      "AIN23"
+     ],
+     [
+      "J1",
+      "29",
+      "AIN24"
+     ],
+     [
+      "J1",
+      "30",
+      "GND"
+     ],
+     [
+      "J1",
+      "31",
+      "AIN25"
+     ],
+     [
+      "J1",
+      "32",
+      "AIN26"
+     ],
+     [
+      "J1",
+      "33",
+      "AIN27"
+     ],
+     [
+      "J1",
+      "34",
+      "AIN28"
+     ],
+     [
+      "J1",
+      "35",
+      "AIN29"
+     ],
+     [
+      "J1",
+      "36",
+      "AIN30"
+     ],
+     [
+      "J1",
+      "37",
+      "GND"
+     ],
+     [
+      "J1",
+      "38",
+      "AIN31"
+     ],
+     [
+      "J1",
+      "39",
+      "AIN32"
+     ],
+     [
+      "J1",
+      "40",
+      "AIN33"
+     ],
+     [
+      "J1",
+      "41",
+      "AIN34"
+     ],
+     [
+      "J1",
+      "42",
+      "AIN35"
+     ],
+     [
+      "J1",
+      "43",
+      "AIN36"
+     ],
+     [
+      "J1",
+      "44",
+      "GND"
+     ],
+     [
+      "J1",
+      "45",
+      "AIN37"
+     ],
+     [
+      "J1",
+      "46",
+      "AIN38"
+     ],
+     [
+      "J1",
+      "47",
+      "AIN39"
+     ],
+     [
+      "J1",
+      "48",
+      "AIN40"
+     ],
+     [
+      "J1",
+      "49",
+      "AIN41"
+     ],
+     [
+      "J1",
+      "50",
+      "AIN42"
+     ],
+     [
+      "J1",
+      "51",
+      "GND"
+     ],
+     [
+      "J1",
+      "52",
+      "AIN43"
+     ],
+     [
+      "J1",
+      "53",
+      "AIN44"
+     ],
+     [
+      "J1",
+      "54",
+      "AIN45"
+     ],
+     [
+      "J1",
+      "55",
+      "AIN46"
+     ],
+     [
+      "J1",
+      "56",
+      "AIN47"
+     ],
+     [
+      "J1",
+      "57",
+      "AIN48"
+     ],
+     [
+      "J1",
+      "58",
+      "GND"
+     ],
+     [
+      "J1",
+      "59",
+      "AIN49"
+     ],
+     [
+      "J1",
+      "60",
+      "AIN50"
+     ],
+     [
+      "J1",
+      "61",
+      "AIN51"
+     ],
+     [
+      "J1",
+      "62",
+      "AIN52"
+     ],
+     [
+      "J1",
+      "63",
+      "AIN53"
+     ],
+     [
+      "J1",
+      "64",
+      "AIN54"
+     ],
+     [
+      "J1",
+      "65",
+      "GND"
+     ],
+     [
+      "J1",
+      "66",
+      "AIN55"
+     ],
+     [
+      "J1",
+      "67",
+      "AIN56"
+     ],
+     [
+      "J1",
+      "68",
+      "VOUT1"
+     ],
+     [
+      "J1",
+      "69",
+      "VOUT2"
+     ],
+     [
+      "J1",
+      "70",
+      "VOUT3"
+     ],
+     [
+      "J1",
+      "71",
+      "VOUT4"
+     ],
+     [
+      "J1",
+      "72",
+      "GND"
+     ],
+     [
+      "J1",
+      "73",
+      "VOUT5"
+     ],
+     [
+      "J1",
+      "74",
+      "VOUT6"
+     ],
+     [
+      "J1",
+      "75",
+      "VOUT7"
+     ],
+     [
+      "J1",
+      "76",
+      "VOUT8"
+     ],
+     [
+      "J1",
+      "77",
+      "CAN1_H"
+     ],
+     [
+      "J1",
+      "78",
+      "CAN1_L"
+     ],
+     [
+      "J1",
+      "79",
+      "GND"
+     ],
+     [
+      "J1",
+      "80",
+      "GND"
+     ],
+     [
+      "J2",
+      "1",
+      "GND"
+     ],
+     [
+      "J2",
+      "2",
+      "GND"
+     ],
+     [
+      "J2",
+      "3",
+      "CAN2_H"
+     ],
+     [
+      "J2",
+      "4",
+      "CAN2_L"
+     ],
+     [
+      "J2",
+      "5",
+      "CAN3_H"
+     ],
+     [
+      "J2",
+      "6",
+      "CAN3_L"
+     ],
+     [
+      "J2",
+      "7",
+      "CAN4_H"
+     ],
+     [
+      "J2",
+      "8",
+      "CAN4_L"
+     ],
+     [
+      "J2",
+      "9",
+      "GND"
+     ],
+     [
+      "J2",
+      "10",
+      "UART1_TX"
+     ],
+     [
+      "J2",
+      "11",
+      "UART1_RX"
+     ],
+     [
+      "J2",
+      "12",
+      "UART2_TX"
+     ],
+     [
+      "J2",
+      "13",
+      "UART2_RX"
+     ],
+     [
+      "J2",
+      "14",
+      "UART3_TX"
+     ],
+     [
+      "J2",
+      "15",
+      "UART3_RX"
+     ],
+     [
+      "J2",
+      "16",
+      "GND"
+     ],
+     [
+      "J2",
+      "17",
+      "UART4_TX"
+     ],
+     [
+      "J2",
+      "18",
+      "UART4_RX"
+     ],
+     [
+      "J2",
+      "19",
+      "I2C1_SDA"
+     ],
+     [
+      "J2",
+      "20",
+      "I2C1_SCL"
+     ],
+     [
+      "J2",
+      "21",
+      "I2C2_SDA"
+     ],
+     [
+      "J2",
+      "22",
+      "I2C2_SCL"
+     ],
+     [
+      "J2",
+      "23",
+      "GND"
+     ],
+     [
+      "J2",
+      "24",
+      "I2C3_SDA"
+     ],
+     [
+      "J2",
+      "25",
+      "I2C3_SCL"
+     ],
+     [
+      "J2",
+      "26",
+      "I2C4_SDA"
+     ],
+     [
+      "J2",
+      "27",
+      "I2C4_SCL"
+     ],
+     [
+      "J2",
+      "28",
+      "RS485_1_A"
+     ],
+     [
+      "J2",
+      "29",
+      "RS485_1_B"
+     ],
+     [
+      "J2",
+      "30",
+      "GND"
+     ],
+     [
+      "J2",
+      "31",
+      "RS485_2_A"
+     ],
+     [
+      "J2",
+      "32",
+      "RS485_2_B"
+     ],
+     [
+      "J2",
+      "33",
+      "USB1_DP"
+     ],
+     [
+      "J2",
+      "34",
+      "USB1_DM"
+     ],
+     [
+      "J2",
+      "35",
+      "USB2_DP"
+     ],
+     [
+      "J2",
+      "36",
+      "USB2_DM"
+     ],
+     [
+      "J2",
+      "37",
+      "GND"
+     ],
+     [
+      "J2",
+      "38",
+      "ETH1_TX_P"
+     ],
+     [
+      "J2",
+      "39",
+      "ETH1_TX_N"
+     ],
+     [
+      "J2",
+      "40",
+      "ETH1_RX_P"
+     ],
+     [
+      "J2",
+      "41",
+      "ETH1_RX_N"
+     ],
+     [
+      "J2",
+      "42",
+      "ETH2_TX_P"
+     ],
+     [
+      "J2",
+      "43",
+      "ETH2_TX_N"
+     ],
+     [
+      "J2",
+      "44",
+      "ETH2_RX_P"
+     ],
+     [
+      "J2",
+      "45",
+      "ETH2_RX_N"
+     ],
+     [
+      "J2",
+      "46",
+      "GND"
+     ],
+     [
+      "J2",
+      "47",
+      "DIO1"
+     ],
+     [
+      "J2",
+      "48",
+      "DIO2"
+     ],
+     [
+      "J2",
+      "49",
+      "DIO3"
+     ],
+     [
+      "J2",
+      "50",
+      "DIO4"
+     ],
+     [
+      "J2",
+      "51",
+      "GND"
+     ],
+     [
+      "J2",
+      "52",
+      "GND"
+     ]
+    ]
+   },
+   "title": "Socket pinout (every fixture plugs in here)"
+  },
+  {
+   "table": {
+    "head": [
+     "Qty",
+     "Value",
+     "Footprint",
+     "References"
+    ],
+    "rows": [
+     [
+      "1",
+      "24V_IN",
+      "Connector_BarrelJack:BarrelJack_Horizontal",
+      "J101"
+     ],
+     [
+      "1",
+      "RASPBERRY_PI",
+      "Connector_PinHeader_2.54mm:PinHeader_2x20_P2.54mm_Vertical",
+      "J100"
+     ],
+     [
+      "1",
+      "FIXTURE",
+      "Connector_PinSocket_2.54mm:PinSocket_2x26_P2.54mm_Vertical",
+      "J2"
+     ],
+     [
+      "1",
+      "FIXTURE",
+      "Connector_PinSocket_2.54mm:PinSocket_2x40_P2.54mm_Vertical",
+      "J1"
+     ],
+     [
+      "1",
+      "ETH1",
+      "Connector_RJ:RJ45_Amphenol_RJHSE538X",
+      "J401"
+     ],
+     [
+      "1",
+      "ETH2",
+      "Connector_RJ:RJ45_Amphenol_RJHSE538X",
+      "J402"
+     ],
+     [
+      "1",
+      "USB1",
+      "Connector_USB:USB_A_Molex_67643_Horizontal",
+      "J403"
+     ],
+     [
+      "1",
+      "USB2",
+      "Connector_USB:USB_A_Molex_67643_Horizontal",
+      "J404"
+     ],
+     [
+      "14",
+      "ADC_4CH",
+      "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm",
+      "U1, U10, U11, U12, U13, U14, U2, U3, U4, U5, U6, U7, U8, U9"
+     ],
+     [
+      "1",
+      "CAN_XCVR1",
+      "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+      "U201"
+     ],
+     [
+      "1",
+      "CAN_XCVR2",
+      "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+      "U202"
+     ],
+     [
+      "1",
+      "CAN_XCVR3",
+      "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+      "U203"
+     ],
+     [
+      "1",
+      "CAN_XCVR4",
+      "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+      "U204"
+     ],
+     [
+      "1",
+      "I2C_BUFFER1",
+      "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+      "U207"
+     ],
+     [
+      "1",
+      "I2C_BUFFER2",
+      "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+      "U208"
+     ],
+     [
+      "1",
+      "I2C_BUFFER3",
+      "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+      "U209"
+     ],
+     [
+      "1",
+      "I2C_BUFFER4",
+      "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+      "U210"
+     ],
+     [
+      "1",
+      "RS485_XCVR1",
+      "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+      "U205"
+     ],
+     [
+      "1",
+      "RS485_XCVR2",
+      "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+      "U206"
+     ],
+     [
+      "1",
+      "UART_LEVEL1",
+      "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+      "U211"
+     ],
+     [
+      "1",
+      "UART_LEVEL2",
+      "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+      "U212"
+     ],
+     [
+      "1",
+      "UART_LEVEL3",
+      "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+      "U213"
+     ],
+     [
+      "1",
+      "UART_LEVEL4",
+      "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+      "U214"
+     ],
+     [
+      "1",
+      "VOUT1_SWITCH",
+      "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+      "Q301"
+     ],
+     [
+      "1",
+      "VOUT2_SWITCH",
+      "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+      "Q302"
+     ],
+     [
+      "1",
+      "VOUT3_SWITCH",
+      "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+      "Q303"
+     ],
+     [
+      "1",
+      "VOUT4_SWITCH",
+      "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+      "Q304"
+     ],
+     [
+      "1",
+      "VOUT5_SWITCH",
+      "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+      "Q305"
+     ],
+     [
+      "1",
+      "VOUT6_SWITCH",
+      "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+      "Q306"
+     ],
+     [
+      "1",
+      "VOUT7_SWITCH",
+      "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+      "Q307"
+     ],
+     [
+      "1",
+      "VOUT8_SWITCH",
+      "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+      "Q308"
+     ]
+    ]
+   },
+   "title": "Bill of materials (on the board)"
+  },
+  {
+   "rows": [
+    [
+     "Gerbers",
+     "kicad-cli pcb export gerbers -o gerbers/ station-1.kicad_pcb"
+    ],
+    [
+     "Drill files",
+     "kicad-cli pcb export drill -o gerbers/ station-1.kicad_pcb"
+    ],
+    [
+     "Pick and place",
+     "kicad-cli pcb export pos --side both -o station-1-pos.csv station-1.kicad_pcb"
+    ],
+    [
+     "Design rule check",
+     "kicad-cli pcb drc station-1.kicad_pcb (or KiCad's DRC dialog)"
+    ],
+    [
+     "Order",
+     "the fab of your choice, 2 copper layers, 1.60 mm thick, class 3A"
+    ]
+   ],
+   "title": "Ordering"
+  },
+  {
+   "list": [
+    "Order the board (see Ordering).",
+    "Fit the parts in the bill of materials: they show what the station's electronics are; the socket's signals are named by net.",
+    "Screw it on the station's base on its mounting holes; every fixture is screwed down on the same holes and plugs into the socket.",
+    "Edit it in KiCad if you like: the next run reads the socket and holes back from the board."
+   ],
+   "title": "Assembly"
+  }
+ ],
+ "summary": "The top of a test station: its outline is the plate every fixture copies, its holes are where every fixture is screwed down, and its socket carries every analog input, supply, bus and digital line of the station, named by net.",
+ "title": "Test station board: PCB TestKit catalog station 1"
+}

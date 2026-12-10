@@ -1,18 +1,19 @@
 {
   "jig_size_mm": [
-    67.75,
-    51.75,
-    23.47
+    177.5,
+    147.5,
+    25.38
   ],
-  "support_height_mm": 20.87,
+  "support_height_mm": 21.78,
   "floor_mm": 2.0,
   "resolution_mm": 0.25,
   "board_bbox_in_jig_mm": [
-    4.223,
-    3.3,
-    64.223,
-    48.3
+    14.3,
+    14.3,
+    74.3,
+    59.3
   ],
+  "side": "top",
   "orientation": "PCB top side faces down into the jig; jig X = board X, jig Y = board Y (view from above shows the board's bottom side)",
   "parts_to_place": [
     "J3",
@@ -26,394 +27,555 @@
       "ref": "C1",
       "type": "hold",
       "center": [
-        37.973,
-        12.3
+        48.0,
+        23.25
       ],
-      "depth_mm": 8.1,
+      "size_mm": [
+        8.5,
+        8.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 8.0,
       "part_height_mm": 8.0,
-      "height_source": "3D model; outline fab circle",
-      "diameter_mm": 8.5
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 946
     },
     {
       "ref": "C2",
       "type": "hold",
       "center": [
-        47.223,
-        12.3
+        57.25,
+        23.25
       ],
-      "depth_mm": 5.1,
+      "size_mm": [
+        5.5,
+        5.5
+      ],
+      "rotation_deg": 0.0,
+      "depth_mm": 5.0,
       "part_height_mm": 5.0,
-      "height_source": "3D model; outline fab circle",
-      "diameter_mm": 5.5
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 405
     },
     {
       "ref": "J2",
       "type": "hold",
       "center": [
-        14.223,
-        40.11
+        24.25,
+        51.125
       ],
-      "depth_mm": 8.64,
-      "part_height_mm": 8.54,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        3.04,
-        10.66
+        3.0,
+        10.75
       ],
-      "rotation_deg": 0.0
+      "rotation_deg": 0.0,
+      "depth_mm": 8.54,
+      "part_height_mm": 8.54,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 514
     },
     {
       "ref": "J3",
       "type": "hold",
       "center": [
-        16.353,
-        12.0
+        26.375,
+        23.0
       ],
-      "depth_mm": 13.9,
-      "part_height_mm": 13.8,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        11.24,
-        10.3
+        11.25,
+        10.5
       ],
-      "rotation_deg": 0.0
+      "rotation_deg": 0.0,
+      "depth_mm": 13.8,
+      "part_height_mm": 13.8,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 1781
     },
     {
       "ref": "U1",
       "type": "hold",
       "center": [
-        28.763,
-        10.368
+        38.875,
+        21.25
       ],
-      "depth_mm": 18.87,
-      "part_height_mm": 18.77,
-      "height_source": "3D model; outline 3D model + fab",
       "size_mm": [
-        10.75,
-        4.96
+        12.75,
+        7.0
       ],
-      "rotation_deg": 0.0
+      "rotation_deg": 0.0,
+      "depth_mm": 19.77,
+      "part_height_mm": 18.77,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 1428,
+      "room_mm": 1.0,
+      "room_xyz_mm": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "room_for": "heat insert",
+      "hot": [
+        "metal body (to-220)",
+        "pin 2 on GND: joined solidly to the GND zone"
+      ]
     },
     {
       "ref": "C3",
       "type": "relief",
       "center": [
-        35.223,
-        27.3
+        45.375,
+        38.375
       ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
       "depth_mm": 1.5,
       "part_height_mm": 0.5,
-      "height_source": "3D model",
-      "size_mm": [
-        3.46,
-        2.54
-      ],
-      "rotation_deg": 0.0
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
     },
     {
       "ref": "C4",
       "type": "relief",
       "center": [
-        54.223,
-        41.3
+        64.375,
+        52.375
       ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
       "depth_mm": 1.5,
       "part_height_mm": 0.5,
-      "height_source": "3D model",
-      "size_mm": [
-        3.46,
-        2.54
-      ],
-      "rotation_deg": 0.0
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
     },
     {
       "ref": "C5",
       "type": "relief",
       "center": [
-        16.223,
-        20.3
+        26.25,
+        31.25
       ],
+      "size_mm": [
+        4.0,
+        3.0
+      ],
+      "rotation_deg": 0.0,
       "depth_mm": 2.25,
       "part_height_mm": 1.25,
-      "height_source": "3D model",
-      "size_mm": [
-        4.96,
-        3.5
-      ],
-      "rotation_deg": 0.0
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 192
     },
     {
       "ref": "C7",
       "type": "relief",
       "center": [
-        61.823,
-        31.3
+        71.875,
+        42.25
       ],
-      "depth_mm": 2.25,
-      "part_height_mm": 1.25,
-      "height_source": "3D model",
       "size_mm": [
-        4.96,
+        4.25,
         3.5
       ],
-      "rotation_deg": 0.0
+      "rotation_deg": 0.0,
+      "depth_mm": 2.25,
+      "part_height_mm": 1.25,
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 238
     },
     {
       "ref": "C8",
       "type": "relief",
       "center": [
-        55.223,
-        8.8
+        65.375,
+        19.875
       ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
       "depth_mm": 1.5,
       "part_height_mm": 0.5,
-      "height_source": "3D model",
-      "size_mm": [
-        3.46,
-        2.54
-      ],
-      "rotation_deg": 0.0
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
     },
     {
       "ref": "D1",
       "type": "relief",
       "center": [
-        26.223,
-        21.3
+        36.25,
+        32.375
       ],
+      "size_mm": [
+        6.0,
+        3.75
+      ],
+      "rotation_deg": 0.0,
       "depth_mm": 2.26,
       "part_height_mm": 1.26,
-      "height_source": "3D model",
-      "size_mm": [
-        6.3,
-        3.9
-      ],
-      "rotation_deg": 0.0
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 348
     },
     {
       "ref": "D2",
       "type": "relief",
       "center": [
-        50.223,
-        39.3
+        60.375,
+        50.25
       ],
+      "size_mm": [
+        3.75,
+        3.0
+      ],
+      "rotation_deg": 180.0,
       "depth_mm": 2.1,
       "part_height_mm": 1.1,
-      "height_source": "3D model",
-      "size_mm": [
-        4.56,
-        3.06
-      ],
-      "rotation_deg": 180.0
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 180
     },
     {
       "ref": "D3",
       "type": "relief",
       "center": [
-        14.223,
-        27.3
+        24.25,
+        38.375
       ],
+      "size_mm": [
+        4.75,
+        3.5
+      ],
+      "rotation_deg": 90.0,
       "depth_mm": 2.11,
       "part_height_mm": 1.11,
-      "height_source": "3D model",
-      "size_mm": [
-        6.3,
-        3.9
-      ],
-      "rotation_deg": 90.0
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 254
     },
     {
       "ref": "J1",
       "type": "relief",
       "center": [
-        7.973,
-        31.3
+        18.125,
+        42.375
       ],
+      "size_mm": [
+        10.25,
+        8.25
+      ],
+      "rotation_deg": 270.0,
       "depth_mm": 3.5,
       "part_height_mm": 2.5,
-      "height_source": "default for SMD",
-      "size_mm": [
-        10.1,
-        8.1
-      ],
-      "rotation_deg": 270.0
+      "height_source": "box (default for SMD height)",
+      "cells": 1353
     },
     {
       "ref": "R1",
       "type": "relief",
       "center": [
-        32.223,
-        39.3
+        42.375,
+        50.25
       ],
+      "size_mm": [
+        3.75,
+        3.0
+      ],
+      "rotation_deg": 0.0,
       "depth_mm": 1.45,
       "part_height_mm": 0.45,
-      "height_source": "3D model",
-      "size_mm": [
-        4.56,
-        3.06
-      ],
-      "rotation_deg": 0.0
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 180
     },
     {
       "ref": "R2",
       "type": "relief",
       "center": [
-        32.223,
-        42.3
+        42.375,
+        53.25
       ],
+      "size_mm": [
+        3.75,
+        3.0
+      ],
+      "rotation_deg": 0.0,
       "depth_mm": 1.45,
       "part_height_mm": 0.45,
-      "height_source": "3D model",
-      "size_mm": [
-        4.56,
-        3.06
-      ],
-      "rotation_deg": 0.0
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 180
     },
     {
       "ref": "R3",
       "type": "relief",
       "center": [
-        46.223,
-        39.3
+        56.375,
+        50.375
       ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
       "depth_mm": 1.35,
       "part_height_mm": 0.35,
-      "height_source": "3D model",
-      "size_mm": [
-        3.46,
-        2.54
-      ],
-      "rotation_deg": 0.0
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
     },
     {
       "ref": "R4",
       "type": "relief",
       "center": [
-        20.223,
-        20.3
+        30.375,
+        31.375
       ],
+      "size_mm": [
+        3.25,
+        2.75
+      ],
+      "rotation_deg": 0.0,
       "depth_mm": 1.35,
       "part_height_mm": 0.35,
-      "height_source": "3D model",
-      "size_mm": [
-        3.46,
-        2.54
-      ],
-      "rotation_deg": 0.0
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 143
     },
     {
       "ref": "R5",
       "type": "relief",
       "center": [
-        42.223,
-        23.3
+        52.375,
+        34.25
       ],
+      "size_mm": [
+        3.75,
+        3.0
+      ],
+      "rotation_deg": 0.0,
       "depth_mm": 1.45,
       "part_height_mm": 0.45,
-      "height_source": "3D model",
-      "size_mm": [
-        4.56,
-        3.06
-      ],
-      "rotation_deg": 0.0
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 180
     },
     {
       "ref": "U2",
       "type": "relief",
       "center": [
-        55.223,
-        19.3
+        65.25,
+        30.25
       ],
+      "size_mm": [
+        9.0,
+        8.5
+      ],
+      "rotation_deg": 0.0,
       "depth_mm": 2.7,
       "part_height_mm": 1.7,
-      "height_source": "3D model",
-      "size_mm": [
-        10.4,
-        8.8
-      ],
-      "rotation_deg": 0.0
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 1070
     },
     {
       "ref": "U3",
       "type": "relief",
       "center": [
-        39.223,
-        31.3
+        49.375,
+        42.375
       ],
+      "size_mm": [
+        7.25,
+        7.25
+      ],
+      "rotation_deg": 0.0,
       "depth_mm": 1.77,
       "part_height_mm": 0.77,
-      "height_source": "3D model",
-      "size_mm": [
-        7.8,
-        7.8
-      ],
-      "rotation_deg": 0.0
+      "height_source": "3D shape (KiCad 3D export)",
+      "cells": 841
     }
   ],
   "posts": [
     {
       "hole": "H1",
       "center": [
-        8.22,
-        7.3
+        18.3,
+        18.3
       ],
       "diameter_mm": 2.8
     },
     {
       "hole": "H2",
       "center": [
-        60.22,
-        7.3
+        70.3,
+        18.3
       ],
       "diameter_mm": 2.8
     },
     {
       "hole": "H3",
       "center": [
-        8.22,
-        44.3
+        18.3,
+        55.3
       ],
       "diameter_mm": 2.8
     },
     {
       "hole": "H4",
       "center": [
-        60.22,
-        44.3
+        70.3,
+        55.3
       ],
       "diameter_mm": 2.8
     }
   ],
-  "notes": [
-    "Hold pocket depth = part height + 0.10 mm; adjust jig.heights.<REF> if a part sits proud.",
-    "Two-jig workflow: put the PCB top side up in the placement jig, fit the parts, put this holding jig on top (pockets down), turn the stack over, lift off the placement jig and solder from above."
-  ],
-  "preview_png": "sample_sensor-jig.png",
-  "mesh": {
-    "triangles": 37602,
-    "unmatched_edges": 0,
-    "volume_mm3": 68718.5,
-    "watertight": true
+  "pocket_floor": "shaped",
+  "room": {
+    "U1": {
+      "x_mm": 1.0,
+      "y_mm": 1.0,
+      "z_mm": 1.0,
+      "mm": 1.0,
+      "why": "heat insert",
+      "hot": [
+        "metal body (to-220)",
+        "pin 2 on GND: joined solidly to the GND zone"
+      ],
+      "heat": {
+        "ref": "U1",
+        "max_temp_c": 150.0,
+        "min_hdt_c": 170.0,
+        "working_c": 347,
+        "duration_s": 12,
+        "cooldown_s": 27,
+        "method": "insert",
+        "material": null,
+        "material_name": null,
+        "rigid": "pla",
+        "insert": "silicone",
+        "insert_thickness_mm": 1.0,
+        "insert_retention": "lip",
+        "room_xy_mm": 1.0,
+        "room_z_mm": 1.0,
+        "contact": "full",
+        "contact_area_pct": 30.0,
+        "standoff_mm": 0.0,
+        "keepout_mm": 0.0,
+        "zone_mm": 3.0,
+        "wall_min_mm": 1.6,
+        "strength": "strong",
+        "vent": false,
+        "max_cycles": 5000,
+        "why": [
+          "metal body (to-220)",
+          "pin 2 on GND: joined solidly to the GND zone"
+        ],
+        "warning": "U1: a PLA jig next to a part this hot (150 C) needs the insert: the guide lists it",
+        "notes": [],
+        "process": "iron",
+        "solder": "sac305",
+        "hot_pins": [
+          "2"
+        ]
+      }
+    }
   },
-  "stl": "sample_sensor-jig.stl",
+  "engraved": {
+    "label": {
+      "text": "SAMPLE_SENSOR H",
+      "at_cells": [
+        40,
+        30
+      ],
+      "size_mm": [
+        44.5,
+        3.5
+      ],
+      "cells": 864,
+      "level_mm": 22.98
+    },
+    "marks": [
+      {
+        "ref": "J3",
+        "mark": "*"
+      },
+      {
+        "ref": "U1",
+        "mark": "*"
+      },
+      {
+        "ref": "C1",
+        "mark": "+"
+      },
+      {
+        "ref": "C2",
+        "mark": "+"
+      },
+      {
+        "ref": "J2",
+        "mark": "*"
+      }
+    ]
+  },
+  "ignored": {},
+  "notes": [
+    "Shape estimated as a box for 5 part(s): J1, TP1, TP2, TP3, TP4. Their fit can't be guaranteed: add a 3D model, set jig.heights, or leave them out with jig.ignore.",
+    "Pockets follow each part's 3D shape; a hold pocket's floor is the part's own top, so every part touches its pocket as the board lands (jig.hold_depth_offset_mm +0.00 mm).",
+    "Heat warning: U1: a PLA jig next to a part this hot (150 C) needs the insert: the guide lists it.",
+    "Heat: U1 get hot all over while they are soldered (metal body (to-220); pin 2 on GND: joined solidly to the GND zone). Their pockets have 1.0 mm of room all round: line each with 1.0 mm of heat-resistant material (silicone sheet, PTFE, FR-4) before the part goes in, so the hot part never touches the print (jig.heat_insert_mm, jig.hot_parts).",
+    "the frame was widened to 88.8 x 73.8 mm so the locating pins fit beside the board",
+    "Matched pair: both jigs are 88.8 x 73.8 mm; the holding jig's lip slides over the placement jig's frame and two tapered pins find their sockets (one round, one slot), so the stack closes in one position only (jig.pair matched).",
+    "Two-jig workflow: put the PCB top side up in the placement jig, fit the parts, put this holding jig on top (pockets down), turn the stack over, lift off the placement jig and solder from above.",
+    "Fit check (26 parts, their 3D shapes): nothing touches on the way in; all 5 hand-soldered parts touch their pockets (or their inserts) as the board lands on the support (within 0.01 mm) and are held on all four sides (0.19 to 0.41 mm of play, inserts in place); held by the part beside it, too close for a jig wall between them: C1 -x against U1 (0.19 mm), U1 +x against C1 (1.19 mm); room: U1 1.0 mm around, 1.0 mm deeper; the holding jig closes over the placement jig without touching it. Estimated (box) shapes: J1, TP1, TP2, TP3, TP4.",
+    "Batch of 4 boards: every jig holds all of them (2 x 2)."
+  ],
   "scad": "sample_sensor-jig.scad",
+  "pair": {
+    "mode": "matched",
+    "registration": "lip+pins",
+    "outline_mm": [
+      88.75,
+      73.75
+    ],
+    "pins": [
+      {
+        "corner": "sw",
+        "at": [
+          92.7,
+          72.7
+        ],
+        "socket": "round"
+      },
+      {
+        "corner": "ne",
+        "at": [
+          167.45,
+          132.45
+        ],
+        "socket": "slot"
+      }
+    ],
+    "mate_clearance_mm": 0.25,
+    "lip_mm": [
+      2.0,
+      2.0
+    ],
+    "pin_diameter_mm": 4.0,
+    "frame_style": "ribbed"
+  },
   "workflow": "two_jig",
   "placement": {
     "jig_size_mm": [
-      72.25,
-      57.25,
-      13.4
+      177.5,
+      147.5,
+      15.0
     ],
     "pcb_rest_height_mm": 12.0,
     "lead_clearance_mm": 10.0,
     "floor_mm": 2.0,
     "resolution_mm": 0.25,
     "board_bbox_in_jig_mm": [
-      6.0,
-      6.0,
-      66.0,
-      51.0
+      14.3,
+      88.2,
+      74.3,
+      133.2
     ],
     "orientation": "PCB top side up; jig X = board X, jig Y = -board Y (the view from above matches KiCad)",
     "stops": [
@@ -421,49 +583,21 @@
         "side": "left",
         "at": [
           100.0,
-          92.5
-        ]
-      },
-      {
-        "side": "left",
-        "at": [
-          100.0,
-          112.5
+          120.5
         ]
       },
       {
         "side": "right",
         "at": [
           160.0,
-          92.5
+          88.5
         ]
       },
       {
         "side": "right",
         "at": [
           160.0,
-          112.5
-        ]
-      },
-      {
-        "side": "top",
-        "at": [
-          116.5,
-          80.0
-        ]
-      },
-      {
-        "side": "top",
-        "at": [
-          143.5,
-          80.0
-        ]
-      },
-      {
-        "side": "bottom",
-        "at": [
-          116.5,
-          125.0
+          120.5
         ]
       },
       {
@@ -476,22 +610,1606 @@
     ],
     "lead_wells": 13,
     "bottom_pockets": [
+      "C9",
       "TP1",
       "TP2",
       "TP3",
-      "TP4",
-      "C9"
+      "TP4"
     ],
+    "engraved": {
+      "label": {
+        "text": "SAMPLE_SENSOR P",
+        "at_cells": [
+          166,
+          240
+        ],
+        "size_mm": [
+          44.5,
+          3.5
+        ],
+        "cells": 856,
+        "level_mm": 12.0
+      }
+    },
     "notes": [
       "Trim the leads to at most 10 mm below the board, or raise jig.placement_clearance_mm."
     ],
+    "batch": {
+      "boards": 4,
+      "cols": 2,
+      "rows": 2,
+      "pitch_mm": [
+        88.75,
+        73.75
+      ],
+      "board_offsets_mm": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          88.75,
+          0.0
+        ],
+        [
+          0.0,
+          73.75
+        ],
+        [
+          88.75,
+          73.75
+        ]
+      ],
+      "sets": 1,
+      "batch_count": 4
+    },
     "preview_png": "sample_sensor-jig-placement.png",
     "mesh": {
-      "triangles": 42604,
+      "triangles": 243204,
       "unmatched_edges": 0,
-      "volume_mm3": 47025.9,
+      "volume_mm3": 292345.2,
       "watertight": true
     },
     "stl": "sample_sensor-jig-placement.stl"
-  }
+  },
+  "fit": {
+    "parts_checked": 26,
+    "shapes": {
+      "kicad": 21,
+      "box (default for SMD height)": 5
+    },
+    "room": {
+      "U1": 1.0
+    },
+    "room_xy": {
+      "U1": [
+        1.0,
+        1.0
+      ]
+    },
+    "holding_collisions": {},
+    "touching": [
+      "C1",
+      "C2",
+      "J2",
+      "J3",
+      "U1"
+    ],
+    "loose": {},
+    "side_play": {
+      "J3": {
+        "+x": 0.225,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "U1": {
+        "+x": 1.188,
+        "-x": 1.225,
+        "+y": 1.188,
+        "-y": 1.413
+      },
+      "C1": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "C2": {
+        "+x": 0.188,
+        "-x": 0.188,
+        "+y": 0.188,
+        "-y": 0.188
+      },
+      "J2": {
+        "+x": 0.188,
+        "-x": 0.262,
+        "+y": 0.188,
+        "-y": 0.188
+      }
+    },
+    "side_play_limit_mm": 0.45,
+    "not_held_sideways": [],
+    "held_by_parts": {
+      "U1": {
+        "+x": "C1 1.19 mm"
+      },
+      "C1": {
+        "-x": "U1 0.19 mm"
+      }
+    },
+    "snug": {
+      "bands": [
+        0.2,
+        0.5,
+        1.0
+      ],
+      "holding": {
+        "C1": {
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 11.78,
+          "cells": 773,
+          "share_pct": [
+            92.6,
+            0.0,
+            0.0,
+            7.4
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "C2": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 0.1,
+          "cells": 296,
+          "share_pct": [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "J2": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 5.98,
+          "cells": 348,
+          "share_pct": [
+            86.2,
+            0.0,
+            0.0,
+            13.8
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "J3": {
+          "min_gap_mm": -0.0,
+          "max_gap_mm": 3.82,
+          "cells": 1489,
+          "share_pct": [
+            49.8,
+            34.0,
+            16.1,
+            0.1
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "snug"
+        },
+        "U1": {
+          "min_gap_mm": 1.005,
+          "max_gap_mm": 6.905,
+          "cells": 680,
+          "share_pct": [
+            0.0,
+            0.0,
+            0.0,
+            100.0
+          ],
+          "interference_pct": 0.0,
+          "side_play_min_mm": 0.188,
+          "verdict": "intentional room"
+        }
+      },
+      "loose": [],
+      "placement": {
+        "min_gap_mm": 0.0,
+        "max_gap_mm": 0.0,
+        "share_pct": [
+          100.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "intentional_cells": 6187
+      },
+      "png": {
+        "holding": "sample_sensor-jig-fit-top.png",
+        "placement": "sample_sensor-jig-fit-top-placement.png"
+      }
+    },
+    "placement_collisions": {},
+    "board_contacts": {
+      "holding": 0,
+      "placement": 0
+    },
+    "stack_collisions": 0,
+    "estimated_shapes": [
+      "J1",
+      "TP1",
+      "TP2",
+      "TP3",
+      "TP4"
+    ],
+    "ok": true,
+    "summary": "Fit check (26 parts, their 3D shapes): nothing touches on the way in; all 5 hand-soldered parts touch their pockets (or their inserts) as the board lands on the support (within 0.01 mm) and are held on all four sides (0.19 to 0.41 mm of play, inserts in place); held by the part beside it, too close for a jig wall between them: C1 -x against U1 (0.19 mm), U1 +x against C1 (1.19 mm); room: U1 1.0 mm around, 1.0 mm deeper; the holding jig closes over the placement jig without touching it. Estimated (box) shapes: J1, TP1, TP2, TP3, TP4."
+  },
+  "fit_files": [
+    "sample_sensor-top-board.stl",
+    "sample_sensor-top-holding-jig.stl",
+    "sample_sensor-top-placement-jig.stl"
+  ],
+  "key": "hand_top",
+  "passes": [
+    {
+      "pass": 1,
+      "process": "smt",
+      "side": "bottom",
+      "parts": 1,
+      "jig": "nest_bottom"
+    },
+    {
+      "pass": 2,
+      "process": "smt",
+      "side": "top",
+      "parts": 16,
+      "jig": "nest_top"
+    },
+    {
+      "pass": 3,
+      "process": "hand",
+      "side": "top",
+      "parts": [
+        "J3",
+        "U1",
+        "C1",
+        "C2",
+        "J2"
+      ],
+      "jig": "hand_top"
+    }
+  ],
+  "extra": {
+    "nest_bottom": {
+      "jig_size_mm": [
+        180.5,
+        150.5,
+        6.6
+      ],
+      "pcb_rest_height_mm": 3.0,
+      "lead_clearance_mm": 1.0,
+      "floor_mm": 2.0,
+      "resolution_mm": 0.25,
+      "board_bbox_in_jig_mm": [
+        15.0,
+        90.25,
+        75.0,
+        135.25
+      ],
+      "orientation": "PCB bottom side up; jig X = board X, jig Y = board Y (the board turned over about its X axis)",
+      "stops": [],
+      "engraved": {
+        "label": {
+          "text": "SAMPLE_SENSOR N-B",
+          "at_cells": [
+            2,
+            2
+          ],
+          "size_mm": [
+            50.5,
+            3.5
+          ],
+          "cells": 964,
+          "level_mm": 4.6
+        }
+      },
+      "notes": [
+        "Rest the PCB bottom side up in the nest; the frame is flush with the board, so the stencil lies flat. Print it in PLA or PETG: it does not go into the reflow oven.",
+        "Fit check (0 parts, their 3D shapes): the board lies flat on the nest and no part touches it."
+      ],
+      "kind": "paste_nest",
+      "side": "bottom",
+      "down_side_pockets": [],
+      "fit": {
+        "parts_checked": 0,
+        "shapes": {},
+        "placement_collisions": {},
+        "board_contacts": {
+          "holding": 0,
+          "placement": 0
+        },
+        "estimated_shapes": [],
+        "ok": true,
+        "summary": "Fit check (0 parts, their 3D shapes): the board lies flat on the nest and no part touches it."
+      },
+      "fit_files": [
+        "sample_sensor-paste-nest-bottom-board.stl",
+        "sample_sensor-paste-nest-bottom-nest.stl"
+      ],
+      "batch": {
+        "boards": 4,
+        "cols": 2,
+        "rows": 2,
+        "pitch_mm": [
+          90.25,
+          75.25
+        ],
+        "board_offsets_mm": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            90.25,
+            0.0
+          ],
+          [
+            0.0,
+            75.25
+          ],
+          [
+            90.25,
+            75.25
+          ]
+        ],
+        "sets": 1,
+        "batch_count": 4
+      },
+      "preview_png": "sample_sensor-paste-nest-bottom.png",
+      "mesh": {
+        "triangles": 121832,
+        "unmatched_edges": 0,
+        "volume_mm3": 102528.9,
+        "watertight": true
+      },
+      "stl": "sample_sensor-paste-nest-bottom.stl"
+    },
+    "nest_top": {
+      "jig_size_mm": [
+        180.5,
+        150.5,
+        6.9
+      ],
+      "pcb_rest_height_mm": 3.3,
+      "lead_clearance_mm": 1.3,
+      "floor_mm": 2.0,
+      "resolution_mm": 0.25,
+      "board_bbox_in_jig_mm": [
+        15.0,
+        90.25,
+        75.0,
+        135.25
+      ],
+      "orientation": "PCB top side up; jig X = board X, jig Y = -board Y (the view from above matches KiCad)",
+      "stops": [],
+      "engraved": {
+        "label": {
+          "text": "SAMPLE_SENSOR N",
+          "at_cells": [
+            2,
+            2
+          ],
+          "size_mm": [
+            44.5,
+            3.5
+          ],
+          "cells": 864,
+          "level_mm": 4.9
+        }
+      },
+      "notes": [
+        "Rest the PCB top side up in the nest; the frame is flush with the board, so the stencil lies flat. Print it in PLA or PETG: it does not go into the reflow oven.",
+        "Fit check (1 part, their 3D shapes): the board lies flat on the nest and no part touches it."
+      ],
+      "kind": "paste_nest",
+      "side": "top",
+      "down_side_pockets": [
+        "C9"
+      ],
+      "fit": {
+        "parts_checked": 1,
+        "shapes": {
+          "kicad": 1
+        },
+        "placement_collisions": {},
+        "board_contacts": {
+          "holding": 0,
+          "placement": 0
+        },
+        "estimated_shapes": [],
+        "ok": true,
+        "summary": "Fit check (1 part, their 3D shapes): the board lies flat on the nest and no part touches it."
+      },
+      "fit_files": [
+        "sample_sensor-paste-nest-top-board.stl",
+        "sample_sensor-paste-nest-top-nest.stl"
+      ],
+      "batch": {
+        "boards": 4,
+        "cols": 2,
+        "rows": 2,
+        "pitch_mm": [
+          90.25,
+          75.25
+        ],
+        "board_offsets_mm": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            90.25,
+            0.0
+          ],
+          [
+            0.0,
+            75.25
+          ],
+          [
+            90.25,
+            75.25
+          ]
+        ],
+        "sets": 1,
+        "batch_count": 4
+      },
+      "preview_png": "sample_sensor-paste-nest-top.png",
+      "mesh": {
+        "triangles": 121352,
+        "unmatched_edges": 0,
+        "volume_mm3": 110022.1,
+        "watertight": true
+      },
+      "stl": "sample_sensor-paste-nest-top.stl"
+    }
+  },
+  "batch": {
+    "boards_per_jig": 4,
+    "cols": 2,
+    "rows": 2,
+    "sets": 1,
+    "batch_count": 4,
+    "bed_mm": [
+      220.0,
+      220.0
+    ]
+  },
+  "preview_png": "sample_sensor-jig.png",
+  "mesh": {
+    "triangles": 341596,
+    "unmatched_edges": 0,
+    "volume_mm3": 524069.1,
+    "watertight": true
+  },
+  "stl": "sample_sensor-jig.stl",
+  "needs": [
+    {
+      "ref": "C1",
+      "value": "100uF 25V",
+      "need": "flex",
+      "state": "suggested",
+      "preset": "medium",
+      "source": "suggested (wound-caps)",
+      "confidence": 0.8,
+      "reason": "diameters vary by up to 0.5 mm between makers"
+    },
+    {
+      "ref": "C1",
+      "value": "100uF 25V",
+      "need": "polarity_key",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (polarised)",
+      "confidence": 0.5,
+      "reason": "polarised with a symmetric body: it fits the wrong way round otherwise"
+    },
+    {
+      "ref": "C2",
+      "value": "47uF 6.3V",
+      "need": "flex",
+      "state": "suggested",
+      "preset": "medium",
+      "source": "suggested (wound-caps)",
+      "confidence": 0.8,
+      "reason": "diameters vary by up to 0.5 mm between makers"
+    },
+    {
+      "ref": "C2",
+      "value": "47uF 6.3V",
+      "need": "polarity_key",
+      "state": "suggested",
+      "preset": "on",
+      "source": "suggested (polarised)",
+      "confidence": 0.5,
+      "reason": "polarised with a symmetric body: it fits the wrong way round otherwise"
+    },
+    {
+      "ref": "J2",
+      "value": "I2C",
+      "need": "flex",
+      "state": "suggested",
+      "preset": "firm",
+      "source": "suggested (bodies-with-tolerance)",
+      "confidence": 0.6,
+      "reason": "body tolerance 0.25 to 1.0 mm"
+    },
+    {
+      "ref": "J3",
+      "value": "12V IN",
+      "need": "flex",
+      "state": "suggested",
+      "preset": "firm",
+      "source": "suggested (bodies-with-tolerance)",
+      "confidence": 0.6,
+      "reason": "body tolerance 0.25 to 1.0 mm"
+    },
+    {
+      "ref": "U1",
+      "value": "LM7805_TO220",
+      "need": "heat",
+      "state": "accepted",
+      "preset": "hot",
+      "source": "auto (heat.py)",
+      "confidence": 0.9,
+      "reason": "metal body (to-220); pin 2 on GND: joined solidly to the GND zone"
+    },
+    {
+      "ref": "U1",
+      "value": "LM7805_TO220",
+      "need": "retain",
+      "state": "suggested",
+      "preset": "light",
+      "source": "suggested (tall-parts)",
+      "confidence": 0.6,
+      "reason": "tall parts fall out when the stack is turned over"
+    }
+  ],
+  "placers": [
+    {
+      "kind": "smd",
+      "side": "bottom",
+      "slid": [],
+      "left": [
+        {
+          "ref": "C9",
+          "value": "100nF",
+          "why": "0402 and smaller: too light, they stick by static and bounce; placed by hand or by machine"
+        }
+      ],
+      "height_mm": 5.4,
+      "tray_scale": 1.0,
+      "gate": {
+        "kind": "magazine",
+        "ok": true,
+        "steps": 1,
+        "travel_mm": 2.5
+      },
+      "checks": {
+        "sweep": {
+          "ok": true,
+          "excluded": []
+        },
+        "angle": {
+          "ok": true,
+          "flattest": null
+        },
+        "landing": {
+          "ok": true,
+          "parts": []
+        },
+        "clearance": {
+          "ok": true,
+          "gap_mm": 0.3
+        },
+        "one_at_a_time": {
+          "ok": true,
+          "parts": []
+        },
+        "registration": {
+          "ok": true,
+          "holes": [
+            "H1",
+            "H4"
+          ],
+          "why": ""
+        },
+        "gate": {
+          "ok": true,
+          "steps": 1
+        },
+        "clean_out": {
+          "ok": true,
+          "parts": []
+        },
+        "bed": {
+          "ok": true,
+          "size_mm": [
+            130.2,
+            69.2
+          ],
+          "shuttle_mm": [
+            127.8,
+            69.2
+          ],
+          "bed_mm": [
+            220.0,
+            220.0
+          ]
+        },
+        "ok": true
+      },
+      "tray_slots": [],
+      "boards": 1,
+      "per_board": true,
+      "clean_out": {
+        "ok": true,
+        "rod_mm": [
+          2.2,
+          0.8,
+          35.0
+        ],
+        "parts": [],
+        "how": "lift the placer straight off the board, push the clearing strip up the chute from below, and the part drops out into your hand"
+      },
+      "files": {},
+      "mesh": {},
+      "grams": 0.0,
+      "cost": 0.0,
+      "grid": {
+        "ax0": 69.99999999999763,
+        "ay1": -67.99999999999936,
+        "nx": 521,
+        "ny": 277,
+        "res": 0.25
+      },
+      "magazine": {
+        "boards": 4,
+        "travel_mm": 2.5,
+        "magazines": [],
+        "spring": "a compression spring about 5 mm wide and 8 mm long (or none: push and pull it by hand)",
+        "pins": [
+          "H1",
+          "H4"
+        ],
+        "layer_mm": 0.1,
+        "actuator": "button"
+      },
+      "material": "PLA"
+    },
+    {
+      "kind": "smd",
+      "side": "top",
+      "slid": [
+        {
+          "ref": "C5",
+          "value": "1uF 16V",
+          "package": "chip",
+          "travel": "lying",
+          "layout": "radial",
+          "keyed_by_shape": false,
+          "step": 1,
+          "slope_deg": 55.0,
+          "predicted_mm": 0.245,
+          "allowance_mm": 0.256,
+          "prep": ""
+        },
+        {
+          "ref": "U2",
+          "value": "AMS1117-3.3",
+          "package": "sod-sot",
+          "travel": "lying",
+          "layout": "vertical",
+          "keyed_by_shape": true,
+          "step": 1,
+          "slope_deg": 90.0,
+          "predicted_mm": 0.225,
+          "allowance_mm": 0.575,
+          "prep": ""
+        },
+        {
+          "ref": "D1",
+          "value": "SS14",
+          "package": "sod-sot",
+          "travel": "lying",
+          "layout": "radial",
+          "keyed_by_shape": false,
+          "step": 1,
+          "slope_deg": 67.6,
+          "predicted_mm": 0.225,
+          "allowance_mm": 0.825,
+          "prep": ""
+        },
+        {
+          "ref": "D3",
+          "value": "PESD5V0S1BL",
+          "package": "sod-sot",
+          "travel": "lying",
+          "layout": "vertical",
+          "keyed_by_shape": false,
+          "step": 1,
+          "slope_deg": 90.0,
+          "predicted_mm": 0.225,
+          "allowance_mm": 0.525,
+          "prep": ""
+        },
+        {
+          "ref": "C7",
+          "value": "10uF 10V",
+          "package": "chip",
+          "travel": "lying",
+          "layout": "vertical",
+          "keyed_by_shape": false,
+          "step": 1,
+          "slope_deg": 90.0,
+          "predicted_mm": 0.245,
+          "allowance_mm": 0.256,
+          "prep": ""
+        }
+      ],
+      "left": [
+        {
+          "ref": "R4",
+          "value": "1k",
+          "why": "0402 and smaller: too light, they stick by static and bounce; placed by hand or by machine"
+        },
+        {
+          "ref": "C8",
+          "value": "100nF",
+          "why": "0402 and smaller: too light, they stick by static and bounce; placed by hand or by machine"
+        },
+        {
+          "ref": "J1",
+          "value": "USB_B_Micro",
+          "why": "no slide data for this package (USB_Micro-B_Molex-105017-0001): placed by hand"
+        },
+        {
+          "ref": "U3",
+          "value": "STM32G031K8U6",
+          "why": "leadless or fine-pitch package: a slide cannot place it within its allowance; placed by hand (or E9's position file)"
+        },
+        {
+          "ref": "C3",
+          "value": "100nF",
+          "why": "0402 and smaller: too light, they stick by static and bounce; placed by hand or by machine"
+        },
+        {
+          "ref": "C4",
+          "value": "100nF",
+          "why": "0402 and smaller: too light, they stick by static and bounce; placed by hand or by machine"
+        },
+        {
+          "ref": "R1",
+          "value": "4k7",
+          "why": "0603 chips: only with slide.allow_small (light parts stick by static)"
+        },
+        {
+          "ref": "R2",
+          "value": "4k7",
+          "why": "0603 chips: only with slide.allow_small (light parts stick by static)"
+        },
+        {
+          "ref": "R3",
+          "value": "330",
+          "why": "0402 and smaller: too light, they stick by static and bounce; placed by hand or by machine"
+        },
+        {
+          "ref": "R5",
+          "value": "10k",
+          "why": "0603 chips: only with slide.allow_small (light parts stick by static)"
+        },
+        {
+          "ref": "D2",
+          "value": "GREEN",
+          "why": "0603 chips: only with slide.allow_small (light parts stick by static)"
+        }
+      ],
+      "height_mm": 19.09,
+      "tray_scale": 1.5,
+      "gate": {
+        "kind": "magazine",
+        "ok": true,
+        "steps": 1,
+        "travel_mm": 9.5
+      },
+      "checks": {
+        "sweep": {
+          "ok": true,
+          "excluded": []
+        },
+        "angle": {
+          "ok": true,
+          "flattest": [
+            "C5",
+            55.0,
+            55.0
+          ]
+        },
+        "landing": {
+          "ok": true,
+          "parts": [
+            {
+              "ref": "C5",
+              "predicted_mm": 0.245,
+              "allowance_mm": 0.256,
+              "ok": true
+            },
+            {
+              "ref": "U2",
+              "predicted_mm": 0.225,
+              "allowance_mm": 0.575,
+              "ok": true
+            },
+            {
+              "ref": "D1",
+              "predicted_mm": 0.225,
+              "allowance_mm": 0.825,
+              "ok": true
+            },
+            {
+              "ref": "D3",
+              "predicted_mm": 0.225,
+              "allowance_mm": 0.525,
+              "ok": true
+            },
+            {
+              "ref": "C7",
+              "predicted_mm": 0.245,
+              "allowance_mm": 0.256,
+              "ok": true
+            }
+          ]
+        },
+        "clearance": {
+          "ok": true,
+          "gap_mm": 0.3
+        },
+        "one_at_a_time": {
+          "ok": true,
+          "parts": [
+            {
+              "ref": "C5",
+              "part_mm": 1.25,
+              "pocket_mm": 1.2,
+              "exit_mm": 0.2,
+              "ok": true
+            },
+            {
+              "ref": "U2",
+              "part_mm": 1.7,
+              "pocket_mm": 1.6,
+              "exit_mm": 0.3,
+              "ok": true
+            },
+            {
+              "ref": "D1",
+              "part_mm": 1.26,
+              "pocket_mm": 1.2,
+              "exit_mm": 0.2,
+              "ok": true
+            },
+            {
+              "ref": "D3",
+              "part_mm": 1.11,
+              "pocket_mm": 1.0,
+              "exit_mm": 0.3,
+              "ok": true
+            },
+            {
+              "ref": "C7",
+              "part_mm": 1.25,
+              "pocket_mm": 1.2,
+              "exit_mm": 0.2,
+              "ok": true
+            }
+          ]
+        },
+        "registration": {
+          "ok": true,
+          "holes": [
+            "H1",
+            "H4"
+          ],
+          "why": ""
+        },
+        "gate": {
+          "ok": true,
+          "steps": 1
+        },
+        "clean_out": {
+          "ok": true,
+          "parts": [
+            {
+              "ref": "C5",
+              "access": "bend",
+              "ok": true,
+              "bend_deg": 35.0,
+              "how": "the strip up the funnel from its exit, bending 35 degrees up the slide"
+            },
+            {
+              "ref": "U2",
+              "access": "straight",
+              "ok": true,
+              "bend_deg": 0.0,
+              "how": "the strip straight up from the funnel's exit"
+            },
+            {
+              "ref": "D1",
+              "access": "bend",
+              "ok": true,
+              "bend_deg": 22.4,
+              "how": "the strip up the funnel from its exit, bending 22 degrees up the slide"
+            },
+            {
+              "ref": "D3",
+              "access": "straight",
+              "ok": true,
+              "bend_deg": 0.0,
+              "how": "the strip straight up from the funnel's exit"
+            },
+            {
+              "ref": "C7",
+              "access": "straight",
+              "ok": true,
+              "bend_deg": 0.0,
+              "how": "the strip straight up from the funnel's exit"
+            }
+          ]
+        },
+        "bed": {
+          "ok": true,
+          "size_mm": [
+            130.2,
+            69.2
+          ],
+          "shuttle_mm": [
+            120.8,
+            69.2
+          ],
+          "bed_mm": [
+            220.0,
+            220.0
+          ]
+        },
+        "ok": true
+      },
+      "tray_slots": [
+        {
+          "ref": "C5",
+          "value": "1uF 16V",
+          "depth": 4,
+          "height_mm": 11.0,
+          "at_cells": [
+            92.5,
+            166.5
+          ],
+          "pocket_mm": 1.2,
+          "part_mm": 1.25,
+          "clearance_mm": 0.25,
+          "exit_mm": 0.2,
+          "board": 1,
+          "step": 1,
+          "polarised": false,
+          "keyed": true
+        },
+        {
+          "ref": "U2",
+          "value": "AMS1117-3.3",
+          "depth": 4,
+          "height_mm": 12.8,
+          "at_cells": [
+            284.8,
+            163.5
+          ],
+          "pocket_mm": 1.6,
+          "part_mm": 1.7,
+          "clearance_mm": 0.25,
+          "exit_mm": 0.3,
+          "board": 1,
+          "step": 1,
+          "polarised": false,
+          "keyed": true
+        },
+        {
+          "ref": "D1",
+          "value": "SS14",
+          "depth": 4,
+          "height_mm": 11.1,
+          "at_cells": [
+            152.5,
+            160.5
+          ],
+          "pocket_mm": 1.2,
+          "part_mm": 1.26,
+          "clearance_mm": 0.25,
+          "exit_mm": 0.2,
+          "board": 1,
+          "step": 1,
+          "polarised": false,
+          "keyed": true
+        },
+        {
+          "ref": "D3",
+          "value": "PESD5V0S1BL",
+          "depth": 4,
+          "height_mm": 10.4,
+          "at_cells": [
+            121.5,
+            131.5
+          ],
+          "pocket_mm": 1.0,
+          "part_mm": 1.11,
+          "clearance_mm": 0.25,
+          "exit_mm": 0.3,
+          "board": 1,
+          "step": 1,
+          "polarised": false,
+          "keyed": true
+        },
+        {
+          "ref": "C7",
+          "value": "10uF 10V",
+          "depth": 4,
+          "height_mm": 11.0,
+          "at_cells": [
+            312.0,
+            115.5
+          ],
+          "pocket_mm": 1.2,
+          "part_mm": 1.25,
+          "clearance_mm": 0.25,
+          "exit_mm": 0.2,
+          "board": 1,
+          "step": 1,
+          "polarised": false,
+          "keyed": true
+        }
+      ],
+      "boards": 1,
+      "per_board": true,
+      "clean_out": {
+        "ok": true,
+        "rod_mm": [
+          1.6,
+          0.8,
+          46.0
+        ],
+        "parts": [
+          {
+            "ref": "C5",
+            "access": "bend",
+            "ok": true,
+            "bend_deg": 35.0,
+            "how": "the strip up the funnel from its exit, bending 35 degrees up the slide"
+          },
+          {
+            "ref": "U2",
+            "access": "straight",
+            "ok": true,
+            "bend_deg": 0.0,
+            "how": "the strip straight up from the funnel's exit"
+          },
+          {
+            "ref": "D1",
+            "access": "bend",
+            "ok": true,
+            "bend_deg": 22.4,
+            "how": "the strip up the funnel from its exit, bending 22 degrees up the slide"
+          },
+          {
+            "ref": "D3",
+            "access": "straight",
+            "ok": true,
+            "bend_deg": 0.0,
+            "how": "the strip straight up from the funnel's exit"
+          },
+          {
+            "ref": "C7",
+            "access": "straight",
+            "ok": true,
+            "bend_deg": 0.0,
+            "how": "the strip straight up from the funnel's exit"
+          }
+        ],
+        "how": "lift the placer straight off the board, push the clearing strip up the chute from below, and the part drops out into your hand"
+      },
+      "files": {
+        "slides": "sample_sensor-placer-smd-top-slides.stl",
+        "shuttle": "sample_sensor-placer-smd-top-shuttle.stl",
+        "magazines": "sample_sensor-placer-smd-top-magazines.stl",
+        "rod": "sample_sensor-placer-smd-top-rod.stl",
+        "map": "sample_sensor-placer-smd-top-map.svg"
+      },
+      "mesh": {
+        "slides": {
+          "triangles": 84940,
+          "unmatched_edges": 0,
+          "volume_mm3": 174208.7,
+          "watertight": true
+        },
+        "shuttle": {
+          "triangles": 19994,
+          "unmatched_edges": 0,
+          "volume_mm3": 21310.8,
+          "watertight": true
+        },
+        "magazines": {
+          "triangles": 61736,
+          "unmatched_edges": 0,
+          "volume_mm3": 18948.3,
+          "watertight": true
+        },
+        "rod": {
+          "triangles": 5878,
+          "unmatched_edges": 0,
+          "volume_mm3": 822.7,
+          "watertight": true
+        }
+      },
+      "grams": 267.0,
+      "cost": 5.34,
+      "grid": {
+        "ax0": 69.99999999999763,
+        "ay1": 137.00000000000102,
+        "nx": 521,
+        "ny": 277,
+        "res": 0.25
+      },
+      "magazine": {
+        "boards": 4,
+        "travel_mm": 9.5,
+        "magazines": [
+          {
+            "ref": "C5",
+            "value": "1uF 16V",
+            "depth": 4,
+            "height_mm": 11.0,
+            "at_cells": [
+              92.5,
+              166.5
+            ],
+            "pocket_mm": 1.2,
+            "part_mm": 1.25,
+            "clearance_mm": 0.25,
+            "exit_mm": 0.2
+          },
+          {
+            "ref": "U2",
+            "value": "AMS1117-3.3",
+            "depth": 4,
+            "height_mm": 12.8,
+            "at_cells": [
+              284.8,
+              163.5
+            ],
+            "pocket_mm": 1.6,
+            "part_mm": 1.7,
+            "clearance_mm": 0.25,
+            "exit_mm": 0.3
+          },
+          {
+            "ref": "D1",
+            "value": "SS14",
+            "depth": 4,
+            "height_mm": 11.1,
+            "at_cells": [
+              152.5,
+              160.5
+            ],
+            "pocket_mm": 1.2,
+            "part_mm": 1.26,
+            "clearance_mm": 0.25,
+            "exit_mm": 0.2
+          },
+          {
+            "ref": "D3",
+            "value": "PESD5V0S1BL",
+            "depth": 4,
+            "height_mm": 10.4,
+            "at_cells": [
+              121.5,
+              131.5
+            ],
+            "pocket_mm": 1.0,
+            "part_mm": 1.11,
+            "clearance_mm": 0.25,
+            "exit_mm": 0.3
+          },
+          {
+            "ref": "C7",
+            "value": "10uF 10V",
+            "depth": 4,
+            "height_mm": 11.0,
+            "at_cells": [
+              312.0,
+              115.5
+            ],
+            "pocket_mm": 1.2,
+            "part_mm": 1.25,
+            "clearance_mm": 0.25,
+            "exit_mm": 0.2
+          }
+        ],
+        "spring": "a compression spring about 5 mm wide and 16 mm long (or none: push and pull it by hand)",
+        "pins": [
+          "H1",
+          "H4"
+        ],
+        "layer_mm": 0.1,
+        "actuator": "button"
+      },
+      "material": "PLA"
+    },
+    {
+      "kind": "tht",
+      "side": "top",
+      "slid": [
+        {
+          "ref": "U1",
+          "value": "LM7805_TO220",
+          "package": "dip-headers",
+          "travel": "upright",
+          "layout": "vertical",
+          "keyed_by_shape": false,
+          "step": 1,
+          "slope_deg": 90.0,
+          "predicted_mm": 0.2,
+          "allowance_mm": 0.275,
+          "prep": "DIP leads straightened first"
+        },
+        {
+          "ref": "J2",
+          "value": "I2C",
+          "package": "dip-headers",
+          "travel": "upright",
+          "layout": "vertical",
+          "keyed_by_shape": false,
+          "step": 1,
+          "slope_deg": 90.0,
+          "predicted_mm": 0.2,
+          "allowance_mm": 0.25,
+          "prep": "DIP leads straightened first"
+        }
+      ],
+      "left": [
+        {
+          "ref": "J3",
+          "value": "12V IN",
+          "why": "no slide data for this package (TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal): placed by hand"
+        },
+        {
+          "ref": "C1",
+          "value": "100uF 25V",
+          "why": "no room for its slot in the tray"
+        },
+        {
+          "ref": "C2",
+          "value": "47uF 6.3V",
+          "why": "no room for its slot in the tray"
+        }
+      ],
+      "height_mm": 39.85,
+      "tray_scale": 1.0,
+      "gate": {
+        "kind": "pull",
+        "ok": true,
+        "nx": 732,
+        "ny": 860,
+        "x0_cells": -188,
+        "along": "y",
+        "detents_mm": [
+          11.75,
+          23.5,
+          35.25,
+          47.0
+        ],
+        "travel_mm": 47.0,
+        "steps": 4,
+        "release": [
+          {
+            "step": 1,
+            "travel_mm": 11.75,
+            "opens": [
+              "J2/b1",
+              "U1/b1"
+            ]
+          },
+          {
+            "step": 2,
+            "travel_mm": 23.5,
+            "opens": [
+              "J2/b2",
+              "U1/b2"
+            ]
+          },
+          {
+            "step": 3,
+            "travel_mm": 35.25,
+            "opens": [
+              "J2/b3",
+              "U1/b3"
+            ]
+          },
+          {
+            "step": 4,
+            "travel_mm": 47.0,
+            "opens": [
+              "J2/b4",
+              "U1/b4"
+            ]
+          }
+        ],
+        "slots": 8,
+        "per_board": true
+      },
+      "checks": {
+        "sweep": {
+          "ok": true,
+          "excluded": [],
+          "how": "every chute keeps a 1.2 mm wall to every other one; the underside clears every other part"
+        },
+        "angle": {
+          "ok": true,
+          "flattest": [
+            "U1",
+            90.0,
+            60.0
+          ]
+        },
+        "landing": {
+          "ok": true,
+          "parts": [
+            {
+              "ref": "U1",
+              "exit_offset_mm": 0.09,
+              "predicted_mm": 0.2,
+              "allowance_mm": 0.275,
+              "ok": true
+            },
+            {
+              "ref": "J2",
+              "exit_offset_mm": 0.076,
+              "predicted_mm": 0.2,
+              "allowance_mm": 0.25,
+              "ok": true
+            }
+          ]
+        },
+        "clearance": {
+          "ok": true,
+          "gap_mm": 0.3
+        },
+        "gate": {
+          "ok": true,
+          "steps": 4,
+          "why": ""
+        },
+        "bed": {
+          "ok": true,
+          "size_mm": [
+            183.0,
+            153.0
+          ],
+          "gate_mm": [
+            183.0,
+            215.0
+          ],
+          "bed_mm": [
+            220.0,
+            220.0
+          ]
+        },
+        "ok": true,
+        "clean_out": {
+          "ok": true,
+          "parts": [
+            {
+              "ref": "U1",
+              "access": "straight",
+              "ok": true,
+              "bend_deg": 0.0,
+              "how": "the strip straight up from the funnel's exit"
+            },
+            {
+              "ref": "J2",
+              "access": "straight",
+              "ok": true,
+              "bend_deg": 0.0,
+              "how": "the strip straight up from the funnel's exit"
+            }
+          ]
+        }
+      },
+      "tray_slots": [
+        {
+          "ref": "U1",
+          "value": "LM7805_TO220",
+          "board": 1,
+          "step": 1,
+          "at_cells": [
+            165.5,
+            515.0
+          ],
+          "polarised": false,
+          "keyed": false,
+          "label": true
+        },
+        {
+          "ref": "J2",
+          "value": "I2C",
+          "board": 1,
+          "step": 1,
+          "at_cells": [
+            108.0,
+            396.0
+          ],
+          "polarised": false,
+          "keyed": false,
+          "label": true
+        },
+        {
+          "ref": "U1",
+          "value": "LM7805_TO220",
+          "board": 2,
+          "step": 2,
+          "at_cells": [
+            520.5,
+            515.0
+          ],
+          "polarised": false,
+          "keyed": false,
+          "label": true
+        },
+        {
+          "ref": "J2",
+          "value": "I2C",
+          "board": 2,
+          "step": 2,
+          "at_cells": [
+            463.0,
+            396.0
+          ],
+          "polarised": false,
+          "keyed": false,
+          "label": true
+        },
+        {
+          "ref": "U1",
+          "value": "LM7805_TO220",
+          "board": 3,
+          "step": 3,
+          "at_cells": [
+            165.5,
+            220.0
+          ],
+          "polarised": false,
+          "keyed": false,
+          "label": true
+        },
+        {
+          "ref": "J2",
+          "value": "I2C",
+          "board": 3,
+          "step": 3,
+          "at_cells": [
+            108.0,
+            101.0
+          ],
+          "polarised": false,
+          "keyed": false,
+          "label": true
+        },
+        {
+          "ref": "U1",
+          "value": "LM7805_TO220",
+          "board": 4,
+          "step": 4,
+          "at_cells": [
+            520.5,
+            220.0
+          ],
+          "polarised": false,
+          "keyed": false,
+          "label": true
+        },
+        {
+          "ref": "J2",
+          "value": "I2C",
+          "board": 4,
+          "step": 4,
+          "at_cells": [
+            463.0,
+            101.0
+          ],
+          "polarised": false,
+          "keyed": false,
+          "label": true
+        }
+      ],
+      "boards": 4,
+      "per_board": true,
+      "clean_out": {
+        "ok": true,
+        "rod_mm": [
+          2.2,
+          0.8,
+          78.0
+        ],
+        "parts": [
+          {
+            "ref": "U1",
+            "access": "straight",
+            "ok": true,
+            "bend_deg": 0.0,
+            "how": "the strip straight up from the funnel's exit"
+          },
+          {
+            "ref": "J2",
+            "access": "straight",
+            "ok": true,
+            "bend_deg": 0.0,
+            "how": "the strip straight up from the funnel's exit"
+          }
+        ],
+        "how": "lift the placer straight off the board, push the clearing strip up the chute from below, and the part drops out into your hand"
+      },
+      "files": {
+        "slides": "sample_sensor-placer-tht-top-slides.stl",
+        "tray": "sample_sensor-placer-tht-top-tray.stl",
+        "gate": "sample_sensor-placer-tht-top-gate.stl",
+        "rod": "sample_sensor-placer-tht-top-rod.stl",
+        "map": "sample_sensor-placer-tht-top-map.svg"
+      },
+      "mesh": {
+        "slides": {
+          "triangles": 274754,
+          "unmatched_edges": 0,
+          "volume_mm3": 1135128.2,
+          "watertight": true
+        },
+        "tray": {
+          "triangles": 82860,
+          "unmatched_edges": 0,
+          "volume_mm3": 82436.9,
+          "watertight": true
+        },
+        "gate": {
+          "triangles": 33422,
+          "unmatched_edges": 0,
+          "volume_mm3": 74035.5,
+          "watertight": true
+        },
+        "rod": {
+          "triangles": 9730,
+          "unmatched_edges": 0,
+          "volume_mm3": 890.6,
+          "watertight": true
+        }
+      },
+      "grams": 1603.0,
+      "cost": 32.05,
+      "grid": {
+        "ax0": 82.94999999999763,
+        "ay1": 215.94999999999936,
+        "nx": 732,
+        "ny": 612,
+        "res": 0.25
+      },
+      "material": "PLA"
+    }
+  ]
 }

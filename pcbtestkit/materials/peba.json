@@ -1,0 +1,53 @@
+{
+  "id": "peba",
+  "name": "PEBA",
+  "family": "peba",
+  "kind": "flexible",
+  "shore": "90A",
+  "modulus_mpa": 30,
+  "elongation_pct": 600,
+  "tensile_mpa": 40,
+  "hdt_c": 75,
+  "max_service_c": 90,
+  "density_g_cm3": 1.01,
+  "price_per_kg": 60,
+  "currency": "EUR",
+  "print": {
+    "nozzle_c": 230,
+    "bed_c": 50,
+    "enclosure": false,
+    "hardened_nozzle": false,
+    "max_flow_mm3_s": 3.0
+  },
+  "surface_resistivity_ohm": null,
+  "thermal_conductivity_w_mk": 0.2,
+  "chemical": {
+    "flux": "good",
+    "ipa": "good"
+  },
+  "bonds_with": {
+    "pla": "good",
+    "pla-plus": "good",
+    "petg": "good",
+    "petg-cf": "good",
+    "abs": "fair",
+    "asa": "fair",
+    "pc": "fair",
+    "pa12": "poor",
+    "pa-cf": "poor",
+    "pc-abs": "fair",
+    "pei-1010": "poor",
+    "esd-petg": "good",
+    "esd-abs": "fair",
+    "tpu-95a": "good",
+    "tpu-90a": "good",
+    "tpu-85a": "good",
+    "tpe-70a": "fair",
+    "flex-pla": "good",
+    "esd-tpu": "good"
+  },
+  "color": "#8a6fd1",
+  "printed": true,
+  "source": "typical values from makers' datasheets (rough: check your own filament's)",
+  "verified": null
+}

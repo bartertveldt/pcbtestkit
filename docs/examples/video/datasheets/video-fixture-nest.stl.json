@@ -1,0 +1,139 @@
+{
+ "board": "video",
+ "facts": {
+  "layer_mm": 0.2,
+  "material": "pla",
+  "size_mm": [
+   122.0,
+   338.25,
+   6.45
+  ],
+  "volume_mm3": 15699.0
+ },
+ "file": "video-fixture-nest.stl",
+ "files": [
+  "video-fixture-nest.stl",
+  "video-fixture-nest.png"
+ ],
+ "generator": "PCB TestKit 1.3.0",
+ "id": "video-fixture-nest.stl",
+ "image": "../video-fixture-nest.png",
+ "kind": "printed",
+ "pdf": "video-fixture-nest.stl.pdf",
+ "rev": 2,
+ "revision": "1.A",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Used for",
+     "Testing a board"
+    ],
+    [
+     "File",
+     "video-fixture-nest.stl"
+    ]
+   ],
+   "text": "Every board's nest on the fixture: rails the board slides in on, sprung standoffs that hold it above the pogo pins until the clamp presses it down.",
+   "title": "What it is"
+  },
+  {
+   "rows": [
+    [
+     "Size (X x Y x Z, as printed)",
+     "122.0 x 338.2 x 6.5 mm"
+    ],
+    [
+     "Volume",
+     "15.7 cm3"
+    ],
+    [
+     "Triangles",
+     "197948"
+    ]
+   ],
+   "title": "Dimensions"
+  },
+  {
+   "rows": [
+    [
+     "Working height (board on the pins)",
+     "6.00 mm"
+    ],
+    [
+     "Rest height (board above the pins)",
+     "10.55 mm"
+    ],
+    [
+     "Travel",
+     "4.55 mm"
+    ],
+    [
+     "Plate",
+     "5.00 mm"
+    ],
+    [
+     "Standoff spring",
+     "free 10.0 mm, solid 3.5 mm"
+    ]
+   ],
+   "title": "Fits and tolerances"
+  },
+  {
+   "rows": [
+    [
+     "Material",
+     "PLA (or any rigid filament that holds 50 C)"
+    ],
+    [
+     "Mass",
+     "10 g (7 to 16 g with the walls and infill a slicer chooses)"
+    ],
+    [
+     "Print time",
+     "about 0.5 h (0.2 to 1.1 h)"
+    ],
+    [
+     "Cost",
+     "\u20ac1.00 (0.34 to 3.77)"
+    ],
+    [
+     "Layer height",
+     "0.20 mm"
+    ],
+    [
+     "Walls / infill",
+     "4 walls, 40 % infill"
+    ],
+    [
+     "Orientation",
+     "as in the file: its flat face on the bed"
+    ],
+    [
+     "Nozzle / bed",
+     "210 C / 60 C"
+    ],
+    [
+     "Supports",
+     "none needed"
+    ]
+   ],
+   "title": "Material and printing"
+  },
+  {
+   "rows": [
+    [
+     "Rated life",
+     "about 3000 cycles in PLA (wear counter in the runner)"
+    ],
+    [
+     "Care",
+     "keep it below 50 C; clean flux and paste off with isopropyl alcohol"
+    ]
+   ],
+   "title": "Life and care"
+  }
+ ],
+ "summary": "Every board's nest on the fixture.",
+ "title": "Fixture nest"
+}
