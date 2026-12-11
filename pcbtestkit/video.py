@@ -701,9 +701,9 @@ def draw_captions(work: str, py: Optional[str] = None) -> Dict[str, Any]:
     fj = os.path.join(work, "frames.json")
     if os.path.exists(fj):
         os.remove(fj)
-    env = dict(os.environ)
-    env["PYTHONPATH"] = os.path.dirname(HERE) + os.pathsep + env.get("PYTHONPATH", "")
-    cmd = [py, "-m", "pcbtestkit.video_frames", os.path.join(work, "storyboard.json")]
+    from .launch import child_env, module_cmd
+    env = child_env()
+    cmd = module_cmd(py, "video_frames", [os.path.join(work, "storyboard.json")])
     # wxPython on Linux needs a display: on a machine without one (a server, CI) use a virtual one when there is
     no_display = sys.platform.startswith("linux") and not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"))
     if no_display and shutil.which("xvfb-run"):

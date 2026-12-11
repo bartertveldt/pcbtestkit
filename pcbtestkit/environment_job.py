@@ -301,10 +301,10 @@ def launch(req: Dict[str, Any], window: bool = True, python: Optional[str] = Non
         py = find_python()
     if not py:
         return {"ok": False, "reason": "no Python found to run the job"}
-    env = dict(os.environ)
-    env["PYTHONPATH"] = os.path.dirname(HERE) + os.pathsep + env.get("PYTHONPATH", "")
+    from .launch import child_env, module_cmd
+    env = child_env()
     env["PYTHONUNBUFFERED"] = "1"
-    cmd = [py, "-m", "pcbtestkit.environment_job", os.path.join(out, REQUEST)]
+    cmd = module_cmd(py, "environment_job", [os.path.join(out, REQUEST)])
     if not use_window:
         cmd.append("--no-window")
     kw: Dict[str, Any] = {}

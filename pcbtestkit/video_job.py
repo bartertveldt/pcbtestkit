@@ -266,10 +266,10 @@ def launch(board: str, out_dir: str, window: bool = True, python: Optional[str] 
     with open(os.path.join(out_dir, "visuals", OVERRIDES), "w", encoding="utf-8") as fh:
         json.dump(overrides or {}, fh)
     log = os.path.join(out_dir, "visuals", LOG)
-    env = dict(os.environ)
-    env["PYTHONPATH"] = os.path.dirname(HERE) + os.pathsep + env.get("PYTHONPATH", "")
+    from .launch import child_env, module_cmd
+    env = child_env()
     env["PYTHONUNBUFFERED"] = "1"
-    cmd = [py, "-m", "pcbtestkit.video_job", os.path.abspath(board), "--out", os.path.abspath(out_dir)]
+    cmd = module_cmd(py, "video_job", [os.path.abspath(board), "--out", os.path.abspath(out_dir)])
     if not use_window:
         cmd.append("--no-window")
     kw: Dict[str, Any] = {}
