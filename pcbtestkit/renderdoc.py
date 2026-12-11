@@ -138,11 +138,12 @@ def _last(text: Any, n: int = 12) -> List[str]:
     return [ln for ln in (text or "").strip().splitlines()][-n:]
 
 
-def _step(name: str, args: List[str], env: Optional[Dict[str, str]] = None, timeout: int = 300) -> Dict[str, Any]:
+def _step(name: str, args: List[str], env: Optional[Dict[str, str]] = None, timeout: int = 300,
+          cwd: Optional[str] = None) -> Dict[str, Any]:
     from .kicad_cli import QUIET
     t0 = time.time()
     try:
-        r = subprocess.run(args, capture_output=True, timeout=timeout, env=env, **QUIET)
+        r = subprocess.run(args, capture_output=True, timeout=timeout, env=env, cwd=cwd, **QUIET)
         return {"step": name, "command": args, "exit": r.returncode, "seconds": round(time.time() - t0, 1),
                 "out": _last(r.stdout), "err": _last(r.stderr)}
     except (OSError, subprocess.SubprocessError) as e:
@@ -234,6 +235,11 @@ def run(out_dir: Optional[str] = None, keep: bool = False) -> Dict[str, Any]:
     if kp:
         rep["steps"].append(_step("KiCad's Python with wx (captions)", [kp, "-c", "import wx, sys; print(wx.version(), "
                                                                                "sys.version.split()[0])"], timeout=120))
+        # the way the background jobs and the captions start it: from another folder, without PYTHONPATH
+        from .launch import module_cmd
+        bare = {k: v for k, v in os.environ.items() if k.upper() != "PYTHONPATH"}
+        rep["steps"].append(_step("KiCad's Python runs PCB TestKit (background jobs)",
+                                  module_cmd(kp, "launch", ["--check"]), env=bare, timeout=120, cwd=folder))
     else:
         rep["problems"].append("KiCad's Python was not found: the video's captions need it (wxPython)")
     for st in rep["steps"]:

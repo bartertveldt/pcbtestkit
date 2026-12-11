@@ -79,7 +79,7 @@ The **Release** workflow runs the tests again, then builds and publishes the rel
 Anyone can then install the zip with KiCad (*Plugin and Content Manager > Install from File...*) and check it:
 
 ```bash
-gh attestation verify pcbtestkit-1.3.0-kicad-pcm.zip --repo bartertveldt/pcbtestkit
+gh attestation verify pcbtestkit-1.3.1-kicad-pcm.zip --repo bartertveldt/pcbtestkit
 ```
 
 **A failed release build.** Never move or reuse a tag that has been pushed. Fix the problem on the branch, bump the

@@ -2,6 +2,17 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.3.1 (2026-12-11)
+
+### Fixed
+- **Background jobs start on Windows with KiCad 10.** The video job and the test-environment job (and their power
+  watcher, and the video's captions) started KiCad's own Python with `-m pcbtestkit...` and the plugin folder on
+  `PYTHONPATH`; KiCad 10's `python.exe` on Windows did not find the package that way, so the job stopped at once
+  (`video-job.log`: "No module named 'pcbtestkit'"). They now start it with a one-line bootstrap that puts the
+  plugin folder on Python's path itself (`pcbtestkit/launch.py`), which works whether or not a Python reads
+  `PYTHONPATH`. `pcbtestkit doctor renders` checks exactly this with KiCad's Python ("KiCad's Python runs PCB TestKit
+  (background jobs)"), and a test reproduces the error in a Python that ignores `PYTHONPATH`.
+
 ## 1.3.0 (2026-12-11)
 
 1.3.0 is built against [docs/roadmap/v1.3.0.md](docs/roadmap/v1.3.0.md); the item ids (E, F, A, B) are that document's.
