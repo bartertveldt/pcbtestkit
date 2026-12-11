@@ -541,16 +541,15 @@ def watch(out_dir: str, pid: int, cfg: Any = None, poll_s: float = 5.0) -> str:
 
 def launch_watcher(out_dir: str, pid: int, python: str) -> Optional[int]:
     """Start the watcher for the job ``pid`` in the background (its own session: it outlives KiCad and the job)."""
-    env = dict(os.environ)
-    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    env["PYTHONPATH"] = here + os.pathsep + env.get("PYTHONPATH", "")
+    from .launch import child_env, module_cmd
+    env = child_env()
     kw: Dict[str, Any] = {}
     if os.name == "nt":
         kw["creationflags"] = _NO_WINDOW | 0x00000200
     else:
         kw["start_new_session"] = True
     try:
-        p = subprocess.Popen([python, "-m", "pcbtestkit.power", "watch", out_dir, "--pid", str(pid)],
+        p = subprocess.Popen(module_cmd(python, "power", ["watch", out_dir, "--pid", str(pid)]),
                              stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                              cwd=out_dir, env=env, **kw)
     except OSError:

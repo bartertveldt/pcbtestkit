@@ -9,8 +9,8 @@ released.
 
 | Version | Security fixes |
 | ------- | -------------- |
-| 1.2.x   | Yes: every fix is released as a new 1.2.x version. |
-| 1.1.x and older | No. Please update to the latest release (in KiCad: *Plugin and Content Manager > Update*). |
+| 1.3.x   | Yes: every fix is released as a new 1.3.x version. |
+| 1.2.x and older | No. Please update to the latest release (in KiCad: *Plugin and Content Manager > Update*). |
 
 Fixes are free of charge, and they ship as normal releases through the KiCad Plugin and Content Manager, GitHub
 Releases and the Python package.
@@ -140,7 +140,7 @@ sha256sum -c SHA256SUMS --ignore-missing
 ```
 
 ```bash
-gh attestation verify pcbtestkit-1.3.0-kicad-pcm.zip --repo bartertveldt/pcbtestkit
+gh attestation verify pcbtestkit-1.3.1-kicad-pcm.zip --repo bartertveldt/pcbtestkit
 ```
 
 The second command proves that the file was built by this repository's release workflow from the tagged source.
