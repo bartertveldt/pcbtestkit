@@ -61,6 +61,7 @@ Never read generated files whole (`*-spec.json`, `*.html`, `*.kicad_pcb`, `*.stl
 | `pcbtestkit/environment.py`, `station_board.py`, `environment_job.py` | Test environments for 100+ boards: profiling, layouts by worth and cost, the station designer, station KiCad boards (pin-stable upgrades), add / upgrade, the background job. See `docs/ENVIRONMENTS.md`. |
 | `pcbtestkit/upgrades.py` | What limits every board on its environment, upgrade options and paths, goals at the lowest cost, the cost model. |
 | `pcbtestkit/power.py` | Long runs: keep the computer awake (lid closed too), then sleep / hibernate / shut down; the job's watcher. |
+| `pcbtestkit/launch.py` | Starting a module of the package in another Python (KiCad's): the background jobs, their watcher, the video's captions. A `-c` bootstrap that puts the package's folder on the path itself. |
 | `plugin/environment_dialog.py` | The KiCad dialog for many boards (second action plugin). |
 | `pcbtestkit/settings.py` | Settings for every project (`~/.pcbtestkit/settings.json`, `PCBTESTKIT_HOME`): the remembered test environment, caches. |
 | `pcbtestkit/spec.py`, `report.py`, `guide.py`, `visuals.py` | Spec JSON, HTML report, visual guide, KiCad 3D renders. |
@@ -104,6 +105,8 @@ Never read generated files whole (`*-spec.json`, `*.html`, `*.kicad_pcb`, `*.stl
 - **Docs are generated** where marked: change the code, then run `python3 tools/gen_docs.py`.
 - **Class systems are data**: a new fab is a JSON file with test vectors, validated by `classes validate`.
   Engine changes belong in `pcbtestkit/classsys/engine.py` with a test.
+- **Another Python runs a module of the package through `launch.module_cmd`**, never `python -m pcbtestkit.x` with
+  `PYTHONPATH`: KiCad 10's `python.exe` on Windows does not find the package that way.
 - Video/animation code may only import `wx` in `video_frames.py` and in `video_job.py`'s own process (both run as
   separate processes with KiCad's Python; never import wx from the pipeline or the plugin's code paths).
 
