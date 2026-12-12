@@ -1557,12 +1557,12 @@ class Stage:
         return s
 
     def shot_swing(self, seconds: float = 2.4) -> Optional[Shot]:
-        """After the flip: unlatched, the placement jig lifts off its hooks (or up its slot) and swings away."""
+        """After the flip: unlatched, the placement jig lifts up its slot (when it has one) and swings away."""
         if not self.two_ok() or not self.hinged():
             return None
         tw = self.two()
         hp = self.jig["hinge"]
-        lift = float((hp.get("swing") or {}).get("lift_mm") or 0.0) if hp.get("hinge") in ("lift_off", "slotted") else 0.0
+        lift = float((hp.get("swing") or {}).get("lift_mm") or 0.0) if hp.get("slot_mm") else 0.0
         s = Shot("swing", self.fps, hold=0.5)
         n = self.n(seconds)
         for i in range(n):
