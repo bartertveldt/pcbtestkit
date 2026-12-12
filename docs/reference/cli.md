@@ -46,10 +46,13 @@ pcbtestkit run [-h] [--config CONFIG] [--probe-side {auto,bottom,top}]
                       [--placement {hand,machine}] [--needs-auto {suggest,apply,off}]
                       [--stencil [{on,off,auto}]]
                       [--slide [{on,pull,lever,sequential,none,per_board,magazine}]]
-                      [--slide-kinds {both,smd,tht}] [--datasheet-style JSON] [--no-datasheet-pdf]
-                      [--no-fixture] [--no-route] [--no-jig] [--no-bed-files] [--no-jig-fit-files]
-                      [--no-runner] [--no-visuals] [--video] [--placer-video [{on,off}]]
-                      [--video-fps VIDEO_FPS] [--video-stills]
+                      [--slide-kinds {both,smd,tht}]
+                      [--hinge {none,pin,print_in_place,lift_off,slotted,living}]
+                      [--latch {auto,briefcase,snap,magnet,screw,none}]
+                      [--renderer {auto,kicad,builtin}] [--datasheet-style JSON]
+                      [--no-datasheet-pdf] [--no-fixture] [--no-route] [--no-jig] [--no-bed-files]
+                      [--no-jig-fit-files] [--no-runner] [--no-visuals] [--video]
+                      [--placer-video [{on,off}]] [--video-fps VIDEO_FPS] [--video-stills]
                       [--video-quality {basic,standard,best,high}]
                       [--image-quality {basic,standard,best,high}] [--background] [-q]
                       project
@@ -92,6 +95,9 @@ pcbtestkit run [-h] [--config CONFIG] [--probe-side {auto,bottom,top}]
 | `--stencil` | a printed paste stencil per SMD side from the board's paste layer, on pins on the paste-print nest (and the paste layer as Gerber and SVG to order a steel one); auto (the default): with an SMD drop-in placer (one of: on, off, auto) |
 | `--slide` | make the drop-in placer (E10): on (a pull gate), or the gate (sequential: one part at a time), per_board (one board at a time), or magazine (a stack of every part, one press of a button per board) (one of: on, pull, lever, sequential, none, per_board, magazine) |
 | `--slide-kinds` | which passes get a drop-in placer: both (default), smd (the SMD parts, on their paste: the printed stencil comes with it) or tht (the through-hole parts, in their holes) (one of: both, smd, tht) |
+| `--hinge` | the solder jigs as one hinged pair (default pin: knuckles and a pin; slotted / lift_off are chosen by themselves when a part is in the swing) or none (two separate jigs) (one of: none, pin, print_in_place, lift_off, slotted, living) |
+| `--latch` | what holds the folded pair shut (default auto: a snap under 60 mm, else a briefcase latch) (one of: auto, briefcase, snap, magnet, screw, none) |
+| `--renderer` | who draws the pictures and video frames: auto (KiCad; PCB TestKit's own renderer where KiCad does not draw its 3D models), kicad, builtin (no KiCad 3D viewer needed) (one of: auto, kicad, builtin) |
 | `--datasheet-style` | the style of the PDF datasheets (page, fonts, colours, logo, letterhead, header and footer): a file from 'pcbtestkit datasheet-style init' |
 | `--no-datasheet-pdf` | the datasheets as pages and JSON only, no PDF |
 | `--no-fixture` |  |

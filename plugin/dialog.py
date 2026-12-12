@@ -68,6 +68,8 @@ class MainDialog(wx.Dialog):
         nb.AddPage(self._weak(nb), "Weak points")
         nb.AddPage(self._ai(nb), "AI assistant (optional)")
         root.Add(nb, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        for i in range(nb.GetPageCount()):             # U1: a page taller than the window scrolls
+            nb.GetPage(i).FitInside()
         btns = wx.BoxSizer(wx.HORIZONTAL)
         save = wx.Button(self, label="Save settings")
         many = wx.Button(self, label="Many boards...")
@@ -91,8 +93,15 @@ class MainDialog(wx.Dialog):
         self.SetSizer(root)
 
     # ------------------------------------------------------------------ #
+    @staticmethod
+    def _page(nb):
+        """A notebook page that scrolls when its settings are taller (or wider) than the window (U1)."""
+        p = wx.ScrolledWindow(nb, style=wx.VSCROLL | wx.HSCROLL)
+        p.SetScrollRate(12, 12)
+        return p
+
     def _general(self, nb, cfg):
-        p = wx.Panel(nb)
+        p = self._page(nb)
         s = wx.BoxSizer(wx.VERTICAL)
         g = wx.FlexGridSizer(0, 2, 6, 8)
         g.AddGrowableCol(1)
@@ -182,7 +191,7 @@ class MainDialog(wx.Dialog):
         return p
 
     def _testing(self, nb, cfg):
-        p = wx.Panel(nb)
+        p = self._page(nb)
         s = wx.BoxSizer(wx.VERTICAL)
         tp, fx = cfg["testplan"], cfg["fixture"]
         g = wx.FlexGridSizer(0, 2, 6, 8)
@@ -293,7 +302,7 @@ class MainDialog(wx.Dialog):
 
     def _rails(self, nb):
         from ..pcbtestkit.manual import rail_rows
-        p = wx.Panel(nb)
+        p = self._page(nb)
         s = wx.BoxSizer(wx.VERTICAL)
         s.Add(wx.StaticText(p, label="Expected voltage of every power rail. Edit nominal + tolerance, or min/max for a range "
                                      "(e.g. a battery). Untick Test to leave a rail out.\nOnly rows you change are saved; "
@@ -337,7 +346,7 @@ class MainDialog(wx.Dialog):
 
     def _stacks(self, nb):
         from ..pcbtestkit.manual import stack_rows
-        p = wx.Panel(nb)
+        p = self._page(nb)
         s = wx.BoxSizer(wx.VERTICAL)
         s.Add(wx.StaticText(p, label="Boards stacked on this one (daughter board, shield, display on headers or board-to-board "
                                      "connectors). Tick a row to use it.\nOutline = the stacked board's shadow on this board in "
@@ -396,7 +405,7 @@ class MainDialog(wx.Dialog):
         return out
 
     def _weak(self, nb):
-        p = wx.Panel(nb)
+        p = self._page(nb)
         s = wx.BoxSizer(wx.VERTICAL)
         s.Add(wx.StaticText(p, label="Critical and major weak points. Fix them in KiCad, or tick the ones you accept for this "
                                      "product (they are kept in the report, marked as waived)."), 0, wx.ALL, 8)
@@ -431,7 +440,7 @@ class MainDialog(wx.Dialog):
         return p
 
     def _jig(self, nb, cfg):
-        p = wx.Panel(nb)
+        p = self._page(nb)
         s = wx.BoxSizer(wx.VERTICAL)
         s.Add(wx.StaticText(p, label="Tick the parts that are hand-soldered. Their pockets follow the part's 3D shape, so each "
                                      "touches its pocket as the board lands; every other part gets a clearance pocket.\nParts "
@@ -525,7 +534,25 @@ class MainDialog(wx.Dialog):
         self.nest = wx.Choice(p, choices=[lab for _, lab in self.nest_opts])
         nv = [v for v, _ in self.nest_opts]
         self.nest.SetSelection(nv.index(cfg["jig"].get("paste_nest", "auto")) if cfg["jig"].get("paste_nest", "auto") in nv else 0)
-        for lab, ctl in (("Hand-solder sides (jig sets)", self.jig_sides), ("Paste-print nest", self.nest)):
+        # H1: the solder jigs as one hinged, latched pair (the default), or two separate jigs
+        self.hinge_opts = [("pin", "hinged pair, pin hinge (default)"), ("print_in_place", "hinged pair, printed in place"),
+                           ("lift_off", "hinged pair, lift-off hooks"), ("slotted", "hinged pair, slotted hinge"),
+                           ("living", "hinged pair, flexible hinge (multi-material)"), ("none", "two separate jigs")]
+        self.hinge = wx.Choice(p, choices=[lab for _, lab in self.hinge_opts])
+        hv = [v for v, _ in self.hinge_opts]
+        cur_h = str(cfg["jig"].get("hinge", "pin"))
+        self.hinge.SetSelection(hv.index(cur_h) if cur_h in hv else 0)
+        self.hinge.SetToolTip("The placement and holding jig as one folding piece: fold the holding jig over, latch, "
+                              "turn the stack over, unlatch and swing the placement jig open. A part in the swing makes "
+                              "the toolkit choose a slotted hinge or another edge, and the guide says why.")
+        self.latch_opts = [("auto", "auto (snap under 60 mm, else briefcase)"), ("briefcase", "briefcase latch"),
+                           ("snap", "snap hook"), ("magnet", "magnets"), ("screw", "thumb screw"), ("none", "none")]
+        self.latch = wx.Choice(p, choices=[lab for _, lab in self.latch_opts])
+        lv = [v for v, _ in self.latch_opts]
+        cur_l = str(cfg["jig"].get("latch", "auto"))
+        self.latch.SetSelection(lv.index(cur_l) if cur_l in lv else 0)
+        for lab, ctl in (("Hand-solder sides (jig sets)", self.jig_sides), ("Paste-print nest", self.nest),
+                         ("Jig pair", self.hinge), ("Latch", self.latch)):
             g2.Add(wx.StaticText(p, label=lab), 0, wx.ALIGN_CENTER_VERTICAL)
             g2.Add(ctl)
         s.Add(g2, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
@@ -978,7 +1005,7 @@ class MainDialog(wx.Dialog):
         dlg.Destroy()
 
     def _ai(self, nb):
-        p = wx.Panel(nb)
+        p = self._page(nb)
         s = wx.BoxSizer(wx.VERTICAL)
         py = sys.executable if os.path.basename(sys.executable).lower().startswith("python") else "python3"
         proj = self.design.project_dir
@@ -1151,6 +1178,8 @@ class MainDialog(wx.Dialog):
         a["reflow"] = dict(a.get("reflow") or {}, process=sel["process"], paste=sel["paste"])
         jg["sides"] = self.jig_side_opts[max(0, self.jig_sides.GetSelection())][0]
         jg["paste_nest"] = self.nest_opts[max(0, self.nest.GetSelection())][0]
+        jg["hinge"] = self.hinge_opts[max(0, self.hinge.GetSelection())][0]
+        jg["latch"] = self.latch_opts[max(0, self.latch.GetSelection())][0]
         if self.jig_heights:
             jg["heights"] = dict(self.jig_heights)
         return u

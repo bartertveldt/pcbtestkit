@@ -140,7 +140,7 @@ sha256sum -c SHA256SUMS --ignore-missing
 ```
 
 ```bash
-gh attestation verify pcbtestkit-1.3.1-kicad-pcm.zip --repo bartertveldt/pcbtestkit
+gh attestation verify pcbtestkit-1.3.2-kicad-pcm.zip --repo bartertveldt/pcbtestkit
 ```
 
 The second command proves that the file was built by this repository's release workflow from the tagged source.

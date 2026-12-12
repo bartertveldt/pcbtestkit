@@ -942,8 +942,9 @@ class TestHingedPair(Sample):
         return build_jigs(self.design(jig=jig), grids={})
 
     def test_no_hinge_changes_nothing(self):
-        a, b = self._jigs(), self._jigs(hinge="none")
+        a, b = self._jigs(hinge="none"), self._jigs()            # 1.3.2 (H1): hinged by default
         self.assertNotIn("hinge", a)
+        self.assertIn("hinge", b)
         self.assertEqual([p["depth_mm"] for p in a["pockets"]], [p["depth_mm"] for p in b["pockets"]])
 
     def test_pin_hinge_with_sweeps_and_parts(self):
@@ -970,7 +971,7 @@ class TestHingedPair(Sample):
         from pcbtestkit.timing import assembly_times, settings
         d = self.design()
         hinged = assembly_times(d, j, 1, settings(d.cfg))["batch_s"]
-        plain = assembly_times(d, self._jigs(), 1, settings(d.cfg))["batch_s"]
+        plain = assembly_times(d, self._jigs(hinge="none"), 1, settings(d.cfg))["batch_s"]
         self.assertGreater(hinged, plain)
 
     def test_long_leads_give_a_lift_off_hinge(self):
@@ -1784,7 +1785,7 @@ class TestPlacerVideo(Sample):
                 fh.write("#!/bin/sh\necho \"$@\" > '%s'\nwhile [ $# -gt 0 ]; do if [ \"$1\" = -o ]; then "
                          "printf x > \"$2\"; fi; shift; done\n" % log)
             os.chmod(cli, 0o755)
-            rd = Renderer(tmp, 64, 64, quality="basic")
+            rd = Renderer(tmp, 64, 64, quality="basic", renderer="kicad")     # KiCad's own arguments
             rd.cli = cli
             rd.no_reuse = True
             scene = os.path.join(tmp, "s.kicad_pcb")

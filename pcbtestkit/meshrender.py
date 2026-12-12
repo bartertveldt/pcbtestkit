@@ -1,0 +1,569 @@
+"""The toolkit's own renderer (R1, 1.3.2): a scene board drawn from meshes, without KiCad's 3D viewer.
+
+``kicad-cli pcb render`` has to load every 3D model of a scene itself, and some PCs do not draw the models the toolkit
+writes (the jigs, the placers, the nests): a PC that is locked, asleep or closed, a path KiCad cannot open. This
+renderer takes the same scene board and the same camera and draws it itself:
+
+- the board, its parts and every library model: KiCad's GLB export of the scene (``kicad-cli pcb export glb``, no
+  display needed), once per scene, cached;
+- every VRML model (the toolkit's own meshes and older library models): read here and placed exactly the way KiCad
+  places them (:func:`pcbtestkit.models3d._apply_model_transform`, the footprint's position, angle and side);
+- KiCad's camera, measured: ``side`` (top / bottom), ``rotate`` (X tilt, Y, Z turn), ``zoom``, ``pan``, ``pivot``,
+  ``perspective`` (45 degrees, the camera 1.25 x the board's longest side from the board's centre at mid-thickness;
+  orthographic shows 1.0355 x that side), so a picture looks the same whichever renderer drew it;
+- a scanline z-buffer at twice the size, scaled down for smooth edges; flat shading with a key light and a head light;
+  KiCad's default background.
+
+Standard library only. Frame: KiCad's 3D frame in mm (X = board x, Y = -board y, Z up from the board's bottom face).
+"""
+from __future__ import annotations
+
+import hashlib
+import math
+import os
+import re
+import struct
+import subprocess
+import tempfile
+import zlib
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+VH_K, DIST_K, FOV, PAN_K = 1.0355, 1.25, 45.0, 0.078
+BG_TOP, BG_BOTTOM = (204, 204, 229), (102, 102, 127)          # KiCad's default 3D background
+GLB_FLAGS = ["--include-soldermask", "--include-silkscreen", "--include-pads", "--include-tracks"]
+MESH_REV = 1
+
+
+class Mesh:
+    """Triangles: ``v`` flat [x, y, z, ...], ``f`` flat vertex indices (three per triangle), one colour."""
+    __slots__ = ("v", "f", "rgb", "alpha")
+
+    def __init__(self, v: List[float], f: List[int], rgb: Tuple[float, float, float], alpha: float = 1.0):
+        self.v, self.f, self.rgb, self.alpha = v, f, rgb, alpha
+
+
+# --------------------------------------------------------------------------------------------------------------- #
+# reading meshes
+# --------------------------------------------------------------------------------------------------------------- #
+_SHAPE = re.compile(r"\bShape\s*\{")
+_DEFMAT = re.compile(r"DEF\s+([^\s{]+)\s+Material\s*\{([^}]*)\}")
+_vrml_cache: Dict[Tuple[str, float, int], List[Mesh]] = {}
+
+
+def _mat(body: str) -> Tuple[Tuple[float, float, float], float]:
+    m = re.search(r"diffuseColor\s+([-\d.eE+]+)[\s,]+([-\d.eE+]+)[\s,]+([-\d.eE+]+)", body)
+    rgb = (float(m.group(1)), float(m.group(2)), float(m.group(3))) if m else (0.6, 0.6, 0.6)
+    t = re.search(r"transparency\s+([-\d.eE+]+)", body)
+    return rgb, 1.0 - (float(t.group(1)) if t else 0.0)
+
+
+def read_vrml(path: str) -> List[Mesh]:
+    """The shapes of a VRML 2 file with their colours, in the model's frame in mm (KiCad: 1 unit = 0.1 inch)."""
+    st = os.stat(path)
+    key = (os.path.abspath(path), st.st_mtime, st.st_size)
+    if key in _vrml_cache:
+        return _vrml_cache[key]
+    with open(path, "r", encoding="latin-1") as fh:
+        text = fh.read()
+    mats = {m.group(1): _mat(m.group(2)) for m in _DEFMAT.finditer(text)}
+    starts = [m.start() for m in _SHAPE.finditer(text)] + [len(text)]
+    out: List[Mesh] = []
+    for a, b in zip(starts, starts[1:]):
+        blk = text[a:b]
+        use = re.search(r"material\s+USE\s+([^\s}]+)", blk)
+        inline = re.search(r"Material\s*\{([^}]*)\}", blk)
+        rgb, alpha = mats.get(use.group(1), ((0.6, 0.6, 0.6), 1.0)) if use else \
+            _mat(inline.group(1)) if inline else ((0.6, 0.6, 0.6), 1.0)
+        pm = re.search(r"point\s*\[([^\]]*)\]", blk)
+        cm = re.search(r"coordIndex\s*\[([^\]]*)\]", blk)
+        if not pm or not cm:
+            continue
+        try:
+            v = [float(x) * 2.54 for x in pm.group(1).replace(",", " ").split()]
+            idx = [int(x) for x in cm.group(1).replace(",", " ").split()]
+        except ValueError:
+            continue
+        nv = len(v) // 3
+        f: List[int] = []
+        face: List[int] = []
+        for k in idx + [-1]:
+            if k >= 0:
+                face.append(k)
+                continue
+            if len(face) >= 3 and max(face) < nv:
+                a0 = face[0]
+                for q in range(1, len(face) - 1):
+                    f += (a0, face[q], face[q + 1])
+            face = []
+        if f:
+            out.append(Mesh(v[:nv * 3], f, rgb, alpha))
+    if len(_vrml_cache) > 64:
+        _vrml_cache.clear()
+    _vrml_cache[key] = out
+    return out
+
+
+_glb_cache: Dict[Tuple[str, float, int], List[Mesh]] = {}
+
+
+def read_glb(path: str) -> List[Mesh]:
+    """Every mesh of a binary glTF file KiCad exported, with its material colour, in KiCad's 3D frame (mm)."""
+    import json
+    from .parts3d import _accessor, _mat_mul, _node_matrix
+    st = os.stat(path)
+    key = (os.path.abspath(path), st.st_mtime, st.st_size)
+    if key in _glb_cache:
+        return _glb_cache[key]
+    with open(path, "rb") as fh:
+        data = fh.read()
+    magic, _ver, length = struct.unpack_from("<III", data, 0)
+    if magic != 0x46546C67:
+        raise ValueError("not a binary glTF file")
+    off, js, blob = 12, None, b""
+    while off + 8 <= min(length, len(data)):
+        clen, ctype = struct.unpack_from("<II", data, off)
+        chunk = data[off + 8:off + 8 + clen]
+        off += 8 + clen
+        if ctype == 0x4E4F534A:
+            js = json.loads(chunk.decode("utf-8"))
+        elif ctype == 0x004E4942:
+            blob = chunk
+    if js is None:
+        raise ValueError("glTF file without JSON")
+    nodes, meshes = js.get("nodes", []), js.get("meshes", [])
+    mats = js.get("materials", [])
+    out: List[Mesh] = []
+
+    def colour(mi: Optional[int]) -> Tuple[Tuple[float, float, float], float]:
+        if mi is None or mi >= len(mats):
+            return (0.6, 0.6, 0.6), 1.0
+        c = (mats[mi].get("pbrMetallicRoughness") or {}).get("baseColorFactor") or [0.6, 0.6, 0.6, 1.0]
+        return (float(c[0]), float(c[1]), float(c[2])), float(c[3]) if len(c) > 3 else 1.0
+
+    def walk(ni: int, m: List[float]) -> None:
+        nd = nodes[ni]
+        w = _mat_mul(m, _node_matrix(nd))
+        if "mesh" in nd:
+            for prim in meshes[nd["mesh"]].get("primitives", []):
+                if prim.get("mode", 4) != 4 or "POSITION" not in prim.get("attributes", {}):
+                    continue
+                pos = _accessor(js, blob, prim["attributes"]["POSITION"])
+                idx = _accessor(js, blob, prim["indices"]) if "indices" in prim else list(range(len(pos) // 3))
+                v: List[float] = []
+                for k in range(0, len(pos) - 2, 3):
+                    x, y, z = pos[k], pos[k + 1], pos[k + 2]
+                    gx = w[0] * x + w[1] * y + w[2] * z + w[3]
+                    gy = w[4] * x + w[5] * y + w[6] * z + w[7]
+                    gz = w[8] * x + w[9] * y + w[10] * z + w[11]
+                    v += (gx * 1000.0, -gz * 1000.0, gy * 1000.0)       # glTF Y up -> KiCad 3D (Z up, Y = -y)
+                rgb, alpha = colour(prim.get("material"))
+                out.append(Mesh(v, [int(i) for i in idx[:len(idx) // 3 * 3]], rgb, alpha))
+        for c in nd.get("children", []):
+            walk(c, w)
+
+    ident = [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+    scenes = js.get("scenes") or [{"nodes": list(range(len(nodes)))}]
+    for root in scenes[js.get("scene", 0)].get("nodes", []):
+        walk(root, ident)
+    if len(_glb_cache) > 16:
+        _glb_cache.clear()
+    _glb_cache[key] = out
+    return out
+
+
+# --------------------------------------------------------------------------------------------------------------- #
+# a scene board's meshes
+# --------------------------------------------------------------------------------------------------------------- #
+def _cache_dir() -> str:
+    from .settings import home
+    return os.path.join(home(), "cache", "meshrender")
+
+
+def export_glb(text: str, src_dir: str, log: Optional[List[str]] = None) -> Optional[str]:
+    """KiCad's GLB export of a board (its text), with solder mask, silkscreen, pads and tracks; cached by content
+    and KiCad's version. None without kicad-cli or when the export fails."""
+    from .kicad_cli import QUIET, find_kicad_cli, kicad_version
+    cli = find_kicad_cli()
+    if not cli or os.environ.get("PCBTESTKIT_NO_KICAD_3D"):
+        return None
+    data = text.encode("utf-8")
+    key = hashlib.sha1(data + ("|%s|%d|%s" % (kicad_version(cli), MESH_REV, " ".join(GLB_FLAGS))).encode())
+    out = os.path.join(_cache_dir(), key.hexdigest()[:24] + ".glb")
+    if os.path.exists(out):
+        return out
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    # every export in a folder of its own: kicad-cli writes its scratch files ($tempfile$.bin.tmp) under fixed names
+    # in the working folder, so two exports at once in one folder spoil each other (the paths in ``text`` are absolute)
+    work = tempfile.mkdtemp(prefix="glb-", dir=os.path.dirname(out))
+    tmp = os.path.join(work, "export.glb")
+    src = os.path.join(work, "board.kicad_pcb")
+    try:
+        with open(src, "wb") as fh:
+            fh.write(data)
+        r = subprocess.run([cli, "pcb", "export", "glb", "--force"] + GLB_FLAGS + ["-o", tmp, src],
+                           capture_output=True, timeout=900, cwd=work, **QUIET)
+        ok = r.returncode == 0 and os.path.getsize(tmp) > 20
+        if not ok and log is not None:
+            err = r.stderr or r.stdout or b""
+            log.append("KiCad's 3D export failed: %s" % (err.decode("utf-8", "replace") if isinstance(err, bytes)
+                                                          else err).strip()[-200:])
+    except (OSError, subprocess.SubprocessError) as e:
+        ok = False
+        if log is not None:
+            log.append("KiCad's 3D export failed: %s" % e)
+    if ok:
+        os.replace(tmp, out)
+    import shutil
+    shutil.rmtree(work, ignore_errors=True)
+    return out if ok else None
+
+
+def _affine(fp: Any, m: Any, t: float) -> List[float]:
+    """The model-to-KiCad-3D map of one footprint model as a 3 x 4 matrix (KiCad's own placement, evaluated)."""
+    from .parts3d import _model_to_board
+
+    def f(p):
+        x, y, z = _model_to_board(fp, m, t, p)
+        return x, -y, z
+    o, ex, ey, ez = f((0.0, 0.0, 0.0)), f((1.0, 0.0, 0.0)), f((0.0, 1.0, 0.0)), f((0.0, 0.0, 1.0))
+    return [ex[0] - o[0], ey[0] - o[0], ez[0] - o[0], o[0],
+            ex[1] - o[1], ey[1] - o[1], ez[1] - o[1], o[1],
+            ex[2] - o[2], ey[2] - o[2], ez[2] - o[2], o[2]]
+
+
+def _apply(mesh: Mesh, a: List[float]) -> Mesh:
+    v, out = mesh.v, []
+    a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11 = a
+    for k in range(0, len(v), 3):
+        x, y, z = v[k], v[k + 1], v[k + 2]
+        out += (a0 * x + a1 * y + a2 * z + a3, a4 * x + a5 * y + a6 * z + a7, a8 * x + a9 * y + a10 * z + a11)
+    return Mesh(out, mesh.f, mesh.rgb, mesh.alpha)
+
+
+def _box(x0: float, y0: float, z0: float, x1: float, y1: float, z1: float, rgb, alpha: float = 1.0) -> Mesh:
+    v = [x for z in (z0, z1) for y in (y0, y1) for x0_ in ((x0, y, z), (x1, y, z)) for x in x0_]
+    f = [0, 2, 1, 1, 2, 3, 4, 5, 6, 5, 7, 6, 0, 1, 4, 1, 5, 4, 2, 6, 3, 3, 6, 7, 0, 4, 2, 2, 4, 6, 1, 3, 5, 3, 7, 5]
+    return Mesh(v, f, rgb, alpha)
+
+
+def scene_meshes(board_path: str, log: Optional[List[str]] = None, kicad: bool = True
+                 ) -> Tuple[List[Mesh], Tuple[float, float, float, float], float]:
+    """(meshes, board edge box (x0, y0, x1, y1) in board coordinates, thickness) of a scene board."""
+    from .models3d import resolve_model_path
+    from .parts3d import board_for_export
+    from .pcb import load_board
+    b = load_board(board_path)
+    t = float(b.thickness or 1.6)
+    bb = b.outline_bbox()
+    if not bb.valid:
+        xs = [fp.x for fp in b.footprints] or [0.0]
+        ys = [fp.y for fp in b.footprints] or [0.0]
+        box = (min(xs) - 10, min(ys) - 10, max(xs) + 10, max(ys) + 10)
+    else:
+        box = (bb.x0, bb.y0, bb.x1, bb.y1)
+    pdir = os.path.dirname(os.path.abspath(board_path))
+    meshes: List[Mesh] = []
+    mine: List[str] = []                                  # the model references read here (left out of the export)
+    for fp in b.footprints:                               # every VRML model that is there: read and placed here
+        for m in fp.models:
+            if m.hide:
+                continue
+            path = resolve_model_path(m.path, pdir)
+            if not path or not path.lower().endswith(".wrl") or not os.path.isfile(path):
+                continue                                  # (a missing .wrl: KiCad's export uses its STEP model)
+            mine.append(m.path)
+            try:
+                parts = read_vrml(path)
+            except (OSError, ValueError) as e:
+                if log is not None:
+                    log.append("model %s not read: %s" % (os.path.basename(path), e))
+                continue
+            a = _affine(fp, m, t)
+            meshes += [_apply(p, a) for p in parts]
+    glb, text, names = None, "", []
+    if kicad:                                             # the board and every other model: KiCad's own export
+        with open(board_path, "r", encoding="utf-8") as fh:
+            text = fh.read()
+        import glob as _glob
+        names = sorted(set(_glob.escape(p.replace("\\", "/").rsplit("/", 1)[-1]) for p in mine))
+        glb = export_glb(board_for_export(text, pdir, names), pdir, log)
+    for attempt in (0, 1):
+        if not glb:
+            break
+        try:
+            meshes = read_glb(glb) + meshes
+            break
+        except (OSError, ValueError, KeyError, IndexError, struct.error) as e:
+            try:                                          # a spoiled cache file: made once more
+                os.remove(glb)
+            except OSError:
+                pass
+            glb = export_glb(board_for_export(text, pdir, names), pdir, log) if attempt == 0 else None
+            if not glb and log is not None:
+                log.append("KiCad's 3D export not read: %r" % e)
+    if not glb:                                           # no KiCad: the board as a plain green slab
+        meshes.insert(0, _box(box[0], -box[3], 0.0, box[2], -box[1], t, (0.08, 0.26, 0.15)))
+    return meshes, box, t
+
+
+# --------------------------------------------------------------------------------------------------------------- #
+# KiCad's camera
+# --------------------------------------------------------------------------------------------------------------- #
+def _rx(a: float):
+    c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+    return [[1.0, 0.0, 0.0], [0.0, c, -s], [0.0, s, c]]
+
+
+def _ry(a: float):
+    c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+    return [[c, 0.0, s], [0.0, 1.0, 0.0], [-s, 0.0, c]]
+
+
+def _rz(a: float):
+    c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+    return [[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]]
+
+
+def _mm(a, b):
+    return [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+
+
+def _triple(s: Optional[str]) -> Tuple[float, float, float]:
+    if not s:
+        return 0.0, 0.0, 0.0
+    v = [float(x) for x in str(s).split(",")] + [0.0, 0.0, 0.0]
+    return v[0], v[1], v[2]
+
+
+class Camera:
+    """kicad-cli's camera (measured): the view of a board of edge box ``box`` (board coordinates)."""
+
+    def __init__(self, w: int, h: int, box: Tuple[float, float, float, float], thickness: float, side: str = "top",
+                 rotate: Optional[str] = None, zoom: float = 1.0, perspective: bool = False,
+                 pan: Optional[str] = None, pivot: Optional[str] = None):
+        if side not in ("top", "bottom"):
+            raise ValueError("the built-in renderer draws the top and bottom views only, not %s" % side)
+        rx, ry, rz = _triple(rotate)
+        r = _mm(_mm(_rx(rx), _ry(ry)), _rz(-rz if side == "bottom" else rz))
+        if side == "bottom":
+            r = _mm(r, _ry(180.0))
+        self.r = [r[0][0], r[0][1], r[0][2], r[1][0], r[1][1], r[1][2], r[2][0], r[2][1], r[2][2]]
+        lmax = max(box[2] - box[0], box[3] - box[1], 1.0)
+        zoom = zoom or 1.0
+        pv = _triple(pivot)
+        self.look = ((box[0] + box[2]) / 2.0 + 10.0 * pv[0], -(box[1] + box[3]) / 2.0 + 10.0 * pv[1],
+                     thickness / 2.0 + 10.0 * pv[2])
+        pn = _triple(pan)
+        self.shift = (PAN_K * lmax * pn[0], PAN_K * lmax * pn[1])
+        self.w, self.h, self.persp = w, h, bool(perspective)
+        self.dist = DIST_K * lmax / zoom
+        self.f = (h / 2.0) / math.tan(math.radians(FOV / 2.0))
+        self.k = h / (VH_K * lmax / zoom)
+
+    def project(self, v: List[float], ss: int = 1) -> Tuple[List[float], List[float], List[float], List[float]]:
+        """Screen x, y (pixels, ``ss`` times the size), nearness (larger = nearer) and the view-space vertices."""
+        r0, r1, r2, r3, r4, r5, r6, r7, r8 = self.r
+        lx, ly, lz = self.look
+        sx0, sy0 = self.shift
+        cx, cy = self.w * ss / 2.0, self.h * ss / 2.0
+        persp, dist, f, k = self.persp, self.dist, self.f * ss, self.k * ss
+        xs: List[float] = []
+        ys: List[float] = []
+        ns: List[float] = []
+        vv: List[float] = []
+        for i in range(0, len(v), 3):
+            x, y, z = v[i] - lx, v[i + 1] - ly, v[i + 2] - lz
+            ax = r0 * x + r1 * y + r2 * z + sx0
+            ay = r3 * x + r4 * y + r5 * z + sy0
+            az = r6 * x + r7 * y + r8 * z
+            vv += (ax, ay, az)
+            if persp:
+                d = dist - az
+                if d < 1e-3:
+                    d = 1e-3
+                s = f / d
+                xs.append(cx + ax * s)
+                ys.append(cy - ay * s)
+                ns.append(1.0 / d)
+            else:
+                xs.append(cx + ax * k)
+                ys.append(cy - ay * k)
+                ns.append(az + 1.0e5)
+        return xs, ys, ns, vv
+
+
+# --------------------------------------------------------------------------------------------------------------- #
+# drawing
+# --------------------------------------------------------------------------------------------------------------- #
+_KEY = (-0.38, 0.56, 0.74)
+
+
+def _shade(rgb, nx: float, ny: float, nz: float) -> Tuple[int, int, int]:
+    ln = math.sqrt(nx * nx + ny * ny + nz * nz) or 1.0
+    nx, ny, nz = nx / ln, ny / ln, nz / ln
+    if nz < 0:                                    # two-sided: the face turned to the camera
+        nx, ny, nz = -nx, -ny, -nz
+    key = nx * _KEY[0] + ny * _KEY[1] + nz * _KEY[2]
+    i = 0.30 + 0.55 * (key if key > 0 else 0.0) + 0.22 * nz
+    i = 1.0 if i > 1.0 else i
+    return (int(min(255, rgb[0] * 255 * i)), int(min(255, rgb[1] * 255 * i)), int(min(255, rgb[2] * 255 * i)))
+
+
+def _raster(xs, ys, ns, f, tid0, zbuf, ibuf, W, H, blend=None):
+    """Scanline z-buffer of the triangles ``f`` (vertex indices into xs, ys, ns). ``blend``: (img, rgb, alpha, tids)
+    draws see-through instead (no depth written)."""
+    ceil = math.ceil
+    tid = tid0
+    for q in range(0, len(f), 3):
+        ia, ib, ic = f[q], f[q + 1], f[q + 2]
+        ax, ay, az = xs[ia], ys[ia], ns[ia]
+        bx, by, bz = xs[ib], ys[ib], ns[ib]
+        cx, cy, cz = xs[ic], ys[ic], ns[ic]
+        if ay > by:
+            ax, ay, az, bx, by, bz = bx, by, bz, ax, ay, az
+        if ay > cy:
+            ax, ay, az, cx, cy, cz = cx, cy, cz, ax, ay, az
+        if by > cy:
+            bx, by, bz, cx, cy, cz = cx, cy, cz, bx, by, bz
+        tid += 1
+        if cy < 0 or ay >= H or cy - ay < 1e-9:
+            continue
+        if (ax < 0 and bx < 0 and cx < 0) or (ax >= W and bx >= W and cx >= W):
+            continue
+        y0 = int(ceil(ay - 0.5))
+        y1 = int(ceil(cy - 0.5)) - 1
+        if y0 < 0:
+            y0 = 0
+        if y1 > H - 1:
+            y1 = H - 1
+        dac = cy - ay
+        for y in range(y0, y1 + 1):
+            py = y + 0.5
+            t = (py - ay) / dac
+            xl, zl = ax + (cx - ax) * t, az + (cz - az) * t
+            if py < by:
+                d = by - ay
+                if d < 1e-9:
+                    continue
+                t2 = (py - ay) / d
+                xr, zr = ax + (bx - ax) * t2, az + (bz - az) * t2
+            else:
+                d = cy - by
+                if d < 1e-9:
+                    continue
+                t2 = (py - by) / d
+                xr, zr = bx + (cx - bx) * t2, bz + (cz - bz) * t2
+            if xl > xr:
+                xl, xr, zl, zr = xr, xl, zr, zl
+            x0 = int(ceil(xl - 0.5))
+            x1 = int(ceil(xr - 0.5)) - 1
+            if x0 < 0:
+                x0 = 0
+            if x1 > W - 1:
+                x1 = W - 1
+            if x0 > x1:
+                continue
+            dz = (zr - zl) / (xr - xl) if xr - xl > 1e-9 else 0.0
+            z = zl + (x0 + 0.5 - xl) * dz
+            row = y * W
+            if blend is None:
+                for i in range(row + x0, row + x1 + 1):
+                    if z > zbuf[i]:
+                        zbuf[i] = z
+                        ibuf[i] = tid - 1
+                    z += dz
+            else:
+                img, rgb, al = blend[0], blend[1][tid - 1 - tid0], blend[2]
+                ia_ = 1.0 - al
+                for i in range(row + x0, row + x1 + 1):
+                    if z > zbuf[i]:
+                        j = i * 3
+                        img[j] = int(img[j] * ia_ + rgb[0] * al)
+                        img[j + 1] = int(img[j + 1] * ia_ + rgb[1] * al)
+                        img[j + 2] = int(img[j + 2] * ia_ + rgb[2] * al)
+                    z += dz
+    return tid
+
+
+def _normals(f, vv) -> List[Tuple[float, float, float]]:
+    out = []
+    for q in range(0, len(f), 3):
+        a, b, c = f[q] * 3, f[q + 1] * 3, f[q + 2] * 3
+        ux, uy, uz = vv[b] - vv[a], vv[b + 1] - vv[a + 1], vv[b + 2] - vv[a + 2]
+        wx, wy, wz = vv[c] - vv[a], vv[c + 1] - vv[a + 1], vv[c + 2] - vv[a + 2]
+        out.append((uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx))
+    return out
+
+
+def _down2(img: bytearray, ww: int, hh: int) -> bytearray:
+    """Half the size, every 2 x 2 block averaged (byte-parallel on whole rows)."""
+    w, h = ww // 2, hh // 2
+    out = bytearray(w * h * 3)
+    rl = ww * 3
+    fe = int.from_bytes(b"\xfe" * rl, "little")
+    fe_h = int.from_bytes(b"\xfe" * w, "little")
+    for y in range(h):
+        a = int.from_bytes(img[2 * y * rl:(2 * y + 1) * rl], "little")
+        b = int.from_bytes(img[(2 * y + 1) * rl:(2 * y + 2) * rl], "little")
+        v = ((a & b) + (((a ^ b) & fe) >> 1)).to_bytes(rl, "little")
+        o = y * w * 3
+        for ch in range(3):
+            e = int.from_bytes(v[ch:w * 6:6], "little")
+            d = int.from_bytes(v[ch + 3:w * 6:6], "little")
+            out[o + ch:o + w * 3:3] = ((e & d) + (((e ^ d) & fe_h) >> 1)).to_bytes(w, "little")
+    return out
+
+
+def draw(meshes: Sequence[Mesh], cam: Camera, ss: int = 2) -> bytearray:
+    """The picture (RGB, cam.w x cam.h) of the meshes."""
+    from array import array
+    W, H = cam.w * ss, cam.h * ss
+    n = W * H
+    zbuf = array("d", bytes(8 * n))
+    ibuf = array("i", b"\xff" * (4 * n))                 # -1: the background
+    cols: List[bytes] = []
+    see = []
+    tid = 0
+    for m in meshes:
+        if not m.f:
+            continue
+        xs, ys, ns, vv = cam.project(m.v, ss)
+        nrm = _normals(m.f, vv)
+        if m.alpha < 0.98:
+            see.append((m, xs, ys, ns, nrm))
+            continue
+        cols += [bytes(_shade(m.rgb, *nn)) for nn in nrm]
+        tid = _raster(xs, ys, ns, m.f, tid, zbuf, ibuf, W, H)
+    img = bytearray(n * 3)
+    cols.append(b"\x00\x00\x00")                          # [-1]: this row's background
+    for y in range(H):
+        t = y / max(1, H - 1)
+        cols[-1] = bytes(int(BG_TOP[c] + (BG_BOTTOM[c] - BG_TOP[c]) * t) for c in range(3))
+        img[y * W * 3:(y + 1) * W * 3] = b"".join(map(cols.__getitem__, ibuf[y * W:(y + 1) * W]))
+    for m, xs, ys, ns, nrm in see:                         # see-through meshes over what they cover
+        shaded = [_shade(m.rgb, *nn) for nn in nrm]
+        _raster(xs, ys, ns, m.f, 0, zbuf, None, W, H, blend=(img, shaded, max(0.0, min(1.0, m.alpha))))
+    return _down2(img, W, H) if ss == 2 else img
+
+
+def write_png(path: str, rgb: bytes, w: int, h: int) -> None:
+    from .pdfdoc import _deflate_up
+
+    def chunk(t: bytes, body: bytes) -> bytes:
+        return struct.pack(">I", len(body)) + t + body + struct.pack(">I", zlib.crc32(t + body) & 0xFFFFFFFF)
+    data = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) +
+            chunk(b"IDAT", _deflate_up(bytes(rgb), h, w * 3)) + chunk(b"IEND", b""))
+    tmp = path + ".tmp"
+    with open(tmp, "wb") as fh:
+        fh.write(data)
+    os.replace(tmp, path)
+
+
+def render(board: str, png: str, w: int, h: int, side: str = "top", rotate: Optional[str] = None,
+           zoom: float = 1.0, perspective: bool = False, pan: Optional[str] = None, pivot: Optional[str] = None,
+           ss: int = 2, log: Optional[List[str]] = None, kicad: bool = True) -> bool:
+    """Draw the scene board ``board`` into ``png`` the way ``kicad-cli pcb render`` would frame it."""
+    meshes, box, t = scene_meshes(board, log, kicad=kicad)
+    cam = Camera(w, h, box, t, side, rotate, zoom, perspective, pan, pivot)
+    write_png(png, draw(meshes, cam, ss), w, h)
+    return True

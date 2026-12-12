@@ -1983,7 +1983,8 @@ def build_shots(design, plan, fixture, jig, paths, visuals_dir: str, fps: float 
     other side) gets the jig shots again as <shot>_<side>, e.g. "place2_bottom".
     Returns {"shots": {name: {"images", "fps", "hold", "meta"}}, "stats", "log"}.
     """
-    rd = Renderer(visuals_dir, size[0], size[1], quality=quality)
+    rd = Renderer(visuals_dir, size[0], size[1], quality=quality,
+                  renderer=str(((getattr(design, "cfg", None) or {}).get("visuals") or {}).get("renderer") or "auto"))
     res: Dict[str, Any] = {"shots": {}, "log": rd.log, "stats": {}}
     if not rd.available:
         rd.log.append("animation: kicad-cli not found")
