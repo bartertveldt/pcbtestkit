@@ -145,6 +145,17 @@ ROLES: List[Tuple[str, Dict[str, Any]]] = [
     (r"^jig-(top|bottom)$", {"kind": "printed", "title": "Holding (soldering) jig ({0} side)",
      "what": "Holds every part of the pass in its pocket while the board is soldered.",
      "step": "Hand-soldering the {0} side"}),
+    (r"^jig(-top|-bottom)?-hinged$", {"kind": "printed", "title": "Hinged jig pair, one piece{0}",
+     "what": "The placement jig, the holding jig and the hinge between them as one print, lying unfolded: the "
+             "knuckles come off the printer already around the pin printed with them, so the pair folds at once and "
+             "cannot come apart. Print it flat as it lies, without supports.",
+     "step": "Hand-soldering: placing the parts, covering them and turning the board over"}),
+    (r"^jig(-top|-bottom)?-latch-lever$", {"kind": "printed", "title": "Latch lever{0}",
+     "what": "The briefcase latch's lever: it hooks over the placement jig's keeper and holds the folded pair shut "
+             "while it is turned over.", "step": "Hand-soldering: turning the board over"}),
+    (r"^jig(-top|-bottom)?-pin$", {"kind": "printed", "title": "Hinge pin{0}",
+     "what": "The pin that joins the two jigs on their hinge when they are printed apart (or use a steel rod of the "
+             "same diameter).", "step": "Hand-soldering"}),
     (r"^jig-(.+)$", {"kind": "printed", "title": "Jig body ({0})",
      "what": "A body of a multi-material jig (see the jig's materials list): printed in its own material, or "
              "inserted, cast or cut as the strategy says.", "step": "Hand-soldering"}),

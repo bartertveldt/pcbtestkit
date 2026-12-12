@@ -277,13 +277,17 @@ DEFAULTS: Dict[str, Any] = {
         "min_frame_mm": 4.0,             # extra frame narrower than this is solid; wider is a shell with ribs
         "frame_style": "ribbed",         # ribbed | solid
         "paste_nest_matched": False,     # the paste-print nest gets the pair's outline too
-        # the hinged pair (E4): none | pin | print_in_place | lift_off | slotted | living (multi-material)
         "engrave": True,                 # A3: name, revision, role, batch slots, pin-1 / polarity marks
         "engrave_mm": 0.4,               # how deep the engraving is cut
-        "hinge": "none",
+        "badge": True,                   # 1.3.2: "PCB TestKit" in raised letters on the jigs' outer walls
+        # the hinged pair (E4): print_in_place | pin | slotted | living (multi-material) | none; lift_off = slotted
+        "hinge": "print_in_place",       # 1.3.2: one piece printed unfolded, the hinge captive; none = two separate jigs
         "hinge_edge": "auto",            # auto | north | south | east | west
-        "hinge_clearance_mm": 0.35,      # between knuckles, and around the pin
-        "hinge_pin_mm": 3.0,             # a 3 mm steel rod (or a piece of 1.75 mm filament: set 1.75)
+        "hinge_clearance_mm": 0.35,      # between knuckles, and around a steel pin
+        "hinge_gap_mm": 0.4,             # one piece: around the printed pin and between the knuckles
+        "hinge_printed_pin_mm": 5.0,     # one piece: the pin printed with the placement jig's knuckles
+        "hinge_max_slot_mm": 12.0,       # the longest slot (fold, leads after the flip); it is always closed
+        "hinge_pin_mm": 3.0,             # two pieces: a 3 mm steel rod (or a piece of 1.75 mm filament: set 1.75)
         "latch": "auto",                 # auto (snap under 60 mm, else briefcase) | briefcase | snap | magnet | screw | none
         "latch_every_mm": 120.0,         # two latches on a longer edge
         "latch_force_n": 15.0,           # the snap latch's holding force
@@ -336,6 +340,9 @@ DEFAULTS: Dict[str, Any] = {
     # the guide's 3D stills: basic | standard (shadows) | best (+ anti-aliasing: the default) | high (KiCad's own soft
     # shadows and reflections: hardly different, about 6x slower than best)
     "visuals": {"quality": "best", "width": 1600, "height": 1000,
+                # who draws the pictures and video frames: auto (KiCad; PCB TestKit's own renderer for a picture KiCad
+                # does not draw, e.g. on a computer that is locked or closed), kicad, builtin (no KiCad 3D viewer)
+                "renderer": "auto",
                 "workers": 0},              # stills rendered at the same time; 0 = one per CPU core (max 12)
 }
 

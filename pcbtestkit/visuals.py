@@ -24,6 +24,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import threading
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from . import kicad_writer as W
@@ -284,6 +285,8 @@ def append_items(text: str, items: List[list]) -> str:
 
 def model_footprint(ref: str, x: float, y: float, model_path: str, offset=(0.0, 0.0, 0.0), rotate=(0.0, 0.0, 0.0),
                     angle: float = 0.0, scale=(1.0, 1.0, 1.0)) -> list:
+    if model_path and not model_path.startswith("$") and not os.path.isabs(model_path):
+        model_path = os.path.abspath(model_path)     # a relative output folder: KiCad and meshrender both find it
     fp = W.footprint("PCBTestKit:Scene", x, y, ref, "scene", [], angle=angle,
                      attr=("board_only", "exclude_from_pos_files", "exclude_from_bom"), hide_ref=True)
     fp.append(["model", model_path, ["offset", ["xyz", offset[0], offset[1], offset[2]]],
@@ -425,11 +428,24 @@ def strip_png_times(path: str) -> bool:
     return changed
 
 
+RENDERERS = ("auto", "kicad", "builtin")
+
+
 class Renderer:
-    def __init__(self, out_dir: str, width: int = 1600, height: int = 1000, quality: str = "high"):
+    """Every picture of a run: ``kicad-cli pcb render`` or the toolkit's own mesh renderer (R1,
+    :mod:`pcbtestkit.meshrender`). ``renderer``: auto (KiCad, the built-in renderer where KiCad does not draw the
+    toolkit's own meshes), kicad, builtin; the PCBTESTKIT_RENDERER environment variable overrides it."""
+
+    def __init__(self, out_dir: str, width: int = 1600, height: int = 1000, quality: str = "high",
+                 renderer: str = "auto"):
         self.cli = find_kicad_cli()
         self.out = out_dir
         self.w, self.h, self.quality = width, height, quality
+        mode = str(os.environ.get("PCBTESTKIT_RENDERER") or renderer or "auto").lower()
+        self.mode = mode if mode in RENDERERS else "auto"
+        self.kicad_ok: Optional[Dict[str, bool]] = None      # the probe: does KiCad draw the toolkit's meshes here?
+        self._probe_lock = threading.Lock()
+        self.drawn_by: Dict[str, str] = {}                  # picture file -> "kicad" | "builtin"
         self.scene_dir = os.path.join(out_dir, "scenes")
         os.makedirs(self.scene_dir, exist_ok=True)
         self.log: List[str] = []
@@ -483,29 +499,108 @@ class Renderer:
 
     @property
     def available(self) -> bool:
-        return bool(self.cli)
+        return bool(self.cli) or self.mode == "builtin"
+
+    # ------------------------------------------------------------------------------------------------------- #
+    def own_meshes(self, board: str) -> bool:
+        """Does the scene name 3D models the toolkit wrote (a jig, a placer, a nest: .wrl files of this run's output
+        folder)?"""
+        try:
+            with open(board, "r", encoding="utf-8") as fh:
+                text = fh.read()
+        except OSError:
+            return False
+        out = os.path.abspath(self.out).replace("\\", "/").lower()
+        bdir = os.path.dirname(os.path.abspath(board)).replace("\\", "/")
+        for m in re.findall(r'\(model\s+"((?:[^"\\]|\\.)*)"', text):
+            p = m.replace("\\\\", "\\").replace("\\", "/").replace("${KIPRJMOD}", bdir)
+            if p.lower().endswith(".wrl") and ("pcbtestkit-models" in p or
+                                               os.path.abspath(p).replace("\\", "/").lower().startswith(out)):
+                return True
+        return False
+
+    def probe(self) -> Dict[str, bool]:
+        """R1: render a small board with one of the toolkit's meshes on it (an orange block) with KiCad, here, once:
+        {"board": KiCad drew the board, "meshes": it drew the toolkit's mesh}. A PC that is locked, asleep or closed,
+        or a folder KiCad cannot open, fails it: the pictures are then drawn by the built-in renderer."""
+        with self._probe_lock:
+            if self.kicad_ok is not None:
+                return self.kicad_ok
+            res = {"board": False, "meshes": False}
+            try:
+                from .renderdoc import distinct_colours, jig_visible
+                d = os.path.join(self.scene_dir, "probe")
+                os.makedirs(d, exist_ok=True)
+                v = [(x, y, z) for z in (0.0, 6.0) for y in (-6.0, 6.0) for x in (-6.0, 6.0)]
+                f = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
+                wrl = scene_model(d, "probe_block", [(v, f, (0.95, 0.55, 0.12))])
+                pcb = os.path.join(d, "probe.kicad_pcb")
+                with open(pcb, "w", encoding="utf-8") as fh:
+                    fh.write(W.board([], [W.gr_rect(100, 100, 140, 125, "Edge.Cuts", 0.1),
+                                          model_footprint("PROBE", 120, 112.5, wrl)]))
+                png = os.path.join(d, "probe.png")
+                if self._render(pcb, png, "top", ISO_TOP, 0.9, 320, 200, False, self.quality, False, None, False):
+                    res["board"] = distinct_colours(png) > 20
+                    res["meshes"] = res["board"] and jig_visible(png)[0]
+            except Exception as e:  # noqa: BLE001 - a probe that fails says KiCad cannot be trusted here
+                self.log.append("render probe failed: %r" % e)
+            self.kicad_ok = res
+            if not res["meshes"]:
+                self.log.append("KiCad did not draw %s on this computer (a computer that is locked, asleep or "
+                                "closed, or a folder KiCad cannot open): %s drawn by PCB TestKit's own renderer" % (
+                                    "anything" if not res["board"] else "the toolkit's own 3D models (jigs, placers)",
+                                    "every picture is" if not res["board"] else "the pictures that show them are"))
+            return res
+
+    def choose(self, board: str) -> str:
+        """Which renderer draws this scene: the setting, and in auto mode what the probe found."""
+        if self.mode != "auto":
+            return self.mode
+        if not self.cli:
+            return "builtin"
+        ok = self.probe()
+        if not ok["board"] or (not ok["meshes"] and self.own_meshes(board)):
+            return "builtin"
+        return "kicad"
 
     def render(self, board: str, png: str, side: str = "top", rotate: Optional[str] = None, zoom: float = 1.0,
                w: Optional[int] = None, h: Optional[int] = None, floor: bool = False, quality: Optional[str] = None,
                perspective: bool = False, pan: Optional[str] = None, stackup_colors: bool = False,
-               pivot: Optional[str] = None) -> bool:
+               pivot: Optional[str] = None, renderer: Optional[str] = None) -> bool:
         """``pan`` moves the view in units of the board's size (useless for a close-up of a small scene board);
-        ``pivot`` (cm from the board's centre, X, Y, Z) is the point the camera turns about and looks at."""
-        if not self.cli:
+        ``pivot`` (cm from the board's centre, X, Y, Z) is the point the camera turns about and looks at.
+        ``renderer``: kicad or builtin for this picture (default: :meth:`choose`)."""
+        use = renderer or self.choose(board)
+        if use == "kicad" and not self.cli:
             return False
         q = quality or self.quality
         key = self.scene_key(board, [side, rotate, zoom, w or self.w, h or self.h, floor, q, perspective, pan,
-                                     stackup_colors, RAYTRACE_PRESETS.get(q)] + ([pivot] if pivot else []))
+                                     stackup_colors, RAYTRACE_PRESETS.get(q)] + ([pivot] if pivot else []) +
+                             ([use] if use != "kicad" else []))
         if key and not getattr(self, "no_reuse", False) and os.path.exists(png) and \
                 render_hashes(os.path.dirname(png)).get(os.path.basename(png)) == key:
             self.log.append("reused %s (its scene did not change)" % os.path.basename(png))      # A8
             return True
-        ok = self._render(board, png, side, rotate, zoom, w, h, floor, q, perspective, pan, stackup_colors, pivot)
+        if use == "builtin":
+            ok = self._render_builtin(board, png, side, rotate, zoom, w, h, q, perspective, pan, pivot)
+        else:
+            ok = self._render(board, png, side, rotate, zoom, w, h, floor, q, perspective, pan, stackup_colors, pivot)
         if ok:
+            self.drawn_by[os.path.basename(png)] = use
             strip_png_times(png)
             if key:
                 remember_render(os.path.dirname(png), os.path.basename(png), key)
         return ok
+
+    def _render_builtin(self, board, png, side, rotate, zoom, w, h, q, perspective, pan, pivot) -> bool:
+        from . import meshrender as MR
+        try:
+            return MR.render(board, png, w or self.w, h or self.h, side=side, rotate=rotate, zoom=zoom,
+                             perspective=perspective, pan=pan, pivot=pivot, ss=2 if q in ("best", "high") else 1,
+                             log=self.log, kicad=bool(self.cli))
+        except Exception as e:  # noqa: BLE001 - a picture that cannot be drawn is left out, the run goes on
+            self.log.append("built-in render of %s failed: %r" % (os.path.basename(png), e))
+            return False
 
     def scene_key(self, board: str, args: Sequence[Any]) -> str:
         """A8: what a picture depends on: the board file, every 3D model it names (scene meshes by content, library
@@ -515,7 +610,7 @@ class Renderer:
         try:
             from .kicad_cli import kicad_version
             if not hasattr(self, "_ver"):
-                self._ver = kicad_version(self.cli) or ""
+                self._ver = (kicad_version(self.cli) or "") if self.cli else "builtin"
             hsh = hashlib.sha256()
             hsh.update(json.dumps([RENDER_REV, self._ver, list(args)], default=str).encode())
             with open(board, "rb") as fh:
@@ -556,12 +651,27 @@ class Renderer:
             args += ["--pivot", pivot]
         if stackup_colors:                  # the board's own solder-mask / silkscreen colours (its stackup)
             args.append("--use-board-stackup-colors")
+        dropped = None
+        if os.environ.get("PCBTESTKIT_TEST_KICAD_DROPS_MESHES"):   # test hook: KiCad without the toolkit's meshes
+            from .parts3d import board_for_export
+            with open(board, "r", encoding="utf-8") as fh:
+                text = fh.read()
+            dropped = board[:-len(".kicad_pcb")] + "-nomesh.kicad_pcb"
+            with open(dropped, "w", encoding="utf-8") as fh:
+                fh.write(board_for_export(text, os.path.dirname(os.path.abspath(board)), ["*.wrl"]))
+            board = dropped
         args.append(board)
         try:
             r = subprocess.run(args, capture_output=True, timeout=600, env=self.env_for(q), **QUIET)
         except (OSError, subprocess.SubprocessError) as e:
             self.log.append("render failed: %s" % e)
             return False
+        finally:
+            if dropped:
+                try:
+                    os.remove(dropped)
+                except OSError:
+                    pass
         ok = r.returncode == 0 and os.path.exists(png)
         if not ok:
             err = (r.stderr or r.stdout or b"")
@@ -578,7 +688,13 @@ class Renderer:
         """visuals/render.log: every renderer message, always written (B7)."""
         try:
             with open(path, "w", encoding="utf-8") as fh:
-                fh.write("PCB TestKit render log\nkicad-cli: %s\n\n" % (self.cli or "not found"))
+                fh.write("PCB TestKit render log\nkicad-cli: %s\nrenderer: %s%s\n\n" % (
+                    self.cli or "not found", self.mode, "" if self.kicad_ok is None else
+                    " (KiCad drew the board: %s, the toolkit's 3D models: %s)" % (
+                        "yes" if self.kicad_ok["board"] else "no", "yes" if self.kicad_ok["meshes"] else "no")))
+                mine = sorted(k for k, v in self.drawn_by.items() if v == "builtin")
+                if mine:
+                    fh.write("drawn by PCB TestKit's own renderer: %s\n\n" % ", ".join(mine))
                 for ln in self.log:
                     fh.write(ln.rstrip() + "\n")
                 if missing:
@@ -609,7 +725,8 @@ def build_visuals(design, plan: Dict[str, Any], fixture: Optional[Dict[str, Any]
     vc = (design.cfg.get("visuals") or {}) if hasattr(design, "cfg") else {}
     if vc.get("width") and vc.get("height") and tuple(size) == (1600, 1000):
         size = (int(vc["width"]), int(vc["height"]))
-    rd = Renderer(out_dir, size[0], size[1], quality=str(vc.get("quality") or "best"))
+    rd = Renderer(out_dir, size[0], size[1], quality=str(vc.get("quality") or "best"),
+                  renderer=str(vc.get("renderer") or "auto"))
     res: Dict[str, Any] = {"images": {}, "log": rd.log, "available": rd.available}
     from .animate import default_workers
     workers = int(vc.get("workers") or 0) or default_workers()
@@ -687,6 +804,34 @@ def build_visuals(design, plan: Dict[str, Any], fixture: Optional[Dict[str, Any]
         with open(plate_path, "w", encoding="utf-8") as fh:
             fh.write(W.board([], plate, thickness=0.2))
         later("jig_iso", plate_path, P("jig_iso"), rotate=ISO_TOP, zoom=0.85)
+        # the parts in the jig, the PCB above it / seated (outside the placer loop: every board has them)
+        with open(b.path, "r", encoding="utf-8") as fh:
+            dut_text = fh.read()
+        parts = jig.get("parts_to_place", [])
+
+        def jig_scene(gap: float, parts_in_jig: bool, tag: str) -> str:
+            text = dut_text
+            items = [model_footprint("JIG", ox, oy, jig_wrl, offset=(0.0, 0.0, gap))]
+            if parts_in_jig and gap > 0:
+                text = hide_models(text, parts)
+                for ref in parts:
+                    fp = b.by_ref.get(ref)
+                    if fp is None:
+                        continue
+                    for m in fp.models:
+                        if m.hide:
+                            continue
+                        items.append(model_footprint("P_" + ref, fp.x, fp.y, m.path,
+                                                     offset=(m.offset[0], m.offset[1], m.offset[2] + gap),
+                                                     rotate=m.rotate, angle=fp.angle, scale=m.scale))
+            path = os.path.join(sd, "jig_scene_%s.kicad_pcb" % tag)
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(append_items(text, items))
+            return path
+
+        gap = max(15.0, support * 1.1, 0.16 * max(bb.w, bb.h))
+        for name, g, inj in (("jig_exploded", gap, True), ("jig_assembled", 0.0, False)):
+            later(name, jig_scene(g, inj, name), P(name), side="bottom", rotate=ISO_BOTTOM, zoom=0.75)
     # ---- drop-in placers (E10): each slide block alone on a plate, in the board's own frame ----------------------
     for pl_ in getattr(design, "placers", None) or []:
         stl_ = paths.get("placer_%s_%s_slides" % (pl_.get("kind"), pl_.get("side")))
@@ -715,33 +860,6 @@ def build_visuals(design, plan: Dict[str, Any], fixture: Optional[Dict[str, Any]
             fh.write(W.board([], plate_, thickness=0.2))
         nm_ = "placer_%s_%s" % (pl_["kind"], pl_["side"])
         later(nm_, pp_, P(nm_), rotate=ISO_TOP, zoom=0.85)
-        with open(b.path, "r", encoding="utf-8") as fh:
-            dut_text = fh.read()
-        parts = jig.get("parts_to_place", [])
-
-        def jig_scene(gap: float, parts_in_jig: bool, tag: str) -> str:
-            text = dut_text
-            items = [model_footprint("JIG", ox, oy, jig_wrl, offset=(0.0, 0.0, gap))]
-            if parts_in_jig and gap > 0:
-                text = hide_models(text, parts)
-                for ref in parts:
-                    fp = b.by_ref.get(ref)
-                    if fp is None:
-                        continue
-                    for m in fp.models:
-                        if m.hide:
-                            continue
-                        items.append(model_footprint("P_" + ref, fp.x, fp.y, m.path,
-                                                     offset=(m.offset[0], m.offset[1], m.offset[2] + gap),
-                                                     rotate=m.rotate, angle=fp.angle, scale=m.scale))
-            path = os.path.join(sd, "jig_scene_%s.kicad_pcb" % tag)
-            with open(path, "w", encoding="utf-8") as fh:
-                fh.write(append_items(text, items))
-            return path
-
-        gap = max(15.0, support * 1.1, 0.16 * max(bb.w, bb.h))
-        for name, g, inj in (("jig_exploded", gap, True), ("jig_assembled", 0.0, False)):
-            later(name, jig_scene(g, inj, name), P(name), side="bottom", rotate=ISO_BOTTOM, zoom=0.75)
     # every still above at once, ``workers`` kicad-cli calls at a time (each spends ~0.5 s starting before its
     # multi-threaded ray tracer runs, so several at once keep every core busy)
     from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -756,52 +874,62 @@ def build_visuals(design, plan: Dict[str, Any], fixture: Optional[Dict[str, Any]
             except Exception as exc:  # a still that fails is left out of the guide
                 rd.log.append("render %s failed: %r" % (futs[fut], exc))
     res["missing"] = sorted(n for n, _a, _k in queue if n not in img)
-    # B8: a picture that should show a jig and does not is rendered again with a fresh cache, else left out
-    jig_pics = [n for n in ("jig_iso", "jig_exploded", "jig_assembled") if n in img]
+    # B8, R1: a picture that should show a jig or a placer and does not (KiCad did not draw the toolkit's mesh, or
+    # drew nothing) is drawn by the toolkit's own renderer; left out only if that cannot show it either
+    jig_pics = [n for n, _a, _k in queue if n in ("jig_iso", "jig_exploded", "jig_assembled") or
+                n.startswith("placer_")]
     if jig_pics:
         from .renderdoc import jig_visible
-        bad = [n for n in jig_pics if not jig_visible(img[n])[0]]
+        bad = [n for n in jig_pics if n not in img or not jig_visible(img[n])[0]]
         if bad:
-            rd.log.append("jig not visible in %s: rendering again with a fresh 3D model cache" % ", ".join(bad))
-            rd.fresh_cache()
-            for n in bad:
+            rd.log.append("jig or placer not visible in %s: drawn by PCB TestKit's own renderer" % ", ".join(bad))
+            reuse, rd.no_reuse = getattr(rd, "no_reuse", False), True
+            for n in dict.fromkeys(bad):
                 _name, a, k = next(q for q in queue if q[0] == n)
-                if not (rd.render(*a, **k) and jig_visible(img[n])[0]):
-                    rd.log.append("jig still not visible in %s: the picture is left out" % n)
-                    img.pop(n, None)
-                    try:
-                        os.remove(P(n))
-                    except OSError:
-                        pass
+                if rd.render(*a, renderer="builtin", **k) and jig_visible(P(n))[0]:
+                    img[n] = P(n)
+                    if n in res["missing"]:
+                        res["missing"].remove(n)
+                    continue
+                rd.log.append("jig still not visible in %s: the picture is left out (kept in visuals/left-out)" % n)
+                img.pop(n, None)
+                keep_aside(P(n))
+                if n not in res["missing"]:
                     res["missing"].append(n)
+            rd.no_reuse = reuse
         res["jig_checked"] = jig_pics
     if jig and paths.get("jig_stl") and os.path.exists(paths["jig_stl"]):
         # two-jig workflow: one still per step (print, fit the parts, holding jig on top, turned over, solder)
         if str(jig.get("workflow", "")) == "two_jig" and jig.get("placement"):
             try:
-                from .animate import Stage, render_shots
+                from .animate import Shot, Stage, render_shots
                 st = Stage(design, plan, fixture, jig, paths, rd, out_dir, size=size, quality=rd.quality)
                 shot = st.step_stills()
                 if shot is not None:
                     render_shots([shot], rd, workers)
                     from .renderdoc import jig_visible
-                    bad = [f for f in shot.files if os.path.exists(f) and not jig_visible(f)[0]]
-                    if bad:                              # B8: once more with a fresh cache, else left out
-                        rd.log.append("jig not visible in %s: rendering again with a fresh 3D model cache" % ", ".join(
+                    bad = [j["png"] for j in shot.jobs if not os.path.exists(j["png"]) or not jig_visible(j["png"])[0]]
+                    if bad:                              # B8, R1: drawn by the toolkit's own renderer, else left out
+                        rd.log.append("jig not visible in %s: drawn by PCB TestKit's own renderer" % ", ".join(
                             os.path.basename(f) for f in bad))
-                        rd.fresh_cache()
-                        render_shots([shot], rd, workers)
+                        redo = Shot(shot.name, shot.fps, shot.hold)
+                        redo.jobs = [j for j in shot.jobs if j["png"] in bad]
+                        mode, rd.mode = rd.mode, "builtin"
+                        reuse, rd.no_reuse = getattr(rd, "no_reuse", False), True
+                        try:
+                            render_shots([redo], rd, workers)
+                        finally:
+                            rd.mode, rd.no_reuse = mode, reuse
+                        shot.files = [j["png"] for j in shot.jobs if os.path.exists(j["png"])]
                     for f in shot.files:
                         n = os.path.splitext(os.path.basename(f))[0]
                         if not os.path.exists(f):
                             res["missing"].append(n)
                         elif f in bad and not jig_visible(f)[0]:
-                            rd.log.append("jig still not visible in %s: the picture is left out" % n)
+                            rd.log.append("jig still not visible in %s: the picture is left out (kept in "
+                                          "visuals/left-out)" % n)
                             res["missing"].append(n)
-                            try:
-                                os.remove(f)
-                            except OSError:
-                                pass
+                            keep_aside(f)
                         else:
                             img[n] = f
                 rd.log.extend(st.log)
@@ -809,6 +937,21 @@ def build_visuals(design, plan: Dict[str, Any], fixture: Optional[Dict[str, Any]
                 rd.log.append("jig step renders failed: %r" % exc)
     rd.write_log(os.path.join(out_dir, "render.log"), res["missing"])
     return res
+
+
+def keep_aside(png: str) -> None:
+    """A picture left out of the guide (it does not show what it should) is kept in visuals/left-out, to look at."""
+    if not os.path.exists(png):
+        return
+    d = os.path.join(os.path.dirname(png), "left-out")
+    try:
+        os.makedirs(d, exist_ok=True)
+        os.replace(png, os.path.join(d, os.path.basename(png)))
+    except OSError:
+        try:
+            os.remove(png)
+        except OSError:
+            pass
 
 
 def clean_scenes(out_dir: str) -> None:

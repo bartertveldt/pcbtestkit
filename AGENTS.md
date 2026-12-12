@@ -61,6 +61,7 @@ Never read generated files whole (`*-spec.json`, `*.html`, `*.kicad_pcb`, `*.stl
 | `pcbtestkit/environment.py`, `station_board.py`, `environment_job.py` | Test environments for 100+ boards: profiling, layouts by worth and cost, the station designer, station KiCad boards (pin-stable upgrades), add / upgrade, the background job. See `docs/ENVIRONMENTS.md`. |
 | `pcbtestkit/upgrades.py` | What limits every board on its environment, upgrade options and paths, goals at the lowest cost, the cost model. |
 | `pcbtestkit/power.py` | Long runs: keep the computer awake (lid closed too), then sleep / hibernate / shut down; the job's watcher. |
+| `pcbtestkit/meshrender.py` | The toolkit's own renderer (R1): a scene board drawn from meshes (KiCad's GLB export, the toolkit's VRML), KiCad's camera reproduced from measurements; the fallback where KiCad does not draw the toolkit's 3D models (`visuals.renderer`). |
 | `pcbtestkit/launch.py` | Starting a module of the package in another Python (KiCad's): the background jobs, their watcher, the video's captions. A `-c` bootstrap that puts the package's folder on the path itself. |
 | `plugin/environment_dialog.py` | The KiCad dialog for many boards (second action plugin). |
 | `pcbtestkit/settings.py` | Settings for every project (`~/.pcbtestkit/settings.json`, `PCBTESTKIT_HOME`): the remembered test environment, caches. |

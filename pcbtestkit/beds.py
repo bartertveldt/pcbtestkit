@@ -62,23 +62,39 @@ def collect(design, paths: Dict[str, str], jig: Optional[Dict[str, Any]], placer
             return [(os.path.join(folder, b["stl"]), b["material"]) for b in bodies if b.get("how") == "print" and
                     b.get("stl")]
         return [(stl, rigid)] if stl else []
+    def one_piece(j: Dict[str, Any]) -> Optional[str]:
+        f = (((j.get("hinge") or {}).get("files")) or {}).get("one_piece")
+        return os.path.join(folder, f) if f else None
     if jig:
-        add("Holding jig (%s side)" % jig.get("side", "top"), jig_bodies(jig, paths.get("jig_stl")))
+        whole = one_piece(jig)
+        if whole:                                     # 1.3.2: the hinged pair as one print
+            add("Hinged jig pair, one piece (%s side)" % jig.get("side", "top"), [(whole, rigid)])
+        else:
+            add("Holding jig (%s side)" % jig.get("side", "top"), jig_bodies(jig, paths.get("jig_stl")))
         for b in (jig.get("materials") or {}).get("bodies") or []:
             if b.get("how") == "separate" and b.get("stl"):
                 add("Liner (%s)" % b["name"], [(os.path.join(folder, b["stl"]), b["material"])])
         for f in ((jig.get("materials") or {}).get("files") or {}).get("cores") or []:
             add("Casting core", [(os.path.join(folder, f), rigid)])
-        add("Placement jig (%s side)" % jig.get("side", "top"), [(paths.get("jig_place_stl"), rigid)])
+        if not whole:
+            add("Placement jig (%s side)" % jig.get("side", "top"), [(paths.get("jig_place_stl"), rigid)])
         for key, ej in sorted((jig.get("extra") or {}).items()):
             if key.startswith("nest_"):
                 add("Paste-print nest (%s side)" % key[5:], [(paths.get("jig_%s_stl" % key) or ej.get("stl"), rigid)])
             else:
                 side = key.split("_", 1)[-1]
-                add("Holding jig (%s side)" % side, jig_bodies(ej, paths.get("jig_%s_stl" % key)))
-                add("Placement jig (%s side)" % side, [(paths.get("jig_%s_place_stl" % key), rigid)])
+                w2 = one_piece(ej)
+                if w2:
+                    add("Hinged jig pair, one piece (%s side)" % side, [(w2, rigid)])
+                else:
+                    add("Holding jig (%s side)" % side, jig_bodies(ej, paths.get("jig_%s_stl" % key)))
+                    add("Placement jig (%s side)" % side, [(paths.get("jig_%s_place_stl" % key), rigid)])
+                for k, f in ((ej.get("hinge") or {}).get("files") or {}).items():
+                    if k != "one_piece":
+                        add("Hinge %s (%s side)" % (k, side), [(os.path.join(folder, f), rigid)])
         for k, f in ((jig.get("hinge") or {}).get("files") or {}).items():
-            add("Hinge %s" % k, [(os.path.join(folder, f), rigid)])
+            if k != "one_piece":
+                add("Hinge %s" % k, [(os.path.join(folder, f), rigid)])
     for k, f in sorted(paths.items()):
         if k.startswith("nest_") and k.endswith("_stl") and k not in ("nest_stl", "nest_press_stl", "nest_adapter_stl"):
             add("Paste-print nest (%s side)" % k[5:-4], [(f, rigid)])

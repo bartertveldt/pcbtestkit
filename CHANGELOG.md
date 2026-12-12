@@ -2,6 +2,66 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.3.2 (2026-12-12)
+
+The fixes from using 1.3.1 on Windows, and the jigs as one hinged piece. What comes next is in
+[docs/roadmap/v1.4.0.md](docs/roadmap/v1.4.0.md).
+
+### Pictures that never go missing (R1)
+- **PCB TestKit's own renderer** (`pcbtestkit/meshrender.py`, standard library only): a scene drawn from its meshes
+  without KiCad's 3D viewer. KiCad still exports the board and its parts once (`kicad-cli pcb export glb`, which needs
+  no display), the toolkit's own meshes (jigs, placers, nests) are read from their own files, and KiCad's camera is
+  reproduced from measurements (top and bottom views, the tilt and turn, zoom, pan, pivot, perspective), so a picture
+  is framed the same whichever renderer draws it: every marker of the calibration scenes lands within about a pixel
+  of KiCad's. A 1600 x 1000 picture of a jig on its board takes 1 to 4 s, 1.3 to 1.8 times as long as KiCad (it is
+  there so no picture goes missing; the faster pipeline is 1.4.0's).
+- **Where KiCad does not draw the toolkit's 3D models** (a computer that is locked, asleep or closed, a folder KiCad
+  cannot open), the jig, placer and step pictures were left out ("jig still not visible ... the picture is left
+  out"), and the placer video showed no slides. A run now checks first whether KiCad draws them on this computer (a
+  small test render) and every picture that should show a jig or a placer; the ones KiCad did not draw are drawn by
+  the built-in renderer, the video frames too. `visuals.renderer`: `auto` (the default), `kicad`, `builtin`
+  (`run --renderer`); `visuals/render.log` says which renderer drew which picture and what the check found.
+- **The jig with its parts** (`jig_exploded`: the PCB above the jig, `jig_assembled`: seated) was drawn only for a
+  board with a drop-in placer since 1.3.0 (its scene sat in the placers' loop): every other board's guide had no
+  such pictures, and a board with two placers drew them twice. Every board gets them again, once.
+
+### The hinged pair by default, printed in one piece (H1)
+- The placement and holding jig are **one folding piece by default**: fold the holding jig over, latch (a snap under
+  60 mm, else a briefcase latch), turn the stack over, unlatch and swing the placement jig open. When the two jigs
+  cannot be one matched pair the jig notes say why they stay two pieces; `jig.hinge: none` gives the two separate
+  jigs of 1.3.1. A **Jig pair** and a **Latch** choice in the KiCad dialog's Solder jig tab, `run --hinge`, `--latch`.
+- **One print, a hinge that cannot come apart** (`jig.hinge: print_in_place`, the default): both jigs and the hinge
+  are one STL, `<board>-jig-hinged.stl`, printed lying unfolded. The knuckles come off the printer already
+  interlocked around a 5 mm pin printed with the placement jig's knuckles (`jig.hinge_printed_pin_mm`), with
+  `jig.hinge_gap_mm` (0.4 mm) around it and between the knuckles: no pin to fit, nothing to lose. The printer beds,
+  the datasheets and the guide use the one piece; the two jigs' own STLs stay for the pictures and the fit check.
+  When the unfolded pair does not fit the printer bed (`batch.bed_mm`) on any edge, or the jig is printed in several
+  materials, the jigs are printed apart on a pin (`jig.hinge: pin`) and the notes say why.
+- **Knuckles that hold**: every knuckle is a round barrel with a 45-degree underside and a hole with a 45-degree
+  roof (no supports), joined to its own jig by a web that reaches 1 mm into it. Before, the knuckles stood 0.35 mm
+  off the jig's face and would have printed loose. The axis lies far enough out that no knuckle reaches the other jig
+  while the pair folds (a test turns every knuckle through the whole fold).
+- **Long leads no longer mean hooks**: when the soldered leads stand into the placement jig after the flip, the
+  hinge gets a closed slot as long as they need (up to `jig.hinge_max_slot_mm`, 12 mm, and what the stack holds), so
+  the placement jig lifts straight off them and the pair still cannot come apart. `lift_off` (open hooks the jigs
+  could slide off, and whose mesh was not closed) is gone and means a slotted hinge.
+
+### The PCB TestKit badge on the jigs
+- "PCB TestKit" in raised letters inside a rounded frame on the outer walls of the holding and placement jigs
+  (`jig.badge`, on by default): the largest letters that fit each wall, on one line or two, 0.6 mm proud (without
+  the frame on a wall too low or short for it), never on the hinge side or over a latch. The engraved label on top
+  (board, revision, role) stays.
+
+### The KiCad dialogs scroll (U1)
+- Every tab of the board dialog, and the dialog for many boards, scrolls when its settings are taller (or wider)
+  than the window, so every setting can be reached on a small screen.
+
+### Tested on Windows (W1)
+- The CI's Windows job (KiCad 10) is now a gate, not a hint: it makes the sample with its placers and both videos,
+  checks that every jig and placer picture shows its jig, and runs it again with KiCad made to leave the toolkit's
+  meshes out, so the built-in renderer has to draw every one of them and the placer video. The Windows and Linux test
+  jobs no longer pass when a test fails.
+
 ## 1.3.1 (2026-12-11)
 
 ### Fixed
