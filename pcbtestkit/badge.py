@@ -17,7 +17,8 @@ SINK = 0.3                     # how far its prisms reach into the wall
 TEXT = "PCB TestKit"
 STROKE = 1.4                   # stroke width in glyph units (cap height 10)
 MIN_STROKE = 0.6               # mm: thinner does not print on a wall
-LAYOUTS = ((TEXT,), ("PCB", "TestKit"))
+# (lines, framed): framed first; without the frame where a framed badge does not fit (a low wall, beside a latch)
+LAYOUTS = (((TEXT,), True), (("PCB", "TestKit"), True), ((TEXT,), False), (("PCB", "TestKit"), False))
 GAP = 2.2                      # between glyphs
 PAD = 3.0                      # between the text and its frame
 FRAME_R = 2.6                  # the frame's corner radius
@@ -48,7 +49,8 @@ def _glyphs() -> Dict[str, Tuple[float, List[List[Pt]]]]:
     return g
 
 
-def strokes(lines_text: Sequence[str] = (TEXT,), sw: float = STROKE) -> Tuple[List[List[Pt]], float, float]:
+def strokes(lines_text: Sequence[str] = (TEXT,), sw: float = STROKE, frame: bool = True
+            ) -> Tuple[List[List[Pt]], float, float]:
     """The badge's polylines (its lines of text, centred, and the frame) in glyph units, from (0, 0), and its width
     and height. ``sw``: the stroke width in glyph units; the spacing grows with it, so thick strokes never touch."""
     gl = _glyphs()
@@ -70,6 +72,10 @@ def strokes(lines_text: Sequence[str] = (TEXT,), sw: float = STROKE) -> Tuple[Li
         dx_, dy_ = (tw - w) / 2.0, (n - 1 - r) * (10.0 + lead)
         lines += [[(px + dx_, py + dy_) for px, py in pl] for pl in pls_]
     th = n * 10.0 + (n - 1) * lead
+    if not frame:
+        x0, y0, x1, y1 = -sw / 2, -sw / 2, tw + sw / 2, th + sw / 2
+        lines = [[(px - x0, py - y0) for px, py in pl] for pl in lines]
+        return lines, x1 - x0, y1 - y0
     # the frame: a rounded rectangle ``pad`` around the text (its strokes' edges included)
     x0, y0, x1, y1 = -pad - sw / 2, -pad - sw / 2, tw + pad + sw / 2, th + pad + sw / 2
     r = FRAME_R + extra
@@ -164,10 +170,11 @@ def _wall(H: List[List[int]], nx: int, ny: int, res: float, wall: str):
 
 def badge(H: List[List[int]], nx: int, ny: int, res: float, skip: Sequence[str] = (),
           avoid: Optional[Dict[str, List[Tuple[float, float]]]] = None,
-          units: Sequence[float] = (0.6, 0.52, 0.45, 0.4, 0.35)) -> Tuple[List[Tuple], List[Dict[str, Any]]]:
+          units: Sequence[float] = (0.6, 0.52, 0.45, 0.4, 0.35, 0.3)) -> Tuple[List[Tuple], List[Dict[str, Any]]]:
     """The badge's triangles on every wall of a jig's heightmap (its print frame: X = i * res, Y = j * res) where it
-    fits, and where it went: [{"wall", "letters_mm", "lines", "size_mm": [w, h]}]. On each wall the largest letters
-    that fit, on one line or two ("PCB" over "TestKit"). ``avoid``: {wall: [(from, to)]} in the grid's coordinate
+    fits, and where it went: [{"wall", "letters_mm", "lines", "frame", "size_mm": [w, h]}]. On each wall the largest
+    letters that fit, on one line or two ("PCB" over "TestKit"), in a frame where it fits. ``avoid``: {wall: [(from,
+    to)]} in the grid's coordinate
     along that wall (X for the Y walls, Y for the X walls)."""
     tris: List[Tuple] = []
     info: List[Dict[str, Any]] = []
@@ -182,37 +189,35 @@ def badge(H: List[List[int]], nx: int, ny: int, res: float, skip: Sequence[str] 
                 if (k + 1) * res > s0 and k * res < s1:
                     bad[k] = True
         best = None
-        for u in units:
-            for lay in LAYOUTS:
-                lines, bw, bh = strokes(lay, max(STROKE, MIN_STROKE / u))
-                need_h, need_w = bh * u + 2.0, bw * u
-                runs, k = [], 0
-                while k < len(hs):
-                    if bad[k] or hs[k] < need_h:
-                        k += 1
-                        continue
-                    k0 = k
-                    while k < len(hs) and not bad[k] and hs[k] >= need_h:
-                        k += 1
-                    runs.append((k0 * res + 2.0, k * res - 2.0, min(hs[k0:k])))
-                runs = [r for r in runs if r[1] - r[0] >= need_w]
-                if not runs:
+        tries = [(u, lay, fr_) for want in (True, False) for u in units for lay, fr_ in LAYOUTS if fr_ == want]
+        for u, lay, framed in tries:
+            lines, bw, bh = strokes(lay, max(STROKE, MIN_STROKE / u), framed)
+            need_h, need_w = bh * u + 2.0, bw * u
+            runs, k = [], 0
+            while k < len(hs):
+                if bad[k] or hs[k] < need_h:
+                    k += 1
                     continue
-                mid = length / 2.0
-                s0, s1, hmin = max(runs, key=lambda r: (r[0] <= mid - need_w / 2 and r[1] >= mid + need_w / 2,
-                                                        r[1] - r[0]))
-                c = mid if s0 <= mid - need_w / 2 and s1 >= mid + need_w / 2 else (s0 + s1) / 2.0
-                best = (u, c, hmin, lines, bw, bh, lay)
-                break
-            if best:
-                break
+                k0 = k
+                while k < len(hs) and not bad[k] and hs[k] >= need_h:
+                    k += 1
+                runs.append((k0 * res + 2.0, k * res - 2.0, min(hs[k0:k])))
+            runs = [r for r in runs if r[1] - r[0] >= need_w]
+            if not runs:
+                continue
+            mid = length / 2.0
+            s0, s1, hmin = max(runs, key=lambda r: (r[0] <= mid - need_w / 2 and r[1] >= mid + need_w / 2,
+                                                    r[1] - r[0]))
+            c = mid if s0 <= mid - need_w / 2 and s1 >= mid + need_w / 2 else (s0 + s1) / 2.0
+            best = (u, c, hmin, lines, bw, bh, lay, framed)
+            break
         if best is None:
             continue
-        u, c, hmin, lines, bw, bh, lay = best
+        u, c, hmin, lines, bw, bh, lay, framed = best
         origin = (c - bw * u / 2.0, hmin / 2.0 - bh * u / 2.0)
         for m in meshes(lines, u, origin, place):
             v, f = m
             tris += [(v[a], v[b], v[cc]) for a, b, cc in f]
-        info.append({"wall": wall, "letters_mm": round(10 * u, 1), "lines": len(lay),
+        info.append({"wall": wall, "letters_mm": round(10 * u, 1), "lines": len(lay), "frame": framed,
                      "size_mm": [round(bw * u, 1), round(bh * u, 1)]})
     return tris, info
