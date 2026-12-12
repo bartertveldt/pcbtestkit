@@ -942,8 +942,9 @@ class TestHingedPair(Sample):
         return build_jigs(self.design(jig=jig), grids={})
 
     def test_no_hinge_changes_nothing(self):
-        a, b = self._jigs(), self._jigs(hinge="none")
+        a, b = self._jigs(hinge="none"), self._jigs()            # 1.3.2 (H1): hinged by default
         self.assertNotIn("hinge", a)
+        self.assertIn("hinge", b)
         self.assertEqual([p["depth_mm"] for p in a["pockets"]], [p["depth_mm"] for p in b["pockets"]])
 
     def test_pin_hinge_with_sweeps_and_parts(self):
@@ -970,19 +971,26 @@ class TestHingedPair(Sample):
         from pcbtestkit.timing import assembly_times, settings
         d = self.design()
         hinged = assembly_times(d, j, 1, settings(d.cfg))["batch_s"]
-        plain = assembly_times(d, self._jigs(), 1, settings(d.cfg))["batch_s"]
+        plain = assembly_times(d, self._jigs(hinge="none"), 1, settings(d.cfg))["batch_s"]
         self.assertGreater(hinged, plain)
 
-    def test_long_leads_give_a_lift_off_hinge(self):
-        j = self._jigs(hinge="pin")
-        self.assertEqual(j["hinge"]["hinge"], "lift_off")
-        self.assertTrue(any("lifts straight off" in n for n in j["notes"]))
+    def test_long_leads_give_a_captive_slot(self):
+        # 1.3.2: the placement jig lifts straight off the soldered leads up a closed slot; nothing comes apart
+        for hinge in ("pin", "lift_off", "print_in_place"):
+            j = self._jigs(os.path.join(self.tmp, "leads_" + hinge), hinge=hinge)
+            h = j["hinge"]
+            self.assertEqual(h["hinge"], "print_in_place" if hinge == "print_in_place" else "slotted", hinge)
+            self.assertGreater(h["slot_mm"], 0)
+            self.assertTrue(any("lifts straight off" in n for n in j["notes"]), j["notes"])
+            if hinge == "lift_off":
+                self.assertTrue(any("lift_off" in n and "gone" in n for n in j["notes"]))
 
     def test_refusals(self):
         j = self.design(jig={"hinge": "print_in_place", "lead_trim_mm": 2.0}, batch={"bed_mm": [100, 100]})
         from pcbtestkit.jig import build_jigs
         r = build_jigs(j)
-        self.assertTrue(any("print_in_place refused" in n for n in r["notes"]), r["notes"])
+        self.assertTrue(any("one piece refused" in n for n in r["notes"]), r["notes"])
+        self.assertFalse((r.get("hinge") or {}).get("one_piece"))
         r2 = self._jigs(hinge="living", lead_trim_mm=2.0)
         self.assertTrue(any("living hinge refused" in n for n in r2["notes"]))
 
@@ -1784,7 +1792,7 @@ class TestPlacerVideo(Sample):
                 fh.write("#!/bin/sh\necho \"$@\" > '%s'\nwhile [ $# -gt 0 ]; do if [ \"$1\" = -o ]; then "
                          "printf x > \"$2\"; fi; shift; done\n" % log)
             os.chmod(cli, 0o755)
-            rd = Renderer(tmp, 64, 64, quality="basic")
+            rd = Renderer(tmp, 64, 64, quality="basic", renderer="kicad")     # KiCad's own arguments
             rd.cli = cli
             rd.no_reuse = True
             scene = os.path.join(tmp, "s.kicad_pcb")

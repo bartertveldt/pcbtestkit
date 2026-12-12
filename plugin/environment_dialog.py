@@ -36,15 +36,19 @@ class EnvironmentDialog(wx.Dialog):
         self.boards: list = []
         spec = E.default_spec()
         root = wx.BoxSizer(wx.VERTICAL)
-        intro = wx.StaticText(self, label=(
+        # U1: everything above the buttons scrolls when the window is shorter than the settings
+        sw = wx.ScrolledWindow(self, style=wx.VSCROLL | wx.HSCROLL)
+        sw.SetScrollRate(12, 12)
+        body = wx.BoxSizer(wx.VERTICAL)
+        intro = wx.StaticText(sw, label=(
             "Every board gets a fixture for the same test station: the station is designed from what all boards need "
             "(analog inputs, supplies, CAN, UART, I2C, USB, Ethernet, RS-485, plate size), up to the number of stations "
             "you allow. Boards that cannot fit are listed with the reason."))
         intro.Wrap(780)
-        root.Add(intro, 0, wx.ALL, 10)
+        body.Add(intro, 0, wx.ALL, 10)
 
         # ---- 1 the boards ----------------------------------------------------------------------------
-        box = wx.StaticBoxSizer(wx.VERTICAL, self, "1  The boards (KiCad projects)")
+        box = wx.StaticBoxSizer(wx.VERTICAL, sw, "1  The boards (KiCad projects)")
         self.list = wx.ListBox(box.GetStaticBox(), style=wx.LB_EXTENDED, size=(-1, 170))
         row = wx.BoxSizer(wx.HORIZONTAL)
         b_dir = wx.Button(box.GetStaticBox(), label="Add a folder (all projects in it)...")
@@ -57,14 +61,14 @@ class EnvironmentDialog(wx.Dialog):
         box.Add(self.list, 1, wx.EXPAND | wx.ALL, 6)
         box.Add(row, 0, wx.LEFT | wx.BOTTOM, 6)
         box.Add(self.count, 0, wx.LEFT | wx.BOTTOM, 6)
-        root.Add(box, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
+        body.Add(box, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         b_dir.Bind(wx.EVT_BUTTON, self.on_add_dir)
         b_files.Bind(wx.EVT_BUTTON, self.on_add_files)
         b_del.Bind(wx.EVT_BUTTON, self.on_remove)
         b_clear.Bind(wx.EVT_BUTTON, lambda e: self._set_boards([]))
 
         # ---- 2 the stations --------------------------------------------------------------------------
-        box2 = wx.StaticBoxSizer(wx.VERTICAL, self, "2  The test station(s)")
+        box2 = wx.StaticBoxSizer(wx.VERTICAL, sw, "2  The test station(s)")
         sb = box2.GetStaticBox()
         self.mode_new = wx.RadioButton(sb, label="Design new stations for these boards", style=wx.RB_GROUP)
         self.mode_env = wx.RadioButton(sb, label="Use an existing test environment (a folder an earlier build made):")
@@ -88,10 +92,10 @@ class EnvironmentDialog(wx.Dialog):
         box2.Add(g, 0, wx.EXPAND | wx.ALL, 6)
         box2.Add(self.extra, 0, wx.LEFT | wx.BOTTOM, 6)
         box2.Add(self.into, 0, wx.LEFT | wx.BOTTOM, 6)
-        root.Add(box2, 0, wx.EXPAND | wx.ALL, 10)
+        body.Add(box2, 0, wx.EXPAND | wx.ALL, 10)
 
         # ---- 3 settings ------------------------------------------------------------------------------
-        box3 = wx.StaticBoxSizer(wx.VERTICAL, self, "3  Settings")
+        box3 = wx.StaticBoxSizer(wx.VERTICAL, sw, "3  Settings")
         s3 = box3.GetStaticBox()
         g3 = wx.FlexGridSizer(0, 4, 6, 10)
         self.name = wx.TextCtrl(s3, value=spec["name"], size=(220, -1))
@@ -119,11 +123,11 @@ class EnvironmentDialog(wx.Dialog):
                           "file and opens it; pick it as the spec file afterwards.")
         g3.Add(b_spec, 0)
         box3.Add(g3, 0, wx.ALL, 6)
-        root.Add(box3, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
+        body.Add(box3, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         b_spec.Bind(wx.EVT_BUTTON, self.on_new_spec)
 
         # ---- 4 outputs ---------------------------------------------------------------------------------
-        box4 = wx.StaticBoxSizer(wx.VERTICAL, self, "4  Outputs")
+        box4 = wx.StaticBoxSizer(wx.VERTICAL, sw, "4  Outputs")
         s4 = box4.GetStaticBox()
         r4 = wx.BoxSizer(wx.HORIZONTAL)
         r4.Add(wx.StaticText(s4, label="Folder"), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
@@ -152,7 +156,7 @@ class EnvironmentDialog(wx.Dialog):
         rq.Add(wx.StaticText(s4, label="Videos"), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
         rq.Add(self.vid_q, 0)
         box4.Add(rq, 0, wx.LEFT | wx.BOTTOM, 6)
-        root.Add(box4, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
+        body.Add(box4, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
 
         # ---- 5 long runs ---------------------------------------------------------------------------------
         from ..pcbtestkit import power as PW
@@ -161,7 +165,7 @@ class EnvironmentDialog(wx.Dialog):
             pw = PW.normalize(settings.power_setting())
         except ValueError:
             pw = PW.normalize(None)
-        box5 = wx.StaticBoxSizer(wx.VERTICAL, self, "5  Long runs (100+ boards with every video takes hours)")
+        box5 = wx.StaticBoxSizer(wx.VERTICAL, sw, "5  Long runs (100+ boards with every video takes hours)")
         s5 = box5.GetStaticBox()
         self.p_awake = wx.CheckBox(s5, label="Keep the computer awake while it runs")
         lid_note = {"darwin": "macOS asks for the administrator password once; on battery down to 10 %",
@@ -186,7 +190,11 @@ class EnvironmentDialog(wx.Dialog):
         for c in (self.p_awake, self.p_lid):
             box5.Add(c, 0, wx.LEFT | wx.BOTTOM, 6)
         box5.Add(r5, 0, wx.LEFT | wx.BOTTOM, 6)
-        root.Add(box5, 0, wx.EXPAND | wx.ALL, 10)
+        body.Add(box5, 0, wx.EXPAND | wx.ALL, 10)
+
+        sw.SetSizer(body)
+        sw.FitInside()
+        root.Add(sw, 1, wx.EXPAND)
 
         btns = wx.BoxSizer(wx.HORIZONTAL)
         b_plan = wx.Button(self, label="Plan only")

@@ -1040,6 +1040,36 @@ def matched_pair(design: Design, mounted: Optional[set], stops: List[Dict[str, f
     return reg, ""
 
 
+def badge_tris(design: Design, g: Dict[str, Any], frame: str, hp: Optional[Dict[str, Any]] = None,
+               part: Optional[Dict[str, Any]] = None) -> List[Tuple]:
+    """1.3.2: "PCB TestKit" on a jig's outer walls (``jig.badge``, :mod:`pcbtestkit.badge`), never on the hinge
+    side nor over a latch. ``g``: the jig's grid (``H``, ``nx``, ``ny``, ``res`` and its origin); ``frame``:
+    ``y_down`` (holding jig) or ``y_up`` (placement jig). Records where it went in ``part["badge"]``."""
+    if not design.cfg["jig"].get("badge", True) or not g.get("H"):
+        return []
+    from . import badge as BG
+    skip: Tuple[str, ...] = ()
+    avoid: Dict[str, List[Tuple[float, float]]] = {}
+    if hp and hp.get("edge"):
+        skip = (BG.grid_wall(hp["edge"], frame),)
+        le = hp.get("latch_edge")
+        if le and hp.get("latches"):
+            if le in ("y0", "y1"):
+                x0g = g.get("ox", 0.0) if frame == "y_down" else g.get("ax0", 0.0)
+                along = [lt["along"] - x0g for lt in hp["latches"]]
+            else:
+                along = [(lt["along"] - g.get("oy", 0.0)) if frame == "y_down" else (g.get("ay1", 0.0) - lt["along"])
+                         for lt in hp["latches"]]
+            avoid[BG.grid_wall(le, frame)] = [(a - 8.5, a + 8.5) for a in along]
+    try:
+        tris, where = BG.badge(g["H"], g["nx"], g["ny"], g["res"], skip, avoid)
+    except Exception:  # noqa: BLE001 - a badge never costs the jig
+        return []
+    if part is not None:
+        part["badge"] = where
+    return tris
+
+
 def apply_hinge(design: Design, v: Design, jig: Dict[str, Any], g: Dict[str, Any],
                 name: Callable[[str, str], Optional[str]]) -> Dict[str, Any]:
     """Hinge and latch the matched pair of one pass (:mod:`pcbtestkit.hinge`): plan it (edge, axis, knuckles, the
@@ -1059,7 +1089,14 @@ def apply_hinge(design: Design, v: Design, jig: Dict[str, Any], g: Dict[str, Any
         for r, pm in base.items():
             meshes["%s_b%d" % (r, k + 1)] = P3.PartMesh(r, [(t[0] + dx, t[1] + dy, t[2], t[3] + dx, t[4] + dy, t[5],
                                                              t[6] + dx, t[7] + dy, t[8]) for t in pm.tris], pm.source)
-    hp = Hg.plan(v, E, {"holding": gh, "placement": gp}, meshes, v.cfg["jig"])
+    jc_h = v.cfg["jig"]
+    mm_jig = any(g_.get("overlay") and g_.get("mm") for g_ in (gh, gp))
+    if mm_jig and str(jc_h.get("hinge", "")).lower() == "print_in_place":
+        jc_h = dict(jc_h, hinge="pin")                 # a multi-material jig is printed as its own bodies
+    hp = Hg.plan(v, E, {"holding": gh, "placement": gp}, meshes, jc_h)
+    if mm_jig and jc_h is not v.cfg["jig"]:
+        hp["notes"].insert(0, "one piece refused: this jig is printed in several materials (E5), as bodies of its own; "
+                              "the two jigs are printed apart and joined by a pin")
     if hp.get("hinge", "none") == "none":
         return hp
     for grid, frame in ((gh, "y_down"), (gp, "y_up")):
@@ -1071,6 +1108,9 @@ def apply_hinge(design: Design, v: Design, jig: Dict[str, Any], g: Dict[str, Any
                 grid["H"][j][i] = max(0, grid["H"][j][i] - depth)
     sh = Hg.shells(hp, v, gh, gp)
     files: Dict[str, str] = {}
+    side = (jig.get("side") or "top")
+    tag = "" if side == "top" else "-" + side
+    made: Dict[str, List[Tuple]] = {}
     for key, part, grid, what in (("holding", jig, gh, "solder jig"), ("placement", jig.get("placement") or {}, gp,
                                                                        "placement jig")):
         path = part.get("stl")
@@ -1082,12 +1122,25 @@ def apply_hinge(design: Design, v: Design, jig: Dict[str, Any], g: Dict[str, Any
                                grid["mm"]["mats"]).mesh(0)
         else:
             tris_ = heightmap_mesh(grid["H"], grid["nx"], grid["ny"], grid["res"])
+        tris_ += badge_tris(design, grid, "y_down" if key == "holding" else "y_up", hp, part)
         for m in sh.get(key) or []:
             tris_ += Hg.tris(m)
         write_stl(path, tris_, "PCB TestKit %s %s (hinged)" % (what, design.board.name))
         part["mesh"] = mesh_check(tris_) if len(tris_) < 600000 else {"triangles": len(tris_)}
-    side = (jig.get("side") or "top")
-    tag = "" if side == "top" else "-" + side
+        made[key] = tris_
+    if hp.get("one_piece") and len(made) == 2:
+        pth = name("jig%s-hinged" % tag, "stl")
+        if pth:
+            whole = Hg.one_piece(hp, v, gh, gp, made["holding"], made["placement"])
+            write_stl(pth, whole, "PCB TestKit hinged jig pair %s (one piece, printed unfolded)" % design.board.name)
+            files["one_piece"] = pth
+            chk = mesh_check(whole) if len(whole) < 900000 else {"triangles": len(whole)}
+            xs = [p_[0] for tr in whole for p_ in tr]
+            ys = [p_[1] for tr in whole for p_ in tr]
+            zs = [p_[2] for tr in whole for p_ in tr]
+            chk["size_mm"] = [round(max(xs), 1), round(max(ys), 1), round(max(zs), 1)]
+            hp["one_piece_mesh"] = chk
+            hp["unfolded_mm"] = chk["size_mm"][:2]
     for key, label in (("lever", "latch lever"), ("pin", "hinge pin")):
         if sh.get(key) and name("jig%s-%s" % (tag, key.replace("lever", "latch-lever")), "stl"):
             pth = name("jig%s-%s" % (tag, key.replace("lever", "latch-lever")), "stl")
@@ -1098,9 +1151,11 @@ def apply_hinge(design: Design, v: Design, jig: Dict[str, Any], g: Dict[str, Any
     hp["shells"] = {k: len(v_) for k, v_ in sh.items()}
     jig["hinge"] = hp
     jig["notes"].append(
-        "Hinged pair: a %s hinge on the %s edge (%d knuckles, a %.1f mm pin%s) and %s latch%s; the holding jig folds "
+        "Hinged pair: %s on the %s edge (%d knuckles, a %.1f mm pin%s) and %s latch%s; the holding jig folds "
         "over the placement jig, the latch makes the stack rigid for turning it over." % (
-            hp["hinge"].replace("_", " "), hp["edge_word"], len(hp["knuckles"]), hp["pin_d"],
+            ("one piece printed unfolded, %s: the hinge comes off the printer working and cannot come apart" %
+             os.path.basename(files["one_piece"])) if files.get("one_piece") else
+            "a %s hinge" % hp["hinge"].replace("_", " "), hp["edge_word"], len(hp["knuckles"]), hp["pin_d"],
             (", a %.1f mm slot" % hp["slot_mm"]) if hp.get("slot_mm") else "",
             {"briefcase": "a briefcase", "snap": "a snap", "magnet": "a magnet", "screw": "a thumb-screw"}.get(
                 hp["latch"], "no"), "es" if len(hp.get("latches") or []) > 1 else ""))
@@ -1464,6 +1519,7 @@ def build_jig(design: Design, stl_path: Optional[str] = None, scad_path: Optiona
         result["stl"] = stl_path
     elif stl_path:
         tris = heightmap_mesh(H, nx, ny, res)
+        tris += badge_tris(design, {"H": H, "nx": nx, "ny": ny, "res": res}, "y_down", None, result)
         write_stl(stl_path, tris, "PCB TestKit solder jig %s%s" % (b.name, "" if up == "top" else " (bottom side)"))
         result["mesh"] = mesh_check(tris) if len(tris) < 600000 else {"triangles": len(tris)}
         result["stl"] = stl_path
@@ -1730,6 +1786,8 @@ def build_placement_jig(design: Design, stops: List[Dict[str, float]], stl_path:
         result["preview_png"] = png_path
     if stl_path:
         tris = heightmap_mesh(H, nx, ny, res)
+        if not nest:                                   # the paste nests are tiled flush: no badge
+            tris += badge_tris(design, {"H": H, "nx": nx, "ny": ny, "res": res}, "y_up", None, result)
         write_stl(stl_path, tris, "PCB TestKit %s %s%s" % ("paste-print nest" if nest else "placement jig", b.name,
                                                              "" if up == "top" else " (bottom side up)"))
         result["mesh"] = mesh_check(tris) if len(tris) < 600000 else {"triangles": len(tris)}
@@ -1901,11 +1959,16 @@ def build_jigs(design: Design, stl_path: Optional[str] = None, scad_path: Option
     # the hinge and latch (E4): on the matched pair of every hand pass, once its files are final
     for side_, ej in [(jig.get("side", "top"), jig)] + [(k.split("_", 1)[1], e) for k, e in sorted(extra.items())
                                                         if k.startswith("hand_")]:
-        if (ej.get("pair") or {}).get("mode") == "matched" and str(jc.get("hinge", "none")).lower() != "none":
+        want_hinge = str(jc.get("hinge", "none")).lower() != "none"
+        pr = ej.get("pair") or {}
+        if want_hinge and pr.get("mode") == "matched":
             try:
                 apply_hinge(design, view(design, side_), ej, grids.get(side_) or {}, name)
             except Exception as e:  # noqa: BLE001 - a hinge never costs the jigs
                 ej["notes"].append("hinge not made: %r" % e)
+        elif want_hinge and pr:                          # H1: say why the pair stays two pieces
+            ej["notes"].append("No hinge: the two jigs are not one matched pair (%s), so they stay two pieces." % (
+                pr.get("why") or "jig.pair separate"))
     try:
         from . import needs as N
         loose = set()
@@ -2209,6 +2272,8 @@ def _tile_batch(design: Design, primary: Dict[str, Any], blay: Dict[str, Any], l
             rd["stl"] = files["stl"]
         elif files.get("stl"):
             tris = heightmap_mesh(g["H"], g["nx"], g["ny"], g["res"])
+            if not nest:
+                tris += badge_tris(design, g, frame, None, rd)
             write_stl(files["stl"], tris, "PCB TestKit %s %s (%d boards)" % (what, name, nb))
             rd["mesh"] = mesh_check(tris) if len(tris) < 600000 else {"triangles": len(tris)}
             rd["stl"] = files["stl"]

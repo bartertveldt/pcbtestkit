@@ -2,6 +2,13 @@
 
 What is planned, in order. Released versions are in [CHANGELOG.md](CHANGELOG.md).
 
+## 1.3.2 and 1.4.0 (planned)
+
+[docs/roadmap/v1.4.0.md](docs/roadmap/v1.4.0.md): 1.3.2 draws every picture that KiCad does not (the toolkit's own
+renderer), makes the hinged jig pair the default and lets the KiCad dialogs scroll; 1.4.0 renders everything from
+meshes (with Blender when it is installed), brings a printer catalog (presets by brand and model, your own printers,
+the best printer for every jig) and reorganises the KiCad dialogs.
+
 ## 1.3.0 (released 2026-12-11)
 
 The full specification, with every feature, setting, check and acceptance test, is
