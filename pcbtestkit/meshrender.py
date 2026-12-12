@@ -269,6 +269,8 @@ def scene_meshes(board_path: str, log: Optional[List[str]] = None, kicad: bool =
             if m.hide:
                 continue
             path = resolve_model_path(m.path, pdir)
+            if (not path or not os.path.isfile(path)) and not os.path.isabs(m.path) and os.path.isfile(m.path):
+                path = os.path.abspath(m.path)            # relative to the current folder, as KiCad finds it too
             if not path or not path.lower().endswith(".wrl") or not os.path.isfile(path):
                 continue                                  # (a missing .wrl: KiCad's export uses its STEP model)
             mine.append(m.path)
@@ -278,6 +280,8 @@ def scene_meshes(board_path: str, log: Optional[List[str]] = None, kicad: bool =
                 if log is not None:
                     log.append("model %s not read: %s" % (os.path.basename(path), e))
                 continue
+            if not parts and log is not None:
+                log.append("model %s has no shapes" % os.path.basename(path))
             a = _affine(fp, m, t)
             meshes += [_apply(p, a) for p in parts]
     glb, text, names = None, "", []
@@ -563,7 +567,14 @@ def render(board: str, png: str, w: int, h: int, side: str = "top", rotate: Opti
            zoom: float = 1.0, perspective: bool = False, pan: Optional[str] = None, pivot: Optional[str] = None,
            ss: int = 2, log: Optional[List[str]] = None, kicad: bool = True) -> bool:
     """Draw the scene board ``board`` into ``png`` the way ``kicad-cli pcb render`` would frame it."""
-    meshes, box, t = scene_meshes(board, log, kicad=kicad)
+    info: List[str] = []
+    meshes, box, t = scene_meshes(board, info, kicad=kicad)
     cam = Camera(w, h, box, t, side, rotate, zoom, perspective, pan, pivot)
     write_png(png, draw(meshes, cam, ss), w, h)
+    if log is not None:
+        log.extend(info)
+        log.append("built-in %s: %d meshes, %d triangles, board %s, %.0f x %.0f mm" % (
+            os.path.basename(png), len(meshes), sum(len(m.f) // 3 for m in meshes),
+            "from KiCad's 3D export" if not any("export" in i for i in info) and kicad else "as a plain slab",
+            box[2] - box[0], box[3] - box[1]))
     return True

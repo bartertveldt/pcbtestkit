@@ -285,6 +285,8 @@ def append_items(text: str, items: List[list]) -> str:
 
 def model_footprint(ref: str, x: float, y: float, model_path: str, offset=(0.0, 0.0, 0.0), rotate=(0.0, 0.0, 0.0),
                     angle: float = 0.0, scale=(1.0, 1.0, 1.0)) -> list:
+    if model_path and not model_path.startswith("$") and not os.path.isabs(model_path):
+        model_path = os.path.abspath(model_path)     # a relative output folder: KiCad and meshrender both find it
     fp = W.footprint("PCBTestKit:Scene", x, y, ref, "scene", [], angle=angle,
                      attr=("board_only", "exclude_from_pos_files", "exclude_from_bom"), hide_ref=True)
     fp.append(["model", model_path, ["offset", ["xyz", offset[0], offset[1], offset[2]]],
@@ -880,21 +882,20 @@ def build_visuals(design, plan: Dict[str, Any], fixture: Optional[Dict[str, Any]
         bad = [n for n in jig_pics if n not in img or not jig_visible(img[n])[0]]
         if bad:
             rd.log.append("jig or placer not visible in %s: drawn by PCB TestKit's own renderer" % ", ".join(bad))
-            for n in bad:
+            reuse, rd.no_reuse = getattr(rd, "no_reuse", False), True
+            for n in dict.fromkeys(bad):
                 _name, a, k = next(q for q in queue if q[0] == n)
                 if rd.render(*a, renderer="builtin", **k) and jig_visible(P(n))[0]:
                     img[n] = P(n)
                     if n in res["missing"]:
                         res["missing"].remove(n)
                     continue
-                rd.log.append("jig still not visible in %s: the picture is left out" % n)
+                rd.log.append("jig still not visible in %s: the picture is left out (kept in visuals/left-out)" % n)
                 img.pop(n, None)
-                try:
-                    os.remove(P(n))
-                except OSError:
-                    pass
+                keep_aside(P(n))
                 if n not in res["missing"]:
                     res["missing"].append(n)
+            rd.no_reuse = reuse
         res["jig_checked"] = jig_pics
     if jig and paths.get("jig_stl") and os.path.exists(paths["jig_stl"]):
         # two-jig workflow: one still per step (print, fit the parts, holding jig on top, turned over, solder)
@@ -913,22 +914,21 @@ def build_visuals(design, plan: Dict[str, Any], fixture: Optional[Dict[str, Any]
                         redo = Shot(shot.name, shot.fps, shot.hold)
                         redo.jobs = [j for j in shot.jobs if j["png"] in bad]
                         mode, rd.mode = rd.mode, "builtin"
+                        reuse, rd.no_reuse = getattr(rd, "no_reuse", False), True
                         try:
                             render_shots([redo], rd, workers)
                         finally:
-                            rd.mode = mode
+                            rd.mode, rd.no_reuse = mode, reuse
                         shot.files = [j["png"] for j in shot.jobs if os.path.exists(j["png"])]
                     for f in shot.files:
                         n = os.path.splitext(os.path.basename(f))[0]
                         if not os.path.exists(f):
                             res["missing"].append(n)
                         elif f in bad and not jig_visible(f)[0]:
-                            rd.log.append("jig still not visible in %s: the picture is left out" % n)
+                            rd.log.append("jig still not visible in %s: the picture is left out (kept in "
+                                          "visuals/left-out)" % n)
                             res["missing"].append(n)
-                            try:
-                                os.remove(f)
-                            except OSError:
-                                pass
+                            keep_aside(f)
                         else:
                             img[n] = f
                 rd.log.extend(st.log)
@@ -936,6 +936,21 @@ def build_visuals(design, plan: Dict[str, Any], fixture: Optional[Dict[str, Any]
                 rd.log.append("jig step renders failed: %r" % exc)
     rd.write_log(os.path.join(out_dir, "render.log"), res["missing"])
     return res
+
+
+def keep_aside(png: str) -> None:
+    """A picture left out of the guide (it does not show what it should) is kept in visuals/left-out, to look at."""
+    if not os.path.exists(png):
+        return
+    d = os.path.join(os.path.dirname(png), "left-out")
+    try:
+        os.makedirs(d, exist_ok=True)
+        os.replace(png, os.path.join(d, os.path.basename(png)))
+    except OSError:
+        try:
+            os.remove(png)
+        except OSError:
+            pass
 
 
 def clean_scenes(out_dir: str) -> None:
