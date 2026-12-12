@@ -1286,7 +1286,8 @@ def build_shots(design, paths: Dict[str, str], visuals_dir: str, fps: float = 24
                 cancel=None) -> Dict[str, Any]:
     """Render every placer shot into <visuals_dir>/scenes/placer/frames. Returns {"shots", "entries", "stats",
     "log"}; ``render=False`` only builds the shots (their frames are not rendered: tests, dry runs)."""
-    rd = Renderer(visuals_dir, size[0], size[1], quality=quality)
+    rd = Renderer(visuals_dir, size[0], size[1], quality=quality,
+                  renderer=str(((getattr(design, "cfg", None) or {}).get("visuals") or {}).get("renderer") or "auto"))
     res: Dict[str, Any] = {"shots": {}, "entries": [], "stats": {}, "log": rd.log}
     es = entries(design)
     if not es:

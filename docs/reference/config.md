@@ -478,7 +478,7 @@ Solder-jig parts (auto = all THT), pocket clearances and depths, part heights by
     "paste_nest_matched": false,
     "engrave": true,
     "engrave_mm": 0.4,
-    "hinge": "none",
+    "hinge": "pin",
     "hinge_edge": "auto",
     "hinge_clearance_mm": 0.35,
     "hinge_pin_mm": 3.0,
@@ -572,6 +572,7 @@ The datasheets as PDF in your own style: page, fonts, colours, logo, letterhead,
     "quality": "best",
     "width": 1600,
     "height": 1000,
+    "renderer": "auto",
     "workers": 0
   }
 }

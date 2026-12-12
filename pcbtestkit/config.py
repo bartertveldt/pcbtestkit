@@ -280,7 +280,7 @@ DEFAULTS: Dict[str, Any] = {
         # the hinged pair (E4): none | pin | print_in_place | lift_off | slotted | living (multi-material)
         "engrave": True,                 # A3: name, revision, role, batch slots, pin-1 / polarity marks
         "engrave_mm": 0.4,               # how deep the engraving is cut
-        "hinge": "none",
+        "hinge": "pin",                  # the hinged pair by default (1.3.2): none = two separate jigs
         "hinge_edge": "auto",            # auto | north | south | east | west
         "hinge_clearance_mm": 0.35,      # between knuckles, and around the pin
         "hinge_pin_mm": 3.0,             # a 3 mm steel rod (or a piece of 1.75 mm filament: set 1.75)
@@ -336,6 +336,9 @@ DEFAULTS: Dict[str, Any] = {
     # the guide's 3D stills: basic | standard (shadows) | best (+ anti-aliasing: the default) | high (KiCad's own soft
     # shadows and reflections: hardly different, about 6x slower than best)
     "visuals": {"quality": "best", "width": 1600, "height": 1000,
+                # who draws the pictures and video frames: auto (KiCad; PCB TestKit's own renderer for a picture KiCad
+                # does not draw, e.g. on a computer that is locked or closed), kicad, builtin (no KiCad 3D viewer)
+                "renderer": "auto",
                 "workers": 0},              # stills rendered at the same time; 0 = one per CPU core (max 12)
 }
 

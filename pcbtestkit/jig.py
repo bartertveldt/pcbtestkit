@@ -1901,11 +1901,16 @@ def build_jigs(design: Design, stl_path: Optional[str] = None, scad_path: Option
     # the hinge and latch (E4): on the matched pair of every hand pass, once its files are final
     for side_, ej in [(jig.get("side", "top"), jig)] + [(k.split("_", 1)[1], e) for k, e in sorted(extra.items())
                                                         if k.startswith("hand_")]:
-        if (ej.get("pair") or {}).get("mode") == "matched" and str(jc.get("hinge", "none")).lower() != "none":
+        want_hinge = str(jc.get("hinge", "none")).lower() != "none"
+        pr = ej.get("pair") or {}
+        if want_hinge and pr.get("mode") == "matched":
             try:
                 apply_hinge(design, view(design, side_), ej, grids.get(side_) or {}, name)
             except Exception as e:  # noqa: BLE001 - a hinge never costs the jigs
                 ej["notes"].append("hinge not made: %r" % e)
+        elif want_hinge and pr:                          # H1: say why the pair stays two pieces
+            ej["notes"].append("No hinge: the two jigs are not one matched pair (%s), so they stay two pieces." % (
+                pr.get("why") or "jig.pair separate"))
     try:
         from . import needs as N
         loose = set()

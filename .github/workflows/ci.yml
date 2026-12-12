@@ -13,7 +13,6 @@ jobs:
   test:
     name: tests (${{ matrix.os }}, Python ${{ matrix.python }})
     runs-on: ${{ matrix.os }}
-    continue-on-error: ${{ matrix.os == 'windows-latest' }}   # Windows is supported but not yet verified on real KiCad
     strategy:
       fail-fast: false
       matrix:
@@ -59,7 +58,6 @@ jobs:
     # in the foreground and as the background job without a window
     name: KiCad renders and video (Windows)
     runs-on: windows-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -71,17 +69,27 @@ jobs:
         run: choco install kicad ffmpeg -y --no-progress
       - name: Render doctor (kicad-cli, settings, 3D library, a library model and a scene model, ffmpeg, KiCad's Python)
         run: python -m pcbtestkit doctor renders --out out/render-doctor
-      - name: Sample board with a short, quick video
+      - name: The built-in renderer frames like KiCad and takes over where KiCad loses the toolkit's meshes
+        run: python -m unittest tests.test_meshrender -v
+      - name: Sample board with its placers (magazine) and a short, quick video
         shell: bash
         run: |
           python examples/make_sample.py
-          echo '{"video": {"fps": 4, "quality": "basic"}}' > examples/sample_sensor/pcbtestkit.json
-      - name: Renders, 3D animation and video
+          echo '{"video": {"fps": 4, "quality": "basic"}, "slide": {"enabled": true, "tray": "magazine"}}' > examples/sample_sensor/pcbtestkit.json
+      - name: Renders, 3D animation, the placer video and the explainer
         run: python -m pcbtestkit run examples/sample_sensor/sample_sensor.kicad_pcb --out out --no-kicad --video
+      - name: Every jig and placer picture shows its jig, both videos are there
+        run: python tools/check_pictures.py out --video sample_sensor-explainer.mp4 sample_sensor-placer.mp4
       - name: The background job (no window) makes the video again from kept stills
         run: python -m pcbtestkit.video_job examples/sample_sensor --out out --no-window
       - name: The video is there
         run: python -c "import os, sys; p = 'out/sample_sensor-explainer.mp4'; print(p, os.path.getsize(p)); sys.exit(os.path.getsize(p) < 100000)"
+      - name: KiCad made to leave the toolkit's meshes out (what some PCs do) - the built-in renderer draws them
+        env:
+          PCBTESTKIT_TEST_KICAD_DROPS_MESHES: "1"
+        run: python -m pcbtestkit run examples/sample_sensor/sample_sensor.kicad_pcb --out out-fallback --no-kicad --placer-video
+      - name: Every jig and placer picture is there and drawn by the built-in renderer, the placer video too
+        run: python tools/check_pictures.py out-fallback --builtin --video sample_sensor-placer.mp4
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
@@ -94,12 +102,14 @@ jobs:
             out/*-video-error.txt
             out/visuals/*.png
             out/visuals/video-job.*
+            out-fallback/visuals/render.log
+            out-fallback/visuals/*.png
+            out-fallback/*.mp4
 
   kicad-linux:
     # the same on Linux in KiCad's own image
     name: KiCad renders and video (Linux, KiCad image)
     runs-on: ubuntu-latest
-    continue-on-error: true
     container:
       image: kicad/kicad:10.0
       options: --user root
@@ -109,12 +119,22 @@ jobs:
           persist-credentials: false
       - name: Install ffmpeg and a virtual display for the captions (wxPython)
         run: apt-get update && apt-get install -y --no-install-recommends ffmpeg xvfb xauth
-      - name: Sample board with a short, quick video
+      - name: The built-in renderer frames like KiCad and takes over where KiCad loses the toolkit's meshes
+        run: python3 -m unittest tests.test_meshrender -v
+      - name: Sample board with its placers (magazine) and a short, quick video
         run: |
           python3 examples/make_sample.py
-          echo '{"video": {"fps": 4, "quality": "basic"}}' > examples/sample_sensor/pcbtestkit.json
-      - name: Renders, 3D animation and video
+          echo '{"video": {"fps": 4, "quality": "basic"}, "slide": {"enabled": true, "tray": "magazine"}}' > examples/sample_sensor/pcbtestkit.json
+      - name: Renders, 3D animation, the placer video and the explainer
         run: python3 -m pcbtestkit run examples/sample_sensor/sample_sensor.kicad_pcb --out out --no-kicad --video
+      - name: Every jig and placer picture shows its jig, both videos are there
+        run: python3 tools/check_pictures.py out --video sample_sensor-explainer.mp4 sample_sensor-placer.mp4
+      - name: KiCad made to leave the toolkit's meshes out - the built-in renderer draws them
+        env:
+          PCBTESTKIT_TEST_KICAD_DROPS_MESHES: "1"
+        run: python3 -m pcbtestkit run examples/sample_sensor/sample_sensor.kicad_pcb --out out-fallback --no-kicad
+      - name: Every jig and placer picture is there and drawn by the built-in renderer
+        run: python3 tools/check_pictures.py out-fallback --builtin
       - name: The background job (no window) makes the video again from kept stills
         run: python3 -m pcbtestkit.video_job examples/sample_sensor --out out --no-window
       - name: The video is there
@@ -128,7 +148,10 @@ jobs:
             out/*-guide.html
             out/*-video-error.txt
             out/visuals/*.png
+            out/visuals/render.log
             out/visuals/video-job.*
+            out-fallback/visuals/render.log
+            out-fallback/visuals/*.png
 
   package:
     runs-on: ubuntu-latest

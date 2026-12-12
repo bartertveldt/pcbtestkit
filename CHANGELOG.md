@@ -2,6 +2,43 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.3.2 (unreleased)
+
+The fixes from using 1.3.1 on Windows, and the jigs as one hinged piece. What comes next is in
+[docs/roadmap/v1.4.0.md](docs/roadmap/v1.4.0.md).
+
+### Pictures that never go missing (R1)
+- **PCB TestKit's own renderer** (`pcbtestkit/meshrender.py`, standard library only): a scene drawn from its meshes
+  without KiCad's 3D viewer. KiCad still exports the board and its parts once (`kicad-cli pcb export glb`, which needs
+  no display), the toolkit's own meshes (jigs, placers, nests) are read from their own files, and KiCad's camera is
+  reproduced from measurements (top and bottom views, the tilt and turn, zoom, pan, pivot, perspective), so a picture
+  is framed the same whichever renderer draws it: every marker of the calibration scenes lands within about a pixel
+  of KiCad's. A 1600 x 1000 picture of a jig on its board takes about 6 s.
+- **Where KiCad does not draw the toolkit's 3D models** (a computer that is locked, asleep or closed, a folder KiCad
+  cannot open), the jig, placer and step pictures were left out ("jig still not visible ... the picture is left
+  out"), and the placer video showed no slides. A run now checks first whether KiCad draws them on this computer (a
+  small test render) and every picture that should show a jig or a placer; the ones KiCad did not draw are drawn by
+  the built-in renderer, the video frames too. `visuals.renderer`: `auto` (the default), `kicad`, `builtin`
+  (`run --renderer`); `visuals/render.log` says which renderer drew which picture and what the check found.
+
+### The hinged pair by default (H1)
+- The placement and holding jig are **one folding piece by default** (`jig.hinge: pin`, the briefcase or snap latch
+  by size): fold the holding jig over, latch, turn the stack over, unlatch and swing the placement jig open. A part in
+  the swing still makes the toolkit choose a slotted hinge, lift-off hooks or another edge, and when the two jigs
+  cannot be one matched pair the jig notes say why they stay two pieces. `jig.hinge: none` gives the two separate
+  jigs of 1.3.1. A **Jig pair** and a **Latch** choice in the KiCad dialog's Solder jig tab, `run --hinge`,
+  `--latch`.
+
+### The KiCad dialogs scroll (U1)
+- Every tab of the board dialog, and the dialog for many boards, scrolls when its settings are taller (or wider)
+  than the window, so every setting can be reached on a small screen.
+
+### Tested on Windows (W1)
+- The CI's Windows job (KiCad 10) is now a gate, not a hint: it makes the sample with its placers and both videos,
+  checks that every jig and placer picture shows its jig, and runs it again with KiCad made to leave the toolkit's
+  meshes out, so the built-in renderer has to draw every one of them and the placer video. The Windows and Linux test
+  jobs no longer pass when a test fails.
+
 ## 1.3.1 (2026-12-11)
 
 ### Fixed
