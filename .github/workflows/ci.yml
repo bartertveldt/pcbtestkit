@@ -90,11 +90,20 @@ jobs:
         run: python -m pcbtestkit run examples/sample_sensor/sample_sensor.kicad_pcb --out out-fallback --no-kicad --placer-video
       - name: Every jig and placer picture is there and drawn by the built-in renderer, the placer video too
         run: python tools/check_pictures.py out-fallback --builtin --video sample_sensor-placer.mp4
+      - name: The plugin's windows with KiCad's own Python (every page of both trees of menus, pictured)
+        shell: bash
+        run: |
+          python examples/make_sample.py ui-a
+          python examples/make_sample.py ui-b
+          KPY=$(python -c "from pcbtestkit.video import find_wx_python; print(find_wx_python() or '')")
+          echo "KiCad's Python: $KPY"
+          "$KPY" -X faulthandler tools/ui_smoke.py ui-a/sample_sensor.kicad_pcb --second ui-b/sample_sensor.kicad_pcb --shots out/ui --generate
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: windows-video
           path: |
+            out/ui/*.png
             out/render-doctor/*
             out/visuals/render.log
             out/*.mp4

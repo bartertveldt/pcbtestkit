@@ -4,7 +4,27 @@ All notable changes. Versions follow [Semantic Versioning](https://semver.org).
 
 ## 1.3.3 (unreleased)
 
-The one-piece jig pair as a real door hinge, and "PCB TestKit" on the closed pair's sides.
+The KiCad windows reorganised into menus and sub-menus, the one-piece jig pair as a real door hinge, and
+"PCB TestKit" on the closed pair's sides.
+
+### The KiCad windows: menus and sub-menus for every setting (U2)
+- **One board:** a tree of menus on the left, the page on the right, each page with what it is for: Overview (the
+  output folder, what is made, one line per area with every choice and *Change...* to go there), Board checks >
+  Weak points, Test plan > Power and rails, Programming, Stacked boards, Fixture, **Test environment** (its own menu
+  now), Solder jigs > Jig pair and hinge, Materials and heat, Drop-in placer, Assembly (SMD), Printer, Pictures and
+  video (the renderer: KiCad or PCB TestKit's own, newly in the window), Datasheets, AI assistant, and **Every other
+  setting**: every remaining setting of `pcbtestkit.json` with its default, a filter, Set and Default. The window
+  opens large (and no larger than the screen) and every page scrolls.
+- **The catalog of boards** (was *Many boards...* / *test environment for many boards*): the same tree. Catalog >
+  Boards: every board is a node of its own with every setting of the one-board window (opened when you first go to
+  it, saved in that board's `pcbtestkit.json` only when you changed something), Outputs, Long runs; Test environment >
+  Station design, Upgrades.
+- Both windows build a board's pages from one module (`plugin/board_settings.py`), so they cannot drift apart.
+- Fixed: the fixture's *Nest and clamp* choice was saved from the solder jig's *Paste-print nest* control (the two
+  shared a name), so it never took effect.
+- Tested: `tools/ui_smoke.py` opens both windows with KiCad's own Python, shows and pictures every page, presses
+  Generate and checks what is saved (the same as before for an untouched board, nothing written for a board left as it
+  was). CI runs it with KiCad 10 on Windows and keeps the pictures; a structure test runs everywhere.
 
 ### A door hinge, printed in one piece
 - **Snug knuckles on one printed pin**: every knuckle is the same round barrel on one axis, the placement jig's

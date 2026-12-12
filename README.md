@@ -135,15 +135,16 @@ server (chat apps). See [AI assistants and automation](#ai-assistants-and-automa
 
 ## Using it in KiCad
 
-1. Save the board, then click the toolbar button.
-2. **Outputs:** output folder, fab profile, class system and class to order (it shows the class the board needs), extra checks such as IPC, and which files to generate (including the video).
-3. **Test & fixture:** whether you want a fixture (generate a pogo-pin fixture board / I design my own, from a probe-point list / no fixture, manual test), probe side (auto, bottom, top or both), pogo family (P50/P75/P100) and mounting, signal policy, ADC range, supply voltage and current limits, fixture outline, boards per batch, routing, and the programming connector and command (it lists the programming headers it found).
-4. **Rails:** the expected voltage and tolerance (or min/max range) of every power rail, and which rails to test. Rails whose voltage is not in the net name show a suggestion from the regulator part number.
-5. **Stacked boards:** boards that sit on this one (daughter board, shield, display). Pin sockets and board-to-board connectors are listed as candidates; tick one and give its outline, height and whether it is fitted during the test.
-6. **Solder jig:** tick the parts you hand-solder on either side (all THT parts by default), correct a part's height where its 3D model is generic, and choose the side order and the paste-print nest.
-7. **Weak points:** check the board, then fix the listed problems in KiCad or tick the ones you accept, with a reason.
-8. **AI assistant (optional):** ready-to-copy commands to connect an AI model to this project.
-9. **Generate.**
+1. Save the board, then click the toolbar button. The window has a tree of menus on the left; every page says what it is for.
+2. **Overview:** the output folder, what is made (guide, report, spec, test scheme, fixture board, jigs, runner, 3D pictures, the video), and one line per area with every choice you made, each with *Change...* to go there.
+3. **Board checks:** fab profile, class system and class to order (it shows the class the board needs), extra checks such as IPC, KiCad's DRC/ERC. **Weak points:** check the board, then fix the problems in KiCad or accept them, with a reason.
+4. **Test plan:** probe side, signal nets, ADC channels and range. **Power and rails:** the supply, current limits and the expected voltage of every rail (suggestions from the regulator part numbers). **Programming:** the connector per board and the command. **Stacked boards:** boards that sit on this one.
+5. **Fixture:** generate a pogo-pin fixture board / design your own from a probe-point list / no fixture; pogo family and mounting, outline, routing, the nest and clamp, the test facility, boards per batch.
+6. **Test environment:** stations made earlier for many boards that this board's fixture plugs into (best match, a folder, a station board), and the way to the catalog of boards.
+7. **Solder jigs:** tick the parts you hand-solder, set a part's height, room, heat or needs. **Jig pair and hinge**, **Materials and heat**, **Drop-in placer** under it.
+8. **Assembly (SMD)**, **Printer**, **Pictures and video** (KiCad or PCB TestKit's own renderer, the quality of pictures and video), **Datasheets** (PDF in your style), **AI assistant** (optional).
+9. **Every other setting:** every remaining setting of `pcbtestkit.json` with its default, to find with a filter and set or take back.
+10. **Generate.** *Catalog of boards...* opens the window for many boards.
 
 Settings are stored in `pcbtestkit.json` next to the project. Commit it with the design.
 
@@ -557,9 +558,10 @@ again with `--environment <out>` (its stations are kept, new ones are only desig
 give a station of your own with `--station`. **New boards for the environment you have:** `pcbtestkit environment use
 <out>` remembers it, and from then on every `pcbtestkit run` (and the KiCad dialog) makes the board's fixture and
 jigs for the station that takes most of them, with the largest batch it allows safely (or a batch you set), so
-nothing new is ordered for the tester. In KiCad: *Tools > External Plugins > PCB TestKit - test environment for
-many boards* (or *Many boards...* in the PCB TestKit dialog) does all of it without the command line, in the
-background. How it decides, every setting and the reasons a board does not fit: [docs/ENVIRONMENTS.md](docs/ENVIRONMENTS.md).
+nothing new is ordered for the tester. In KiCad: *Tools > External Plugins > PCB TestKit - catalog of boards* (or
+*Catalog of boards...* in the PCB TestKit window) does all of it without the command line, in the background: every
+board in its tree with every setting of its own (as in the one-board window), the test environment in a menu of its
+own. How it decides, every setting and the reasons a board does not fit: [docs/ENVIRONMENTS.md](docs/ENVIRONMENTS.md).
 `examples/make_collection.py` generates a collection of 100+ varied boards to try it on.
 
 ---

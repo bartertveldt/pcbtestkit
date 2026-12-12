@@ -63,7 +63,7 @@ Never read generated files whole (`*-spec.json`, `*.html`, `*.kicad_pcb`, `*.stl
 | `pcbtestkit/power.py` | Long runs: keep the computer awake (lid closed too), then sleep / hibernate / shut down; the job's watcher. |
 | `pcbtestkit/meshrender.py` | The toolkit's own renderer (R1): a scene board drawn from meshes (KiCad's GLB export, the toolkit's VRML), KiCad's camera reproduced from measurements; the fallback where KiCad does not draw the toolkit's 3D models (`visuals.renderer`). |
 | `pcbtestkit/launch.py` | Starting a module of the package in another Python (KiCad's): the background jobs, their watcher, the video's captions. A `-c` bootstrap that puts the package's folder on the path itself. |
-| `plugin/environment_dialog.py` | The KiCad dialog for many boards (second action plugin). |
+| `plugin/board_settings.py`, `plugin/dialog.py`, `plugin/environment_dialog.py` | The KiCad windows: every setting of a board as pages of a tree of menus (`board_settings.py`, shared), the one-board window, the catalog of boards (second action plugin: every board with its own settings, the test environment). `tools/ui_smoke.py` opens and pictures them with KiCad's Python. |
 | `pcbtestkit/settings.py` | Settings for every project (`~/.pcbtestkit/settings.json`, `PCBTESTKIT_HOME`): the remembered test environment, caches. |
 | `pcbtestkit/spec.py`, `report.py`, `guide.py`, `visuals.py` | Spec JSON, HTML report, visual guide, KiCad 3D renders. |
 | `pcbtestkit/htmlkit.py` | The one design every page shares (guide, report, station page, environment catalog): stylesheet, hero, video blocks, cards, sortable tables, the Content-Security-Policy and its one hashed script, breadcrumbs (`set_context`). |

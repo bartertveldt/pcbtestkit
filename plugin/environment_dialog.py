@@ -1,10 +1,11 @@
-"""The KiCad dialog for a test environment over many boards (no command line needed).
+"""The catalog of boards: a test environment over many boards, every board with its own settings (U2, 1.3.3).
 
-Pick the KiCad projects (a folder is searched for every project in it), optionally an existing test environment or a
-station board of your own, the output folder and a few settings; Plan shows which stations and which board where in
-a minute or two, Build makes everything (stations, every board's fixture, guide and jigs, the swap videos) in a
-background job with a progress window, so KiCad stays usable. For long runs (100+ boards with every video takes
-hours) the job can keep the computer awake, also with the lid closed, and put it to sleep or shut it down when done.
+A tree of menus. Catalog: the boards (a folder is searched for every project in it; each board opens with every
+setting of its own, the same pages as the one-board window, saved in its pcbtestkit.json), the outputs, long runs.
+Test environment: new stations, an existing environment or a station board of your own, the stations' design,
+upgrades. Plan shows which stations and which board where in a minute or two; Build makes everything (stations, every
+board's fixture, guide and jigs, the swap videos) in a background job with a progress window, so KiCad stays usable.
+For long runs the job can keep the computer awake, also with the lid closed, and let it sleep when done.
 """
 from __future__ import annotations
 
@@ -28,199 +29,285 @@ def _open(path: str) -> None:
         subprocess.Popen(["xdg-open", path])
 
 
-class EnvironmentDialog(wx.Dialog):
+class CatalogDialog(wx.Dialog):
+    """The catalog of boards (U2, 1.3.3): a tree of menus. Catalog: the boards (each with every setting of its own,
+    as in the one-board window), the outputs, long runs. Test environment: the stations, their design, upgrades."""
+
     def __init__(self, parent, start_board: str = ""):
         from .dialog import _fit_size
-        super().__init__(parent, title="PCB TestKit %s - test environment for many boards" % __version__,
-                         size=_fit_size(parent, 820, 860), style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+        super().__init__(parent, title="PCB TestKit %s - catalog of boards" % __version__,
+                         size=_fit_size(parent, 1240, 860), style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER | wx.MAXIMIZE_BOX)
         self.boards: list = []
+        self.board_pages: dict = {}                       # board path -> its node's page
+        self.board_settings: dict = {}                    # board path -> BoardSettings, once opened
+        self._busy = False
         spec = E.default_spec()
         root = wx.BoxSizer(wx.VERTICAL)
-        # U1: everything above the buttons scrolls when the window is shorter than the settings
-        sw = wx.ScrolledWindow(self, style=wx.VSCROLL | wx.HSCROLL)
-        sw.SetScrollRate(12, 12)
-        body = wx.BoxSizer(wx.VERTICAL)
-        intro = wx.StaticText(sw, label=(
-            "Every board gets a fixture for the same test station: the station is designed from what all boards need "
-            "(analog inputs, supplies, CAN, UART, I2C, USB, Ethernet, RS-485, plate size), up to the number of stations "
-            "you allow. Boards that cannot fit are listed with the reason."))
-        intro.Wrap(780)
-        body.Add(intro, 0, wx.ALL, 10)
+        self.book = wx.Treebook(self)
+        self.book.GetTreeCtrl().SetMinSize(wx.Size(240, -1))
+        mk = self._page
 
-        # ---- 1 the boards ----------------------------------------------------------------------------
-        box = wx.StaticBoxSizer(wx.VERTICAL, sw, "1  The boards (KiCad projects)")
-        self.list = wx.ListBox(box.GetStaticBox(), style=wx.LB_EXTENDED, size=(-1, 170))
+        # ---- Catalog -------------------------------------------------------------------------------------
+        p0, s0 = mk("Catalog of boards", "Every board gets a fixture for the same test station(s): the stations are "
+                    "designed from what all boards need (analog inputs, supplies, CAN, UART, I2C, USB, Ethernet, "
+                    "RS-485, plate size). Open a board below to change its own settings, as in the one-board window.")
+        self.summary = wx.StaticText(p0, label="")
+        s0.Add(self.summary, 0, wx.ALL, 12)
+        self.book.AddPage(p0, "Catalog")
+        self.p_catalog = p0
+
+        p1, s1 = mk("Boards", "The KiCad projects in this catalog. Each board is in the tree below: open it to change "
+                    "its own settings (saved in its pcbtestkit.json).")
+        self.list = wx.ListBox(p1, style=wx.LB_EXTENDED, size=(-1, 260))
+        s1.Add(self.list, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
         row = wx.BoxSizer(wx.HORIZONTAL)
-        b_dir = wx.Button(box.GetStaticBox(), label="Add a folder (all projects in it)...")
-        b_files = wx.Button(box.GetStaticBox(), label="Add projects...")
-        b_del = wx.Button(box.GetStaticBox(), label="Remove")
-        b_clear = wx.Button(box.GetStaticBox(), label="Clear")
-        for b in (b_dir, b_files, b_del, b_clear):
+        b_dir = wx.Button(p1, label="Add a folder (all projects in it)...")
+        b_files = wx.Button(p1, label="Add projects...")
+        b_del = wx.Button(p1, label="Remove")
+        b_clear = wx.Button(p1, label="Clear")
+        b_open = wx.Button(p1, label="Open its settings")
+        for b in (b_dir, b_files, b_del, b_clear, b_open):
             row.Add(b, 0, wx.RIGHT, 6)
-        self.count = wx.StaticText(box.GetStaticBox(), label="")
-        box.Add(self.list, 1, wx.EXPAND | wx.ALL, 6)
-        box.Add(row, 0, wx.LEFT | wx.BOTTOM, 6)
-        box.Add(self.count, 0, wx.LEFT | wx.BOTTOM, 6)
-        body.Add(box, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
+        s1.Add(row, 0, wx.ALL, 12)
+        self.count = wx.StaticText(p1, label="")
+        s1.Add(self.count, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
         b_dir.Bind(wx.EVT_BUTTON, self.on_add_dir)
         b_files.Bind(wx.EVT_BUTTON, self.on_add_files)
         b_del.Bind(wx.EVT_BUTTON, self.on_remove)
         b_clear.Bind(wx.EVT_BUTTON, lambda e: self._set_boards([]))
+        b_open.Bind(wx.EVT_BUTTON, self.on_open_board)
+        self.list.Bind(wx.EVT_LISTBOX_DCLICK, self.on_open_board)
+        self.book.InsertSubPage(self.book.FindPage(p0), p1, "Boards")
+        self.p_boards = p1
 
-        # ---- 2 the stations --------------------------------------------------------------------------
-        box2 = wx.StaticBoxSizer(wx.VERTICAL, sw, "2  The test station(s)")
-        sb = box2.GetStaticBox()
-        self.mode_new = wx.RadioButton(sb, label="Design new stations for these boards", style=wx.RB_GROUP)
-        self.mode_env = wx.RadioButton(sb, label="Use an existing test environment (a folder an earlier build made):")
-        self.env_dir = wx.DirPickerCtrl(sb, message="The existing test environment folder")
-        self.mode_st = wx.RadioButton(sb, label="Use a station board of my own (.kicad_pcb or facility.json):")
-        self.st_file = wx.FilePickerCtrl(sb, message="The station board",
-                                         wildcard="Station (*.kicad_pcb;*.json)|*.kicad_pcb;*.json")
-        self.extra = wx.CheckBox(sb, label="Design extra stations for the boards it cannot take")
-        self.extra.SetValue(True)
-        self.into = wx.CheckBox(sb, label="Add the boards into that environment (same folder: its stations, boards and "
-                                          "videos stay, the new boards are added)")
-        self.into.SetValue(True)
-        g = wx.FlexGridSizer(0, 2, 6, 10)
-        g.AddGrowableCol(1)
-        g.Add(self.mode_new, 0, wx.ALIGN_CENTER_VERTICAL)
-        g.Add((1, 1))
-        g.Add(self.mode_env, 0, wx.ALIGN_CENTER_VERTICAL)
-        g.Add(self.env_dir, 1, wx.EXPAND)
-        g.Add(self.mode_st, 0, wx.ALIGN_CENTER_VERTICAL)
-        g.Add(self.st_file, 1, wx.EXPAND)
-        box2.Add(g, 0, wx.EXPAND | wx.ALL, 6)
-        box2.Add(self.extra, 0, wx.LEFT | wx.BOTTOM, 6)
-        box2.Add(self.into, 0, wx.LEFT | wx.BOTTOM, 6)
-        body.Add(box2, 0, wx.EXPAND | wx.ALL, 10)
-
-        # ---- 3 settings ------------------------------------------------------------------------------
-        box3 = wx.StaticBoxSizer(wx.VERTICAL, sw, "3  Settings")
-        s3 = box3.GetStaticBox()
-        g3 = wx.FlexGridSizer(0, 4, 6, 10)
-        self.name = wx.TextCtrl(s3, value=spec["name"], size=(220, -1))
-        self.max_st = wx.SpinCtrl(s3, min=1, max=6, initial=int(spec["max_stations"]))
-        self.plate_w = wx.SpinCtrl(s3, min=80, max=1200, initial=int(spec["plate_mm"][0]))
-        self.plate_h = wx.SpinCtrl(s3, min=80, max=1200, initial=int(spec["plate_mm"][1]))
-        self.max_batch = wx.SpinCtrl(s3, min=1, max=48, initial=int(spec["max_batch"]))
-        self.layout_opts = [("auto", "auto: worth the most for what it costs"), ("general", "one main station + extras"),
-                            ("specialized-2", "2 stations for groups of boards"), ("specialized-3", "3 stations for groups"),
-                            ("split-can", "a CAN station + the rest"), ("split-ethernet", "an Ethernet station + the rest")]
-        self.layout = wx.Choice(s3, choices=[t for _k, t in self.layout_opts])
-        self.layout.SetSelection(0)
-        self.layout.SetToolTip("How the stations are laid out when they are all new: compared by what the boards that "
-                               "fit are worth minus what stations, programmers and fixtures cost (spec costs)")
-        self.spec_file = wx.FilePickerCtrl(s3, message="Environment spec (optional)", wildcard="Spec (*.json)|*.json")
-        self.prio_file = wx.FilePickerCtrl(s3, message="Priorities CSV: board,weight (optional)", wildcard="CSV (*.csv)|*.csv")
-        for lab, ctl in (("Name", self.name), ("At most stations", self.max_st), ("Plate width (mm)", self.plate_w),
-                         ("Plate height (mm)", self.plate_h), ("Boards per fixture, at most", self.max_batch),
-                         ("Layout", self.layout),
-                         ("Spec file (optional)", self.spec_file), ("Priorities (optional)", self.prio_file)):
-            g3.Add(wx.StaticText(s3, label=lab), 0, wx.ALIGN_CENTER_VERTICAL)
-            g3.Add(ctl, 0, wx.EXPAND)
-        b_spec = wx.Button(s3, label="New spec file to edit...")
-        b_spec.SetToolTip("Writes every setting (sockets, limits per resource, supplies, large plate, ...) to a JSON "
-                          "file and opens it; pick it as the spec file afterwards.")
-        g3.Add(b_spec, 0)
-        box3.Add(g3, 0, wx.ALL, 6)
-        body.Add(box3, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
-        b_spec.Bind(wx.EVT_BUTTON, self.on_new_spec)
-
-        # ---- 4 outputs ---------------------------------------------------------------------------------
-        box4 = wx.StaticBoxSizer(wx.VERTICAL, sw, "4  Outputs")
-        s4 = box4.GetStaticBox()
-        r4 = wx.BoxSizer(wx.HORIZONTAL)
-        r4.Add(wx.StaticText(s4, label="Folder"), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
-        self.out = wx.DirPickerCtrl(s4, message="Where the test environment is made", style=wx.DIRP_USE_TEXTCTRL)
-        r4.Add(self.out, 1, wx.EXPAND)
-        box4.Add(r4, 0, wx.EXPAND | wx.ALL, 6)
-        self.o_visuals = wx.CheckBox(s4, label="3D renders in every board's guide")
-        self.o_route = wx.CheckBox(s4, label="Route every fixture board")
-        self.o_swap = wx.CheckBox(s4, label="A video per station: swapping its fixtures and boards")
-        self.o_boardvid = wx.CheckBox(s4, label="An explainer video per board type (KiCad 3D animation: minutes each)")
-        self.o_remember = wx.CheckBox(s4, label="Remember this test environment: every future board build makes its "
+        p2, s2 = mk("Outputs", "Where the catalog is made and what every board gets.")
+        self.out = wx.DirPickerCtrl(p2, message="Where the test environment is made", style=wx.DIRP_USE_TEXTCTRL)
+        self.o_visuals = wx.CheckBox(p2, label="3D pictures in every board's guide")
+        self.o_route = wx.CheckBox(p2, label="Route every fixture board")
+        self.o_swap = wx.CheckBox(p2, label="A video per station: swapping its fixtures and boards")
+        self.o_boardvid = wx.CheckBox(p2, label="An explainer video per board type (minutes each)")
+        self.o_remember = wx.CheckBox(p2, label="Remember this test environment: every future board build makes its "
                                                 "fixture and jigs for it")
         for c, v in ((self.o_visuals, True), (self.o_route, True), (self.o_swap, True), (self.o_boardvid, False),
                      (self.o_remember, True)):
             c.SetValue(v)
-            box4.Add(c, 0, wx.LEFT | wx.BOTTOM, 6)
-        rq = wx.BoxSizer(wx.HORIZONTAL)
         self.q_opts = [("basic", "basic (flat, fastest)"), ("standard", "standard (shadows)"),
                        ("best", "best (shadows, anti-aliasing)"), ("high", "KiCad high (about 6x slower)")]
-        self.img_q = wx.Choice(s4, choices=[t for _k, t in self.q_opts])
+        self.img_q = wx.Choice(p2, choices=[t for _k, t in self.q_opts])
         self.img_q.SetSelection(2)
-        self.vid_q = wx.Choice(s4, choices=["automatic (stations basic, boards standard)"] + [t for _k, t in self.q_opts])
+        self.vid_q = wx.Choice(p2, choices=["automatic (stations basic, boards standard)"] + [t for _k, t in self.q_opts])
         self.vid_q.SetSelection(0)
-        rq.Add(wx.StaticText(s4, label="3D images"), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
-        rq.Add(self.img_q, 0, wx.RIGHT, 16)
-        rq.Add(wx.StaticText(s4, label="Videos"), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
-        rq.Add(self.vid_q, 0)
-        box4.Add(rq, 0, wx.LEFT | wx.BOTTOM, 6)
-        body.Add(box4, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
+        self._rows(p2, s2, [("Folder", self.out), ("", self.o_visuals), ("", self.o_route), ("", self.o_swap),
+                            ("", self.o_boardvid), ("", self.o_remember), ("3D pictures", self.img_q),
+                            ("Videos", self.vid_q)], grow=True)
+        self.book.InsertSubPage(self.book.FindPage(p0), p2, "Outputs")
 
-        # ---- 5 long runs ---------------------------------------------------------------------------------
         from ..pcbtestkit import power as PW
         from ..pcbtestkit import settings
         try:
             pw = PW.normalize(settings.power_setting())
         except ValueError:
             pw = PW.normalize(None)
-        box5 = wx.StaticBoxSizer(wx.VERTICAL, sw, "5  Long runs (100+ boards with every video takes hours)")
-        s5 = box5.GetStaticBox()
-        self.p_awake = wx.CheckBox(s5, label="Keep the computer awake while it runs")
+        p3, s3 = mk("Long runs", "100+ boards with every video takes hours: keep the computer awake, then let it sleep.")
+        self.p_awake = wx.CheckBox(p3, label="Keep the computer awake while it runs")
         lid_note = {"darwin": "macOS asks for the administrator password once; on battery down to 10 %",
-                    "win32": "the lid action is set to do nothing until the run ends"}.get(
-                        sys.platform, "where the desktop allows it")
-        self.p_lid = wx.CheckBox(s5, label="Also with the lid closed (%s)" % lid_note)
+                    "win32": "the lid action is set to do nothing until the run ends"}.get(sys.platform,
+                                                                                         "where the desktop allows it")
+        self.p_lid = wx.CheckBox(p3, label="Also with the lid closed (%s)" % lid_note)
         self.p_awake.SetValue(pw["keep_awake"])
         self.p_lid.SetValue(pw["lid"])
         self.p_awake.Bind(wx.EVT_CHECKBOX, lambda e: self.p_lid.Enable(self.p_awake.GetValue()))
         self.p_lid.Enable(pw["keep_awake"])
         self.after_opts = [("none", "Leave the computer on"), ("sleep", "Put it to sleep"), ("hibernate", "Hibernate it"),
                            ("shutdown", "Shut it down")]
-        self.p_after = wx.Choice(s5, choices=[t for _k, t in self.after_opts])
+        self.p_after = wx.Choice(p3, choices=[t for _k, t in self.after_opts])
         self.p_after.SetSelection([k for k, _t in self.after_opts].index(pw["after"]))
         self.p_grace = pw["grace_s"]
-        r5 = wx.BoxSizer(wx.HORIZONTAL)
-        r5.Add(wx.StaticText(s5, label="When it has finished or failed:"), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
-        r5.Add(self.p_after, 0, wx.RIGHT, 8)
-        r5.Add(wx.StaticText(s5, label="after a %s warning (not when you cancel it)" % (
-            "%d-minute" % (self.p_grace // 60) if self.p_grace % 60 == 0 and self.p_grace else "%d-second" % self.p_grace)),
-            0, wx.ALIGN_CENTER_VERTICAL)
-        for c in (self.p_awake, self.p_lid):
-            box5.Add(c, 0, wx.LEFT | wx.BOTTOM, 6)
-        box5.Add(r5, 0, wx.LEFT | wx.BOTTOM, 6)
-        body.Add(box5, 0, wx.EXPAND | wx.ALL, 10)
+        self._rows(p3, s3, [("", self.p_awake), ("", self.p_lid), ("When it has finished or failed", self.p_after)])
+        self._note(p3, s3, "After a %s warning, and not when you cancel the run." % (
+            "%d-minute" % (self.p_grace // 60) if self.p_grace % 60 == 0 and self.p_grace else "%d-second" % self.p_grace))
+        self.book.InsertSubPage(self.book.FindPage(p0), p3, "Long runs")
 
-        sw.SetSizer(body)
-        sw.FitInside()
-        root.Add(sw, 1, wx.EXPAND)
+        # ---- Test environment --------------------------------------------------------------------------------
+        p4, s4 = mk("Test environment", "The test station(s) the boards' fixtures plug into: new ones designed for "
+                    "these boards, an environment an earlier build made, or a station board of your own.")
+        self.mode_new = wx.RadioButton(p4, label="Design new stations for these boards", style=wx.RB_GROUP)
+        self.mode_new.SetValue(True)
+        self.mode_env = wx.RadioButton(p4, label="Use an existing test environment (a folder an earlier build made)")
+        self.env_dir = wx.DirPickerCtrl(p4, message="The existing test environment folder")
+        self.mode_st = wx.RadioButton(p4, label="Use a station board of my own (.kicad_pcb or facility.json)")
+        self.st_file = wx.FilePickerCtrl(p4, message="The station board",
+                                         wildcard="Station (*.kicad_pcb;*.json)|*.kicad_pcb;*.json")
+        self.extra = wx.CheckBox(p4, label="Design extra stations for the boards it cannot take")
+        self.extra.SetValue(True)
+        self.into = wx.CheckBox(p4, label="Add the boards into that environment (its stations, boards and videos stay)")
+        self.into.SetValue(True)
+        self._rows(p4, s4, [("", self.mode_new), ("", self.mode_env), ("Folder", self.env_dir), ("", self.mode_st),
+                            ("Station board", self.st_file), ("", self.extra), ("", self.into)], grow=True)
+        for c in (self.mode_new, self.mode_env, self.mode_st):
+            c.Bind(wx.EVT_RADIOBUTTON, lambda e: self.refresh_summary())
+        self.book.AddPage(p4, "Test environment")
 
+        p5, s5 = mk("Station design", "How new stations are laid out and what they may hold.")
+        self.name = wx.TextCtrl(p5, value=spec["name"], size=(260, -1))
+        self.max_st = wx.SpinCtrl(p5, min=1, max=6, initial=int(spec["max_stations"]))
+        self.plate_w = wx.SpinCtrl(p5, min=80, max=1200, initial=int(spec["plate_mm"][0]))
+        self.plate_h = wx.SpinCtrl(p5, min=80, max=1200, initial=int(spec["plate_mm"][1]))
+        self.max_batch = wx.SpinCtrl(p5, min=1, max=48, initial=int(spec["max_batch"]))
+        self.layout_opts = [("auto", "auto: worth the most for what it costs"), ("general", "one main station + extras"),
+                            ("specialized-2", "2 stations for groups of boards"), ("specialized-3", "3 stations for groups"),
+                            ("split-can", "a CAN station + the rest"), ("split-ethernet", "an Ethernet station + the rest")]
+        self.layout = wx.Choice(p5, choices=[t for _k, t in self.layout_opts])
+        self.layout.SetSelection(0)
+        self.spec_file = wx.FilePickerCtrl(p5, message="Environment spec (optional)", wildcard="Spec (*.json)|*.json")
+        self.prio_file = wx.FilePickerCtrl(p5, message="Priorities CSV: board,weight (optional)", wildcard="CSV (*.csv)|*.csv")
+        b_spec = wx.Button(p5, label="New spec file to edit...")
+        b_spec.SetToolTip("Writes every setting (sockets, limits per resource, supplies, large plate, ...) to a JSON "
+                          "file and opens it; pick it as the spec file afterwards.")
+        b_spec.Bind(wx.EVT_BUTTON, self.on_new_spec)
+        self._rows(p5, s5, [("Name", self.name), ("At most stations", self.max_st), ("Plate width (mm)", self.plate_w),
+                            ("Plate height (mm)", self.plate_h), ("Boards per fixture, at most", self.max_batch),
+                            ("Layout", self.layout), ("Spec file (optional)", self.spec_file),
+                            ("Priorities (optional)", self.prio_file), ("", b_spec)], grow=True)
+        self.book.InsertSubPage(self.book.FindPage(p4), p5, "Station design")
+
+        p6, s6 = mk("Upgrades", "What limits each board of a built environment, the upgrades with what they gain and cost, "
+                    "and making one: every fixture you have still plugs in. Or fit it to a budget.")
+        b_up = wx.Button(p6, label="Upgrade an environment...")
+        b_up.Bind(wx.EVT_BUTTON, self.on_upgrade)
+        s6.Add(b_up, 0, wx.ALL, 12)
+        self.book.InsertSubPage(self.book.FindPage(p4), p6, "Upgrades")
+
+        root.Add(self.book, 1, wx.EXPAND | wx.ALL, 8)
         btns = wx.BoxSizer(wx.HORIZONTAL)
+        b_save = wx.Button(self, label="Save board settings")
+        b_save.SetToolTip("Save the settings of every board you changed (each in its own pcbtestkit.json)")
         b_plan = wx.Button(self, label="Plan only")
         b_plan.SetToolTip("Which stations, which board on which, the ranking and what does not fit: a minute or two")
         b_build = wx.Button(self, label="Build everything")
         b_close = wx.Button(self, wx.ID_CANCEL, "Close")
         b_build.SetDefault()
-        b_up = wx.Button(self, label="Upgrade an environment...")
-        b_up.SetToolTip("What limits each board of a built environment, the upgrades with what they gain and cost, "
-                        "and making one (every fixture you have still plugs in)")
-        b_up.Bind(wx.EVT_BUTTON, self.on_upgrade)
-        btns.Add(b_up, 0)
+        btns.Add(b_save, 0)
         btns.AddStretchSpacer()
         btns.Add(b_plan, 0, wx.RIGHT, 6)
         btns.Add(b_build, 0, wx.RIGHT, 6)
         btns.Add(b_close, 0)
-        root.Add(btns, 0, wx.EXPAND | wx.ALL, 10)
+        root.Add(btns, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+        b_save.Bind(wx.EVT_BUTTON, lambda e: self.save_boards(True))
         b_plan.Bind(wx.EVT_BUTTON, lambda e: self.on_run("plan"))
         b_build.Bind(wx.EVT_BUTTON, lambda e: self.on_run("build"))
+        self.book.Bind(wx.EVT_TREEBOOK_PAGE_CHANGED, self.on_page)
         self.SetSizer(root)
+        self.SetMinSize(wx.Size(860, 600))
         if start_board:
             d = os.path.dirname(os.path.dirname(os.path.abspath(start_board)))
             self.out.SetPath(os.path.join(d, "test_environment"))
             self._set_boards([os.path.abspath(start_board)])
         else:
             self._set_boards([])
+        for i in range(self.book.GetPageCount()):
+            self.book.ExpandNode(i)
+        self.book.SetSelection(0)
+
+    # ------------------------------------------------------------------ #
+    def _page(self, title, what):
+        from .board_settings import page
+        p = page(self.book)
+        s = wx.BoxSizer(wx.VERTICAL)
+        head = wx.StaticText(p, label=title)
+        head.SetFont(head.GetFont().Bold().Scaled(1.25))
+        s.Add(head, 0, wx.LEFT | wx.RIGHT | wx.TOP, 12)
+        sub = wx.StaticText(p, label=what)
+        sub.Wrap(820)
+        s.Add(sub, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
+        p.SetSizer(s)
+        return p, s
+
+    @staticmethod
+    def _rows(p, sizer, rows, grow=False):
+        from .board_settings import BoardSettings
+        BoardSettings._rows(p, sizer, rows, grow)
+        p.FitInside()
+
+    @staticmethod
+    def _note(p, sizer, text):
+        from .board_settings import BoardSettings
+        BoardSettings._note(p, sizer, text)
+
+    def refresh_summary(self):
+        mode = ("new stations designed for them" if self.mode_new.GetValue() else
+                ("the environment in %s" % (self.env_dir.GetPath() or "(pick its folder)") if self.mode_env.GetValue()
+                 else "the station board %s" % (os.path.basename(self.st_file.GetPath()) or "(pick it)")))
+        opened = [os.path.basename(b) for b in self.boards if b in self.board_settings]
+        self.summary.SetLabel("%d board%s; test environment: %s.\nOutput folder: %s\nSettings opened here: %s" % (
+            len(self.boards), "" if len(self.boards) == 1 else "s", mode, self.out.GetPath() or "(not set)",
+            ", ".join(opened) or "none (every board keeps its own pcbtestkit.json)"))
+        self.p_catalog.Layout()
+
+    def on_page(self, evt):
+        if self._busy:
+            evt.Skip()
+            return
+        cur = self.book.GetCurrentPage()
+        if cur is self.p_catalog:
+            self.refresh_summary()
+        for path, pg in self.board_pages.items():
+            if cur is pg and path not in self.board_settings:
+                wx.CallAfter(self._open_board, path)
+            bs = self.board_settings.get(path)
+            if bs and cur is bs.pages.get("overview"):
+                bs.refresh_summary()
+        evt.Skip()
+
+    def _open_board(self, path: str) -> None:
+        """A board's node opened for the first time: its settings, every page under it."""
+        from .board_settings import BoardSettings, add_pages
+        if path in self.board_settings or path not in self.board_pages:
+            return
+        node = self.board_pages[path]
+        self._busy = True
+        try:
+            with wx.BusyCursor():
+                for ch in list(node.GetChildren()):
+                    ch.Destroy()
+                bs = BoardSettings(self, path, "catalog")
+                bs.goto = lambda key, b=bs: self._goto(b, key)
+                add_pages(self.book, bs, under=node, first=node)
+                self.board_settings[path] = bs
+                self.book.ExpandNode(self.book.FindPage(node))
+        except Exception as exc:  # noqa: BLE001 - one unreadable board never stops the catalog
+            import traceback
+            wx.MessageBox("Could not read %s:\n\n%s" % (path, traceback.format_exc()), "PCB TestKit", wx.ICON_ERROR)
+            del exc
+        finally:
+            self._busy = False
+        node.Layout()
+
+    def _goto(self, bs, key):
+        p = bs.pages.get(key)
+        if p is not None:
+            self.book.SetSelection(self.book.FindPage(p))
+
+    def on_open_board(self, _e=None) -> None:
+        sel = self.list.GetSelections()
+        if not sel:
+            wx.MessageBox("Select a board in the list first.", "PCB TestKit")
+            return
+        path = self.boards[sel[0]]
+        self.book.SetSelection(self.book.FindPage(self.board_pages[path]))
+        self._open_board(path)
+
+    def save_boards(self, notify=False) -> bool:
+        """Save every opened board whose settings changed (each in its own pcbtestkit.json)."""
+        saved = []
+        for path, bs in self.board_settings.items():
+            if bs.changed():
+                if not bs.save():
+                    return False
+                saved.append(os.path.basename(path))
+        if notify:
+            wx.MessageBox("Saved: %s" % (", ".join(saved) if saved else "nothing had changed"), "PCB TestKit")
+        return True
 
     # ------------------------------------------------------------------ #
     def _set_boards(self, boards) -> None:
@@ -229,9 +316,44 @@ class EnvironmentDialog(wx.Dialog):
             if os.path.realpath(b) not in seen:
                 seen.add(os.path.realpath(b))
                 out.append(b)
-        self.boards = out
-        self.list.Set([os.path.relpath(b, os.path.commonpath(out)) if len(out) > 1 else b for b in out])
-        self.count.SetLabel("%d board%s" % (len(out), "" if len(out) == 1 else "s"))
+        gone = [b for b in self.boards if b not in out]
+        for b in gone:                                     # unsaved changes of a removed board are kept on request
+            bs = self.board_settings.get(b)
+            if bs and bs.changed() and wx.MessageBox("Save the changed settings of %s first?" % os.path.basename(b),
+                                                     "PCB TestKit", wx.YES_NO | wx.ICON_QUESTION) == wx.YES:
+                bs.save()
+        self._busy = True
+        try:
+            sel = self.book.GetCurrentPage()
+            for b in gone:
+                pg = self.board_pages.pop(b, None)
+                self.board_settings.pop(b, None)
+                if pg is not None:
+                    if sel is pg or (sel is not None and sel.GetParent() is pg):
+                        self.book.SetSelection(self.book.FindPage(self.p_boards))
+                    self.book.DeletePage(self.book.FindPage(pg))
+            common = os.path.commonpath(out) if len(out) > 1 else ""
+            for b in out:
+                if b in self.board_pages:
+                    continue
+                from .board_settings import page
+                node = page(self.book)
+                hint = wx.StaticText(node, label="Opening %s ..." % os.path.basename(b))
+                sz = wx.BoxSizer(wx.VERTICAL)
+                sz.Add(hint, 0, wx.ALL, 16)
+                node.SetSizer(sz)
+                label = os.path.splitext(os.path.basename(b))[0]
+                if [os.path.basename(x) for x in out].count(os.path.basename(b)) > 1:     # same name: say where
+                    label += "  (%s)" % os.path.basename(os.path.dirname(b))
+                self.book.InsertSubPage(self.book.FindPage(self.p_boards), node, label)
+                self.board_pages[b] = node
+            self.boards = out
+            self.list.Set([os.path.relpath(b, common) if common else b for b in out])
+            self.count.SetLabel("%d board%s" % (len(out), "" if len(out) == 1 else "s"))
+            self.book.ExpandNode(self.book.FindPage(self.p_boards))
+        finally:
+            self._busy = False
+        self.refresh_summary()
 
     def on_add_dir(self, _e) -> None:
         with wx.DirDialog(self, "A folder with KiCad projects (searched with every sub-folder)") as dlg:
@@ -338,6 +460,8 @@ class EnvironmentDialog(wx.Dialog):
         return out
 
     def on_run(self, action: str) -> None:
+        if not self.save_boards():                         # every board's own settings first
+            return
         req = self.request(action)
         bad = self.problems(req)
         if bad:
@@ -527,3 +651,5 @@ class UpgradeDialog(wx.Dialog):
                                                           else " (progress: %s)" % res.get("log")), "PCB TestKit")
         self.EndModal(wx.ID_OK)
 
+
+EnvironmentDialog = CatalogDialog        # the name the action plugin and older code use

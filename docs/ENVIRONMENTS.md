@@ -12,10 +12,12 @@ pcbtestkit environment plan  ~/kicad-projects --spec env-spec.json    # minutes:
 pcbtestkit environment build ~/kicad-projects --spec env-spec.json --out ~/test-environment
 ```
 
-In KiCad: *Tools > External Plugins > PCB TestKit - test environment for many boards* (or *Many boards...* in the
-PCB TestKit dialog). Add a folder (every project in it is found) or projects, optionally an existing environment or
-station board, the output folder and the settings; *Plan only* or *Build everything* runs in the background with a
-progress window, and KiCad stays usable.
+In KiCad: *Tools > External Plugins > PCB TestKit - catalog of boards* (or *Catalog of boards...* in the PCB TestKit
+window). A tree of menus: **Catalog > Boards** (add a folder, every project in it is found, or projects; every board is
+a node of its own with every setting of the one-board window, saved in its `pcbtestkit.json` when you change it),
+**Outputs**, **Long runs**; **Test environment** (new stations, an existing environment or a station board of your
+own) with **Station design** and **Upgrades**. *Plan only* or *Build everything* runs in the background with a progress
+window, and KiCad stays usable.
 
 ## What comes out
 
