@@ -475,7 +475,8 @@ def run_pipeline(design: Design, out_dir: Optional[str] = None, outputs: Optiona
             from .visuals import clean_scenes
             clean_scenes(vdir)
         for w in (visuals.get("log") or []):
-            design.warnings.append(w)
+            if not w.startswith(("reused ", "built-in ")):    # render.log's notes, not problems
+                design.warnings.append(w)
 
     make_datasheets()
     if want.get("report", True):

@@ -98,6 +98,26 @@ class TestMeshes(unittest.TestCase):
         self.assertAlmostEqual(min(zs), 0.0)
         self.assertAlmostEqual(max(zs), 1.6 + 5.0 + 4.0, places=3)
 
+    def test_relative_output_folder(self):
+        """A run with a relative --out (as in CI): KiCad finds a scene's mesh from the current folder, so the built-in
+        renderer must too, and new scenes name their meshes by absolute path."""
+        old = os.getcwd()
+        os.chdir(self.tmp)
+        self.addCleanup(os.chdir, old)
+        os.makedirs(os.path.join("out", "scenes"))
+        v, f = plate(0.0, 6.0, 20.0)
+        wrl = scene_model(os.path.join("out", "scenes"), "rel", [(v, f, ORANGE)])
+        self.assertFalse(os.path.isabs(wrl))
+        fp = W.footprint("PCBTestKit:Scene", 150, 130, "JIG", "scene", [])
+        fp.append(["model", wrl, ["offset", ["xyz", 0, 0, 0]], ["scale", ["xyz", 1, 1, 1]],
+                   ["rotate", ["xyz", 0, 0, 0]]])
+        board = os.path.join("out", "scenes", "b.kicad_pcb")
+        with open(board, "w") as fh:
+            fh.write(W.board([], [W.gr_rect(100, 100, 200, 160, "Edge.Cuts", 0.1), fp]))
+        ms, _box, _t = MR.scene_meshes(board, kicad=False)
+        self.assertTrue(any(m.rgb == ORANGE for m in ms))
+        self.assertTrue(os.path.isabs(model_footprint("X", 0, 0, wrl)[-1][1]))
+
     def test_draw_shows_the_mesh_where_the_camera_says(self):
         from pcbtestkit.renderdoc import jig_visible, read_png
         p = scene(self.tmp, [("a", 150, 130, 0.0, ORANGE, 6.0)])
