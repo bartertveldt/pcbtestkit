@@ -535,16 +535,18 @@ class MainDialog(wx.Dialog):
         nv = [v for v, _ in self.nest_opts]
         self.nest.SetSelection(nv.index(cfg["jig"].get("paste_nest", "auto")) if cfg["jig"].get("paste_nest", "auto") in nv else 0)
         # H1: the solder jigs as one hinged, latched pair (the default), or two separate jigs
-        self.hinge_opts = [("pin", "hinged pair, pin hinge (default)"), ("print_in_place", "hinged pair, printed in place"),
-                           ("lift_off", "hinged pair, lift-off hooks"), ("slotted", "hinged pair, slotted hinge"),
+        self.hinge_opts = [("print_in_place", "hinged pair, one piece (default)"),
+                           ("pin", "hinged pair, two pieces on a pin"), ("slotted", "hinged pair, slotted pin hinge"),
                            ("living", "hinged pair, flexible hinge (multi-material)"), ("none", "two separate jigs")]
         self.hinge = wx.Choice(p, choices=[lab for _, lab in self.hinge_opts])
         hv = [v for v, _ in self.hinge_opts]
-        cur_h = str(cfg["jig"].get("hinge", "pin"))
+        cur_h = str(cfg["jig"].get("hinge", "print_in_place"))
+        cur_h = "slotted" if cur_h == "lift_off" else cur_h
         self.hinge.SetSelection(hv.index(cur_h) if cur_h in hv else 0)
         self.hinge.SetToolTip("The placement and holding jig as one folding piece: fold the holding jig over, latch, "
-                              "turn the stack over, unlatch and swing the placement jig open. A part in the swing makes "
-                              "the toolkit choose a slotted hinge or another edge, and the guide says why.")
+                              "turn the stack over, unlatch and swing the placement jig open. One piece: both jigs and "
+                              "the hinge print together, unfolded, and the hinge cannot come apart. A part in the swing "
+                              "or long leads give the hinge a closed slot or another edge, and the guide says why.")
         self.latch_opts = [("auto", "auto (snap under 60 mm, else briefcase)"), ("briefcase", "briefcase latch"),
                            ("snap", "snap hook"), ("magnet", "magnets"), ("screw", "thumb screw"), ("none", "none")]
         self.latch = wx.Choice(p, choices=[lab for _, lab in self.latch_opts])

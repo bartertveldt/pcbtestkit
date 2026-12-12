@@ -1029,7 +1029,9 @@ JIG_OPTS = {
     "mate_clearance_mm": {"type": "number"}, "pin_diameter_mm": {"type": "number"},
     "frame_style": {"type": "string", "enum": ["ribbed", "solid"]}, "paste_nest_matched": {"type": "boolean"},
     "hinge": {"type": "string", "enum": ["none", "pin", "print_in_place", "lift_off", "slotted", "living"],
-              "description": "Join the matched pair on a hinge so it folds and latches (E4)."},
+              "description": "Join the matched pair on a hinge so it folds and latches (E4); print_in_place (default) "
+                             "prints both jigs and the hinge as one piece."},
+    "badge": {"type": "boolean", "description": "\"PCB TestKit\" in raised letters on the jigs' outer walls."},
     "hinge_edge": {"type": "string", "enum": ["auto", "north", "south", "east", "west"]},
     "latch": {"type": "string", "enum": ["auto", "briefcase", "snap", "magnet", "screw", "none"]},
     "pocket_floor": {"type": "string", "enum": ["shaped", "flat"],

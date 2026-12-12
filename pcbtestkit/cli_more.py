@@ -103,8 +103,10 @@ def add_run_options(p) -> None:
                    help="which passes get a drop-in placer: both (default), smd (the SMD parts, on their paste: the "
                         "printed stencil comes with it) or tht (the through-hole parts, in their holes)")
     p.add_argument("--hinge", choices=["none", "pin", "print_in_place", "lift_off", "slotted", "living"],
-                   help="the solder jigs as one hinged pair (default pin: knuckles and a pin; slotted / lift_off are "
-                        "chosen by themselves when a part is in the swing) or none (two separate jigs)")
+                   help="the solder jigs as one hinged pair (default print_in_place: both jigs and the hinge in one "
+                        "print that cannot come apart; pin: two pieces joined by a pin; a closed slot is added by "
+                        "itself when a part is in the swing or the leads are long; lift_off means slotted) or none "
+                        "(two separate jigs)")
     p.add_argument("--latch", choices=["auto", "briefcase", "snap", "magnet", "screw", "none"],
                    help="what holds the folded pair shut (default auto: a snap under 60 mm, else a briefcase latch)")
     p.add_argument("--renderer", choices=["auto", "kicad", "builtin"],

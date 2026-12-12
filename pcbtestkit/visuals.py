@@ -804,6 +804,34 @@ def build_visuals(design, plan: Dict[str, Any], fixture: Optional[Dict[str, Any]
         with open(plate_path, "w", encoding="utf-8") as fh:
             fh.write(W.board([], plate, thickness=0.2))
         later("jig_iso", plate_path, P("jig_iso"), rotate=ISO_TOP, zoom=0.85)
+        # the parts in the jig, the PCB above it / seated (outside the placer loop: every board has them)
+        with open(b.path, "r", encoding="utf-8") as fh:
+            dut_text = fh.read()
+        parts = jig.get("parts_to_place", [])
+
+        def jig_scene(gap: float, parts_in_jig: bool, tag: str) -> str:
+            text = dut_text
+            items = [model_footprint("JIG", ox, oy, jig_wrl, offset=(0.0, 0.0, gap))]
+            if parts_in_jig and gap > 0:
+                text = hide_models(text, parts)
+                for ref in parts:
+                    fp = b.by_ref.get(ref)
+                    if fp is None:
+                        continue
+                    for m in fp.models:
+                        if m.hide:
+                            continue
+                        items.append(model_footprint("P_" + ref, fp.x, fp.y, m.path,
+                                                     offset=(m.offset[0], m.offset[1], m.offset[2] + gap),
+                                                     rotate=m.rotate, angle=fp.angle, scale=m.scale))
+            path = os.path.join(sd, "jig_scene_%s.kicad_pcb" % tag)
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(append_items(text, items))
+            return path
+
+        gap = max(15.0, support * 1.1, 0.16 * max(bb.w, bb.h))
+        for name, g, inj in (("jig_exploded", gap, True), ("jig_assembled", 0.0, False)):
+            later(name, jig_scene(g, inj, name), P(name), side="bottom", rotate=ISO_BOTTOM, zoom=0.75)
     # ---- drop-in placers (E10): each slide block alone on a plate, in the board's own frame ----------------------
     for pl_ in getattr(design, "placers", None) or []:
         stl_ = paths.get("placer_%s_%s_slides" % (pl_.get("kind"), pl_.get("side")))
@@ -832,33 +860,6 @@ def build_visuals(design, plan: Dict[str, Any], fixture: Optional[Dict[str, Any]
             fh.write(W.board([], plate_, thickness=0.2))
         nm_ = "placer_%s_%s" % (pl_["kind"], pl_["side"])
         later(nm_, pp_, P(nm_), rotate=ISO_TOP, zoom=0.85)
-        with open(b.path, "r", encoding="utf-8") as fh:
-            dut_text = fh.read()
-        parts = jig.get("parts_to_place", [])
-
-        def jig_scene(gap: float, parts_in_jig: bool, tag: str) -> str:
-            text = dut_text
-            items = [model_footprint("JIG", ox, oy, jig_wrl, offset=(0.0, 0.0, gap))]
-            if parts_in_jig and gap > 0:
-                text = hide_models(text, parts)
-                for ref in parts:
-                    fp = b.by_ref.get(ref)
-                    if fp is None:
-                        continue
-                    for m in fp.models:
-                        if m.hide:
-                            continue
-                        items.append(model_footprint("P_" + ref, fp.x, fp.y, m.path,
-                                                     offset=(m.offset[0], m.offset[1], m.offset[2] + gap),
-                                                     rotate=m.rotate, angle=fp.angle, scale=m.scale))
-            path = os.path.join(sd, "jig_scene_%s.kicad_pcb" % tag)
-            with open(path, "w", encoding="utf-8") as fh:
-                fh.write(append_items(text, items))
-            return path
-
-        gap = max(15.0, support * 1.1, 0.16 * max(bb.w, bb.h))
-        for name, g, inj in (("jig_exploded", gap, True), ("jig_assembled", 0.0, False)):
-            later(name, jig_scene(g, inj, name), P(name), side="bottom", rotate=ISO_BOTTOM, zoom=0.75)
     # every still above at once, ``workers`` kicad-cli calls at a time (each spends ~0.5 s starting before its
     # multi-threaded ray tracer runs, so several at once keep every core busy)
     from concurrent.futures import ThreadPoolExecutor, as_completed
