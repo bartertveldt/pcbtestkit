@@ -2,6 +2,36 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.3.3 (unreleased)
+
+The one-piece jig pair as a real door hinge, and "PCB TestKit" on the closed pair's sides.
+
+### A door hinge, printed in one piece
+- **Snug knuckles on one printed pin**: every knuckle is the same round barrel on one axis, the placement jig's
+  knuckles carry the pin (printed with them, one solid), the hinge leaf's knuckles turn on it with 0.3 mm all round and
+  0.3 mm between the knuckles (`jig.hinge_gap_mm`, 0.3; `jig.hinge_printed_pin_mm`, 4). No slot in the knuckles any
+  more, so they no longer stand tall.
+- **A slide instead of a slot**: the leaf joins the holding jig through a dovetail tongue in the groove of a rail block,
+  closed at both ends, printed standing (no overhang). The holding jig still comes straight down over tall parts and
+  the placement jig still lifts straight off the soldered leads after the flip (`jig.hinge_max_slot_mm`, 16), but the
+  hinge itself has no play, cannot come apart, and nothing of it is taller than the holding jig: the sample's one-piece
+  print is 25.4 mm high (1.3.2: 34.9 mm), its holding jig's own height.
+- **Nothing fuses on the bed**: where hinge parts that move against each other stand side by side on the bed, their
+  first 0.6 mm stand 0.7 mm apart, so the squashed first layer (elephant's foot) cannot join them. Holes are drawn round
+  their circles, so 0.3 mm is the least clearance anywhere.
+- Tests turn every knuckle, the leaf and the slide through the whole fold against the other jig, run the slide over its
+  travel, check that it stops at both ends and cannot pull out sideways, and that the first layers stay apart.
+
+### PCB TestKit on the closed pair
+- "PCB TestKit" along every free side of the hinged pair where the two jigs meet, split between them: the top half of
+  the letters on the holding jig, the bottom half on the placement jig, so it reads whole when the pair is closed
+  (`jig.badge_sides`). Up to 5 mm letters, 0.3 mm proud, added after the jigs are made (they never change a jig); never
+  on the hinge side; "PCB" and "TestKit" either side of a latch or a finger notch where the whole name does not fit.
+- The raised badge of 1.3.2 is gone. The board's label on top (name, revision, role) is off by default
+  (`jig.engrave_label`), the pin-1 and polarity marks by the pockets stay, and every engraving is 0.3 mm deep
+  (`jig.engrave_mm`). Small "PCB TestKit" lettering all over the bottom can be switched on (`jig.badge`).
+- Labels and lettering use one vector font instead of the 5 x 7 pixel font.
+
 ## 1.3.2 (2026-12-12)
 
 The fixes from using 1.3.1 on Windows, and the jigs as one hinged piece. What comes next is in
@@ -50,7 +80,7 @@ The fixes from using 1.3.1 on Windows, and the jigs as one hinged piece. What co
 - "PCB TestKit" in raised letters inside a rounded frame on the outer walls of the holding and placement jigs
   (`jig.badge`, on by default): the largest letters that fit each wall, on one line or two, 0.6 mm proud (without
   the frame on a wall too low or short for it), never on the hinge side or over a latch. The engraved label on top
-  (board, revision, role) stays.
+  (board, revision, role) stays. (Replaced in 1.3.3.)
 
 ### The KiCad dialogs scroll (U1)
 - Every tab of the board dialog, and the dialog for many boards, scrolls when its settings are taller (or wider)

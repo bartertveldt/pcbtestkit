@@ -12,9 +12,12 @@ on the placement jig. Every knuckle is a round barrel about the axis with a 45-d
 web that joins it to its own jig; its hole has a 45-degree roof. The axis lies far enough out that no knuckle ever
 reaches the other jig's body while the pair folds.
 
-``print_in_place`` (1.3.2): both jigs and the hinge are one STL, printed unfolded. The pin is printed with the
-placement jig's knuckles and runs through the holding jig's knuckles with ``jig.hinge_gap_mm`` around it, so the hinge
-comes off the printer working and cannot come apart. When the unfolded pair does not fit the printer bed on any edge,
+``print_in_place`` (1.3.2, a door hinge since 1.3.3): both jigs and the hinge are one STL, printed unfolded. The
+knuckles are equal round barrels on one axis; the pin is printed with the placement jig's knuckles and runs through the
+hinge leaf's knuckles with ``jig.hinge_gap_mm`` (0.3 mm) around it and between them, so the hinge comes off the
+printer working and cannot come apart. The leaf joins the holding jig through a dovetail slide, closed at both ends:
+the holding jig comes straight down the last part of the fold (over tall parts) and the placement jig lifts straight
+off the soldered leads, while the hinge itself stays snug and no part of it is taller than the holding jig. When the unfolded pair does not fit the printer bed on any edge,
 the jigs are printed apart and joined by a pin (``pin``: a 3 mm steel rod, a piece of filament or the printed pin).
 
 Motion checks: the holding jig's solid is turned about the axis in steps (2 degrees where it is near the board) from
@@ -47,31 +50,46 @@ def settings(jc: Dict[str, Any]) -> Dict[str, Any]:
             "pin_d": float(jc.get("hinge_pin_mm", 3.0)), "knuckle_r": float(jc.get("hinge_knuckle_mm", 4.5)),
             "latch_every": float(jc.get("latch_every_mm", 120.0)), "latch_force": float(jc.get("latch_force_n", 15.0)),
             "magnet": str(jc.get("magnet", "6x3")), "step_deg": float(jc.get("hinge_step_deg", 2.0)),
-            "max_slot": float(jc.get("hinge_max_slot_mm", 12.0)), "gap": float(jc.get("hinge_gap_mm", 0.4)),
-            "printed_pin": float(jc.get("hinge_printed_pin_mm", 5.0))}
+            "max_slot": float(jc.get("hinge_max_slot_mm", 16.0)), "gap": float(jc.get("hinge_gap_mm", 0.3)),
+            "printed_pin": float(jc.get("hinge_printed_pin_mm", 4.0))}
+
+
+# the slide between the one-piece hinge's leaf and the holding jig (mm): a dovetail tongue on the leaf in a closed
+# dovetail groove of a rail block on the holding jig, both printed standing (no overhang), the tongue at the groove's
+# lower end; the groove is ``travel`` longer than the tongue
+SLIDE = {"neck": 1.5, "wide": 2.5, "depth": 3.0, "tongue": 7.0, "v0": 1.5, "cap": 1.2, "back": 1.6, "wall": 1.5}
 
 
 def dims(st: Dict[str, Any], one_piece: bool) -> Dict[str, float]:
     """The hinge's sizes: the pin's radius, the holes' radius, the knuckles' radius (a 1.6 mm wall above the hole's
     45-degree roof), the clearance between knuckles, and how far out the axis lies (``off``: no knuckle, its
-    45-degree underside included, reaches the other jig's body at any angle)."""
+    45-degree underside included, reaches the other jig's body at any angle; one piece: room for the slide too)."""
     if one_piece:
         pin_r = st["printed_pin"] / 2.0
         hole_r = pin_r + st["gap"]
-        clr = max(st["clr"], st["gap"])
+        clr = st["gap"]
     else:
         pin_r = st["pin_d"] / 2.0
         hole_r = pin_r + 0.15
         clr = st["clr"]
     r_k = max(st["knuckle_r"], hole_r * SQ2 + 1.6)
-    return {"pin_r": pin_r, "hole_r": hole_r, "clr": clr, "r_k": r_k, "off": r_k * SQ2 + clr}
+    off = r_k * SQ2 + clr
+    out = {"pin_r": pin_r, "hole_r": hole_r, "clr": clr, "r_k": r_k, "off": off}
+    if one_piece:
+        g = st["gap"]
+        rail = SLIDE["depth"] + g + SLIDE["back"]               # the rail block, from its mouth to the holding jig
+        mouth = r_k + 0.6                                         # the leaf barrel turns clear of the rail block
+        out.update(off=max(off, mouth + rail), mouth=mouth, rail=rail,
+                   min_knuckle=max(10.0, 2 * (SLIDE["wide"] + g + SLIDE["wall"]) + 0.5),
+                   slide_fixed=SLIDE["v0"] + SLIDE["tongue"] + g + SLIDE["cap"])
+    return out
 
 
 def unfolded_size(E: BBox, edge: str, d: Dict[str, float]) -> Tuple[float, float]:
     """(along the hinge, across it) of the pair lying unfolded, as it is printed in one piece."""
     along = E.w if edge in ("y0", "y1") else E.h
     across = 2 * (E.h if edge in ("y0", "y1") else E.w) + 2 * d["off"]
-    return along + 1.5, across + 1.5          # the badge on the outer walls stands 0.6 mm out
+    return along, across
 
 
 def fits_bed(size: Tuple[float, float], bed: Sequence[float]) -> bool:
@@ -253,12 +271,22 @@ def plan(view: Any, E: BBox, grids: Dict[str, Any], meshes: Dict[str, Any], jc: 
         else:
             order = fit
     d = dims(st, one)
-    # the longest slot the closed stack holds (its knuckles stay above the bench), and no longer than asked
+    # the longest slot / slide: two pieces, what the closed stack holds (the knuckles stay above the bench); one
+    # piece, what the holding jig's height at the hinge holds (the rail block is never taller than the jig)
     s_max = round(max(0.0, min(st["max_slot"], z_ax + rest - d["r_k"] - 0.5)), 1)
+
+    def s_edge(edge: str) -> float:
+        if not one:
+            return s_max
+        sg_ = 1.0 if edge in ("y1", "x1") else -1.0
+        along_x_ = edge in ("y0", "y1")
+        lo_, hi_ = (E.x0, E.x1) if along_x_ else (E.y0, E.y1)
+        h_ = _edge_height(gh, "hold", sg_, along_x_, lo_, hi_, 1.0)
+        return round(max(0.0, min(st["max_slot"], h_ - d["slide_fixed"])), 1)
     chosen = None
     tried = []
     for edge in order:
-        r = _try_edge(view, E, gh, gp, env, edge, z_ax, d, st, s_max)
+        r = _try_edge(view, E, gh, gp, env, edge, z_ax, d, st, s_edge(edge))
         tried.append(r)
         if r["fold_ok"]:
             chosen = r
@@ -269,23 +297,27 @@ def plan(view: Any, E: BBox, grids: Dict[str, Any], meshes: Dict[str, Any], jc: 
                             "%s edge; fold it slowly past %s" % (
                                 ", ".join("%s %d" % (EDGE_WORD[r["edge"]], r["fold_hits"]) for r in tried),
                                 EDGE_WORD[chosen["edge"]], ", ".join(chosen["fold_parts"][:4]) or "the parts"))
-    # the slot: as long as the fold needs, and as the soldered leads stand into the placement jig after the flip (it
-    # lifts straight off them before it swings); never longer than the closed stack holds, and always closed
+    # the slot (two pieces) or slide (one piece): as long as the fold needs, and as the soldered leads stand into the
+    # placement jig after the flip (it lifts straight off them before it swings); never longer than there is room
+    # for, and always closed
+    s_max = s_edge(chosen["edge"])
     slot = chosen["slot"]
+    how = ("the holding jig rides on a %.1f mm slide in its hinge leaf" if one else "the pin runs in a %.1f mm slot")
     if slot > 0:
-        out["notes"].append("slotted hinge: a plain hinge would sweep %s on the %s edge; the pin runs in a %.1f mm slot, "
-                            "so the holding jig comes straight down for the last %.1f mm" % (
-                                ", ".join(chosen["fold_parts"][:3]), EDGE_WORD[chosen["edge"]], slot, slot))
+        out["notes"].append("%s: a plain hinge would sweep %s on the %s edge; %s, so the holding jig comes straight "
+                            "down for the last %.1f mm" % (
+                                "sliding hinge" if one else "slotted hinge", ", ".join(chosen["fold_parts"][:3]),
+                                EDGE_WORD[chosen["edge"]], how % min(slot, s_max), min(slot, s_max)))
     lead = _lead_stickout(view, jc)
     need = round(lead + 0.5, 1) if lead > 0.5 else 0.0
     if need > 0 and kind != "living":
         slot = max(slot, need)
-        out["notes"].append("slotted hinge: after the flip the leads stand %.1f mm into the placement jig; the pin runs "
-                            "in a %.1f mm slot, so the placement jig lifts straight off them before it swings away" % (
-                                lead, min(slot, s_max)))
+        out["notes"].append("%s: after the flip the leads stand %.1f mm into the placement jig; %s, so the placement "
+                            "jig lifts straight off them before it swings away" % (
+                                "sliding hinge" if one else "slotted hinge", lead, how % min(slot, s_max)))
     if slot > s_max:
         if need > s_max:
-            out["notes"].append("the closed stack holds a slot of %.1f mm, less than the %.1f mm the leads stand out: "
+            out["notes"].append("the hinge has room for %.1f mm of travel, less than the %.1f mm the leads stand out: "
                                 "trim them to %.1f mm before you swing the placement jig away (jig.lead_trim_mm)" % (
                                     s_max, lead, max(0.0, s_max - 0.5)))
         slot = round(s_max, 1)
@@ -307,6 +339,7 @@ def plan(view: Any, E: BBox, grids: Dict[str, Any], meshes: Dict[str, Any], jc: 
                       for r in tried])
     if one:
         out["print_in_place"] = True
+        out["slide"] = {"mouth": round(d["mouth"], 3), "rail": round(d["rail"], 3), "travel_mm": round(slot, 1)}
         sz = unfolded_size(E, chosen["edge"], d)
         out["unfolded_mm"] = [round(sz[0], 1), round(sz[1], 1)]
     out.update(_latch(view, E, chosen, z_ax, jc, st, env))
@@ -361,7 +394,7 @@ def _try_edge(view, E: BBox, gh, gp, env, edge: str, z_ax: float, d: Dict[str, f
         a0, a1 = E.y0, E.y1
         c = (E.x1 + off) if edge == "x1" else (E.x0 - off)
     knuckles = [{"from": round(s, 3), "to": round(e, 3), "jig": "holding" if o else "placement"}
-                for s, e, o in _segments(a0, a1, 8.0, clr)]
+                for s, e, o in _segments(a0, a1, d.get("min_knuckle", 8.0), clr)]
     axis = {"edge": edge, "along": "x" if edge in ("y0", "y1") else "y", "at": round(c, 3), "z": round(z_ax, 3)}
     pts = _jig_points(view, gh)
     hits, parts = _fold_sweep(view, gh, gp, env, axis, 0.0, st["step_deg"], pts)
@@ -545,6 +578,7 @@ def _stadium(cu: float, v1: float, v2: float, r: float, roof: bool = False, n: i
     """The disks of radius r about (cu, v1) and (cu, v2) (v1 <= v2) and what lies between, counter-clockwise; ``roof``:
     a 45-degree roof above the upper disk (a hole that prints without sagging)."""
     m = n // 2                                    # a multiple of 4: 45 and 135 degrees are samples
+    r = r / math.cos(math.pi / (2 * m))           # drawn round the circle: its flat sides never come inside r
     pts = []
     for k in range(m + 1):
         if roof and m // 4 < k < 3 * m // 4:
@@ -673,6 +707,148 @@ def _turn(hp: Dict[str, Any]):
     return lambda x, y, z: (2 * c - x, y, 2 * z_ax - z)
 
 
+def _prism_au(poly: List[Tuple[float, float]], lo, hi, along_x: bool) -> Mesh:
+    """A prism standing along v over a convex polygon in (a, u) (a along the hinge, u across it); ``lo`` / ``hi``: its
+    bottom and top, a number or a function of (a, u) (a slanted end, e.g. a 45-degree underside)."""
+    poly = _ccw(poly)
+    f_lo = lo if callable(lo) else (lambda a, u, z=lo: z)
+    f_hi = hi if callable(hi) else (lambda a, u, z=hi: z)
+
+    def P(a, u, v):
+        return (a, u, v) if along_x else (u, a, v)
+    n = len(poly)
+    verts = [P(a, u, f_lo(a, u)) for a, u in poly] + [P(a, u, f_hi(a, u)) for a, u in poly]
+    faces: List[Tuple[int, int, int]] = []
+    for k in range(1, n - 1):
+        faces.append((0, k + 1, k))
+        faces.append((n, n + k, n + k + 1))
+    for k in range(n):
+        k1 = (k + 1) % n
+        faces += [(k, k1, n + k1), (k, n + k1, n + k)]
+    return orient(verts, faces)
+
+
+FOOT = 0.6        # mm: the first layers, where gaps between parts on the bed are 0.4 mm wider (elephant's foot)
+
+
+def _box_au(a0: float, a1: float, u0: float, u1: float, v0: float, v1: float, along_x: bool) -> Mesh:
+    """A box from a0 to a1 along the hinge, u0 to u1 across it (either order), v0 to v1 up."""
+    ua, ub = min(u0, u1), max(u0, u1)
+    return box(a0, ua, v0, a1, ub, v1) if along_x else box(ua, a0, v0, ub, a1, v1)
+
+
+def _one_piece_shells(hp: Dict[str, Any], view: Any, gh: Dict[str, Any], gp: Dict[str, Any]) -> Dict[str, List[Mesh]]:
+    """The one-piece door hinge, drawn as the pair lies unfolded (as printed), in each part's print frame (the
+    leaf's, tongue's and rail block's in the holding jig's).
+
+    Placement jig: knuckles with a web to the jig, the pin printed through all of them. Hinge leaf (``leaf``): its
+    knuckles around the pin with ``jig.hinge_gap_mm`` all round and between the knuckles, a plate down to the bed and a
+    dovetail tongue (``tongue``) standing in the groove of a rail block on the holding jig (``rail``): the groove is closed at
+    both ends and ``slot_mm`` longer than the tongue, so the holding jig slides straight along the leaf that far and
+    never off it. Everything stands on the bed or on a 45-degree slope."""
+    t = float(view.board.thickness)
+    fr = Frames(gh, gp, t)
+    ax = hp["axis"]
+    c, z_ax, r_k = ax["at"], hp["z_axis"], hp["knuckle_r"]
+    travel = float(hp.get("slot_mm") or 0.0)
+    g = float(hp.get("clearance_mm") or 0.3)
+    pin_r, hole_r = hp["pin_d"] / 2.0, hp["hole_d"] / 2.0
+    top, bottom = t + gh["support"], -gp["rest"]
+    sg = 1.0 if ax["edge"] in ("y1", "x1") else -1.0
+    along_x = ax["along"] == "x"
+    if along_x:
+        u_p = gp["ay1"] if sg > 0 else gp["ay1"] - gp["ny"] * gp["res"]
+        u_hc = gh["oy"] + gh["ny"] * gh["res"] if sg > 0 else gh["oy"]
+    else:
+        u_p = gp["ax0"] + gp["nx"] * gp["res"] if sg > 0 else gp["ax0"]
+        u_hc = gh["ox"] + gh["nx"] * gh["res"] if sg > 0 else gh["ox"]
+    u_h = 2 * c - u_hc                                   # the holding jig's hinge-side face, unfolded
+    u_m = c + sg * hp["slide"]["mouth"]                  # the rail block's mouth
+    S = SLIDE
+    v0 = bottom + S["v0"]                                # the tongue's lower end (at the mouth)
+    v1 = v0 + S["tongue"]
+    turn = _turn(hp)
+    out: Dict[str, List[Mesh]] = {"holding": [], "placement": [], "leaf": [], "tongue": [], "rail": [], "lever": [],
+                                  "pin": []}
+    walls: List[float] = []
+    webs: List[float] = []
+    e = 0.2                                              # a little more room under the printed pin
+
+    def U(du: float) -> float:                           # a distance from the axis towards the holding jig
+        return c + sg * du
+
+    def au(a: float, du: float) -> Tuple[float, float]:
+        return (a, U(du))
+    for kn in hp["knuckles"]:
+        a0, a1 = kn["from"], kn["to"]
+        if kn["jig"] == "placement":
+            o = (c, z_ax)
+            pieces = [_circle(c, z_ax, r_k), _rect(u_p, bottom, c, z_ax),
+                      [(c, z_ax), (c + sg * r_k / SQ2, z_ax - r_k / SQ2), (c, z_ax - r_k * SQ2)]]
+            pieces = [_ccw(_clip_v(_ccw(pc), bottom + FOOT, top)) for pc in pieces]
+            m, _w = star_prism(a0, a1, o, [pc for pc in pieces if len(pc) >= 3], None, ax["along"])
+            # the first FOOT mm stand back 0.2 mm at both ends: the squashed first layer never reaches a neighbour
+            ms = [m, _box_au(a0 + 0.2, a1 - 0.2, u_p - sg * 1.0, c, bottom, bottom + FOOT, along_x)]
+            hmin = _edge_height(gp, "place", sg, along_x, a0, a1, 1.0)
+            vt = min(z_ax, bottom + hmin - 0.05)
+            webs.append(round(max(0.0, vt - bottom), 1))
+            if vt > bottom + FOOT + 0.2:
+                ms.append(_box_au(a0, a1, u_p + sg * 0.3, u_p - sg * 1.0, bottom + FOOT, vt, along_x))
+            out["placement"] += [to_frame(mm, fr.place) for mm in ms]
+            continue
+        # the hinge leaf: a snug knuckle round the pin, a plate to the bed, the dovetail tongue
+        o = (c, z_ax)
+        leaf_top = max(z_ax, v1)
+        pieces = [_circle(c, z_ax, r_k), _rect(c, bottom, u_m - sg * g, leaf_top),
+                  [(c, z_ax), (c - sg * r_k / SQ2, z_ax - r_k / SQ2), (c, z_ax - r_k * SQ2)]]
+        pieces = [_ccw(_clip_v(_ccw(pc), bottom + FOOT, top)) for pc in pieces]
+        hole = _stadium(c, z_ax - e, z_ax, hole_r, roof=True)
+        m, wall = star_prism(a0, a1, o, [pc for pc in pieces if len(pc) >= 3], hole, ax["along"])
+        if wall is not None:
+            walls.append(wall)
+        # its foot on the bed: 0.2 mm back at both ends and 0.4 mm back from the rail block's mouth
+        foot = _box_au(a0 + 0.2, a1 - 0.2, c, u_m - sg * (g + 0.4), bottom, bottom + FOOT, along_x)
+        am = (a0 + a1) / 2.0
+        dm, dd = hp["slide"]["mouth"], hp["slide"]["mouth"] + S["depth"]
+        neck = [au(am - S["neck"], dm - g - 0.5), au(am + S["neck"], dm - g - 0.5), au(am + S["neck"], dm),
+                au(am - S["neck"], dm)]
+        dove = [au(am - S["neck"], dm), au(am + S["neck"], dm), au(am + S["wide"], dd), au(am - S["wide"], dd)]
+        slope = (lambda a, u: v0 + abs(u - u_m))          # the tongue's 45-degree underside
+        out["leaf"] += [to_frame(to_frame(mm, turn), fr.hold) for mm in (m, foot)]
+        out["tongue"] += [to_frame(to_frame(mm, turn), fr.hold) for mm in (_prism_au(neck, v0, v1, along_x),
+                                                                            _prism_au(dove, slope, v1, along_x))]
+        # the rail block on the holding jig: two side walls, a back wall, a floor and a cap round the groove
+        gr = g * 1.1
+        rb_top = v1 + travel + g + S["cap"]
+        ba, bb_ = a0, a1
+        dback = hp["slide"]["mouth"] + hp["slide"]["rail"]
+        gdeep = dd + g
+        left = [au(ba, dm), au(am - S["neck"] - gr, dm), au(am - S["wide"] - gr, gdeep), au(ba, gdeep)]
+        right = [au(am + S["neck"] + gr, dm), au(bb_, dm), au(bb_, gdeep), au(am + S["wide"] + gr, gdeep)]
+        groove = [au(am - S["neck"] - gr, dm), au(am + S["neck"] + gr, dm), au(am + S["wide"] + gr, gdeep),
+                  au(am - S["wide"] - gr, gdeep)]
+        back = [au(ba, gdeep), au(bb_, gdeep), au(bb_, dback), au(ba, dback)]
+        floor_top = (lambda a, u: v0 - 1.5 * g + abs(u - u_m))
+        rail = [_prism_au(left, bottom, rb_top, along_x), _prism_au(right, bottom, rb_top, along_x),
+                _prism_au(back, bottom, rb_top, along_x), _prism_au(groove, bottom, floor_top, along_x),
+                _prism_au(groove, v1 + travel + g, rb_top, along_x)]
+        # joined to the holding jig 1 mm into it, as high as it is solid there
+        hmin = _edge_height(gh, "hold", sg, along_x, a0, a1, 1.0)
+        vt = min(rb_top, bottom + hmin - 0.05)
+        webs.append(round(max(0.0, vt - bottom), 1))
+        if vt > bottom + 0.5:
+            u0_, u1_ = u_h - sg * 0.3, u_h + sg * 1.0
+            rail.append(box(a0, min(u0_, u1_), bottom, a1, max(u0_, u1_), vt) if along_x else
+                        box(min(u0_, u1_), a0, bottom, max(u0_, u1_), a1, vt))
+        out["rail"] += [to_frame(to_frame(mm, turn), fr.hold) for mm in rail]
+    hp["wall_mm"] = round(min(walls), 2) if walls else None
+    hp["web_mm"] = webs
+    a0, a1 = hp["knuckles"][0]["from"], hp["knuckles"][-1]["to"]
+    pin = cylinder(a0 + 0.6, a1 - 0.6, c, z_ax, pin_r, ax["along"], n=32)
+    out["placement"].append(to_frame(pin, fr.place))
+    return out
+
+
 def shells(hp: Dict[str, Any], view: Any, gh: Dict[str, Any], gp: Dict[str, Any]) -> Dict[str, List[Mesh]]:
     """{"holding": [meshes], "placement": [meshes], "lever": [meshes], "pin": [meshes]} in each part's print frame.
 
@@ -681,12 +857,16 @@ def shells(hp: Dict[str, Any], view: Any, gh: Dict[str, Any], gp: Dict[str, Any]
     side, and a hole with a 45-degree roof. One piece: the placement jig's knuckles are solid and carry the pin."""
     if hp.get("hinge", "none") == "none":
         return {}
+    if hp.get("one_piece"):
+        out1 = _one_piece_shells(hp, view, gh, gp)
+        _latches(hp, gh, gp, float(view.board.thickness), out1)
+        return {k: v for k, v in out1.items() if v}
     t = float(view.board.thickness)
     fr = Frames(gh, gp, t)
     ax = hp["axis"]
     c, z_ax, r_k = ax["at"], hp["z_axis"], hp["knuckle_r"]
     slot = float(hp.get("slot_mm") or 0.0)
-    one = bool(hp.get("one_piece"))
+    one = False
     pin_r, hole_r = hp["pin_d"] / 2.0, hp.get("hole_d", hp["pin_d"] + 0.3) / 2.0
     top, bottom = t + gh["support"], -gp["rest"]
     sg = 1.0 if ax["edge"] in ("y1", "x1") else -1.0
@@ -752,7 +932,16 @@ def shells(hp: Dict[str, Any], view: Any, gh: Dict[str, Any], gp: Dict[str, Any]
         out["placement"].append(to_frame(pin, fr.place))
     else:
         out["pin"].append(cylinder(0.0, a1 - a0 + 4.0, 0.0, 0.0, pin_r - 0.1, "x"))
-    # latches: a keeper block on the placement jig and a bracket on the holding jig; the briefcase lever is a part
+    _latches(hp, gh, gp, t, out)
+    return {k: v for k, v in out.items() if v}
+
+
+def _latches(hp: Dict[str, Any], gh: Dict[str, Any], gp: Dict[str, Any], t: float, out: Dict[str, List[Mesh]]) -> None:
+    """The latches: a keeper block on the placement jig and a bracket on the holding jig; the briefcase lever is a
+    part of its own."""
+    fr = Frames(gh, gp, t)
+    z_ax = hp["z_axis"]
+    top, bottom = t + gh["support"], -gp["rest"]
     for lt in hp.get("latches") or []:
         e_ = hp["latch_edge"]
         a = lt["along"]
@@ -776,7 +965,6 @@ def shells(hp: Dict[str, Any], view: Any, gh: Dict[str, Any], gp: Dict[str, Any]
                 out["lever"].append(holed_prism(0.0, 12.0, (0.0, 0.0, 8.0, 8.0), (4.0, 4.0, 1.65), "x"))
                 out["lever"].append(box(0.0, 1.0, 8.0, 12.0, 7.0, 8.0 + lv * 0.8))
                 out["lever"].append(box(0.0, 1.0, 8.0 + lv * 0.8, 12.0, 11.0, 10.0 + lv * 0.8))
-    return {k: v for k, v in out.items() if v}
 
 
 def unfold_holding(hp: Dict[str, Any], view: Any, gh: Dict[str, Any], gp: Dict[str, Any], tris: List[Tuple]

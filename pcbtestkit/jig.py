@@ -290,6 +290,111 @@ def heightmap_mesh(H: List[List[int]], nx: int, ny: int, res: float) -> List[Tup
     return tris
 
 
+def heightmap_mesh_bottom(H: List[List[int]], B: List[List[int]], nx: int, ny: int, res: float) -> List[Tuple]:
+    """:func:`heightmap_mesh` with a bottom map: column (i, j) is solid from ``B[j][i]`` up to ``H[j][i]`` (Q units),
+    so a mark can be cut into the bottom face. Watertight like heightmap_mesh (every face's edges are split at every
+    height its neighbours have there); with B = 0 everywhere it is the same solid."""
+    tris: List[Tuple] = []
+
+    def P(i, j, z):
+        return (i * res, j * res, z / Q)
+
+    def span(i, j):
+        if 0 <= i < nx and 0 <= j < ny:
+            h = H[j][i]
+            b = B[j][i] if h > 0 else 0
+            return (b, h) if h > b else None
+        return None
+
+    def zcol(i, j):
+        zs = set()
+        for ii, jj in ((i - 1, j - 1), (i, j - 1), (i - 1, j), (i, j)):
+            if 0 <= ii < nx and 0 <= jj < ny:
+                zs.add(H[jj][ii])
+                zs.add(B[jj][ii] if H[jj][ii] > 0 else 0)
+            else:
+                zs.add(0)
+        return zs
+
+    def fan(poly):
+        if len(poly) == 3:
+            tris.append((poly[0], poly[1], poly[2]))
+            return
+        if len(poly) == 4:
+            tris.append((poly[0], poly[1], poly[2]))
+            tris.append((poly[0], poly[2], poly[3]))
+            return
+        cx = sum(p[0] for p in poly) / len(poly)
+        cy = sum(p[1] for p in poly) / len(poly)
+        cz = sum(p[2] for p in poly) / len(poly)
+        c = (cx, cy, cz)
+        for k in range(len(poly)):
+            tris.append((c, poly[k], poly[(k + 1) % len(poly)]))
+
+    def rect_poly(i0, j0, i1, j1, h):
+        return [P(i, j0, h) for i in range(i0, i1)] + [P(i1, j, h) for j in range(j0, j1)] + \
+               [P(i, j1, h) for i in range(i1, i0, -1)] + [P(i0, j, h) for j in range(j1, j0, -1)]
+    for (i0, j0, i1, j1, h) in _greedy(H, nx, ny):                 # top faces
+        fan(rect_poly(i0, j0, i1, j1, h))
+    Bm = [[(B[j][i] if H[j][i] > 0 else 0) for i in range(nx)] for j in range(ny)]
+    bots = _greedy(Bm, nx, ny)
+    # a bottom face's edges need a vertex only where a wall or another bottom face meets them: where the cells
+    # around a grid point differ, and at the bottom faces' corners (no T-junctions; far fewer triangles)
+
+    def key(i, j):
+        return (Bm[j][i], H[j][i] > 0) if 0 <= i < nx and 0 <= j < ny else None
+    need = set()
+    for j in range(ny + 1):
+        for i in range(nx + 1):
+            k0 = key(i - 1, j - 1)
+            if k0 != key(i, j - 1) or k0 != key(i - 1, j) or k0 != key(i, j):
+                need.add((i, j))
+    for (i0, j0, i1, j1, _b) in bots:
+        need.update(((i0, j0), (i1, j0), (i1, j1), (i0, j1)))
+    for (i0, j0, i1, j1, b) in bots:                               # bottom faces, facing down
+        ring = [(i, j0) for i in range(i0, i1)] + [(i1, j) for j in range(j0, j1)] + \
+               [(i, j1) for i in range(i1, i0, -1)] + [(i0, j) for j in range(j1, j0, -1)]
+        fan([P(i, j, b) for i, j in ring if (i, j) in need][::-1])
+
+    def wall(a2, b2, lo, hi, normal):
+        (ia, ja), (ib, jb) = a2, b2
+        dx, dy = ib - ia, jb - ja
+        if dy * normal[0] - dx * normal[1] < 0:
+            (ia, ja), (ib, jb) = (ib, jb), (ia, ja)
+        zb = sorted(z for z in zcol(ib, jb) if lo < z < hi)
+        za = sorted((z for z in zcol(ia, ja) if lo < z < hi), reverse=True)
+        poly = [P(ia, ja, lo), P(ib, jb, lo)] + [P(ib, jb, z) for z in zb] + [P(ib, jb, hi), P(ia, ja, hi)] + \
+               [P(ia, ja, z) for z in za]
+        fan(poly)
+
+    def minus(a, b):
+        if a is None:
+            return []
+        if b is None:
+            return [a]
+        out = []
+        if a[0] < b[0]:
+            out.append((a[0], min(a[1], b[0])))
+        if a[1] > b[1]:
+            out.append((max(a[0], b[1]), a[1]))
+        return [(lo, hi) for lo, hi in out if lo < hi]
+    for j in range(ny):                                            # walls between columns i-1 and i
+        for i in range(nx + 1):
+            a, b = span(i - 1, j), span(i, j)
+            for lo, hi in minus(a, b):
+                wall((i, j), (i, j + 1), lo, hi, (1, 0))
+            for lo, hi in minus(b, a):
+                wall((i, j), (i, j + 1), lo, hi, (-1, 0))
+    for j in range(ny + 1):                                        # walls between rows j-1 and j
+        for i in range(nx):
+            a, b = span(i, j - 1), span(i, j)
+            for lo, hi in minus(a, b):
+                wall((i, j), (i + 1, j), lo, hi, (0, 1))
+            for lo, hi in minus(b, a):
+                wall((i, j), (i + 1, j), lo, hi, (0, -1))
+    return tris
+
+
 def render_mesh(H: List[List[int]], nx: int, ny: int, res: float):
     """A light mesh of the heightmap for 3D renders (not for printing): two triangles per flat rectangle and
     one quad per straight run of wall. It has T-junctions, so it is not watertight, but a raytracer doesn't
@@ -666,18 +771,19 @@ def _engrave(design: Design, H: List[List[int]], nx: int, ny: int, res: float, x
     else:
         av = (int((bb.x0 - x0) / res) - 2, int((yref - bb.y1) / res) - 2, int((bb.x1 - x0) / res) + 2,
               int((yref - bb.y0) / res) + 2)
-    depth = _qup(float(jc.get("engrave_mm", 0.4)))
+    depth = _qup(float(jc.get("engrave_mm", 0.3)))
     side = real_side(design, "top")
-    text = EG.label_text(design, role, side)
     out: Dict[str, Any] = {}
     lab = None
-    for size in (4.0, 3.0, 2.2):
-        lab = EG.stamp(H, nx, ny, res, text, size, depth, [lv for lv in levels if lv > depth], av)
-        if lab:
-            break
-    if lab is None:
-        short = EG.label_text(design, role, side).split(" ")[-1]          # just the role when the name fits nowhere
-        lab = EG.stamp(H, nx, ny, res, short, 3.0, depth, [lv for lv in levels if lv > depth], av)
+    if jc.get("engrave_label", False):                  # 1.3.3: the board's label on top only when asked
+        text = EG.label_text(design, role, side)
+        for size in (4.0, 3.0, 2.2):
+            lab = EG.stamp(H, nx, ny, res, text, size, depth, [lv for lv in levels if lv > depth], av)
+            if lab:
+                break
+        if lab is None:
+            short = EG.label_text(design, role, side).split(" ")[-1]      # just the role when the name fits nowhere
+            lab = EG.stamp(H, nx, ny, res, short, 3.0, depth, [lv for lv in levels if lv > depth], av)
     if lab:
         out["label"] = lab
     if S is not None and held and frame == "y_down":
@@ -1040,33 +1146,29 @@ def matched_pair(design: Design, mounted: Optional[set], stops: List[Dict[str, f
     return reg, ""
 
 
-def badge_tris(design: Design, g: Dict[str, Any], frame: str, hp: Optional[Dict[str, Any]] = None,
-               part: Optional[Dict[str, Any]] = None) -> List[Tuple]:
-    """1.3.2: "PCB TestKit" on a jig's outer walls (``jig.badge``, :mod:`pcbtestkit.badge`), never on the hinge
-    side nor over a latch. ``g``: the jig's grid (``H``, ``nx``, ``ny``, ``res`` and its origin); ``frame``:
-    ``y_down`` (holding jig) or ``y_up`` (placement jig). Records where it went in ``part["badge"]``."""
-    if not design.cfg["jig"].get("badge", True) or not g.get("H"):
-        return []
+def jig_mesh(design: Design, H: List[List[int]], nx: int, ny: int, res: float,
+             part: Optional[Dict[str, Any]] = None) -> List[Tuple]:
+    """A jig's print mesh: its heightmap, with the PCB TestKit mark (``jig.badge``, :mod:`pcbtestkit.badge`) cut
+    ``jig.badge_mm`` into its bottom face. Nothing else of the jig changes: the mark is made after the jig, only
+    where its bottom is solid. Records the mark in ``part["badge"]``."""
+    jc = design.cfg["jig"]
+    if not jc.get("badge", False):
+        return heightmap_mesh(H, nx, ny, res)
     from . import badge as BG
-    skip: Tuple[str, ...] = ()
-    avoid: Dict[str, List[Tuple[float, float]]] = {}
-    if hp and hp.get("edge"):
-        skip = (BG.grid_wall(hp["edge"], frame),)
-        le = hp.get("latch_edge")
-        if le and hp.get("latches"):
-            if le in ("y0", "y1"):
-                x0g = g.get("ox", 0.0) if frame == "y_down" else g.get("ax0", 0.0)
-                along = [lt["along"] - x0g for lt in hp["latches"]]
-            else:
-                along = [(lt["along"] - g.get("oy", 0.0)) if frame == "y_down" else (g.get("ay1", 0.0) - lt["along"])
-                         for lt in hp["latches"]]
-            avoid[BG.grid_wall(le, frame)] = [(a - 8.5, a + 8.5) for a in along]
+    d = _qup(float(jc.get("badge_mm", 0.3)))
     try:
-        tris, where = BG.badge(g["H"], g["nx"], g["ny"], g["res"], skip, avoid)
-    except Exception:  # noqa: BLE001 - a badge never costs the jig
-        return []
+        cells, info = BG.bottom_cells(H, nx, ny, res, d)
+    except Exception:  # noqa: BLE001 - a mark never costs the jig
+        cells, info = set(), {}
+    if not cells or d <= 0:
+        return heightmap_mesh(H, nx, ny, res)
+    B = [[0] * nx for _ in range(ny)]
+    for i, j in cells:
+        if H[j][i] > d + 50:                           # bottom_cells keeps 0.5 mm under every letter
+            B[j][i] = d
+    tris = heightmap_mesh_bottom(H, B, nx, ny, res)
     if part is not None:
-        part["badge"] = where
+        part["badge"] = info
     return tris
 
 
@@ -1107,6 +1209,36 @@ def apply_hinge(design: Design, v: Design, jig: Dict[str, Any], g: Dict[str, Any
                 depth = int(round((float((hp.get("magnet") or {}).get("h_mm", 3.0)) + 0.2) * Q))
                 grid["H"][j][i] = max(0, grid["H"][j][i] - depth)
     sh = Hg.shells(hp, v, gh, gp)
+    # 1.3.3: "PCB TestKit" along the free sides where the two jigs meet, split between them
+    jc_b = v.cfg["jig"]
+    if jc_b.get("badge_sides", True):
+        try:
+            from . import badge as BG
+            t_ = float(v.board.thickness)
+            stack_q = int(round((t_ + gh["support"] + gp["rest"]) * Q))
+
+            def hold_h(X: float, Y: float) -> Optional[int]:
+                i_ = int((X + gp["ax0"] - gh["ox"]) / gh["res"])
+                j_ = int((gp["ay1"] - Y - gh["oy"]) / gh["res"])
+                return gh["H"][j_][i_] if 0 <= i_ < gh["nx"] and 0 <= j_ < gh["ny"] else None
+            avoid: Dict[str, List[Tuple[float, float]]] = {}
+            le = hp.get("latch_edge")
+            if le and hp.get("latches"):
+                al = [(lt["along"] - gp["ax0"]) if le in ("y0", "y1") else (gp["ay1"] - lt["along"])
+                      for lt in hp["latches"]]
+                avoid[BG.grid_wall(le, "y_up")] = [(a_ - 8.5, a_ + 8.5) for a_ in al]
+            low, high, where = BG.split_sides(gp["H"], gp["nx"], gp["ny"], gp["res"], hold_h, stack_q,
+                                              (BG.grid_wall(hp["edge"], "y_up"),), avoid)
+
+            def to_hold(X: float, Y: float, Z: float) -> Tuple[float, float, float]:
+                return (X + gp["ax0"] - gh["ox"], gp["ay1"] - Y - gh["oy"], t_ + gh["support"] - (Z - gp["rest"]))
+            sh["placement"] = (sh.get("placement") or []) + low
+            sh["holding"] = (sh.get("holding") or []) + [Hg.to_frame(m_, to_hold) for m_ in high]
+            word = {"Y0": "south", "Y1": "north", "X0": "west", "X1": "east"}
+            jig["badge_sides"] = [{"side": word[w_["wall"]], "letters_mm": w_["letters_mm"], "split": w_["split"]}
+                                  for w_ in where]
+        except Exception as e:  # noqa: BLE001 - the lettering never costs the jigs
+            jig["notes"].append("PCB TestKit side lettering not made: %r" % e)
     files: Dict[str, str] = {}
     side = (jig.get("side") or "top")
     tag = "" if side == "top" else "-" + side
@@ -1121,9 +1253,9 @@ def apply_hinge(design: Design, v: Design, jig: Dict[str, Any], g: Dict[str, Any
             tris_ = to_layered(grid["H"], grid["nx"], grid["ny"], grid["res"], grid["overlay"],
                                grid["mm"]["mats"]).mesh(0)
         else:
-            tris_ = heightmap_mesh(grid["H"], grid["nx"], grid["ny"], grid["res"])
-        tris_ += badge_tris(design, grid, "y_down" if key == "holding" else "y_up", hp, part)
-        for m in sh.get(key) or []:
+            tris_ = jig_mesh(design, grid["H"], grid["nx"], grid["ny"], grid["res"], part)
+        extra_ = [m_ for k_ in ("leaf", "tongue", "rail") for m_ in (sh.get(k_) or [])] if key == "holding" else []
+        for m in (sh.get(key) or []) + extra_:
             tris_ += Hg.tris(m)
         write_stl(path, tris_, "PCB TestKit %s %s (hinged)" % (what, design.board.name))
         part["mesh"] = mesh_check(tris_) if len(tris_) < 600000 else {"triangles": len(tris_)}
@@ -1518,8 +1650,7 @@ def build_jig(design: Design, stl_path: Optional[str] = None, scad_path: Optiona
         result["mesh"] = result["materials"]["bodies"][0]["mesh"]
         result["stl"] = stl_path
     elif stl_path:
-        tris = heightmap_mesh(H, nx, ny, res)
-        tris += badge_tris(design, {"H": H, "nx": nx, "ny": ny, "res": res}, "y_down", None, result)
+        tris = jig_mesh(design, H, nx, ny, res, result)
         write_stl(stl_path, tris, "PCB TestKit solder jig %s%s" % (b.name, "" if up == "top" else " (bottom side)"))
         result["mesh"] = mesh_check(tris) if len(tris) < 600000 else {"triangles": len(tris)}
         result["stl"] = stl_path
@@ -1785,9 +1916,7 @@ def build_placement_jig(design: Design, stops: List[Dict[str, float]], stl_path:
         write_heightmap_png(png_path, H, nx, ny)
         result["preview_png"] = png_path
     if stl_path:
-        tris = heightmap_mesh(H, nx, ny, res)
-        if not nest:                                   # the paste nests are tiled flush: no badge
-            tris += badge_tris(design, {"H": H, "nx": nx, "ny": ny, "res": res}, "y_up", None, result)
+        tris = heightmap_mesh(H, nx, ny, res) if nest else jig_mesh(design, H, nx, ny, res, result)
         write_stl(stl_path, tris, "PCB TestKit %s %s%s" % ("paste-print nest" if nest else "placement jig", b.name,
                                                              "" if up == "top" else " (bottom side up)"))
         result["mesh"] = mesh_check(tris) if len(tris) < 600000 else {"triangles": len(tris)}
@@ -2246,7 +2375,7 @@ def _tile_batch(design: Design, primary: Dict[str, Any], blay: Dict[str, Any], l
                     i0 = c_ * px
                     j0 = r_ * py if frame == "y_down" else (rows - 1 - r_) * py
                     EG.stamp(g["H"], g["nx"], g["ny"], g["res"], str(k + 1), 4.0,
-                             _qup(float(jc.get("engrave_mm", 0.4))), [lv], None, (i0, j0, i0 + nx0, j0 + ny0))
+                             _qup(float(jc.get("engrave_mm", 0.3))), [lv], None, (i0, j0, i0 + nx0, j0 + ny0))
             rd["jig_size_mm"][0], rd["jig_size_mm"][1] = round(g["nx"] * g["res"], 2), round(g["ny"] * g["res"], 2)
             if frame == "y_up":
                 dy = (rows - 1) * py * g["res"]
@@ -2271,9 +2400,8 @@ def _tile_batch(design: Design, primary: Dict[str, Any], blay: Dict[str, Any], l
             rd["mesh"] = rd["materials"]["bodies"][0]["mesh"]
             rd["stl"] = files["stl"]
         elif files.get("stl"):
-            tris = heightmap_mesh(g["H"], g["nx"], g["ny"], g["res"])
-            if not nest:
-                tris += badge_tris(design, g, frame, None, rd)
+            tris = (heightmap_mesh(g["H"], g["nx"], g["ny"], g["res"]) if nest else
+                    jig_mesh(design, g["H"], g["nx"], g["ny"], g["res"], rd))
             write_stl(files["stl"], tris, "PCB TestKit %s %s (%d boards)" % (what, name, nb))
             rd["mesh"] = mesh_check(tris) if len(tris) < 600000 else {"triangles": len(tris)}
             rd["stl"] = files["stl"]

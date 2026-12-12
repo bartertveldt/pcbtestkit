@@ -1009,7 +1009,8 @@ class TestEngravingAndCoupons(Sample):
 
     def test_engraving(self):
         from pcbtestkit.jig import build_jigs
-        j = build_jigs(self.design(), grids={})
+        self.assertNotIn("label", build_jigs(self.design(), grids={})["engraved"])     # 1.3.3: no label by default
+        j = build_jigs(self.design(jig={"engrave_label": True}), grids={})
         lab = j["engraved"]["label"]
         self.assertEqual(lab["text"], "SAMPLE_SENSOR H")
         self.assertEqual(j["placement"]["engraved"]["label"]["text"], "SAMPLE_SENSOR P")
@@ -1019,9 +1020,9 @@ class TestEngravingAndCoupons(Sample):
         self.assertEqual(off.get("engraved"), {})
         self.assertEqual([p["depth_mm"] for p in j["pockets"]], [p["depth_mm"] for p in off["pockets"]])
         g = {}
-        build_jigs(self.design(batch={"count": 2}), grids=g)
+        build_jigs(self.design(batch={"count": 2}, jig={"engrave_label": True}), grids=g)
         lv = int(round(lab["level_mm"] * 100))
-        cut = sum(1 for r in g["holding"]["H"] for v in r if v == lv - 40)
+        cut = sum(1 for r in g["holding"]["H"] for v in r if v == lv - 30)
         self.assertGreater(cut, 2 * lab["cells"])          # two labels and two slot numbers
 
     def test_coupons_and_calibration(self):

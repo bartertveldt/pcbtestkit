@@ -390,11 +390,12 @@ def _hand_steps(design, jig: Dict[str, Any], side: str, stl: str, place_stl: str
                      "screw": "Tighten the thumb screw%s"}.get(hp.get("latch"), "Hold the stack shut%s") % (
                          "es" if len(hp.get("latches") or []) > 1 and hp.get("latch") == "briefcase" else
                          ("s" if len(hp.get("latches") or []) > 1 else ""))
+            way = "slide" if fl.get("one_piece") or hp.get("one_piece") else "slot"
             fold = ("Fold the holding jig over on its hinge (%s edge)%s: every part goes into its pocket." % (
-                _e(hp.get("edge_word", "")), (" until it stops, then let it come straight down the last %.1f mm in "
-                                               "its slot" % hp["slot_mm"]) if hp.get("slot_mm") else ""))
+                _e(hp.get("edge_word", "")), (" until it stops, then let it come straight down the last %.1f mm on "
+                                               "its %s" % (hp["slot_mm"], way)) if hp.get("slot_mm") else ""))
             swing = "Unlatch and swing the placement jig open%s: every lead now points up." % (
-                " (it lifts straight up its slot first, clear of the leads)" if hp.get("slot_mm") else "")
+                (" (it lifts straight up its %s first, clear of the leads)" % way) if hp.get("slot_mm") else "")
             if fl.get("one_piece"):
                 steps[0] = (("Print the pair in one piece: <code>%s</code>, lying flat as it is, no supports%s. The "
                              "hinge comes off the printer working; fold it a few times to free it." % (

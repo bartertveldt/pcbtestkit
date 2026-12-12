@@ -277,16 +277,19 @@ DEFAULTS: Dict[str, Any] = {
         "min_frame_mm": 4.0,             # extra frame narrower than this is solid; wider is a shell with ribs
         "frame_style": "ribbed",         # ribbed | solid
         "paste_nest_matched": False,     # the paste-print nest gets the pair's outline too
-        "engrave": True,                 # A3: name, revision, role, batch slots, pin-1 / polarity marks
-        "engrave_mm": 0.4,               # how deep the engraving is cut
-        "badge": True,                   # 1.3.2: "PCB TestKit" in raised letters on the jigs' outer walls
+        "engrave": True,                 # A3: pin-1 / polarity marks by the pockets (and the label, when on)
+        "engrave_label": False,          # the board's name, revision and role (and batch slots) on top; off since 1.3.3
+        "engrave_mm": 0.3,               # how deep the engraving is cut
+        "badge_sides": True,             # 1.3.3: "PCB TestKit" along the closed pair's sides, split between the jigs
+        "badge": False,                  # 1.3.3: small "PCB TestKit" lettering all over each jig's bottom face
+        "badge_mm": 0.3,                 # how deep that lettering is cut into the bottom
         # the hinged pair (E4): print_in_place | pin | slotted | living (multi-material) | none; lift_off = slotted
-        "hinge": "print_in_place",       # 1.3.2: one piece printed unfolded, the hinge captive; none = two separate jigs
+        "hinge": "print_in_place",       # one piece printed unfolded: a snug door hinge on a slide; none = two separate jigs
         "hinge_edge": "auto",            # auto | north | south | east | west
         "hinge_clearance_mm": 0.35,      # between knuckles, and around a steel pin
-        "hinge_gap_mm": 0.4,             # one piece: around the printed pin and between the knuckles
-        "hinge_printed_pin_mm": 5.0,     # one piece: the pin printed with the placement jig's knuckles
-        "hinge_max_slot_mm": 12.0,       # the longest slot (fold, leads after the flip); it is always closed
+        "hinge_gap_mm": 0.3,             # one piece: around the printed pin, between the knuckles, in the slide
+        "hinge_printed_pin_mm": 4.0,     # one piece: the pin printed with the placement jig's knuckles
+        "hinge_max_slot_mm": 16.0,       # the longest slide / slot (fold, leads after the flip); it is always closed
         "hinge_pin_mm": 3.0,             # two pieces: a 3 mm steel rod (or a piece of 1.75 mm filament: set 1.75)
         "latch": "auto",                 # auto (snap under 60 mm, else briefcase) | briefcase | snap | magnet | screw | none
         "latch_every_mm": 120.0,         # two latches on a longer edge

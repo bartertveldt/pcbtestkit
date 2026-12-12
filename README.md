@@ -349,13 +349,14 @@ PCB TestKit makes **two jigs that work as a pair**:
 4. Turn the stack over and lift off the placement jig: every lead points up and every part is held flush.
 5. Solder from above, clip the leads, lift the board out with the finger notches.
 
-**One hinged piece by default.** The two jigs are joined on a hinge along one edge and printed as one part,
-`<board>-jig-hinged.stl`, lying unfolded: the knuckles come off the printer already around the pin printed with
-them, so the hinge works at once and cannot come apart. Fold the holding jig over, close the latch, turn the stack
-over, unlatch and swing the placement jig open (where the soldered leads stand into it, it lifts straight up a closed
-slot first). When the unfolded pair does not fit your printer bed, the jigs are printed apart and joined by a pin;
-`jig.hinge: none` gives two separate jigs. Each jig carries "PCB TestKit" in raised letters on its outer walls
-(`jig.badge`).
+**One hinged piece by default.** The two jigs are joined on a door hinge along one edge and printed as one part,
+`<board>-jig-hinged.stl`, lying unfolded: the knuckles come off the printer already on the pin printed with them,
+0.3 mm apart, so the hinge works at once and cannot come apart. The holding jig hangs on the hinge leaf by a closed
+dovetail slide, so it can come straight down over tall parts. Fold the holding jig over, close the latch, turn the
+stack over, unlatch and swing the placement jig open (where the soldered leads stand into it, it lifts straight up the
+slide first). When the unfolded pair does not fit your printer bed, the jigs are printed apart and joined by a pin;
+`jig.hinge: none` gives two separate jigs. Closed, the pair reads "PCB TestKit" along its sides, split between the
+two jigs (`jig.badge_sides`).
 
 **An exact fit.** The jigs are cut to every part's real 3D shape, as KiCad's own 3D export draws it (`kicad-cli`,
 KiCad 8 or later; STEP and VRML models alike, with each model's offset and rotation). A hold pocket's floor is its
