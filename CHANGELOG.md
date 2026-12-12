@@ -48,8 +48,9 @@ The fixes from using 1.3.1 on Windows, and the jigs as one hinged piece. What co
 
 ### The PCB TestKit badge on the jigs
 - "PCB TestKit" in raised letters inside a rounded frame on the outer walls of the holding and placement jigs
-  (`jig.badge`, on by default): the largest letters that fit each wall, on one line or two, 0.6 mm proud, never on
-  the hinge side, over a latch or a finger notch. The engraved label on top (board, revision, role) stays.
+  (`jig.badge`, on by default): the largest letters that fit each wall, on one line or two, 0.6 mm proud (without
+  the frame on a wall too low or short for it), never on the hinge side or over a latch. The engraved label on top
+  (board, revision, role) stays.
 
 ### The KiCad dialogs scroll (U1)
 - Every tab of the board dialog, and the dialog for many boards, scrolls when its settings are taller (or wider)

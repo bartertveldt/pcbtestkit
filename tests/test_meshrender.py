@@ -430,6 +430,21 @@ class TestOnePieceHinge(unittest.TestCase):
         if y0:                                                       # beside the latch, or not at all
             zs = [p for tr in tris2 for p in tr if p[1] < 0 and 30.0 <= p[0] <= 50.0]
             self.assertEqual(zs, [])
+        # a low placement jig (10 mm walls, finger notches 8 mm high in the middle of two sides): a badge whichever
+        # edge the hinge takes, with the latch in the middle of the opposite wall
+        res, nx, ny = 0.25, 355, 295
+        Hp = [[1000] * nx for _ in range(ny)]
+        for j in range(ny):
+            if abs((j + 0.5) * res - ny * res / 2) <= 7.5:
+                for i in list(range(0, 20)) + list(range(nx - 20, nx)):
+                    Hp[j][i] = 800
+        opp = {"Y0": "Y1", "Y1": "Y0", "X0": "X1", "X1": "X0"}
+        for hw in BG.WALLS:
+            mid = (nx if hw[0] == "Y" else ny) * res / 2
+            t3, w3 = BG.badge(Hp, nx, ny, res, (hw,), {opp[hw]: [(mid - 8.5, mid + 8.5)]})
+            self.assertTrue(w3, hw)
+            self.assertTrue(mesh_check(t3)["watertight"])
+            self.assertNotIn(hw, [w["wall"] for w in w3])
         self.assertEqual(BG.grid_wall("y1", "y_down"), "Y1")
         self.assertEqual(BG.grid_wall("y1", "y_up"), "Y0")
 
