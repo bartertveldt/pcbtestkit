@@ -135,16 +135,15 @@ server (chat apps). See [AI assistants and automation](#ai-assistants-and-automa
 
 ## Using it in KiCad
 
-1. Save the board, then click the toolbar button. The window has a tree of menus on the left; every page says what it is for.
+1. Save the board, then click the toolbar button. The window has a tree of menus on the left; every page says what it is for and shows the few choices most people make, each with a line on what it does. Everything else is folded away under the page's **Advanced settings**, in sections, every setting with a plain name, what it does and its default.
 2. **Overview:** the output folder, what is made (guide, report, spec, test scheme, fixture board, jigs, runner, 3D pictures, the video), and one line per area with every choice you made, each with *Change...* to go there.
 3. **Board checks:** fab profile, class system and class to order (it shows the class the board needs), extra checks such as IPC, KiCad's DRC/ERC. **Weak points:** check the board, then fix the problems in KiCad or accept them, with a reason.
 4. **Test plan:** probe side, signal nets, ADC channels and range. **Power and rails:** the supply, current limits and the expected voltage of every rail (suggestions from the regulator part numbers). **Programming:** the connector per board and the command. **Stacked boards:** boards that sit on this one.
 5. **Fixture:** generate a pogo-pin fixture board / design your own from a probe-point list / no fixture; pogo family and mounting, outline, routing, the nest and clamp, the test facility, boards per batch.
 6. **Test environment:** stations made earlier for many boards that this board's fixture plugs into (best match, a folder, a station board), and the way to the catalog of boards.
 7. **Solder jigs:** tick the parts you hand-solder, set a part's height, room, heat or needs. **Jig pair and hinge**, **Materials and heat**, **Drop-in placer** under it.
-8. **Assembly (SMD)**, **Printer**, **Pictures and video** (KiCad or PCB TestKit's own renderer, the quality of pictures and video), **Datasheets** (PDF in your style), **AI assistant** (optional).
-9. **Every other setting:** every remaining setting of `pcbtestkit.json` with its default, to find with a filter and set or take back.
-10. **Generate.** *Catalog of boards...* opens the window for many boards.
+8. **Assembly (SMD)**, **Printer**, **Pictures and video** (KiCad or PCB TestKit's own renderer, the quality of pictures and video), **Datasheets** (PDF in your style), **Costs and timing** (how many you make, the currency, prices and times), **AI assistant** (optional).
+9. **Generate.** *Catalog of boards...* opens the window for many boards.
 
 Settings are stored in `pcbtestkit.json` next to the project. Commit it with the design.
 

@@ -12,9 +12,17 @@ The KiCad windows reorganised into menus and sub-menus, the one-piece jig pair a
   output folder, what is made, one line per area with every choice and *Change...* to go there), Board checks >
   Weak points, Test plan > Power and rails, Programming, Stacked boards, Fixture, **Test environment** (its own menu
   now), Solder jigs > Jig pair and hinge, Materials and heat, Drop-in placer, Assembly (SMD), Printer, Pictures and
-  video (the renderer: KiCad or PCB TestKit's own, newly in the window), Datasheets, AI assistant, and **Every other
-  setting**: every remaining setting of `pcbtestkit.json` with its default, a filter, Set and Default. The window
-  opens large (and no larger than the screen) and every page scrolls.
+  video (the renderer: KiCad or PCB TestKit's own, newly in the window), Datasheets, **Costs and timing** (new), AI
+  assistant. The window opens large (and no larger than the screen) and every page scrolls.
+- **Simple first, the rest under *Advanced settings*:** every page shows the few choices most people make, each with
+  a line saying what it does; a choice says what the option picked does (*Probe from: both* - "two fixture plates
+  with the board between them ..."). Everything else of that area is folded away under the page's own *Advanced
+  settings*, in sections (*Pass and fail*, *Where the pins touch*, *Hinge*, *Latch*, *Pockets*, ...).
+- **Every setting explained:** the 198 settings that used to be a list of raw names (`jig.hinge_knuckle_gap_mm`,
+  `testplan.min_probe_spacing_mm`, ...) each have a plain name, the right control (a list of choices in words, a tick
+  box, a number), what it does, its default and, for numbers, the range it accepts; a number out of range is not saved
+  and the window says which. Only values you change are written. The few internal and unused settings are left out of
+  the window (`pcbtestkit/setting_texts.py`; a test fails when a new setting has no explanation).
 - **The catalog of boards** (was *Many boards...* / *test environment for many boards*): the same tree. Catalog >
   Boards: every board is a node of its own with every setting of the one-board window (opened when you first go to
   it, saved in that board's `pcbtestkit.json` only when you changed something), Outputs, Long runs; Test environment >

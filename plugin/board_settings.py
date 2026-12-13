@@ -1,9 +1,10 @@
 """Every setting of one board (its pcbtestkit.json) as the pages of a tree of menus (U2, 1.3.3).
 
 The one-board window (``dialog.MainDialog``) and every board in the catalog window (``environment_dialog``) show the
-same pages, built here: Overview (what is made, a summary of every choice with a way to it), Board checks, Test plan,
-Fixture, Test environment, Solder jigs, Assembly, Printer, Pictures and video, Datasheets and the AI assistant, each
-with its own sub-pages. ``collect`` turns the pages back into pcbtestkit.json; ``save`` writes it.
+same pages, built here. Every page shows the few choices most people change, each with what it does (a choice says
+what the option picked does); everything else of that area is under the page's own "Advanced settings", folded away,
+by section, each with a readable name, the right control, what it does and its default (pcbtestkit/setting_texts.py).
+``collect`` turns the pages back into pcbtestkit.json; ``save`` writes it.
 """
 from __future__ import annotations
 
@@ -16,6 +17,7 @@ import wx
 import wx.grid
 
 from ..pcbtestkit import classify as C
+from ..pcbtestkit import setting_texts as ST
 from ..pcbtestkit.config import FAB_PROFILES, POGO_PROFILES, load_user_config, save_user_config
 from ..pcbtestkit.project import Design
 
@@ -30,30 +32,20 @@ PAGES = [
     ("power", "Power and rails", "test", "The supply the tester gives the board and every rail's expected voltage."),
     ("program", "Programming", "test", "Programming each board on the fixture."),
     ("stacks", "Stacked boards", "test", "Boards stacked on this one (shields, daughter boards, displays)."),
-    ("fixture", "Fixture", None, "The pogo-pin fixture: the board, its pins, its nest and clamp, the batch."),
+    ("fixture", "Fixture", None, "The pogo-pin fixture: what kind, how many boards at once, the tester it plugs into."),
     ("environment", "Test environment", None, "Stations made for many boards that this board's fixture plugs into."),
     ("jig", "Solder jigs", None, "The parts soldered by hand, held by the jigs."),
     ("jig_pair", "Jig pair and hinge", "jig", "How the two jigs fold together and close."),
-    ("jig_mat", "Materials and heat", "jig", "Several materials in one jig, hot parts, models left out."),
+    ("jig_mat", "Materials and heat", "jig", "Parts that get hot, several materials in one jig, models left out."),
     ("placer", "Drop-in placer", "jig", "Load a tray, pull a gate, the parts slide onto the board."),
     ("assembly", "Assembly (SMD)", None, "Who solders the SMD parts, how they are placed and reflowed."),
     ("printer", "Printer", None, "The 3D printer the jigs, nests and placers are made for."),
-    ("pictures", "Pictures and video", None, "Who draws the 3D pictures and the video, and how well."),
+    ("pictures", "Pictures and video", None, "How well the 3D pictures and the explainer video are drawn."),
     ("datasheets", "Datasheets", None, "A datasheet for every output, as pages and as PDF in your style."),
+    ("costs", "Costs and timing", None, "What the kit costs and how long production takes, for the guide's estimates."),
     ("ai", "AI assistant", None, "Optional: let your own AI model make the judgement calls."),
-    ("advanced", "Every other setting", None, "Every setting of pcbtestkit.json that no page above has, with its default."),
+    ("more", "Other settings", None, "Settings no page above has (new ones, before they get a place)."),
 ]
-
-# settings the pages above set (the last page leaves them out, so a setting never has two places)
-ON_PAGES = ("fab_profile", "tech", "outputs", "datasheets.pdf", "datasheets.style", "analysis.run_kicad_drc",
-            "analysis.run_kicad_erc", "testplan.probe_side", "testplan.pogo", "testplan.pogo_mount", "testplan.signals",
-            "testplan.max_channels", "testplan.adc_max_v", "fixture.mode", "fixture.outline", "fixture.panel",
-            "fixture.route", "fixture.nest", "batch.count", "batch.cols", "environment", "video.quality",
-            "visuals.quality", "visuals.renderer", "facility", "program.connector", "program.command", "supply", "nets",
-            "stack", "jig.parts", "jig.ignore", "jig.ignore_models", "jig.room", "jig.needs", "jig.heights", "printer",
-            "jig.multi_material", "slide", "jig.heat_insert_mm", "assembly", "jig.sides", "jig.paste_nest", "jig.hinge",
-            "jig.latch", "jig.badge_sides", "waivers", "rails")
-
 
 def _flat(d, pre=""):
     out = {}
@@ -68,8 +60,25 @@ def _flat(d, pre=""):
     return out
 
 
-def _on_pages(key: str) -> bool:
-    return any(key == p or key.startswith(p + ".") for p in ON_PAGES)
+_UNITS = (("_mm2", " (mm2)"), ("_mm", " (mm)"), ("_deg", " (degrees)"), ("_pct", " (%)"), ("_ms", " (ms)"),
+          ("_s", " (s)"), ("_c", " (C)"), ("_n", " (N)"), ("_v", " (V)"), ("_a", " (A)"), ("_ohm", " (ohm)"))
+
+
+def human(key: str, prefix: str = "") -> str:
+    """"jig.hold_clearance_mm" -> "Hold clearance (mm)"; nested keys keep their group: "Mux: settle (ms)"."""
+    rest = key[len(prefix):].lstrip(".") if prefix and key.startswith(prefix) else key.split(".", 1)[-1]
+    parts = [p_ for p_ in rest.split(".") if p_]
+    if not parts:
+        parts = [key]
+    last = parts[-1]
+    unit = ""
+    for suf, u in _UNITS:
+        if last.endswith(suf) and len(last) > len(suf):
+            last, unit = last[:-len(suf)], u
+            break
+    words = [w.replace("_", " ") for w in parts[:-1]] + [last.replace("_", " ")]
+    text = ": ".join(words) + unit
+    return text[:1].upper() + text[1:]
 
 
 def page(book):
@@ -85,6 +94,7 @@ class BoardSettings:
     environment for all its boards)."""
 
     def __init__(self, win, board_path: str, context: str = "board"):
+        from ..pcbtestkit.config import DEFAULTS
         self.win = win                                  # the window dialogs open over
         self.board_path = board_path
         self.context = context
@@ -96,10 +106,16 @@ class BoardSettings:
         self.goto = lambda key: None                    # set by the window: show a page
         self.summary_rows: list = []
         self._initial = None
+        self.raw_cur, self.raw_dflt = _flat(self.cfg), _flat(DEFAULTS)
+        self.raw_ctl: dict = {}                         # key -> (control, kind)
+        # settings no page has: from the defaults and the user's own file (not values worked out from them)
+        self.more_keys = sorted(k for k in set(_flat(self.user)) | set(self.raw_dflt)
+                                if not ST.covered(k) and not k.startswith("_"))
 
     # ------------------------------------------------------------------ the pages
     def page_list(self):
-        return [p for p in PAGES if not (self.context == "catalog" and p[0] == "environment")]
+        return [p for p in PAGES if not (self.context == "catalog" and p[0] == "environment") and
+                not (p[0] == "more" and not self.more_keys)]
 
     def build(self, key, p):
         """Build one page into ``p`` (a page from :func:`page`)."""
@@ -107,15 +123,13 @@ class BoardSettings:
         what = next(d for k, _t, _p, d in PAGES if k == key)
         s = wx.BoxSizer(wx.VERTICAL)
         head = wx.StaticText(p, label=title)
-        f = head.GetFont()
-        head.SetFont(f.Bold().Scaled(1.25))
+        head.SetFont(head.GetFont().Bold().Scaled(1.25))
         s.Add(head, 0, wx.LEFT | wx.RIGHT | wx.TOP, 12)
-        sub = wx.StaticText(p, label=what)
-        s.Add(sub, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
+        s.Add(wx.StaticText(p, label=what), 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
+        self.pages[key] = p
         getattr(self, "_p_" + key)(p, s)
         p.SetSizer(s)
         p.FitInside()
-        self.pages[key] = p
         return p
 
     def finished(self):
@@ -135,17 +149,72 @@ class BoardSettings:
             self.problems = []
         return now != self._initial
 
-    # ------------------------------------------------------------------ helpers
+    # ------------------------------------------------------------------ building blocks
     @staticmethod
-    def _rows(p, sizer, rows, grow=False):
-        g = wx.FlexGridSizer(0, 2, 8, 12)
-        if grow:
-            g.AddGrowableCol(1)
-        for lab, ctl in rows:
-            g.Add(wx.StaticText(p, label=lab), 0, wx.ALIGN_CENTER_VERTICAL)
-            g.Add(ctl, 1 if grow else 0, wx.EXPAND if grow else 0)
+    def _grey():
+        return wx.SystemSettings.GetColour(wx.SYS_COLOUR_GRAYTEXT)
+
+    @staticmethod
+    def _relayout(win):
+        while win is not None and not isinstance(win, wx.ScrolledWindow):
+            win = win.GetParent()
+        if win is not None:
+            win.Layout()
+            win.FitInside()
+
+    def _form(self, parent, sizer):
+        """A two-column form (names left, controls with what they do right), added to ``sizer``."""
+        g = wx.FlexGridSizer(0, 2, 12, 16)
+        g.AddGrowableCol(1)
         sizer.Add(g, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
         return g
+
+    def _field(self, parent, g, label, ctl, text="", helps=None, opts=None):
+        """One setting: its name, its control and, under it, what it does. ``helps``: {value: text} for a choice, the
+        text of the option picked (``opts``: the choice's (value, label) list)."""
+        lab = wx.StaticText(parent, label=label)
+        g.Add(lab, 0, wx.TOP, 4)
+        col = wx.BoxSizer(wx.VERTICAL)
+        col.Add(ctl, 0)
+        tip = wx.StaticText(parent, label="")
+        tip.SetForegroundColour(self._grey())
+        col.Add(tip, 0, wx.TOP, 3)
+        g.Add(col, 1, wx.EXPAND)
+
+        def update(_e=None):
+            t = text
+            if helps and opts is not None:
+                v = opts[max(0, ctl.GetSelection())][0]
+                h = helps.get(v if isinstance(v, str) else json.dumps(v), "")
+                t = (h + ("  " + text if text else "")) if h else text
+            tip.SetLabel(t)
+            tip.Wrap(560)
+            tip.Show(bool(t))
+            self._relayout(parent)
+            if _e is not None:
+                _e.Skip()
+        update()
+        if helps:
+            ctl.Bind(wx.EVT_CHOICE, update)
+        return ctl
+
+    def _advanced(self, p, s, label="Advanced settings"):
+        """A folded section at the bottom of a page; returns its panel and sizer (create its controls on the panel)."""
+        cp = wx.CollapsiblePane(p, label=label, style=wx.CP_DEFAULT_STYLE | wx.CP_NO_TLW_RESIZE)
+        s.Add(cp, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        pane = cp.GetPane()
+        ps = wx.BoxSizer(wx.VERTICAL)
+        pane.SetSizer(ps)
+        cp.Bind(wx.EVT_COLLAPSIBLEPANE_CHANGED, lambda e: self._relayout(p))
+        return pane, ps
+
+    @staticmethod
+    def _section(parent, sizer, title):
+        t = wx.StaticText(parent, label=title)
+        t.SetFont(t.GetFont().Bold())
+        sizer.Add(t, 0, wx.LEFT | wx.RIGHT | wx.TOP, 12)
+        line = wx.StaticLine(parent)
+        sizer.Add(line, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP | wx.BOTTOM, 6)
 
     @staticmethod
     def _note(p, sizer, text, width=760):
@@ -154,6 +223,18 @@ class BoardSettings:
         t.SetForegroundColour(wx.SystemSettings.GetColour(wx.SYS_COLOUR_GRAYTEXT))
         sizer.Add(t, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
         return t
+
+    @staticmethod
+    def _rows(p, sizer, rows, grow=False):
+        """Plain label / control rows (the catalog window's pages)."""
+        g = wx.FlexGridSizer(0, 2, 8, 12)
+        if grow:
+            g.AddGrowableCol(1)
+        for lab, ctl in rows:
+            g.Add(wx.StaticText(p, label=lab), 0, wx.ALIGN_CENTER_VERTICAL)
+            g.Add(ctl, 1 if grow else 0, wx.EXPAND if grow else 0)
+        sizer.Add(g, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
+        return g
 
     @staticmethod
     def _choice(p, opts, cur, default=0):
@@ -166,6 +247,134 @@ class BoardSettings:
     def _val(opts, ctl):
         return opts[max(0, ctl.GetSelection())][0]
 
+    # ------------------------------------------------------------------ the settings without a control of their own
+    @staticmethod
+    def _show(v) -> str:
+        if v is None:
+            return ""
+        if isinstance(v, bool):
+            return "on" if v else "off"
+        if isinstance(v, float):
+            return "%g" % v
+        return v if isinstance(v, str) else json.dumps(v)
+
+    def _raw_settings(self, parent, sizer, page_key, keys=None):
+        """Every setting of ``page_key`` in setting_texts (or ``keys``), by section: its name, the right control,
+        what it does and its default."""
+        if keys is None:
+            keys = [k for k, t in ST.TEXTS.items() if t[0] == page_key]
+        sections: dict = {}
+        for k in keys:
+            sec = ST.TEXTS[k][1] if k in ST.TEXTS else "Settings"
+            sections.setdefault(sec, []).append(k)
+        for sec, ks in sections.items():
+            self._section(parent, sizer, sec)
+            g = self._form(parent, sizer)
+            for k in ks:
+                name, text = (ST.TEXTS[k][2], ST.TEXTS[k][3]) if k in ST.TEXTS else (human(k), "")
+                ctl, kind = self._raw_ctl(parent, k)
+                self.raw_ctl[k] = (ctl, kind)
+                d = self.raw_dflt.get(k)
+                dtxt = ("Default: %s." % self._raw_default_text(k, d)) if k in self.raw_dflt else ""
+                rng = self._range(k)
+                if rng and kind == "num":
+                    dtxt += " From %g to %g." % rng
+                self._field(parent, g, name, ctl, (text + "  " + dtxt).strip())
+
+    def _raw_default_text(self, k, d):
+        if k in ST.CHOICES:
+            for v, lab in ST.CHOICES[k]:
+                if v == d or str(v) == str(d):
+                    return lab
+        if d is None or d == "":
+            return "empty (automatic)"
+        return self._show(d)
+
+    @staticmethod
+    def _range(k):
+        try:
+            from ..pcbtestkit.agent import _RANGES, NEST_RANGES
+        except Exception:  # noqa: BLE001
+            return None
+        last = k.split(".")[-1]
+        return (NEST_RANGES.get(last) if ".nest." in k else None) or _RANGES.get(last)
+
+    def _raw_ctl(self, parent, k):
+        cur = self.raw_cur.get(k, self.raw_dflt.get(k))
+        d = self.raw_dflt.get(k, cur)
+        if k in ST.CHOICES:
+            opts = ST.CHOICES[k]
+            c = wx.Choice(parent, choices=[lab for _v, lab in opts])
+            idx = next((i for i, (v, _l) in enumerate(opts) if v == cur or str(v) == str(cur)), 0)
+            c.SetSelection(idx)
+            return c, "choice"
+        if isinstance(d, bool):
+            cb = wx.CheckBox(parent, label="")
+            cb.SetValue(bool(cur))
+            return cb, "bool"
+        if isinstance(d, (int, float)):
+            t = wx.TextCtrl(parent, value=self._show(cur), size=(100, -1))
+            return t, "num"
+        if isinstance(d, (list, dict)):
+            t = wx.TextCtrl(parent, value=json.dumps(cur), size=(420, -1))
+            return t, "json"
+        t = wx.TextCtrl(parent, value=self._show(cur), size=(180, -1))     # text, "auto" or a number, or empty
+        if d is None or d == "auto":
+            t.SetHint("empty: automatic" if d is None else "auto")
+        return t, "text"
+
+    def _raw_read(self, k, ctl, kind):
+        """The control's value, or raises ValueError with what is wrong."""
+        if kind == "choice":
+            return ST.CHOICES[k][max(0, ctl.GetSelection())][0]
+        if kind == "bool":
+            return ctl.GetValue()
+        txt = ctl.GetValue().strip()
+        if kind == "num":
+            d = self.raw_dflt.get(k)
+            try:
+                v = int(txt) if isinstance(d, int) and not isinstance(d, bool) and "." not in txt else float(txt.replace(",", "."))
+            except ValueError:
+                raise ValueError("%r is not a number" % txt)
+            rng = self._range(k)
+            if rng and not rng[0] <= v <= rng[1]:
+                raise ValueError("%g is not between %g and %g" % (v, rng[0], rng[1]))
+            return v
+        if kind == "json":
+            if not txt:
+                return [] if isinstance(self.raw_dflt.get(k), list) else {}
+            try:
+                return json.loads(txt)
+            except ValueError:
+                if isinstance(self.raw_dflt.get(k), list):          # "J1, J2" for a list of references
+                    return [x.strip() for x in txt.replace(";", ",").split(",") if x.strip()]
+                raise ValueError("not valid JSON")
+        if not txt:                                          # empty: the default (None, "", "auto", a word)
+            return self.raw_dflt.get(k)
+        try:
+            return int(txt) if txt.lstrip("-").isdigit() else float(txt.replace(",", "."))
+        except ValueError:
+            return txt
+
+    def _raw_apply(self, u: dict) -> None:
+        """Every changed setting without a control of its own into the user's settings."""
+        for k, (ctl, kind) in sorted(self.raw_ctl.items()):
+            try:
+                v = self._raw_read(k, ctl, kind)
+            except ValueError as e:
+                self.problems.append("%s: %s" % (ST.TEXTS[k][2] if k in ST.TEXTS else k, e))
+                continue
+            cur = self.raw_cur.get(k, self.raw_dflt.get(k))
+            if json.dumps(v, sort_keys=True, default=str) == json.dumps(cur, sort_keys=True, default=str):
+                continue
+            parts = k.split(".")
+            d = u
+            for part in parts[:-1]:
+                if not isinstance(d.get(part), dict):
+                    d[part] = {}
+                d = d[part]
+            d[parts[-1]] = v
+
     # ------------------------------------------------------------------ Overview
     def _p_overview(self, p, s):
         cfg = self.cfg
@@ -174,27 +383,23 @@ class BoardSettings:
         self._note(p, s, "%s: %.1f x %.1f mm, %d copper layers, %d parts. PCB TestKit reads the saved board file: "
                          "save it in KiCad first." % (b.name, bb.w, bb.h, len(b.copper_layers),
                                                       len(self.design.components())))
+        g = self._form(p, s)
         if self.context == "board":
             self.out_dir = wx.DirPickerCtrl(p, path=os.path.join(self.design.project_dir, "production_test"))
-            self.out_dir.SetMinSize(wx.Size(240, -1))
-            self._rows(p, s, [("Output folder", self.out_dir)], grow=True)
-        box = wx.StaticBoxSizer(wx.VERTICAL, p, "What is made")
-        sb = box.GetStaticBox()
+            self.out_dir.SetMinSize(wx.Size(420, -1))
+            self._field(p, g, "Output folder", self.out_dir, "Everything is written here; open the guide first.")
         self.outs = {}
-        labels = [("guide", "Visual production guide (HTML): the place to start"),
-                  ("report", "Findings report (HTML)"), ("spec", "Specification JSON (what a good unit is)"),
-                  ("testplan", "Test scheme JSON"), ("fixture", "Pogo-pin fixture board (.kicad_pcb)"),
-                  ("jig", "Solder jigs (STL + OpenSCAD)"), ("runner", "Raspberry Pi / MCU test runner bundle"),
-                  ("visuals", "3D pictures in the guide (about a minute)"),
-                  ("video", "Explainer video MP4 (renders in the background; needs ffmpeg)")]
-        g = wx.GridSizer(0, 2, 4, 16)
-        for k, lab in labels:
-            cb = wx.CheckBox(sb, label=lab)
+        main = wx.BoxSizer(wx.VERTICAL)
+        for k, lab in (("guide", "The production guide: how to build the fixture, test and solder (start here)"),
+                       ("fixture", "The pogo-pin fixture board (KiCad project)"),
+                       ("jig", "The solder jigs (3D printable)"),
+                       ("visuals", "3D pictures in the guide (about a minute)"),
+                       ("video", "An explainer video (renders in the background, minutes; needs ffmpeg)")):
+            cb = wx.CheckBox(p, label=lab)
             cb.SetValue(bool(cfg["outputs"].get(k, True)))
-            g.Add(cb, 0)
+            main.Add(cb, 0, wx.BOTTOM, 4)
             self.outs[k] = cb
-        box.Add(g, 0, wx.ALL, 8)
-        s.Add(box, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
+        self._field(p, g, "What is made", main)
         box2 = wx.StaticBoxSizer(wx.VERTICAL, p, "Your choices")
         sb2 = box2.GetStaticBox()
         g2 = wx.FlexGridSizer(0, 3, 6, 10)
@@ -218,6 +423,18 @@ class BoardSettings:
             self.summary_rows.append((key, txt))
         box2.Add(g2, 1, wx.EXPAND | wx.ALL, 8)
         s.Add(box2, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
+        pane, ps = self._advanced(p, s, "More outputs")
+        g3 = self._form(pane, ps)
+        for k, lab, text in (("report", "Findings report", "Every finding, the board map, the test scheme, the fixture "
+                                                           "and the jigs (the guide links it)."),
+                             ("spec", "Specification", "What a good unit is, as JSON (for your own tools)."),
+                             ("testplan", "Test scheme", "Every measurement with its limits, as JSON."),
+                             ("runner", "Test runner", "The Raspberry Pi / microcontroller program that runs the test.")):
+            cb = wx.CheckBox(pane, label="")
+            cb.SetValue(bool(cfg["outputs"].get(k, True)))
+            self.outs[k] = cb
+            self._field(pane, g3, lab, cb, text)
+        self._raw_settings(pane, ps, "overview")
 
     def refresh_summary(self):
         """The Overview's one line per area, from what the pages say now."""
@@ -237,18 +454,17 @@ class BoardSettings:
         sel = lambda c: c.GetStringSelection() if c.GetSelection() >= 0 else "-"
         if key == "checks":
             tc = self.tech.GetStringSelection()
-            return "%s fab profile; class %s; %s" % (sel(self.fab), "not set" if not tc or tc.startswith("(") else tc,
-                                                    self.tech_info.GetLabel() or "")
+            return "class %s; %s" % ("not set (the fab profile's limits)" if not tc or tc.startswith("(") else tc,
+                                     self.tech_info.GetLabel() or "")
         if key == "test":
-            return "probes on the %s side; %s signal nets; supply %s%s" % (
-                sel(self.probe_side), sel(self.signals), self.sup_net.GetStringSelection() or "not set",
+            return "pins from the %s side; %s; supply %s%s" % (
+                sel(self.probe_side).split(" ")[0], sel(self.signals).split(":")[0],
+                self.sup_net.GetStringSelection() or "not set",
                 (" at %s V" % self.sup_v.GetValue()) if self.sup_v.GetValue() else "")
         if key == "fixture":
             n = self.batch_n.GetValue()
-            return "%s; %s pins; %d board%s per batch; plugs into %s" % (
-                self._val(self.fix_modes, self.fix_mode).replace("generate", "a pogo-pin board").replace(
-                    "own", "your own fixture").replace("none", "no fixture"), sel(self.pogo), n, "" if n == 1 else "s",
-                sel(self.facility))
+            return "%s; %d board%s at once; plugs into %s" % (
+                sel(self.fix_mode), n, "" if n == 1 else "s", sel(self.facility))
         if key == "environment":
             if self.env_off.GetValue():
                 return "none for this board"
@@ -261,58 +477,65 @@ class BoardSettings:
             return "%d part%s soldered by hand%s" % (len(on), "" if len(on) == 1 else "s",
                                                     (": " + ", ".join(on[:8]) + (" ..." if len(on) > 8 else "")) if on else "")
         if key == "jig_pair":
-            return "%s; latch: %s; %s" % (sel(self.hinge), sel(self.latch),
-                                          "PCB TestKit along the sides" if self.badge_sides.GetValue() else "no lettering")
+            return "%s; latch: %s" % (sel(self.hinge), sel(self.latch))
         if key == "placer":
-            return ("on: %s, gate %s" % (sel(self.slide_ctl["kinds"]), self.slide_opts["gate"][max(0, self.slide_ctl["gate"].GetSelection())])
-                    if self.slide_on.GetValue() else "off")
+            return ("on: %s" % sel(self.slide_ctl["kinds"])) if self.slide_on.GetValue() else "off"
         if key == "assembly":
-            return ", ".join(sel(c) for c in self.asm_ctl.values())
+            return "SMD parts %s" % sel(self.asm_ctl["smd"])
         if key == "printer":
-            return "%s; on hand: %s" % (sel(self.printer_ch), self.inventory.GetValue() or "-")
+            return "%s" % sel(self.printer_ch)
         if key == "pictures":
-            short = {"auto": "automatic renderer", "kicad": "KiCad renders", "builtin": "PCB TestKit's renderer"}
-            return "%s; pictures %s; video %s%s" % (
-                short[self._val(self.renderer_opts, self.renderer)], self._val(self.iq_opts, self.image_quality),
-                self._val(self.vq_opts, self.video_quality), "" if self.outs["video"].GetValue() else " (not made)")
+            return "pictures: %s; video: %s%s" % (
+                sel(self.image_quality).split(" (")[0], sel(self.video_quality).split(" (")[0],
+                "" if self.outs["video"].GetValue() else " (not made)")
         if key == "datasheets":
             return ("as pages and PDF%s" % ((" in " + os.path.basename(self.ds_style.GetPath())) if self.ds_style.GetPath()
-                                            else " (the default look or datasheet-style.json)")
-                    if self.ds_pdf.GetValue() else "as pages only")
+                                            else "") if self.ds_pdf.GetValue() else "as pages only")
         return ""
 
     # ------------------------------------------------------------------ Board checks
     def _p_checks(self, p, s):
         cfg = self.cfg
-        self.fab = wx.Choice(p, choices=sorted(FAB_PROFILES))
-        self.fab.SetStringSelection(cfg.get("fab_profile", "standard"))
         from ..pcbtestkit.classsys import system_id_from_config
         systems = self.design.class_systems()
         self.order_systems = [sid for sid, sy in sorted(systems.items()) if sy.kind != "standard"]
         self.std_systems = [sid for sid, sy in sorted(systems.items()) if sy.kind == "standard"]
+        g = self._form(p, s)
         self.csys = wx.Choice(p, choices=["%s - %s" % (sid, systems[sid].name) for sid in self.order_systems])
         cur_sys = system_id_from_config(cfg)
         if cur_sys in self.order_systems:
             self.csys.SetSelection(self.order_systems.index(cur_sys))
-        row = wx.BoxSizer(wx.HORIZONTAL)
+        self._field(p, g, "Your fab", self.csys, "The fab or class table whose classes you order in.")
         self.tech = wx.Choice(p, choices=[])
-        row.Add(self.tech, 0, wx.RIGHT, 8)
-        self.tech_info = wx.StaticText(p, label="")
-        row.Add(self.tech_info, 1, wx.ALIGN_CENTER_VERTICAL)
-        cur_checks = [str(c).split(":")[0] if isinstance(c, str) else c.get("system")
-                      for c in (cfg.get("tech") or {}).get("checks") or []]
-        self.std_checks = wx.CheckListBox(p, choices=["%s (%s)" % (systems[sid].name,
-                                                                   systems[sid].format_class(systems[sid].defaults() or {}))
-                                                      for sid in self.std_systems], size=(-1, 110))
-        for i, sid in enumerate(self.std_systems):
-            self.std_checks.Check(i, sid in cur_checks)
+        self.tech_info = wx.StaticText(p, label="")       # filled by _fill_classes, shown under the class
+        col = wx.BoxSizer(wx.VERTICAL)
+        col.Add(self.tech, 0)
+        self.tech_info.SetForegroundColour(self._grey())
+        col.Add(self.tech_info, 0, wx.TOP, 3)
+        g.Add(wx.StaticText(p, label="Class to order"), 0, wx.TOP, 4)
+        g.Add(col, 1, wx.EXPAND)
         self.csys.Bind(wx.EVT_CHOICE, lambda e: self._fill_classes(None))
         self._fill_classes((cfg.get("tech") or {}).get("class"))
-        self.kicad_checks = wx.CheckBox(p, label="Also run KiCad's own DRC and ERC (kicad-cli)")
+        pane, ps = self._advanced(p, s)
+        g2 = self._form(pane, ps)
+        self.fab = wx.Choice(pane, choices=sorted(FAB_PROFILES))
+        self.fab.SetStringSelection(cfg.get("fab_profile", "standard"))
+        self._field(pane, g2, "Fab profile", self.fab,
+                    "Simpler limits (track, gap, drill) used when no class is set above.")
+        cur_checks = [str(c).split(":")[0] if isinstance(c, str) else c.get("system")
+                      for c in (cfg.get("tech") or {}).get("checks") or []]
+        self.std_checks = wx.CheckListBox(pane, choices=["%s (%s)" % (systems[sid].name,
+                                                                      systems[sid].format_class(systems[sid].defaults() or {}))
+                                                         for sid in self.std_systems], size=(420, 110))
+        for i, sid in enumerate(self.std_systems):
+            self.std_checks.Check(i, sid in cur_checks)
+        self._field(pane, g2, "Also check against", self.std_checks,
+                    "Standards the board is checked against as well (IPC voltage spacing, annular rings, ...).")
+        self.kicad_checks = wx.CheckBox(pane, label="")
         self.kicad_checks.SetValue(bool(cfg["analysis"].get("run_kicad_drc", True)))
-        self._rows(p, s, [("Fab capability profile", self.fab), ("Class system (fab or table)", self.csys),
-                          ("Class to order", row), ("Also check against", self.std_checks),
-                          ("KiCad checks", self.kicad_checks)], grow=True)
+        self._field(pane, g2, "KiCad's own DRC and ERC", self.kicad_checks,
+                    "Runs kicad-cli's design and electrical rule checks and merges them into the report.")
+        self._raw_settings(pane, ps, "checks")
 
     def _fill_classes(self, current):
         """Classes of the selected system + what this board needs in it."""
@@ -320,7 +543,7 @@ class BoardSettings:
         if not sid:
             return
         sy = self.design.class_systems()[sid]
-        classes = ["(not set - use fab profile)"] + sy.all_classes(400)
+        classes = ["(not set - use the fab profile)"] + sy.all_classes(400)
         self.tech.SetItems(classes)
         try:
             cur = sy.format_class(sy.parse_class(current)) if current else None
@@ -330,21 +553,22 @@ class BoardSettings:
         try:
             req = self.design.evaluate_class(sid, None)["required"]
             if req.get("class"):
-                txt = "this board needs at least %s%s%s" % (
+                txt = "This board needs at least %s%s%s." % (
                     req["class"], (" (" + ", ".join(req["services"][:3]) + ")") if req.get("services") else "",
-                    "" if req["fits"] else " - but breaks process limits, see report")
+                    "" if req["fits"] else ", but it breaks process limits: see the report")
             else:
-                txt = "this board is finer than %s supports" % sy.short
+                txt = "This board is finer than %s supports." % sy.short
         except Exception as e:  # noqa: BLE001 - keep the dialog usable
-            txt = "cannot evaluate: %s" % e
+            txt = "Cannot evaluate: %s" % e
         self.tech_info.SetLabel(txt)
+        self._relayout(self.tech_info)
 
     def _p_weak(self, p, s):
         self._note(p, s, "Critical and major weak points. Fix them in KiCad, or tick the ones you accept for this "
                          "product: they stay in the report, marked as accepted.")
         self.weak_rows = None
         self.weak_list = wx.CheckListBox(p, choices=[], size=(-1, 260))
-        s.Add(self.weak_list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
+        s.Add(self.weak_list, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
         row = wx.BoxSizer(wx.HORIZONTAL)
         load = wx.Button(p, label="Check the board")
         row.Add(load, 0, wx.RIGHT, 8)
@@ -366,97 +590,124 @@ class BoardSettings:
             if not rows:
                 self.weak_list.Set(["No critical or major weak points."])
         load.Bind(wx.EVT_BUTTON, on_load)
+        pane, ps = self._advanced(p, s)
+        self._raw_settings(pane, ps, "weak")
 
     # ------------------------------------------------------------------ Test plan
     def _p_test(self, p, s):
         tp = self.cfg["testplan"]
-        self.probe_side = wx.Choice(p, choices=["auto", "bottom", "top", "both"])
-        self.probe_side.SetStringSelection(tp["probe_side"])
-        self.signals = wx.Choice(p, choices=["none", "auto", "all"])
-        self.signals.SetStringSelection(tp.get("signals", "auto"))
-        self.max_ch = wx.SpinCtrl(p, min=1, max=512, initial=int(tp["max_channels"]))
-        self.adc = wx.TextCtrl(p, value=str(tp["adc_max_v"]))
-        self._rows(p, s, [("Probe side", self.probe_side), ("Signal nets to probe", self.signals),
-                          ("Max ADC channels", self.max_ch), ("ADC input range (V)", self.adc)])
-        self._note(p, s, "Probe side 'both' makes two fixture plates (the board between them), e.g. when a stacked "
-                         "board covers test points on one side. Signal limits are learned from a known-good board by "
-                         "the test runner (learn mode); functional steps of your own go in pcbtestkit.json "
-                         "(testplan.custom_steps). No AI is needed for any of it.")
+        g = self._form(p, s)
+        side_opts = self.side_opts = [("auto", "auto"), ("bottom", "bottom"), ("top", "top"), ("both", "both")]
+        self.probe_side = self._choice(p, side_opts, tp["probe_side"])
+        self._field(p, g, "Probe from", self.probe_side, helps={
+            "auto": "The side where most test points can be reached.",
+            "bottom": "Pins come up from below (the usual fixture).",
+            "top": "Pins come down from above, e.g. when the bottom is full of parts.",
+            "both": "Two fixture plates with the board between them, e.g. when a stacked board covers one side."},
+            opts=side_opts)
+        sig_opts = self.sig_opts = [("none", "rails only"), ("auto", "rails and safe signals"),
+                                    ("all", "every reachable net")]
+        self.signals = self._choice(p, sig_opts, tp.get("signals", "auto"))
+        self._field(p, g, "What is measured", self.signals, helps={
+            "none": "Only the power rails and ground.",
+            "auto": "The rails, plus the signals a tester can check safely (logic levels, I2C, UART, ...).",
+            "all": "Every net with a reachable test point."}, opts=sig_opts)
+        pane, ps = self._advanced(p, s)
+        g2 = self._form(pane, ps)
+        self.max_ch = wx.SpinCtrl(pane, min=1, max=512, initial=int(tp["max_channels"]))
+        self._field(pane, g2, "ADC channels", self.max_ch,
+                    "How many analog inputs the tester has; more nets than this need multiplexers (below).")
+        self.adc = wx.TextCtrl(pane, value=str(tp["adc_max_v"]), size=(100, -1))
+        self._field(pane, g2, "ADC input range (V)", self.adc,
+                    "The highest voltage an ADC input measures; higher rails go through a divider on the fixture.")
+        self._raw_settings(pane, ps, "test")
 
     def _p_power(self, p, s):
         sup = self.design.supply()
+        g = self._form(p, s)
         self.sup_net = wx.Choice(p, choices=[""] + self.design.nets_of_kind("power"))
         self.sup_net.SetStringSelection(sup.get("net") or "")
-        self.sup_v = wx.TextCtrl(p, value="" if sup.get("voltage") is None else str(sup.get("voltage")))
-        sc = self.cfg.get("supply") or {}
-        fmt = lambda v: "" if v is None else str(v)
-        self.sup_i = wx.TextCtrl(p, value=fmt(sc.get("current_limit_a")))
-        self.idle_max = wx.TextCtrl(p, value=fmt(sc.get("max_idle_current_a")))
-        self.idle_min = wx.TextCtrl(p, value=fmt(sc.get("min_idle_current_a")))
-        self._rows(p, s, [("Supply net", self.sup_net), ("Supply voltage (V)", self.sup_v),
-                          ("Current limit (A)", self.sup_i), ("Max idle current (A, empty = no check)", self.idle_max),
-                          ("Min idle current (A, empty = no check)", self.idle_min)])
-        lab = wx.StaticText(p, label="Rails")
-        lab.SetFont(lab.GetFont().Bold())
-        s.Add(lab, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
+        self._field(p, g, "Supply net", self.sup_net, "The net the tester powers the board through.")
+        self.sup_v = wx.TextCtrl(p, value="" if sup.get("voltage") is None else str(sup.get("voltage")), size=(100, -1))
+        self._field(p, g, "Supply voltage (V)", self.sup_v, "What the tester puts on that net.")
+        self._section(p, s, "Rails")
         self._note(p, s, "Expected voltage of every power rail. Edit nominal + tolerance, or min/max for a range (e.g. "
                          "a battery); untick Test to leave a rail out. Only rows you change are saved, the others keep "
                          "following the net names.")
         from ..pcbtestkit.manual import rail_rows
         self.rail_before = rail_rows(self.design)
-        g = self.rail_grid = wx.grid.Grid(p)
-        g.CreateGrid(len(self.rail_before), len(self.RAIL_COLS))
-        g.HideRowLabels()
+        gr = self.rail_grid = wx.grid.Grid(p)
+        gr.CreateGrid(len(self.rail_before), len(self.RAIL_COLS))
+        gr.HideRowLabels()
         for c, (_, lab_, w) in enumerate(self.RAIL_COLS):
-            g.SetColLabelValue(c, lab_)
-            g.SetColSize(c, w)
+            gr.SetColLabelValue(c, lab_)
+            gr.SetColSize(c, w)
         fmt2 = lambda v: "" if v is None else ("%g" % v)
         for r, row in enumerate(self.rail_before):
-            g.SetCellEditor(r, 0, wx.grid.GridCellBoolEditor())
-            g.SetCellRenderer(r, 0, wx.grid.GridCellBoolRenderer())
-            g.SetCellValue(r, 0, "1" if row["test"] else "")
-            g.SetCellValue(r, 1, row["net"])
-            g.SetReadOnly(r, 1)
+            gr.SetCellEditor(r, 0, wx.grid.GridCellBoolEditor())
+            gr.SetCellRenderer(r, 0, wx.grid.GridCellBoolRenderer())
+            gr.SetCellValue(r, 0, "1" if row["test"] else "")
+            gr.SetCellValue(r, 1, row["net"])
+            gr.SetReadOnly(r, 1)
             for c, k in ((2, "nominal_v"), (3, "tolerance_pct"), (4, "min_v"), (5, "max_v")):
-                g.SetCellValue(r, c, fmt2(row[k]))
+                gr.SetCellValue(r, c, fmt2(row[k]))
             src = row["source"] or ""
             if row["hint"]:
                 src = "unknown - suggestion %g V (%s)" % (row["hint"]["v"], row["hint"]["why"])
-            g.SetCellValue(r, 6, src)
-            g.SetReadOnly(r, 6)
-        s.Add(g, 0, wx.LEFT | wx.RIGHT, 12)
+            gr.SetCellValue(r, 6, src)
+            gr.SetReadOnly(r, 6)
+        s.Add(gr, 0, wx.LEFT | wx.RIGHT, 12)
         b = wx.Button(p, label="Fill in the suggestions for unknown rails")
 
         def fill(_e):
             for r, row in enumerate(self.rail_before):
-                if row["hint"] and not g.GetCellValue(r, 2).strip():
-                    g.SetCellValue(r, 2, "%g" % row["hint"]["v"])
+                if row["hint"] and not gr.GetCellValue(r, 2).strip():
+                    gr.SetCellValue(r, 2, "%g" % row["hint"]["v"])
         b.Bind(wx.EVT_BUTTON, fill)
         s.Add(b, 0, wx.ALL, 12)
+        pane, ps = self._advanced(p, s)
+        g2 = self._form(pane, ps)
+        sc = self.cfg.get("supply") or {}
+        fmt = lambda v: "" if v is None else str(v)
+        self.sup_i = wx.TextCtrl(pane, value=fmt(sc.get("current_limit_a")), size=(100, -1))
+        self._field(pane, g2, "Current limit (A)", self.sup_i,
+                    "The tester's supply stops at this current (protects a board with a short).")
+        self.idle_max = wx.TextCtrl(pane, value=fmt(sc.get("max_idle_current_a")), size=(100, -1))
+        self._field(pane, g2, "Highest idle current (A)", self.idle_max,
+                    "A board drawing more than this after power-on fails. Empty: not checked.")
+        self.idle_min = wx.TextCtrl(pane, value=fmt(sc.get("min_idle_current_a")), size=(100, -1))
+        self._field(pane, g2, "Lowest idle current (A)", self.idle_min,
+                    "A board drawing less than this fails (something is not powered). Empty: not checked.")
 
     RAIL_COLS = [("test", "Test", 44), ("net", "Rail", 130), ("nominal_v", "Nominal V", 80),
                  ("tolerance_pct", "Tol. %", 60), ("min_v", "Min V", 70), ("max_v", "Max V", 70), ("source", "From", 250)]
 
     def _p_program(self, p, s):
         pc = self.cfg.get("program") or {}
-        self.prog_opts = [("same", "Copy of the board's header (its cable fits)"),
-                          ("swd10", "ARM Cortex 10-pin SWD, 1.27 mm"), ("jtag20", "ARM 20-pin JTAG, 2.54 mm"),
-                          ("avr_isp6", "AVR ISP 6-pin"), ("pic_icsp6", "PIC ICSP 6-pin (PICkit)"),
-                          ("pins", "1 x N pin header, labelled")]
-        self.prog_conn = self._choice(p, self.prog_opts, pc.get("connector", "same"))
-        self.prog_cmd = wx.TextCtrl(p, value=" ".join(shlex.quote(a) for a in pc.get("command") or []), size=(460, -1))
-        self.prog_cmd.SetHint("optional, e.g. openocd -f board.cfg -c \"program fw.elf verify reset exit\"")
         try:
             from ..pcbtestkit.program import detect
             found = detect(self.design)
         except Exception:  # detection must never stop the dialog
             found = []
         self.prog_found = ", ".join("%s (%s)" % (h["ref"], h["protocol"]) for h in found) or "none found"
-        self._rows(p, s, [("Programming connector per board", self.prog_conn),
-                          ("Programming command (test runner)", self.prog_cmd)])
-        self._note(p, s, "Programming headers on this board: %s. The fixture gets a programming connector per board, "
-                         "wired to pogo pins on the header, so any programmer that fits it programs the board on the "
-                         "fixture. The command (optional) is run by the test runner for each board." % self.prog_found)
+        g = self._form(p, s)
+        self.prog_opts = [("same", "a copy of the board's header"), ("swd10", "ARM Cortex 10-pin SWD, 1.27 mm"),
+                          ("jtag20", "ARM 20-pin JTAG, 2.54 mm"), ("avr_isp6", "AVR ISP 6-pin"),
+                          ("pic_icsp6", "PIC ICSP 6-pin (PICkit)"), ("pins", "a 1 x N pin header, labelled")]
+        self.prog_conn = self._choice(p, self.prog_opts, pc.get("connector", "same"))
+        self._field(p, g, "Programming connector", self.prog_conn,
+                    "Each board on the fixture gets this connector, wired to pogo pins on the board's programming "
+                    "header, so a programmer that fits it programs the board on the fixture. Headers found on this "
+                    "board: %s." % self.prog_found, helps={"same": "The same connector as on the board: its cable fits."},
+                    opts=self.prog_opts)
+        pane, ps = self._advanced(p, s)
+        g2 = self._form(pane, ps)
+        self.prog_cmd = wx.TextCtrl(pane, value=" ".join(shlex.quote(a) for a in pc.get("command") or []), size=(460, -1))
+        self.prog_cmd.SetHint("e.g. openocd -f board.cfg -c \"program fw.elf verify reset exit\"")
+        self._field(pane, g2, "Programming command", self.prog_cmd,
+                    "Run by the test runner for each board ({site} and {serial} are filled in). Empty: no programming "
+                    "in the test.")
+        self._raw_settings(pane, ps, "program")
 
     STACK_COLS = [("use", "Use", 40), ("name", "Name", 90), ("refs", "On parts", 80), ("side", "Side", 60),
                   ("outline", "Outline x0, y0, x1, y1 (mm)", 180), ("height_mm", "Height mm", 70),
@@ -522,26 +773,22 @@ class BoardSettings:
     def _p_fixture(self, p, s):
         cfg = self.cfg
         tp, fx = cfg["testplan"], cfg["fixture"]
-        self.fix_modes = [("generate", "Generate a pogo-pin fixture board (.kicad_pcb)"),
-                          ("own", "I design my own fixture (probe-point list CSV)"),
-                          ("none", "No fixture - manual test with a multimeter")]
+        g = self._form(p, s)
+        self.fix_modes = [("generate", "a pogo-pin fixture board"), ("own", "my own fixture"), ("none", "no fixture")]
         self.fix_mode = self._choice(p, self.fix_modes, fx.get("mode", "generate"))
-        self.pogo = wx.Choice(p, choices=sorted(POGO_PROFILES))
-        self.pogo.SetStringSelection(tp["pogo"])
-        self.mount = wx.Choice(p, choices=["receptacle", "direct"])
-        self.mount.SetStringSelection(tp.get("pogo_mount", "receptacle"))
-        self.outline = wx.Choice(p, choices=["rect", "outline"])
-        self.outline.SetStringSelection(fx.get("outline", "rect"))
-        self.route_fx = wx.CheckBox(p, label="tracks and vias, KiCad's default rules")
-        self.route_fx.SetValue(bool(fx.get("route", True)))
-        nc = fx.get("nest") or {}
-        self.fx_nest_opts = [("front", "slides in from the front"), ("back", "slides in from the back"),
-                             ("left", "slides in from the left"), ("right", "slides in from the right"),
-                             ("off", "none (guide pins)")]
-        cur_n = "off" if not nc.get("enabled", True) else str(nc.get("entry", "front"))
-        self.fx_nest = self._choice(p, self.fx_nest_opts, cur_n)
-        self.fx_nest.SetToolTip("Every board gets a printed nest (rails, sprung standoffs: it slides in above the pogo "
-                                "pins) and a toggle clamp that presses it down.")
+        self._field(p, g, "Fixture", self.fix_mode, helps={
+            "generate": "PCB TestKit makes a KiCad board with a pogo pin under every test point: order it like any "
+                        "PCB.",
+            "own": "You get the list of probe points (CSV) to design your own fixture.",
+            "none": "No fixture: the guide lists the points and limits to test by hand with a multimeter."},
+            opts=self.fix_modes)
+        bc, panel = cfg.get("batch") or {}, fx.get("panel") or {}
+        n0 = int(bc.get("count") or 1)
+        if n0 <= 1:                                   # older projects: fixture.panel cols x rows
+            n0 = int(panel.get("cols", 1)) * int(panel.get("rows", 1))
+        self.batch_n = wx.SpinCtrl(p, min=1, max=48, initial=n0)
+        self._field(p, g, "Boards at once", self.batch_n,
+                    "How many boards the fixture tests together and the jigs hold (a batch).")
         try:
             from ..pcbtestkit.facility import load_facilities
             facs = load_facilities(cfg, self.design.project_dir)[0]
@@ -551,24 +798,41 @@ class BoardSettings:
         self.fac_ids = sorted(facs) or ["raspberry-pi"]
         if cur not in self.fac_ids:
             self.fac_ids.append(cur)
-        self.facility = wx.Choice(p, choices=[(facs[k].get("name") or k) if k in facs else k for k in self.fac_ids])
-        self.facility.SetSelection(self.fac_ids.index(cur))
-        self.facility.SetToolTip("Your tester: its connector, plate, buses and runner driver. Add your own with "
-                                 "'pcbtestkit facilities template' in ~/.pcbtestkit/facilities.")
-        bc, panel = cfg.get("batch") or {}, fx.get("panel") or {}
-        n0 = int(bc.get("count") or 1)
-        if n0 <= 1:                                   # older projects: fixture.panel cols x rows
-            n0 = int(panel.get("cols", 1)) * int(panel.get("rows", 1))
-        self.batch_n = wx.SpinCtrl(p, min=1, max=48, initial=n0)
-        self.batch_cols = wx.SpinCtrl(p, min=0, max=12, initial=int(bc.get("cols") or 0))
-        self._rows(p, s, [("Test fixture", self.fix_mode), ("Pogo pin family", self.pogo),
-                          ("Pogo mounting", self.mount), ("Fixture outline", self.outline),
-                          ("Route the fixture board", self.route_fx), ("Nest and clamp per board", self.fx_nest),
-                          ("Test facility (the tester it plugs into)", self.facility),
-                          ("Boards per batch (fixture sites, jig positions)", self.batch_n),
-                          ("Batch columns (0 = automatic)", self.batch_cols)])
-        self._note(p, s, "A batch tests (and the jigs hold) several boards at once; in a test environment the "
-                         "station can choose the batch (Test environment).")
+        fac_opts = [(k, (facs[k].get("name") or k) if k in facs else k) for k in self.fac_ids]
+        self.facility = self._choice(p, fac_opts, cur)
+        self._field(p, g, "Tester", self.facility,
+                    "Add your own tester with 'pcbtestkit facilities template' in ~/.pcbtestkit/facilities.",
+                    helps={k: str((facs.get(k) or {}).get("description") or "") for k in self.fac_ids}, opts=fac_opts)
+        pane, ps = self._advanced(p, s)
+        g2 = self._form(pane, ps)
+        self.pogo = wx.Choice(pane, choices=sorted(POGO_PROFILES))
+        self.pogo.SetStringSelection(tp["pogo"])
+        self._field(pane, g2, "Pogo pin family", self.pogo,
+                    "P75 is the usual 2.54 mm-pitch pin; P50 for closer test points, P100 for big pads and heavy "
+                    "current.")
+        self.mount = wx.Choice(pane, choices=["receptacle", "direct"])
+        self.mount.SetStringSelection(tp.get("pogo_mount", "receptacle"))
+        self._field(pane, g2, "Pins mounted", self.mount,
+                    "receptacle: pins plug into sockets (easy to replace); direct: pins soldered into the board.")
+        self.outline = wx.Choice(pane, choices=["rect", "outline"])
+        self.outline.SetStringSelection(fx.get("outline", "rect"))
+        self._field(pane, g2, "Fixture board shape", self.outline,
+                    "rect: a rectangle around the board; outline: following the board's own outline.")
+        self.route_fx = wx.CheckBox(pane, label="")
+        self.route_fx.SetValue(bool(fx.get("route", True)))
+        self._field(pane, g2, "Route the fixture board", self.route_fx,
+                    "Tracks and vias by the built-in router (two layers, KiCad's default rules); off: you route it.")
+        nc = fx.get("nest") or {}
+        self.fx_nest_opts = [("front", "slides in from the front"), ("back", "slides in from the back"),
+                             ("left", "slides in from the left"), ("right", "slides in from the right"),
+                             ("off", "none (guide pins)")]
+        cur_n = "off" if not nc.get("enabled", True) else str(nc.get("entry", "front"))
+        self.fx_nest = self._choice(pane, self.fx_nest_opts, cur_n)
+        self._field(pane, g2, "Nest and clamp per board", self.fx_nest,
+                    "A printed nest the board slides into above the pins, and a toggle clamp that presses it down.")
+        self.batch_cols = wx.SpinCtrl(pane, min=0, max=12, initial=int(bc.get("cols") or 0))
+        self._field(pane, g2, "Batch columns", self.batch_cols, "0: as square as possible.")
+        self._raw_settings(pane, ps, "fixture")
 
     # ------------------------------------------------------------------ Test environment
     def _p_environment(self, p, s):
@@ -577,21 +841,17 @@ class BoardSettings:
         from ..pcbtestkit import settings
         ec = dict(self.user.get("environment") or {})
         rem = settings.remembered_environment()
-        self.env_path = wx.TextCtrl(p, value="" if str(ec.get("path") or "").lower() == "none" else str(ec.get("path") or ""),
-                                    size=(420, -1))
-        self.env_path.SetHint("empty: the remembered environment" if rem else "a folder made by a catalog build")
-        b_dir = wx.Button(p, label="Folder...")
-        b_st = wx.Button(p, label="Station board...")
-        r1 = wx.BoxSizer(wx.HORIZONTAL)
-        r1.Add(self.env_path, 1, wx.RIGHT, 6)
-        r1.Add(b_dir, 0, wx.RIGHT, 6)
-        r1.Add(b_st, 0)
+        g = self._form(p, s)
         self.env_reg = []
         try:
             from ..pcbtestkit import registry as RG
             self.env_reg = [e for e in RG.load() if os.path.exists(e["path"])]
         except Exception:  # noqa: BLE001 - the page still works without the registry
             self.env_reg = []
+        self.env_off = wx.CheckBox(p, label="")
+        self.env_off.SetValue(str(ec.get("path") or "").lower() == "none")
+        self._field(p, g, "No test environment", self.env_off,
+                    "This board gets a fixture of its own (Fixture page), not one for a shared station.")
         self.env_pick = wx.Choice(p, choices=["Best match (chosen at every run)"] + [self._env_label(e) for e in self.env_reg])
         self.env_pick.SetSelection(0 if str(ec.get("path") or "").lower().startswith("auto") else wx.NOT_FOUND)
         b_rank = wx.Button(p, label="Rank for this board")
@@ -599,14 +859,17 @@ class BoardSettings:
         rr = wx.BoxSizer(wx.HORIZONTAL)
         rr.Add(self.env_pick, 1, wx.RIGHT, 6)
         rr.Add(b_rank, 0)
-        self.env_off = wx.CheckBox(p, label="No test environment for this board")
-        self.env_off.SetValue(str(ec.get("path") or "").lower() == "none")
-        self.env_station = wx.ComboBox(p, value=str(ec.get("station") or "auto"), choices=["auto"], size=(220, -1))
-        self.env_auto = wx.CheckBox(p, label="As many boards as the station allows (else the fixture's batch)")
-        self.env_auto.SetValue(str(ec.get("batch", "auto")).lower() == "auto")
-        self.env_remember = wx.CheckBox(p, label="Remember this environment for every future build (all projects)")
-        self._rows(p, s, [("Registered environments", rr), ("Or this folder / station", r1), ("Station", self.env_station),
-                          ("Batch", self.env_auto), ("", self.env_off), ("", self.env_remember)], grow=True)
+        self._field(p, g, "Environment", rr, "One of the environments built here before (the registry).")
+        self.env_path = wx.TextCtrl(p, value="" if str(ec.get("path") or "").lower() == "none" else str(ec.get("path") or ""),
+                                    size=(380, -1))
+        self.env_path.SetHint("empty: the remembered environment" if rem else "a folder made by a catalog build")
+        b_dir = wx.Button(p, label="Folder...")
+        b_st = wx.Button(p, label="Station board...")
+        r1 = wx.BoxSizer(wx.HORIZONTAL)
+        r1.Add(self.env_path, 1, wx.RIGHT, 6)
+        r1.Add(b_dir, 0, wx.RIGHT, 6)
+        r1.Add(b_st, 0)
+        self._field(p, g, "Or this one", r1, "A folder an earlier build made, or a station board of your own.")
         env = self.design.environment or {}
         line = ("Remembered for every build: %s" % rem["path"]) if rem else "No environment is remembered."
         if env.get("ok"):
@@ -619,6 +882,17 @@ class BoardSettings:
         b_cat = wx.Button(p, label="Build a test environment for this and other boards (catalog of boards)...")
         b_cat.Bind(wx.EVT_BUTTON, lambda e: getattr(self.win, "on_catalog", lambda _e: None)(e))
         s.Add(b_cat, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
+        pane, ps = self._advanced(p, s)
+        g2 = self._form(pane, ps)
+        self.env_station = wx.ComboBox(pane, value=str(ec.get("station") or "auto"), choices=["auto"], size=(220, -1))
+        self._field(pane, g2, "Station", self.env_station, "auto: the station that takes the most boards of this type.")
+        self.env_auto = wx.CheckBox(pane, label="")
+        self.env_auto.SetValue(str(ec.get("batch", "auto")).lower() == "auto")
+        self._field(pane, g2, "As many boards as the station allows", self.env_auto,
+                    "Off: the fixture's own number of boards at once.")
+        self.env_remember = wx.CheckBox(pane, label="")
+        self._field(pane, g2, "Remember for every build", self.env_remember,
+                    "Every project you build from now on (all of them) makes its fixture for this environment.")
 
         def stations(path):
             try:
@@ -707,9 +981,9 @@ class BoardSettings:
     # ------------------------------------------------------------------ Solder jigs
     def _p_jig(self, p, s):
         cfg = self.cfg
-        self._note(p, s, "Tick the parts that are soldered by hand. Their pockets follow the part's 3D shape, so each "
-                         "touches its pocket as the board lands; every other part gets a clearance pocket. Parts on "
-                         "both sides: each side gets its own jig set. Parts marked LEFT OUT are ignored by the jigs.")
+        self._note(p, s, "Tick the parts you solder by hand. Each one gets a pocket shaped like the part, so it is held "
+                         "flush and square while you turn the board over; every other part gets a pocket it never "
+                         "touches. Select a part to change its height, room, heat or needs.")
         self.jig_parts = [fp for fp in sorted(self.design.components(), key=lambda f: (f.side != "top", C.natural_key(f.ref)))
                           if not C.is_mounting_hole(fp)]
         self.jig_heights = dict((cfg["jig"].get("heights") or {}))
@@ -731,20 +1005,18 @@ class BoardSettings:
         for i, fp in enumerate(self.jig_view):
             self.jig_list.Check(i, self.jig_checked[fp.ref])
         s.Add(self.jig_list, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
-        frow = wx.BoxSizer(wx.HORIZONTAL)
-        self.jig_hot_only = wx.CheckBox(p, label="Show the hot parts only")
-        self.jig_hot_only.Bind(wx.EVT_CHECKBOX, lambda e: self._jig_refill())
-        frow.Add(self.jig_hot_only, 0, wx.RIGHT, 12)
-        self.jig_sug_only = wx.CheckBox(p, label="Suggested needs only")
-        self.jig_sug_only.Bind(wx.EVT_CHECKBOX, lambda e: self._jig_refill())
-        frow.Add(self.jig_sug_only, 0, wx.RIGHT, 12)
-        s.Add(frow, 0, wx.LEFT | wx.RIGHT | wx.TOP, 12)
         row1, row2 = wx.BoxSizer(wx.HORIZONTAL), wx.BoxSizer(wx.HORIZONTAL)
         b1, b2 = wx.Button(p, label="Select all THT"), wx.Button(p, label="Clear")
         b1.Bind(wx.EVT_BUTTON, lambda e: [self.jig_list.Check(i, fp.is_tht) for i, fp in enumerate(self.jig_view)])
         b2.Bind(wx.EVT_BUTTON, lambda e: [self.jig_list.Check(i, False) for i in range(len(self.jig_view))])
         for b in (b1, b2):
             row1.Add(b, 0, wx.RIGHT, 6)
+        self.jig_hot_only = wx.CheckBox(p, label="Show the hot parts only")
+        self.jig_hot_only.Bind(wx.EVT_CHECKBOX, lambda e: self._jig_refill())
+        self.jig_sug_only = wx.CheckBox(p, label="Suggested needs only")
+        self.jig_sug_only.Bind(wx.EVT_CHECKBOX, lambda e: self._jig_refill())
+        row1.Add(self.jig_hot_only, 0, wx.LEFT | wx.ALIGN_CENTER_VERTICAL, 18)
+        row1.Add(self.jig_sug_only, 0, wx.LEFT | wx.ALIGN_CENTER_VERTICAL, 12)
         acts = [("Height...", "The body height above the PCB from the datasheet, where a 3D model is generic",
                  self.on_height),
                 ("Leave out / take back", "No pocket, no 3D model and no stand-in for this part (an enclosure or a part "
@@ -763,75 +1035,117 @@ class BoardSettings:
             row2.Add(b, 0, wx.RIGHT, 6)
         s.Add(row1, 0, wx.LEFT | wx.RIGHT | wx.TOP, 12)
         s.Add(row2, 0, wx.LEFT | wx.RIGHT | wx.TOP | wx.BOTTOM, 12)
-        self._note(p, s, "HOT (auto) = found by the toolkit; untick it with \"Hot part...\" if it isn't. Heights come "
-                         "from the 3D models; set the datasheet body height where a model is generic. The STL files are "
-                         "made by the plugin itself (no AI, the same file every time).")
+        self._note(p, s, "LEFT OUT: ignored by the jigs. HOT (auto): found by the toolkit (untick it with Hot part). "
+                         "needs ...?: a suggestion, used once you accept it.")
+        pane, ps = self._advanced(p, s)
+        self._raw_settings(pane, ps, "jig")
 
     def _p_jig_pair(self, p, s):
         jc = self.cfg["jig"]
-        self.jig_side_opts = [("auto", "auto (top, then bottom)"), (["top"], "top side only"),
-                              (["bottom"], "bottom side only"), (["top", "bottom"], "top, then bottom"),
-                              (["bottom", "top"], "bottom, then top")]
-        self.jig_sides = self._choice(p, self.jig_side_opts, jc.get("sides", "auto"))
-        self.hinge_opts = [("print_in_place", "hinged pair, one piece (default)"),
-                           ("pin", "hinged pair, two pieces on a pin"), ("slotted", "hinged pair, slotted pin hinge"),
-                           ("living", "hinged pair, flexible hinge (multi-material)"), ("none", "two separate jigs")]
+        g = self._form(p, s)
+        self.hinge_opts = [("print_in_place", "one piece with a hinge (default)"), ("pin", "two pieces on a pin"),
+                           ("slotted", "two pieces on a pin, slotted"), ("living", "a flexible hinge (multi-material)"),
+                           ("none", "two separate jigs")]
         cur_h = str(jc.get("hinge", "print_in_place"))
         self.hinge = self._choice(p, self.hinge_opts, "slotted" if cur_h == "lift_off" else cur_h)
-        self.latch_opts = [("auto", "auto (snap under 60 mm, else briefcase)"), ("briefcase", "briefcase latch"),
-                           ("snap", "snap hook"), ("magnet", "magnets"), ("screw", "thumb screw"), ("none", "none")]
+        self._field(p, g, "The two jigs", self.hinge, helps={
+            "print_in_place": "Both jigs and a door hinge print together, unfolded: the hinge comes off the printer "
+                              "working and cannot come apart. Fold the holding jig over, latch, turn the stack over, "
+                              "unlatch, swing the placement jig open.",
+            "pin": "Two prints joined by a steel pin (or a piece of filament) through their knuckles.",
+            "slotted": "As two pieces on a pin, with a slot: the holding jig comes straight down at the end.",
+            "living": "A flexible hinge printed in a second material (needs a multi-material printer).",
+            "none": "Two loose jigs: put the holding jig on by hand."}, opts=self.hinge_opts)
+        self.latch_opts = [("auto", "automatic"), ("briefcase", "briefcase latch"), ("snap", "snap hook"),
+                           ("magnet", "magnets"), ("screw", "thumb screw"), ("none", "none")]
         self.latch = self._choice(p, self.latch_opts, str(jc.get("latch", "auto")))
-        self.badge_sides = wx.CheckBox(p, label="\"PCB TestKit\" along the closed pair's sides, split between the jigs")
+        self._field(p, g, "Latch", self.latch, helps={
+            "auto": "A snap hook on small jigs (under 60 mm), a briefcase latch on bigger ones.",
+            "briefcase": "A printed lever that goes over centre: firm, opens with one finger.",
+            "snap": "A flexing hook that clicks shut.",
+            "magnet": "Disc magnets glued into pockets (6 x 3 mm by default).",
+            "screw": "A thumb screw through both jigs.",
+            "none": "Hold the stack shut by hand."}, opts=self.latch_opts)
+        pane, ps = self._advanced(p, s)
+        g2 = self._form(pane, ps)
+        self.jig_side_opts = [("auto", "automatic"), (["top"], "top side only"), (["bottom"], "bottom side only"),
+                              (["top", "bottom"], "top, then bottom"), (["bottom", "top"], "bottom, then top")]
+        self.jig_sides = self._choice(pane, self.jig_side_opts, jc.get("sides", "auto"))
+        self._field(pane, g2, "Sides soldered by hand", self.jig_sides,
+                    "Boards with hand-soldered parts on both sides get a jig set per side, in this order. Automatic: "
+                    "top then bottom, where there are such parts.")
+        self.nest_opts = [("auto", "automatic"), ("both", "both SMD sides"), ("none", "none")]
+        self.nest = self._choice(pane, self.nest_opts, jc.get("paste_nest", "auto"))
+        self._field(pane, g2, "Paste-print nest", self.nest,
+                    "A printed nest that holds the board flat while you print solder paste. Automatic: for the second "
+                    "SMD side (the first side's parts are already on).")
+        self.badge_sides = wx.CheckBox(pane, label="")
         self.badge_sides.SetValue(bool(jc.get("badge_sides", True)))
-        self.nest_opts = [("auto", "auto (second SMD side)"), ("both", "both SMD sides"), ("none", "none")]
-        self.nest = self._choice(p, self.nest_opts, jc.get("paste_nest", "auto"))
-        self._rows(p, s, [("Hand-solder sides (jig sets)", self.jig_sides), ("Jig pair", self.hinge),
-                          ("Latch", self.latch), ("Lettering", self.badge_sides), ("Paste-print nest", self.nest)])
-        self._note(p, s, "One piece: both jigs and a door hinge print together, unfolded; the knuckles come off the "
-                         "printer already on their pin and cannot come apart. Fold the holding jig over, latch, turn the "
-                         "stack over, unlatch and swing the placement jig open. Tall parts or long leads give the hinge "
-                         "a slide (straight down, straight off), and the guide says why.")
+        self._field(pane, g2, "PCB TestKit along the sides", self.badge_sides,
+                    "Split between the two jigs: it reads whole when the pair is closed.")
+        self._raw_settings(pane, ps, "jig_pair")
 
     def _p_jig_mat(self, p, s):
         jc = self.cfg["jig"]
+        g = self._form(p, s)
+        self.jig_heat = wx.TextCtrl(p, value="%g" % float(jc.get("heat_insert_mm", 1.0)), size=(100, -1))
+        self._field(p, g, "Room for a heat insert (mm)", self.jig_heat,
+                    "A printed jig softens at 60 to 80 C. Parts that get hot all over while soldered (marked HOT in the "
+                    "part list) get this much room for a heat-resistant insert (silicone, PTFE, FR-4). 0: none.")
+        pane, ps = self._advanced(p, s)
+        g2 = self._form(pane, ps)
         mmc = jc.get("multi_material") or {}
-        self.mm_allow = wx.CheckBox(p, label="Jigs may combine materials (needs a printer that prints several)")
+        self.mm_allow = wx.CheckBox(pane, label="")
         self.mm_allow.SetValue(bool(mmc.get("allow")))
-        self.mm_strats = ["auto", "multi_tool", "inserts", "cast", "cut", "single"]
-        self.mm_strat = wx.Choice(p, choices=self.mm_strats)
-        st = str(mmc.get("strategy", "auto"))
-        self.mm_strat.SetSelection(self.mm_strats.index(st) if st in self.mm_strats else 0)
-        self.jig_heat = wx.TextCtrl(p, value="%g" % float(jc.get("heat_insert_mm", 1.0)), size=(70, -1))
-        self.jig_ignore_models = wx.TextCtrl(p, value=", ".join(str(x) for x in (jc.get("ignore_models") or [])),
+        self._field(pane, g2, "Several materials in one jig", self.mm_allow,
+                    "Heat-resistant material under hot parts, flexible liners where parts vary (needs a printer that "
+                    "prints several materials, or inserts).")
+        mm_opts = [("auto", "automatic"), ("multi_tool", "printed together (multi-material printer)"),
+                   ("inserts", "printed apart, inserted"), ("cast", "cast in a printed mould"),
+                   ("cut", "cut from sheet"), ("single", "one material only")]
+        self.mm_strats = [k for k, _l in mm_opts]
+        self.mm_strat = self._choice(pane, mm_opts, str(mmc.get("strategy", "auto")))
+        self._field(pane, g2, "How they are made", self.mm_strat,
+                    "Automatic: printed together where the printer can, else inserts.")
+        self.jig_ignore_models = wx.TextCtrl(pane, value=", ".join(str(x) for x in (jc.get("ignore_models") or [])),
                                              size=(420, -1))
         self.jig_ignore_models.SetHint("e.g. *enclosure*, case.step")
-        self._rows(p, s, [("Several materials", self.mm_allow), ("How", self.mm_strat),
-                          ("Heat-resistant insert for HOT parts (mm, 0 = none)", self.jig_heat),
-                          ("3D model files to leave out", self.jig_ignore_models)])
-        self._note(p, s, "A printed jig softens at 60 to 80 C. Parts that get hot all over while soldered get room for "
-                         "a heat-resistant insert (silicone, PTFE, FR-4), or heat-resistant material printed into the "
-                         "jig where the printer can. Set a part's own heat under Solder jigs > Hot part.")
+        self._field(pane, g2, "3D models to leave out", self.jig_ignore_models,
+                    "Model files the jigs ignore (an enclosure drawn in the project, a cable).")
+        self._raw_settings(pane, ps, "jig_mat")
 
     def _p_placer(self, p, s):
         sl = dict(self.cfg.get("slide") or {})
-        self.slide_on = wx.CheckBox(p, label="Make a drop-in placer (load a tray, pull a gate, parts slide onto the board)")
+        g = self._form(p, s)
+        self.slide_on = wx.CheckBox(p, label="")
         self.slide_on.SetValue(bool(sl.get("enabled")))
+        self._field(p, g, "Make a drop-in placer", self.slide_on,
+                    "A printed tray with chutes: load the parts, pull a gate, and they slide onto the board at once.")
         self.slide_opts = {"kinds": ["both", "smd", "tht"], "gate": ["pull", "lever", "sequential", "none"],
                            "tray": ["batch", "per_board", "magazine"], "layout": ["auto", "vertical", "radial"]}
-        shown = {"kinds": {"both": "for SMD and THT", "smd": "for SMD only (with the paste stencil)",
-                           "tht": "for THT only"}}
-        self.slide_ctl = {}
-        rows = [("", self.slide_on)]
-        for key, opts in self.slide_opts.items():
-            c = wx.Choice(p, choices=[shown.get(key, {}).get(o) or o for o in opts])
-            cur = str(sl.get(key, opts[0]))
-            c.SetSelection(opts.index(cur) if cur in opts else 0)
-            self.slide_ctl[key] = c
-            rows.append(({"kinds": "Parts", "gate": "Gate", "tray": "Tray", "layout": "Layout"}[key], c))
-        self._rows(p, s, rows)
+        words = {"kinds": {"both": "SMD and through-hole parts", "smd": "SMD parts only (with the paste stencil)",
+                           "tht": "through-hole parts only"},
+                 "gate": {"pull": "pull a gate", "lever": "a lever", "sequential": "one part at a time",
+                          "none": "no gate"},
+                 "tray": {"batch": "one tray for the whole batch", "per_board": "a tray per board",
+                          "magazine": "a magazine: one stack per part, a press per board"},
+                 "layout": {"auto": "automatic", "vertical": "straight down", "radial": "from the sides"}}
+        kinds = [(o, words["kinds"][o]) for o in self.slide_opts["kinds"]]
+        self.slide_ctl = {"kinds": self._choice(p, kinds, str(sl.get("kinds", "both")))}
+        self._field(p, g, "For", self.slide_ctl["kinds"], "Which parts the placer places.")
         b = wx.Button(p, label="Which parts slide...")
         b.Bind(wx.EVT_BUTTON, self.on_slide_parts)
         s.Add(b, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
+        pane, ps = self._advanced(p, s)
+        g2 = self._form(pane, ps)
+        for key, name, text in (("gate", "Release", "How the parts are let go."),
+                                ("tray", "Tray", "Where the parts wait."),
+                                ("layout", "Chutes", "Automatic: whatever fits best above the board.")):
+            opts = [(o, words[key][o]) for o in self.slide_opts[key]]
+            c = self._choice(pane, opts, str(sl.get(key, opts[0][0])))
+            self.slide_ctl[key] = c
+            self._field(pane, g2, name, c, text)
+        self._raw_settings(pane, ps, "placer")
 
     def on_slide_parts(self, _evt):
         from ..pcbtestkit import slides as SL
@@ -857,24 +1171,36 @@ class BoardSettings:
         rf = dict(ac.get("reflow") or {})
         self.asm_opts = {
             "smd": [("auto", "soldered here"), ("fab", "by the fab"), ("none", "left out")],
-            "placement": [("hand", "placed by hand"), ("machine", "placed by machine")],
-            "process": [("auto", "auto"), ("hot_plate", "hot plate"), ("oven", "reflow oven"),
+            "placement": [("hand", "by hand"), ("machine", "by a pick-and-place machine")],
+            "process": [("auto", "automatic"), ("hot_plate", "hot plate"), ("oven", "reflow oven"),
                         ("hot_air", "hot air"), ("vapour_phase", "vapour phase")],
-            "paste": [("sac305", "SAC305"), ("sn63pb37", "Sn63Pb37"), ("snbi", "SnBi (low temp.)")]}
+            "paste": [("sac305", "SAC305 (lead-free)"), ("sn63pb37", "Sn63Pb37 (leaded)"),
+                      ("snbi", "SnBi (low temperature)")]}
         cur = {"smd": ac.get("smd", "auto"), "placement": ac.get("placement", "hand"),
                "process": rf.get("process", "auto"), "paste": rf.get("paste", "sac305")}
-        self.asm_ctl = {k: self._choice(p, opts, cur[k]) for k, opts in self.asm_opts.items()}
-        self.asm_stencil = wx.CheckBox(p, label="Printed paste stencil (half-ticked: with an SMD drop-in placer)",
-                                       style=wx.CHK_3STATE | wx.CHK_ALLOW_3RD_STATE_FOR_USER)
-        ps = ac.get("printed_stencil", "auto")
-        self.asm_stencil.Set3StateValue(wx.CHK_UNDETERMINED if isinstance(ps, str) and ps.lower() == "auto" else
-                                        (wx.CHK_CHECKED if ps is True or str(ps).lower() == "true" else
+        g = self._form(p, s)
+        self.asm_ctl = {}
+        self.asm_ctl["smd"] = self._choice(p, self.asm_opts["smd"], cur["smd"])
+        self._field(p, g, "SMD parts", self.asm_ctl["smd"], helps={
+            "auto": "You place and reflow them; the guide shows how (stencil, paste, reflow).",
+            "fab": "The fab assembles them; you only hand-solder the rest.",
+            "none": "Not fitted (or not your concern here)."}, opts=self.asm_opts["smd"])
+        pane, ps = self._advanced(p, s)
+        g2 = self._form(pane, ps)
+        for key, name, text in (("placement", "Placed", "By a machine: KiCad's position file is used."),
+                                ("process", "Reflow", "Automatic: a hot plate for one SMD side, an oven for two."),
+                                ("paste", "Solder paste", "Sets the reflow temperatures in the guide.")):
+            self.asm_ctl[key] = self._choice(pane, self.asm_opts[key], cur[key])
+            self._field(pane, g2, name, self.asm_ctl[key], text)
+        self.asm_stencil = wx.CheckBox(pane, label="", style=wx.CHK_3STATE | wx.CHK_ALLOW_3RD_STATE_FOR_USER)
+        ps_ = ac.get("printed_stencil", "auto")
+        self.asm_stencil.Set3StateValue(wx.CHK_UNDETERMINED if isinstance(ps_, str) and ps_.lower() == "auto" else
+                                        (wx.CHK_CHECKED if ps_ is True or str(ps_).lower() == "true" else
                                          wx.CHK_UNCHECKED))
-        self._rows(p, s, [("SMD parts", self.asm_ctl["smd"]), ("Placement", self.asm_ctl["placement"]),
-                          ("Reflow", self.asm_ctl["process"]), ("Solder paste", self.asm_ctl["paste"]),
-                          ("Stencil", self.asm_stencil)])
-        self._note(p, s, "A printed stencil per SMD side comes from the board's paste layer, on pins on the paste-print "
-                         "nest; the paste layer is also written as Gerber and SVG to order a steel one.")
+        self._field(pane, g2, "Printed paste stencil", self.asm_stencil,
+                    "A stencil printed from the board's paste layer (half-ticked: only with an SMD drop-in placer). "
+                    "The paste layer is also written as Gerber and SVG to order a steel one.")
+        self._raw_settings(pane, ps, "assembly")
 
     def _p_printer(self, p, s):
         from ..pcbtestkit import printer as PR
@@ -883,17 +1209,21 @@ class BoardSettings:
         self.pr_ids = sorted(lib)
         want = cfg.get("printer") or ""
         cur_id = want if isinstance(want, str) else (want or {}).get("id", "")
+        g = self._form(p, s)
         self.printer_ch = wx.Choice(p, choices=["(default)"] + ["%s: %s" % (k, lib[k].get("name", k)) for k in self.pr_ids])
         self.printer_ch.SetSelection(1 + self.pr_ids.index(cur_id) if cur_id in self.pr_ids else 0)
+        self._field(p, g, "Printer", self.printer_ch,
+                    "The jigs, nests and placers are made for it (bed size, materials, nozzle). A catalog of your "
+                    "printers with presets by brand and model comes in 1.4.0.")
+        pane, ps = self._advanced(p, s)
+        g2 = self._form(pane, ps)
         prof = PR.resolve(cfg, getattr(self.design, "project_dir", "") or "", self.design.user_config)
-        self.inventory = wx.TextCtrl(p, value=", ".join(prof.get("inventory") or []), size=(320, -1))
-        self.inventory.SetToolTip("Materials on hand (ids from 'pcbtestkit materials list'), comma separated")
+        self.inventory = wx.TextCtrl(pane, value=", ".join(prof.get("inventory") or []), size=(320, -1))
+        self._field(pane, g2, "Materials on hand", self.inventory,
+                    "Material ids, comma separated ('pcbtestkit materials list' shows them).")
         self.printer_lib = lib
         self.printer_ch.Bind(wx.EVT_CHOICE, self._on_printer)
-        bed = (cfg.get("batch") or {}).get("bed_mm") or [220, 220]
-        self._rows(p, s, [("Printer", self.printer_ch), ("Materials on hand", self.inventory)])
-        self._note(p, s, "Printer bed for the jigs: %g x %g mm (batch.bed_mm). A catalog of your printers with every "
-                         "parameter, presets by brand and model and the best printer per job come in 1.4.0." % tuple(bed))
+        self._raw_settings(pane, ps, "printer")
 
     def _on_printer(self, _evt=None):
         """A printer chosen: its own materials on hand fill the field (edit them after)."""
@@ -901,47 +1231,72 @@ class BoardSettings:
         if k > 0:
             inv = self.printer_lib.get(self.pr_ids[k - 1], {}).get("inventory") or []
             self.inventory.SetValue(", ".join(str(x) for x in inv))
+        if _evt is not None:
+            _evt.Skip()
 
-    # ------------------------------------------------------------------ Pictures and video, datasheets
+    # ------------------------------------------------------------------ Pictures and video, datasheets, costs
     def _p_pictures(self, p, s):
         cfg = self.cfg
         vc = cfg.get("visuals") or {}
-        self.renderer_opts = [("auto", "Automatic: KiCad; PCB TestKit's own renderer where KiCad leaves a model out"),
-                              ("kicad", "KiCad (kicad-cli, ray traced)"),
-                              ("builtin", "PCB TestKit's own renderer (no KiCad 3D viewer needed)")]
-        self.renderer = self._choice(p, self.renderer_opts, str(vc.get("renderer") or "auto"))
-        self.iq_opts = [("basic", "basic (flat, fastest)"), ("standard", "standard (shadows)"),
-                        ("best", "best (shadows, anti-aliasing)"), ("high", "KiCad high (about 6x slower)")]
+        g = self._form(p, s)
+        self.iq_opts = [("basic", "basic"), ("standard", "standard"), ("best", "best"), ("high", "KiCad high")]
         self.image_quality = self._choice(p, self.iq_opts, str(vc.get("quality") or "best"), 2)
-        self.vq_opts = [("basic", "basic (flat, fastest)"), ("standard", "standard ray tracing (shadows)"),
-                        ("best", "best (adds anti-aliasing, 2x slower)"), ("high", "KiCad high (6x slower)")]
+        self._field(p, g, "3D pictures", self.image_quality, helps={
+            "basic": "Flat light: fastest, fine for a first look.",
+            "standard": "Shadows.",
+            "best": "Shadows and smooth edges: about a minute for a guide's pictures.",
+            "high": "KiCad's own soft shadows and reflections: hardly different, about 6x slower."}, opts=self.iq_opts)
+        self.vq_opts = [("basic", "basic"), ("standard", "standard"), ("best", "best"), ("high", "KiCad high")]
         self.video_quality = self._choice(p, self.vq_opts, str((cfg.get("video") or {}).get("quality") or "standard"), 1)
-        self._rows(p, s, [("Renderer", self.renderer), ("3D pictures", self.image_quality),
-                          ("Explainer video", self.video_quality)])
+        self._field(p, g, "Explainer video", self.video_quality, helps={
+            "basic": "Flat light: the fastest video.",
+            "standard": "Shadows: minutes, in the background.",
+            "best": "Smooth edges as well: about 2x slower.",
+            "high": "KiCad's own: about 6x slower."}, opts=self.vq_opts)
+        pane, ps = self._advanced(p, s)
+        g2 = self._form(pane, ps)
+        self.renderer_opts = [("auto", "automatic"), ("kicad", "KiCad"), ("builtin", "PCB TestKit's own")]
+        self.renderer = self._choice(pane, self.renderer_opts, str(vc.get("renderer") or "auto"))
         try:
             from ..pcbtestkit.visuals import find_kicad_cli
             cli = find_kicad_cli()
         except Exception:  # noqa: BLE001
             cli = None
-        self._note(p, s, ("KiCad's renderer: %s found." % cli) if cli else
-                   "KiCad's renderer (kicad-cli) was not found: PCB TestKit's own renderer draws every picture.")
-        self._note(p, s, "Typical time on an 8-core laptop: a guide's pictures take about a minute at best quality "
-                         "(1.3 to 1.8 times as long with PCB TestKit's own renderer); the explainer video renders in the "
-                         "background, minutes at standard quality. Whether pictures and the video are made at all: "
-                         "Overview.")
+        self._field(pane, g2, "Who draws them", self.renderer,
+                    ("KiCad found: %s." % cli) if cli else "KiCad (kicad-cli) was not found here.", helps={
+                        "auto": "KiCad; PCB TestKit's own renderer for a picture KiCad leaves a model out of.",
+                        "kicad": "Always KiCad (ray traced).",
+                        "builtin": "Always PCB TestKit's own renderer: no KiCad 3D viewer needed, 1.3 to 1.8x slower."},
+                    opts=self.renderer_opts)
+        self._raw_settings(pane, ps, "pictures")
 
     def _p_datasheets(self, p, s):
         dcfg = self.cfg.get("datasheets") or {}
-        self.ds_pdf = wx.CheckBox(p, label="Also as PDF: every datasheet and all of them in one book")
+        g = self._form(p, s)
+        self.ds_pdf = wx.CheckBox(p, label="")
         self.ds_pdf.SetValue(bool(dcfg.get("pdf", True)))
+        self._field(p, g, "As PDF too", self.ds_pdf, "Every datasheet as a PDF, and all of them in one book.")
+        pane, ps = self._advanced(p, s)
+        g2 = self._form(pane, ps)
         sp = str(dcfg.get("style") or "")
-        self.ds_style = wx.FilePickerCtrl(p, path=sp if not sp or os.path.isabs(sp) else
+        self.ds_style = wx.FilePickerCtrl(pane, path=sp if not sp or os.path.isabs(sp) else
                                           os.path.join(self.design.project_dir, sp),
                                           message="Datasheet style (JSON)", wildcard="Datasheet style (*.json)|*.json")
-        self._rows(p, s, [("PDF", self.ds_pdf), ("Your style (JSON)", self.ds_style)], grow=True)
-        self._note(p, s, "The style file sets the page, fonts, colours, logo, letterhead, header and footer "
-                         "('python3 -m pcbtestkit datasheet-style init' writes a starter). Empty: datasheet-style.json "
-                         "next to the board, else the default look.")
+        self.ds_style.SetMinSize(wx.Size(420, -1))
+        self._field(pane, g2, "Your style", self.ds_style,
+                    "A JSON file with the page, fonts, colours, logo, letterhead, header and footer ('python3 -m "
+                    "pcbtestkit datasheet-style init' writes a starter). Empty: datasheet-style.json next to the "
+                    "board, else the default look.")
+
+    def _p_costs(self, p, s):
+        basic = [k for k in ("production.volume", "production.years", "costs.currency") if k in ST.TEXTS]
+        self._raw_settings(p, s, "costs", basic)
+        pane, ps = self._advanced(p, s)
+        self._raw_settings(pane, ps, "costs", [k for k, t in ST.TEXTS.items() if t[0] == "costs" and k not in basic])
+
+    def _p_more(self, p, s):
+        self._note(p, s, "These settings have no page yet; docs/reference/config.md lists every setting.")
+        self._raw_settings(p, s, "more", self.more_keys)
 
     def _p_ai(self, p, s):
         py = sys.executable if os.path.basename(sys.executable).lower().startswith("python") else "python3"
@@ -972,109 +1327,6 @@ class BoardSettings:
         dec.Bind(wx.EVT_BUTTON, self.on_decisions)
         row.Add(dec, 0)
         s.Add(row, 0, wx.ALL, 12)
-
-    def _p_advanced(self, p, s):
-        from ..pcbtestkit.config import DEFAULTS
-        self.adv_changes: dict = {}
-        self.adv_reset: set = set()
-        cur, dflt = _flat(self.cfg), _flat(DEFAULTS)
-        self.adv_keys = sorted(k for k in set(cur) | set(dflt) if not _on_pages(k))
-        self.adv_cur, self.adv_dflt = cur, dflt
-        self._note(p, s, "%d settings. Select one, change its value (a number, true / false, text, or JSON for a list) "
-                         "and press Set; Default takes the default back. Changed ones are marked *. docs/reference/"
-                         "config.md says what each does." % len(self.adv_keys))
-        frow = wx.BoxSizer(wx.HORIZONTAL)
-        frow.Add(wx.StaticText(p, label="Filter"), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
-        self.adv_filter = wx.SearchCtrl(p, size=(320, -1))
-        self.adv_filter.ShowCancelButton(True)
-        frow.Add(self.adv_filter, 0)
-        s.Add(frow, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
-        self.adv_list = wx.ListCtrl(p, style=wx.LC_REPORT | wx.LC_SINGLE_SEL, size=(-1, 360))
-        for i, (lab, w) in enumerate((("Setting", 300), ("Value", 260), ("Default", 200))):
-            self.adv_list.InsertColumn(i, lab, width=w)
-        s.Add(self.adv_list, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
-        erow = wx.BoxSizer(wx.HORIZONTAL)
-        self.adv_key = wx.StaticText(p, label="(select a setting)")
-        self.adv_val = wx.TextCtrl(p, size=(300, -1), style=wx.TE_PROCESS_ENTER)
-        b_set, b_def = wx.Button(p, label="Set"), wx.Button(p, label="Default")
-        erow.Add(self.adv_key, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
-        erow.Add(self.adv_val, 1, wx.RIGHT, 6)
-        erow.Add(b_set, 0, wx.RIGHT, 6)
-        erow.Add(b_def, 0)
-        s.Add(erow, 0, wx.EXPAND | wx.ALL, 12)
-        self._adv_fill()
-        self.adv_filter.Bind(wx.EVT_TEXT, lambda e: self._adv_fill())
-        self.adv_list.Bind(wx.EVT_LIST_ITEM_SELECTED, self._adv_pick)
-        b_set.Bind(wx.EVT_BUTTON, self._adv_set)
-        self.adv_val.Bind(wx.EVT_TEXT_ENTER, self._adv_set)
-        b_def.Bind(wx.EVT_BUTTON, self._adv_default)
-
-    @staticmethod
-    def _show(v) -> str:
-        return v if isinstance(v, str) else json.dumps(v)
-
-    def _adv_value(self, k):
-        if k in self.adv_changes:
-            return self.adv_changes[k]
-        if k in self.adv_reset:
-            return self.adv_dflt.get(k)
-        return self.adv_cur.get(k, self.adv_dflt.get(k))
-
-    def _adv_fill(self):
-        q = self.adv_filter.GetValue().strip().lower()
-        self.adv_view = [k for k in self.adv_keys if q in k.lower()]
-        self.adv_list.DeleteAllItems()
-        for i, k in enumerate(self.adv_view):
-            mark = "* " if (k in self.adv_changes or k in self.adv_reset) else ""
-            self.adv_list.InsertItem(i, mark + k)
-            self.adv_list.SetItem(i, 1, self._show(self._adv_value(k)))
-            self.adv_list.SetItem(i, 2, self._show(self.adv_dflt.get(k)) if k in self.adv_dflt else "-")
-
-    def _adv_pick(self, evt):
-        k = self.adv_view[evt.GetIndex()]
-        self.adv_key.SetLabel(k)
-        self.adv_val.SetValue(self._show(self._adv_value(k)))
-        self.pages["advanced"].Layout()
-
-    def _adv_set(self, _evt=None):
-        k = self.adv_key.GetLabel()
-        if k not in self.adv_keys:
-            return
-        text = self.adv_val.GetValue().strip()
-        try:
-            v = json.loads(text)
-        except ValueError:
-            v = text
-        self.adv_reset.discard(k)
-        self.adv_changes[k] = v
-        self._adv_fill()
-
-    def _adv_default(self, _evt=None):
-        k = self.adv_key.GetLabel()
-        if k not in self.adv_keys:
-            return
-        self.adv_changes.pop(k, None)
-        self.adv_reset.add(k)
-        self.adv_val.SetValue(self._show(self.adv_dflt.get(k)))
-        self._adv_fill()
-
-    def _adv_apply(self, u: dict) -> None:
-        """The last page's changes into the user's settings (a default taken back: the user's value removed)."""
-        def walk(path, make):
-            d = u
-            for part in path[:-1]:
-                if not isinstance(d.get(part), dict):
-                    if not make:
-                        return None
-                    d[part] = {}
-                d = d[part]
-            return d
-        for k in sorted(self.adv_reset):
-            d = walk(k.split("."), False)
-            if d is not None:
-                d.pop(k.split(".")[-1], None)
-        for k, v in sorted(self.adv_changes.items()):
-            walk(k.split("."), True)[k.split(".")[-1]] = v
 
     @staticmethod
     def _copy(text):
@@ -1413,8 +1665,8 @@ class BoardSettings:
         a = u.setdefault("analysis", {})
         a["run_kicad_drc"] = a["run_kicad_erc"] = self.kicad_checks.GetValue()
         tp = u.setdefault("testplan", {})
-        tp.update({"probe_side": self.probe_side.GetStringSelection(), "pogo": self.pogo.GetStringSelection(),
-                   "pogo_mount": self.mount.GetStringSelection(), "signals": self.signals.GetStringSelection(),
+        tp.update({"probe_side": self._val(self.side_opts, self.probe_side), "pogo": self.pogo.GetStringSelection(),
+                   "pogo_mount": self.mount.GetStringSelection(), "signals": self._val(self.sig_opts, self.signals),
                    "max_channels": self.max_ch.GetValue()})
         try:
             tp["adc_max_v"] = float(self.adc.GetValue())
@@ -1511,8 +1763,7 @@ class BoardSettings:
             jg["badge_sides"] = self.badge_sides.GetValue()
         if self.jig_heights:
             jg["heights"] = dict(self.jig_heights)
-        if "advanced" in self.pages:
-            self._adv_apply(u)
+        self._raw_apply(u)
         return u
 
     def save(self, notify=False) -> bool:

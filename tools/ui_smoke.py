@@ -74,6 +74,29 @@ def main(argv=None):
             wx.SafeYield()
             names.append(book.GetPageText(i))
             grab(win, "%s-%02d-%s" % (prefix, i, slug(book.GetPageText(i))))
+            pg = book.GetPage(i)
+            panes = [w for w in pg.GetChildren() if isinstance(w, wx.CollapsiblePane)]
+            for cp in panes:                                   # nothing wider than the window, folded or open
+                cp.Expand()
+            pg.Layout()
+            pg.FitInside()
+            vw, cw = pg.GetVirtualSize().width, pg.GetClientSize().width
+            if vw > cw + 2:
+                fails.append("%s: page '%s' is %d px wide in a %d px window (cut off on the right)"
+                             % (prefix, book.GetPageText(i), vw, cw))
+            for cp in panes:
+                cp.Collapse()
+            pg.Layout()
+            pg.FitInside()
+            if a.shots and panes and prefix == "board":        # and once with its advanced settings open
+                for cp in panes:
+                    cp.Expand()
+                    cp.GetParent().Layout()
+                pg.FitInside()
+                grab(win, "%s-%02d-%s-advanced" % (prefix, i, slug(book.GetPageText(i))))
+                for cp in panes:
+                    cp.Collapse()
+                pg.FitInside()
             i += 1
         return names
 
@@ -88,7 +111,7 @@ def main(argv=None):
             want = {"Overview", "Board checks", "Weak points", "Test plan", "Power and rails", "Programming",
                     "Stacked boards", "Fixture", "Test environment", "Solder jigs", "Jig pair and hinge",
                     "Materials and heat", "Drop-in placer", "Assembly (SMD)", "Printer", "Pictures and video",
-                    "Datasheets", "AI assistant", "Every other setting"}
+                    "Datasheets", "Costs and timing", "AI assistant"}
             if want - set(names):
                 fails.append("board window: pages missing: %s" % sorted(want - set(names)))
             dlg.goto("jig_pair")
@@ -117,23 +140,32 @@ def main(argv=None):
                     for k in diff:
                         print("  %s\n    before: %s\n    now:    %s" % (k, json.dumps(base[k], sort_keys=True)[:400],
                                                                       json.dumps(u.get(k), sort_keys=True)[:400]))
-            # the last page: a setting changed there is saved, a default taken back is removed
+            # the advanced settings: every page has its folded section; a value is checked, saved when it changed,
+            # and not written back when it is the default again
             bs = dlg.bs
-            k = next(x for x in bs.adv_keys if x == "jig.resolution_mm")
-            bs.adv_key.SetLabel(k)
-            bs.adv_val.SetValue("0.2")
-            bs._adv_set()
-            u2 = dlg.collect()
-            if (u2.get("jig") or {}).get("resolution_mm") != 0.2:
-                fails.append("board window: 'Every other setting' did not set jig.resolution_mm")
+            panes = [w for pg in bs.pages.values() for w in pg.GetChildren() if isinstance(w, wx.CollapsiblePane)]
+            if len(panes) < 14:
+                fails.append("board window: only %d pages have Advanced settings" % len(panes))
+            ctl, kind = bs.raw_ctl["jig.resolution_mm"]
+            ctl.SetValue("0.2")
+            if (dlg.collect().get("jig") or {}).get("resolution_mm") != 0.2:
+                fails.append("board window: Advanced 'Grid size' was not saved")
             if not bs.changed():
-                fails.append("board window: a changed setting is not seen as a change")
-            bs._adv_default()
+                fails.append("board window: a changed advanced setting is not seen as a change")
+            ctl.SetValue("7")
+            bs.problems = []
+            dlg.collect()
+            if not any("Grid size" in x for x in bs.problems):
+                fails.append("board window: 7 mm grid accepted (allowed 0.1 to 1)")
+            bs.problems = []
+            ctl.SetValue("0.25")
             if "resolution_mm" in (dlg.collect().get("jig") or {}):
-                fails.append("board window: Default did not take jig.resolution_mm back")
-            overlap = [x for x in bs.adv_keys if x.split(".")[0] in ("outputs", "fab_profile", "environment")]
-            if overlap:
-                fails.append("board window: 'Every other setting' repeats page settings: %s" % overlap[:5])
+                fails.append("board window: the default written back into pcbtestkit.json")
+            unnamed = [k for k in bs.raw_ctl if k not in __import__("pcbtk_ui.pcbtestkit.setting_texts",
+                                                                      fromlist=["TEXTS"]).TEXTS]
+            if unnamed:
+                fails.append("board window: advanced settings without a plain name: %s" % unnamed[:6])
+            print("advanced settings in the window: %d, on %d pages" % (len(bs.raw_ctl), len(panes)))
             if a.generate:
                 # Generate as a person would: the settings saved, the pipeline run, the "done" window answered
                 for k in ("visuals", "video"):
