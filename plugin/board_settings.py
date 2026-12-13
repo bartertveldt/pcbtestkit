@@ -1096,7 +1096,7 @@ class BoardSettings:
         for i, fp in enumerate(self.jig_view):
             self.jig_list.Check(i, self.jig_checked[fp.ref])
         s.Add(self.jig_list, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
-        row1, row2 = wx.WrapSizer(wx.HORIZONTAL), wx.WrapSizer(wx.HORIZONTAL)
+        row1 = wx.WrapSizer(wx.HORIZONTAL)
         b1, b2 = wx.Button(p, label="Select all THT"), wx.Button(p, label="Clear")
         b1.Bind(wx.EVT_BUTTON, lambda e: [self.jig_list.Check(i, fp.is_tht) for i, fp in enumerate(self.jig_view)])
         b2.Bind(wx.EVT_BUTTON, lambda e: [self.jig_list.Check(i, False) for i in range(len(self.jig_view))])
@@ -1118,12 +1118,16 @@ class BoardSettings:
                 ("Part needs...", "What this part asks of the jig (a flexible liner, a cushion, ESD, a keep-out, ...)",
                  self.on_needs),
                 ("Accept all suggestions", "Every suggested part need in use", self.on_accept_all)]
-        row2.Add(wx.StaticText(p, label="Selected part:"), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
-        for lab, tip, fn in acts:
-            b = wx.Button(p, label=lab)
-            b.SetToolTip(tip)
-            b.Bind(wx.EVT_BUTTON, fn)
-            row2.Add(b, 0, wx.RIGHT | wx.BOTTOM, 6)
+        row2 = wx.BoxSizer(wx.VERTICAL)                     # two rows of three: fits a narrow window everywhere
+        row2.Add(wx.StaticText(p, label="Selected part:"), 0, wx.BOTTOM, 4)
+        for three in (acts[:3], acts[3:]):
+            r = wx.BoxSizer(wx.HORIZONTAL)
+            for lab, tip, fn in three:
+                b = wx.Button(p, label=lab)
+                b.SetToolTip(tip)
+                b.Bind(wx.EVT_BUTTON, fn)
+                r.Add(b, 0, wx.RIGHT | wx.BOTTOM, 6)
+            row2.Add(r, 0)
         s.Add(row1, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 12)
         s.Add(row2, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP | wx.BOTTOM, 12)
         self._note(p, s, "LEFT OUT: ignored by the jigs. HOT (auto): found by the toolkit (untick it with Hot part). "

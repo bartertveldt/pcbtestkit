@@ -69,6 +69,25 @@ def main(argv=None):
         bmp.SaveFile(path, wx.BITMAP_TYPE_PNG)
         shots.append(path)
 
+    def widest(pg):
+        """What reaches furthest right on a page (not the lines and panels that only stretch to its width)."""
+        left = pg.GetScreenPosition().x - pg.CalcUnscrolledPosition(wx.Point(0, 0)).x
+        found = []
+
+        def visit(w):
+            for ch in w.GetChildren():
+                if not ch.IsShown() or isinstance(ch, wx.TopLevelWindow):
+                    continue
+                if type(ch) not in (wx.StaticLine, wx.Panel, wx.Window, wx.ScrollBar, wx.StaticBox) and \
+                        not isinstance(ch, wx.CollapsiblePane):
+                    r = ch.GetScreenRect()
+                    lab = ch.GetLabel() if hasattr(ch, "GetLabel") else ""
+                    found.append((r.x - left + r.width, "%s %r at %d, %d wide" % (
+                        type(ch).__name__, lab[:30].replace("\n", " "), r.x - left, r.width)))
+                visit(ch)
+        visit(pg)
+        return "; ".join(t for _r, t in sorted(found, reverse=True)[:3])
+
     def walk(win, book, prefix):
         names = []
         i = 0
@@ -88,8 +107,8 @@ def main(argv=None):
                 wx.SafeYield()
             vw, cw = pg.GetVirtualSize().width, pg.GetClientSize().width
             if vw > cw + 2:
-                fails.append("%s: page '%s' is %d px wide in a %d px window (cut off on the right)"
-                             % (prefix, book.GetPageText(i), vw, cw))
+                fails.append("%s: page '%s' is %d px wide in a %d px window (cut off on the right); widest: %s"
+                             % (prefix, book.GetPageText(i), vw, cw, widest(pg)))
             for cp in panes:
                 cp.Collapse()
             pg.Layout()
