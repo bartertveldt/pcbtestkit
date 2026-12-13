@@ -27,12 +27,16 @@ The KiCad windows reorganised into menus and sub-menus, the one-piece jig pair a
   Boards: every board is a node of its own with every setting of the one-board window (opened when you first go to
   it, saved in that board's `pcbtestkit.json` only when you changed something), Outputs, Long runs; Test environment >
   Station design, Upgrades.
+- **Fits a small screen:** no page needs sideways scrolling in a window on a 1024 x 768 screen, folded or open: the
+  explanations wrap to the window's width (again when it is resized or a section opens), wide choices and paths are
+  capped, the rail and stacked-board tables and the part list scroll inside themselves, rows of buttons wrap.
 - Both windows build a board's pages from one module (`plugin/board_settings.py`), so they cannot drift apart.
 - Fixed: the fixture's *Nest and clamp* choice was saved from the solder jig's *Paste-print nest* control (the two
   shared a name), so it never took effect.
 - Tested: `tools/ui_smoke.py` opens both windows with KiCad's own Python, shows and pictures every page, presses
   Generate and checks what is saved (the same as before for an untouched board, nothing written for a board left as it
-  was). CI runs it with KiCad 10 on Windows and keeps the pictures; a structure test runs everywhere.
+  was) and that every page fits the window's width. CI runs it with KiCad 10 on Windows (a 1024 x 768 screen) and
+  keeps the pictures; a structure test runs everywhere.
 
 ### A door hinge, printed in one piece
 - **Snug knuckles on one printed pin**: every knuckle is the same round barrel on one axis, the placement jig's

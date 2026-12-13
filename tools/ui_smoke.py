@@ -2,12 +2,14 @@
 """Open the plugin's windows with KiCad's Python, visit every page, picture each and check what they save (U2).
 
     <KiCad's python> tools/ui_smoke.py BOARD.kicad_pcb [--shots DIR] [--baseline settings.json] [--second BOARD2]
+                                       [--size WxH] [--generate]
 
 The one-board window: every page of its tree of menus is shown and pictured (DIR/board-NN-<page>.png), the summary
 refreshed, the settings collected; with --baseline they are compared with a pcbtestkit.json the earlier dialog saved
 for the same untouched board (every key there must come out the same). The catalog window: the board (and --second)
 added, a board's node opened (every page of its own under it), every page pictured (DIR/catalog-NN-<page>.png), and
-nothing saved when nothing changed. Exits 1 on any failure. Needs wx (KiCad's Python) and a desktop session.
+nothing saved when nothing changed. Every page, its Advanced settings open too, must fit the window's width (no
+sideways scrolling; --size 984x728 tries a 1024 x 768 screen). Exits 1 on any failure. Needs wx (KiCad's Python) and a desktop session.
 """
 import argparse
 import json
@@ -39,6 +41,8 @@ def main(argv=None):
     ap.add_argument("--shots", default="")
     ap.add_argument("--baseline", default="")
     ap.add_argument("--second", default="")
+    ap.add_argument("--size", default="",
+                    help="WxH: open both windows this size (e.g. 984x728, a 1024 x 768 screen) instead of their own")
     ap.add_argument("--generate", action="store_true",
                     help="also press Generate (no pictures, no video) and check the guide is written")
     a = ap.parse_args(argv)
@@ -80,6 +84,8 @@ def main(argv=None):
                 cp.Expand()
             pg.Layout()
             pg.FitInside()
+            for _ in range(3):                                 # as after a click: the page wraps its texts again
+                wx.SafeYield()
             vw, cw = pg.GetVirtualSize().width, pg.GetClientSize().width
             if vw > cw + 2:
                 fails.append("%s: page '%s' is %d px wide in a %d px window (cut off on the right)"
@@ -105,6 +111,10 @@ def main(argv=None):
             # ---- the one-board window
             dlg = dialog.MainDialog(None, a.board)
             dlg.Show()
+            if a.size:
+                dlg.SetSize(wx.Size(*[int(v) for v in a.size.lower().split("x")]))
+                dlg.Layout()
+                wx.SafeYield()
             wx.SafeYield()
             names = walk(dlg, dlg.book, "board")
             print("board window: %d pages: %s" % (len(names), ", ".join(names)))
@@ -187,6 +197,10 @@ def main(argv=None):
             # ---- the catalog window
             cat = envd.CatalogDialog(None, a.board)
             cat.Show()
+            if a.size:
+                cat.SetSize(wx.Size(*[int(v) for v in a.size.lower().split("x")]))
+                cat.Layout()
+                wx.SafeYield()
             wx.SafeYield()
             if a.second:
                 cat._set_boards(cat.boards + [os.path.abspath(a.second)])

@@ -81,11 +81,75 @@ def human(key: str, prefix: str = "") -> str:
     return text[:1].upper() + text[1:]
 
 
+WIDE = 340        # the widest a control may be: every page fits a window on a 1024 x 768 screen without scrolling sideways
+
+
 def page(book):
-    """A page that scrolls when its settings are taller (or wider) than the window."""
+    """A page that scrolls when its settings are taller than the window; its texts wrap to the window's width."""
     p = wx.ScrolledWindow(book, style=wx.VSCROLL | wx.HSCROLL)
     p.SetScrollRate(12, 12)
+
+    def later(e):
+        e.Skip()
+        wx.CallAfter(rewrap, p)
+    p.Bind(wx.EVT_SIZE, later)
+    p.Bind(wx.EVT_SHOW, later)                     # a page resized while hidden in the book wraps when it is shown
     return p
+
+
+_WRAPPED: dict = {}         # a page's id -> the texts that wrap to its width (wxPython hands back fresh wrappers for
+                            # windows inside a folded section, so the page keeps the very objects that were marked)
+
+
+def _page_of(win):
+    while win is not None and not isinstance(win, wx.ScrolledWindow):
+        win = win.GetParent()
+    return win
+
+
+def wraps(st, text=None, width=520):
+    """Mark a text to wrap to its page's width (the page wraps it again when resized or a section unfolds)."""
+    st._pcbtk_text = st.GetLabel() if text is None else text
+    st.SetLabel(st._pcbtk_text)
+    st.Wrap(getattr(st, "_pcbtk_wrapped", width))
+    pg = _page_of(st.GetParent())
+    if pg is not None:
+        texts = _WRAPPED.setdefault(pg.GetId(), [])
+        if not any(t is st for t in texts):
+            texts.append(st)
+    return st
+
+
+def narrow(ctl, width=WIDE):
+    """A control no wider than ``width``: a long choice, path or list still fits the page."""
+    best = ctl.GetBestSize()
+    if best.width > width:
+        ctl.SetMinSize(wx.Size(width, best.height))
+    return ctl
+
+
+def rewrap(p, force=False):
+    """Every marked text of page ``p`` wrapped to what is left of the page's width where it starts."""
+    try:
+        cw = p.GetClientSize().width
+    except RuntimeError:                                   # the window is gone
+        return
+    if cw < 100 or not p.IsShownOnScreen() or (not force and getattr(p, "_pcbtk_w", 0) == cw):
+        return
+    p._pcbtk_w = cw
+    p.Layout()
+    left = p.GetScreenPosition().x - p.CalcUnscrolledPosition(wx.Point(0, 0)).x
+    texts = _WRAPPED[p.GetId()] = [t for t in _WRAPPED.get(p.GetId(), []) if t]      # a closed window's are gone
+    for st in texts:
+        if not st.IsShownOnScreen():
+            continue
+        w = max(200, min(720, cw - (st.GetScreenPosition().x - left) - 20))
+        if getattr(st, "_pcbtk_wrapped", None) != w:
+            st._pcbtk_wrapped = w
+            st.SetLabel(st._pcbtk_text)
+            st.Wrap(w)
+    p.Layout()
+    p.FitInside()
 
 
 class BoardSettings:
@@ -125,7 +189,7 @@ class BoardSettings:
         head = wx.StaticText(p, label=title)
         head.SetFont(head.GetFont().Bold().Scaled(1.25))
         s.Add(head, 0, wx.LEFT | wx.RIGHT | wx.TOP, 12)
-        s.Add(wx.StaticText(p, label=what), 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
+        s.Add(wraps(wx.StaticText(p, label=what)), 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
         self.pages[key] = p
         getattr(self, "_p_" + key)(p, s)
         p.SetSizer(s)
@@ -177,8 +241,11 @@ class BoardSettings:
         """One setting: its name, its control and, under it, what it does. ``helps``: {value: text} for a choice, the
         text of the option picked (``opts``: the choice's (value, label) list)."""
         lab = wx.StaticText(parent, label=label)
+        lab.Wrap(210)
         g.Add(lab, 0, wx.TOP, 4)
         col = wx.BoxSizer(wx.VERTICAL)
+        if isinstance(ctl, wx.Window):
+            narrow(ctl)
         col.Add(ctl, 0)
         tip = wx.StaticText(parent, label="")
         tip.SetForegroundColour(self._grey())
@@ -191,8 +258,7 @@ class BoardSettings:
                 v = opts[max(0, ctl.GetSelection())][0]
                 h = helps.get(v if isinstance(v, str) else json.dumps(v), "")
                 t = (h + ("  " + text if text else "")) if h else text
-            tip.SetLabel(t)
-            tip.Wrap(560)
+            wraps(tip, t)
             tip.Show(bool(t))
             self._relayout(parent)
             if _e is not None:
@@ -209,7 +275,14 @@ class BoardSettings:
         pane = cp.GetPane()
         ps = wx.BoxSizer(wx.VERTICAL)
         pane.SetSizer(ps)
-        cp.Bind(wx.EVT_COLLAPSIBLEPANE_CHANGED, lambda e: self._relayout(p))
+        cp.Bind(wx.EVT_COLLAPSIBLEPANE_CHANGED, lambda e: (self._relayout(p), rewrap(p, True)))
+
+        def on_size(e):                                    # opened or closed in code too: wrap its texts again
+            e.Skip()
+            if getattr(cp, "_pcbtk_open", None) != cp.IsExpanded():
+                cp._pcbtk_open = cp.IsExpanded()
+                wx.CallAfter(rewrap, p, True)
+        cp.Bind(wx.EVT_SIZE, on_size)
         return pane, ps
 
     @staticmethod
@@ -221,9 +294,8 @@ class BoardSettings:
         sizer.Add(line, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP | wx.BOTTOM, 6)
 
     @staticmethod
-    def _note(p, sizer, text, width=760):
-        t = wx.StaticText(p, label=text)
-        t.Wrap(width)
+    def _note(p, sizer, text, width=520):
+        t = wraps(wx.StaticText(p, label=text), width=width)
         t.SetForegroundColour(BoardSettings._grey())
         sizer.Add(t, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
         return t
@@ -235,6 +307,8 @@ class BoardSettings:
         if grow:
             g.AddGrowableCol(1)
         for lab, ctl in rows:
+            if isinstance(ctl, wx.Window) and not isinstance(ctl, (wx.CheckBox, wx.RadioButton)):
+                narrow(ctl)
             g.Add(wx.StaticText(p, label=lab), 0, wx.ALIGN_CENTER_VERTICAL)
             g.Add(ctl, 1 if grow else 0, wx.EXPAND if grow else 0)
         sizer.Add(g, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
@@ -325,7 +399,7 @@ class BoardSettings:
             t = wx.TextCtrl(parent, value=self._show(cur), size=(100, -1))
             return t, "num"
         if isinstance(d, (list, dict)):
-            t = wx.TextCtrl(parent, value=json.dumps(cur), size=(420, -1))
+            t = wx.TextCtrl(parent, value=json.dumps(cur), size=(WIDE, -1))
             return t, "json"
         t = wx.TextCtrl(parent, value=self._show(cur), size=(180, -1))     # text, "auto" or a number, or empty
         if d is None or d == "auto":
@@ -395,7 +469,7 @@ class BoardSettings:
         g = self._form(p, s)
         if self.context == "board":
             self.out_dir = wx.DirPickerCtrl(p, path=os.path.join(self.design.project_dir, "production_test"))
-            self.out_dir.SetMinSize(wx.Size(420, -1))
+            self.out_dir.SetMinSize(wx.Size(WIDE, -1))
             self._field(p, g, "Output folder", self.out_dir, "Everything is written here; open the guide first.")
         self.outs = {}
         main = wx.BoxSizer(wx.VERTICAL)
@@ -535,7 +609,7 @@ class BoardSettings:
                       for c in (cfg.get("tech") or {}).get("checks") or []]
         self.std_checks = wx.CheckListBox(pane, choices=["%s (%s)" % (systems[sid].name,
                                                                       systems[sid].format_class(systems[sid].defaults() or {}))
-                                                         for sid in self.std_systems], size=(420, 110))
+                                                         for sid in self.std_systems], size=(WIDE, 110))
         for i, sid in enumerate(self.std_systems):
             self.std_checks.Check(i, sid in cur_checks)
         self._field(pane, g2, "Also check against", self.std_checks,
@@ -569,7 +643,7 @@ class BoardSettings:
                 txt = "This board is finer than %s supports." % sy.short
         except Exception as e:  # noqa: BLE001 - keep the dialog usable
             txt = "Cannot evaluate: %s" % e
-        self.tech_info.SetLabel(txt)
+        wraps(self.tech_info, txt)
         self._relayout(self.tech_info)
 
     def _p_weak(self, p, s):
@@ -577,6 +651,7 @@ class BoardSettings:
                          "product: they stay in the report, marked as accepted.")
         self.weak_rows = None
         self.weak_list = wx.CheckListBox(p, choices=[], size=(-1, 260))
+        self.weak_list.SetMinSize(wx.Size(300, 260))
         s.Add(self.weak_list, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
         row = wx.BoxSizer(wx.HORIZONTAL)
         load = wx.Button(p, label="Check the board")
@@ -665,7 +740,8 @@ class BoardSettings:
                 src = "unknown - suggestion %g V (%s)" % (row["hint"]["v"], row["hint"]["why"])
             gr.SetCellValue(r, 6, src)
             gr.SetReadOnly(r, 6)
-        s.Add(gr, 0, wx.LEFT | wx.RIGHT, 12)
+        gr.SetMinSize(wx.Size(360, gr.GetBestSize().height + 20))   # its columns scroll inside a narrow window
+        s.Add(gr, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
         b = wx.Button(p, label="Fill in the suggestions for unknown rails")
 
         def fill(_e):
@@ -711,7 +787,7 @@ class BoardSettings:
                     opts=self.prog_opts)
         pane, ps = self._advanced(p, s)
         g2 = self._form(pane, ps)
-        self.prog_cmd = wx.TextCtrl(pane, value=" ".join(shlex.quote(a) for a in pc.get("command") or []), size=(460, -1))
+        self.prog_cmd = wx.TextCtrl(pane, value=" ".join(shlex.quote(a) for a in pc.get("command") or []), size=(WIDE, -1))
         self.prog_cmd.SetHint("e.g. openocd -f board.cfg -c \"program fw.elf verify reset exit\"")
         self._field(pane, g2, "Programming command", self.prog_cmd,
                     "Run by the test runner for each board ({site} and {serial} are filled in). Empty: no programming "
@@ -737,7 +813,7 @@ class BoardSettings:
             g.SetColSize(c, w)
         for row in rows + [{}]:
             self._stack_add(row)
-        s.Add(g, 0, wx.LEFT | wx.RIGHT, 12)
+        s.Add(g, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
         b = wx.Button(p, label="Add a row")
         b.Bind(wx.EVT_BUTTON, lambda e: self._stack_add({}))
         s.Add(b, 0, wx.ALL, 12)
@@ -757,6 +833,8 @@ class BoardSettings:
             else:
                 g.SetCellValue(r, c, str(row.get(k) or ""))
         g.SetReadOnly(r, len(self.STACK_COLS) - 1)
+        g.SetMinSize(wx.Size(360, g.GetBestSize().height + 20))       # its columns scroll inside a narrow window
+        self._relayout(g)
 
     def _stack_after(self):
         g = self.stack_grid
@@ -865,19 +943,22 @@ class BoardSettings:
         self.env_pick.SetSelection(0 if str(ec.get("path") or "").lower().startswith("auto") else wx.NOT_FOUND)
         b_rank = wx.Button(p, label="Rank for this board")
         b_rank.SetToolTip("Match this board against every registered environment and station (a few seconds)")
-        rr = wx.BoxSizer(wx.HORIZONTAL)
-        rr.Add(self.env_pick, 1, wx.RIGHT, 6)
+        narrow(self.env_pick)
+        rr = wx.BoxSizer(wx.VERTICAL)
+        rr.Add(self.env_pick, 0, wx.BOTTOM, 4)
         rr.Add(b_rank, 0)
         self._field(p, g, "Environment", rr, "One of the environments built here before (the registry).")
         self.env_path = wx.TextCtrl(p, value="" if str(ec.get("path") or "").lower() == "none" else str(ec.get("path") or ""),
-                                    size=(380, -1))
+                                    size=(WIDE, -1))
         self.env_path.SetHint("empty: the remembered environment" if rem else "a folder made by a catalog build")
         b_dir = wx.Button(p, label="Folder...")
         b_st = wx.Button(p, label="Station board...")
-        r1 = wx.BoxSizer(wx.HORIZONTAL)
-        r1.Add(self.env_path, 1, wx.RIGHT, 6)
-        r1.Add(b_dir, 0, wx.RIGHT, 6)
-        r1.Add(b_st, 0)
+        r1 = wx.BoxSizer(wx.VERTICAL)
+        r1b = wx.BoxSizer(wx.HORIZONTAL)
+        r1b.Add(b_dir, 0, wx.RIGHT, 6)
+        r1b.Add(b_st, 0)
+        r1.Add(self.env_path, 0, wx.BOTTOM, 4)
+        r1.Add(r1b, 0)
         self._field(p, g, "Or this one", r1, "A folder an earlier build made, or a station board of your own.")
         env = self.design.environment or {}
         line = ("Remembered for every build: %s" % rem["path"]) if rem else "No environment is remembered."
@@ -1010,16 +1091,17 @@ class BoardSettings:
                                      (fp.is_tht and not fp.dnp and not C.is_testpoint(fp))) for fp in self.jig_parts}
         self.jig_view = list(self.jig_parts)
         self.jig_list = wx.CheckListBox(p, choices=[self._jig_label(fp) for fp in self.jig_view], size=(-1, 300))
+        self.jig_list.SetMinSize(wx.Size(300, 300))              # long lines scroll inside the list
         self.jig_list.SetFont(wx.Font(9, wx.FONTFAMILY_TELETYPE, wx.FONTSTYLE_NORMAL, wx.FONTWEIGHT_NORMAL))
         for i, fp in enumerate(self.jig_view):
             self.jig_list.Check(i, self.jig_checked[fp.ref])
         s.Add(self.jig_list, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
-        row1, row2 = wx.BoxSizer(wx.HORIZONTAL), wx.BoxSizer(wx.HORIZONTAL)
+        row1, row2 = wx.WrapSizer(wx.HORIZONTAL), wx.WrapSizer(wx.HORIZONTAL)
         b1, b2 = wx.Button(p, label="Select all THT"), wx.Button(p, label="Clear")
         b1.Bind(wx.EVT_BUTTON, lambda e: [self.jig_list.Check(i, fp.is_tht) for i, fp in enumerate(self.jig_view)])
         b2.Bind(wx.EVT_BUTTON, lambda e: [self.jig_list.Check(i, False) for i in range(len(self.jig_view))])
         for b in (b1, b2):
-            row1.Add(b, 0, wx.RIGHT, 6)
+            row1.Add(b, 0, wx.RIGHT | wx.BOTTOM, 6)
         self.jig_hot_only = wx.CheckBox(p, label="Show the hot parts only")
         self.jig_hot_only.Bind(wx.EVT_CHECKBOX, lambda e: self._jig_refill())
         self.jig_sug_only = wx.CheckBox(p, label="Suggested needs only")
@@ -1041,9 +1123,9 @@ class BoardSettings:
             b = wx.Button(p, label=lab)
             b.SetToolTip(tip)
             b.Bind(wx.EVT_BUTTON, fn)
-            row2.Add(b, 0, wx.RIGHT, 6)
-        s.Add(row1, 0, wx.LEFT | wx.RIGHT | wx.TOP, 12)
-        s.Add(row2, 0, wx.LEFT | wx.RIGHT | wx.TOP | wx.BOTTOM, 12)
+            row2.Add(b, 0, wx.RIGHT | wx.BOTTOM, 6)
+        s.Add(row1, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 12)
+        s.Add(row2, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP | wx.BOTTOM, 12)
         self._note(p, s, "LEFT OUT: ignored by the jigs. HOT (auto): found by the toolkit (untick it with Hot part). "
                          "needs ...?: a suggestion, used once you accept it.")
         pane, ps = self._advanced(p, s)
@@ -1117,7 +1199,7 @@ class BoardSettings:
         self._field(pane, g2, "How they are made", self.mm_strat,
                     "Automatic: printed together where the printer can, else inserts.")
         self.jig_ignore_models = wx.TextCtrl(pane, value=", ".join(str(x) for x in (jc.get("ignore_models") or [])),
-                                             size=(420, -1))
+                                             size=(WIDE, -1))
         self.jig_ignore_models.SetHint("e.g. *enclosure*, case.step")
         self._field(pane, g2, "3D models to leave out", self.jig_ignore_models,
                     "Model files the jigs ignore (an enclosure drawn in the project, a cable).")
@@ -1291,7 +1373,7 @@ class BoardSettings:
         self.ds_style = wx.FilePickerCtrl(pane, path=sp if not sp or os.path.isabs(sp) else
                                           os.path.join(self.design.project_dir, sp),
                                           message="Datasheet style (JSON)", wildcard="Datasheet style (*.json)|*.json")
-        self.ds_style.SetMinSize(wx.Size(420, -1))
+        self.ds_style.SetMinSize(wx.Size(WIDE, -1))
         self._field(pane, g2, "Your style", self.ds_style,
                     "A JSON file with the page, fonts, colours, logo, letterhead, header and footer ('python3 -m "
                     "pcbtestkit datasheet-style init' writes a starter). Empty: datasheet-style.json next to the "
@@ -1324,9 +1406,10 @@ class BoardSettings:
                          "cheaper still with the third command.")
         t = wx.TextCtrl(p, value=self.mcp_cmd + "\n\n" + self.mcp_json + "\n\n" + self.agent_cmd,
                         style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 220))
+        t.SetMinSize(wx.Size(300, 220))
         t.SetFont(wx.Font(9, wx.FONTFAMILY_TELETYPE, wx.FONTSTYLE_NORMAL, wx.FONTWEIGHT_NORMAL))
         s.Add(t, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
-        row = wx.BoxSizer(wx.HORIZONTAL)
+        row = wx.WrapSizer(wx.HORIZONTAL)
         for lab, txt in (("Copy Claude Code command", self.mcp_cmd), ("Copy MCP JSON config", self.mcp_json),
                          ("Copy agent command", self.agent_cmd)):
             b = wx.Button(p, label=lab)
@@ -1335,7 +1418,7 @@ class BoardSettings:
         dec = wx.Button(p, label="Show open decisions")
         dec.Bind(wx.EVT_BUTTON, self.on_decisions)
         row.Add(dec, 0)
-        s.Add(row, 0, wx.ALL, 12)
+        s.Add(row, 0, wx.EXPAND | wx.ALL, 12)
 
     @staticmethod
     def _copy(text):

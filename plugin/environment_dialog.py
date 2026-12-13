@@ -51,7 +51,8 @@ class CatalogDialog(wx.Dialog):
         p0, s0 = mk("Catalog of boards", "Every board gets a fixture for the same test station(s): the stations are "
                     "designed from what all boards need (analog inputs, supplies, CAN, UART, I2C, USB, Ethernet, "
                     "RS-485, plate size). Open a board below to change its own settings, as in the one-board window.")
-        self.summary = wx.StaticText(p0, label="")
+        from .board_settings import wraps
+        self.summary = wraps(wx.StaticText(p0, label=""))
         s0.Add(self.summary, 0, wx.ALL, 12)
         self.book.AddPage(p0, "Catalog")
         self.p_catalog = p0
@@ -59,16 +60,17 @@ class CatalogDialog(wx.Dialog):
         p1, s1 = mk("Boards", "The KiCad projects in this catalog. Each board is in the tree below: open it to change "
                     "its own settings (saved in its pcbtestkit.json).")
         self.list = wx.ListBox(p1, style=wx.LB_EXTENDED, size=(-1, 260))
+        self.list.SetMinSize(wx.Size(300, 260))                  # long paths scroll inside the list
         s1.Add(self.list, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
-        row = wx.BoxSizer(wx.HORIZONTAL)
+        row = wx.WrapSizer(wx.HORIZONTAL)
         b_dir = wx.Button(p1, label="Add a folder (all projects in it)...")
         b_files = wx.Button(p1, label="Add projects...")
         b_del = wx.Button(p1, label="Remove")
         b_clear = wx.Button(p1, label="Clear")
         b_open = wx.Button(p1, label="Open its settings")
         for b in (b_dir, b_files, b_del, b_clear, b_open):
-            row.Add(b, 0, wx.RIGHT, 6)
-        s1.Add(row, 0, wx.ALL, 12)
+            row.Add(b, 0, wx.RIGHT | wx.BOTTOM, 6)
+        s1.Add(row, 0, wx.EXPAND | wx.ALL, 12)
         self.count = wx.StaticText(p1, label="")
         s1.Add(self.count, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
         b_dir.Bind(wx.EVT_BUTTON, self.on_add_dir)
@@ -113,7 +115,8 @@ class CatalogDialog(wx.Dialog):
         lid_note = {"darwin": "macOS asks for the administrator password once; on battery down to 10 %",
                     "win32": "the lid action is set to do nothing until the run ends"}.get(sys.platform,
                                                                                          "where the desktop allows it")
-        self.p_lid = wx.CheckBox(p3, label="Also with the lid closed (%s)" % lid_note)
+        self.p_lid = wx.CheckBox(p3, label="Also with the lid closed")
+        self.p_lid.SetToolTip(lid_note)
         self.p_awake.SetValue(pw["keep_awake"])
         self.p_lid.SetValue(pw["lid"])
         self.p_awake.Bind(wx.EVT_CHECKBOX, lambda e: self.p_lid.Enable(self.p_awake.GetValue()))
@@ -124,8 +127,10 @@ class CatalogDialog(wx.Dialog):
         self.p_after.SetSelection([k for k, _t in self.after_opts].index(pw["after"]))
         self.p_grace = pw["grace_s"]
         self._rows(p3, s3, [("", self.p_awake), ("", self.p_lid), ("When it has finished or failed", self.p_after)])
-        self._note(p3, s3, "After a %s warning, and not when you cancel the run." % (
-            "%d-minute" % (self.p_grace // 60) if self.p_grace % 60 == 0 and self.p_grace else "%d-second" % self.p_grace))
+        self._note(p3, s3, "With the lid closed: %s. The computer sleeps or shuts down after a %s warning, and not when "
+                           "you cancel the run." % (lid_note, "%d-minute" % (self.p_grace // 60)
+                                                    if self.p_grace % 60 == 0 and self.p_grace else
+                                                    "%d-second" % self.p_grace))
         self.book.InsertSubPage(self.book.FindPage(p0), p3, "Long runs")
 
         # ---- Test environment --------------------------------------------------------------------------------
@@ -217,8 +222,8 @@ class CatalogDialog(wx.Dialog):
         head = wx.StaticText(p, label=title)
         head.SetFont(head.GetFont().Bold().Scaled(1.25))
         s.Add(head, 0, wx.LEFT | wx.RIGHT | wx.TOP, 12)
-        sub = wx.StaticText(p, label=what)
-        sub.Wrap(820)
+        from .board_settings import wraps
+        sub = wraps(wx.StaticText(p, label=what))
         s.Add(sub, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
         p.SetSizer(s)
         return p, s
@@ -239,7 +244,8 @@ class CatalogDialog(wx.Dialog):
                 ("the environment in %s" % (self.env_dir.GetPath() or "(pick its folder)") if self.mode_env.GetValue()
                  else "the station board %s" % (os.path.basename(self.st_file.GetPath()) or "(pick it)")))
         opened = [os.path.basename(b) for b in self.boards if b in self.board_settings]
-        self.summary.SetLabel("%d board%s; test environment: %s.\nOutput folder: %s\nSettings opened here: %s" % (
+        from .board_settings import wraps
+        wraps(self.summary, "%d board%s; test environment: %s.\nOutput folder: %s\nSettings opened here: %s" % (
             len(self.boards), "" if len(self.boards) == 1 else "s", mode, self.out.GetPath() or "(not set)",
             ", ".join(opened) or "none (every board keeps its own pcbtestkit.json)"))
         self.p_catalog.Layout()
