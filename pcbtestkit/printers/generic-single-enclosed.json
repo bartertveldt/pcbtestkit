@@ -1,5 +1,8 @@
 {
   "id": "generic-single-enclosed",
+  "type": "printer",
+  "brand": "Generic",
+  "model": "One nozzle, enclosed (ABS, ASA, PC)",
   "name": "One nozzle, enclosed (ABS, ASA, PC)",
   "tool_type": "single",
   "tools": 1,

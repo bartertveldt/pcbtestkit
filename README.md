@@ -142,7 +142,7 @@ server (chat apps). See [AI assistants and automation](#ai-assistants-and-automa
 5. **Fixture:** generate a pogo-pin fixture board / design your own from a probe-point list / no fixture; pogo family and mounting, outline, routing, the nest and clamp, the test facility, boards per batch.
 6. **Test environment:** stations made earlier for many boards that this board's fixture plugs into (best match, a folder, a station board), and the way to the catalog of boards.
 7. **Solder jigs:** tick the parts you hand-solder, set a part's height, room, heat or needs. **Jig pair and hinge**, **Materials and heat**, **Drop-in placer** under it.
-8. **Assembly (SMD)**, **Printer**, **Pictures and video** (KiCad or PCB TestKit's own renderer, the quality of pictures and video), **Datasheets** (PDF in your style), **Costs and timing** (how many you make, the currency, prices and times), **AI assistant** (optional).
+8. **Printer:** the printer this board's jigs are made for (auto: the best of your printers) and why; **Printers...** opens your printers, for every project: add yours from presets by brand, model and add-ons (an INDX tool changer, an AMS, a hotend), change any parameter, import and export. **Assembly (SMD)**, **Pictures and video** (KiCad or PCB TestKit's own renderer, the quality of pictures and video), **Datasheets** (PDF in your style), **Costs and timing** (how many you make, the currency, prices and times), **AI assistant** (optional).
 9. **Generate.** *Catalog of boards...* opens the window for many boards.
 
 Settings are stored in `pcbtestkit.json` next to the project. Commit it with the design.
@@ -274,8 +274,8 @@ boards are handled together:
   square as possible) or set with `batch.cols`; `batch.spacing_mm` is the gap between sites.
 - **Jigs:** the placement jig, holding jig and paste-print nest each hold the batch side by side, as close as the
   jigs allow; the placement and holding jigs share one board pitch so they still close over every board. When a jig
-  for the whole batch does not fit the printer bed (`batch.bed_mm`, default 220 x 220 mm), each jig holds fewer
-  boards and the guide says how many sets to print.
+  for the whole batch does not fit the printer bed (your printer's, see [Printers](#printers); `batch.bed_mm` sets
+  another), each jig holds fewer boards and the guide says how many sets to print.
 - **Runner:** every board is checked unpowered and powered up, then **all boards are programmed at the same time**
   while the checks that need no firmware are measured, then the checks that need the firmware run; each board has its
   own serial number, ADC inputs and power switch (`hardware.json` gets one power entry per site) and a verdict
@@ -354,7 +354,9 @@ PCB TestKit makes **two jigs that work as a pair**:
 0.3 mm apart, so the hinge works at once and cannot come apart. The holding jig hangs on the hinge leaf by a closed
 dovetail slide, so it can come straight down over tall parts. Fold the holding jig over, close the latch, turn the
 stack over, unlatch and swing the placement jig open (where the soldered leads stand into it, it lifts straight up the
-slide first). When the unfolded pair does not fit your printer bed, the jigs are printed apart and joined by a pin;
+slide first). With a heat-resistant zone or a liner in another material, the pair is still one print on a printer
+with a tool for every material (`<board>-jig-hinged.3mf`, a body per material). When the unfolded pair does not fit
+your printer bed, or its materials are printed apart, the jigs are printed apart and joined by a pin;
 `jig.hinge: none` gives two separate jigs. Closed, the pair reads "PCB TestKit" along its sides, split between the
 two jigs (`jig.badge_sides`).
 
@@ -394,6 +396,10 @@ Details:
   `jig.pocket_floor: "flat"` makes every pocket one depth (its part's highest point) instead of its shape.
 - Prefer the old single-jig method (parts dropped into the holding jig, PCB lowered onto them)? Set `"jig": {"workflow": "single"}`.
 
+**Smooth walls.** Pockets for round and turned parts and a curved outline follow smooth lines rather than the
+0.25 mm grid's steps (`jig.smooth`, on by default): the corners only move into the jig's material, so every part still
+fits and touches its pocket exactly as the fit check says.
+
 ### Part needs and multi-material jigs
 
 Some parts ask more of a jig than a rigid pocket: an electrolytic whose diameter varies between makers, a connector
@@ -402,12 +408,43 @@ liner, a cushion, a heat zone, an ESD-safe skin, a keep-out, a polarity notch an
 that are data) and shows the suggestions in the report, the guide and the KiCad dialog; nothing changes until you
 accept one (`pcbtestkit jig needs BOARD --accept-all`, "Accept all suggestions" in the dialog, or `set_jig_needs`).
 
-Accepted needs are built into the jig. With **`jig.multi_material.allow`** and a printer that prints several
-materials (`printer`: a profile such as `generic-idex`, with the materials on hand), a liner is a flexible body inside
+Accepted needs are built into the jig. Hot parts are found and get their heat need on their own. **Multi-material
+jigs are the default** (`jig.multi_material.allow`, from 1.4.0): on a printer with a tool for each material (the
+default setup has four), a hot part's pocket is a heat-resistant zone (PA-CF under a soldering iron's heat) woven into
+the jig, and a liner is a flexible body inside
 the pocket, pressing the part by 0.15 mm, woven into the rigid body with **woodpile beams** that every build verifies,
 and you get a **3MF** with every body in place. A one-tool printer gets the liners as separate prints, cast silicone
 with a printed core, or sheet pads cut from 1:1 templates; with one material the pocket simply fits the largest part.
 The guide's **Materials** section lists the bodies, grams, the print steps and why it holds together.
+
+### Printers
+
+The jigs, nests and placers are made for a printer, and a printer is described by its **parameters**, enough for
+virtually any FDM printer: the build volume; the heads (how many, nozzle size and kind: brass, hardened, high-flow,
+high-temperature; how hot; direct drive or bowden; how many filaments feed each one and whether they take TPU) and
+how they take turns (one head, a tool changer such as INDX, IDEX, nozzles side by side); the bed, the chamber and the
+enclosure; speeds; purge and wipe; supports; calibration; costs; and the materials you have for it.
+`pcbtestkit printers params` lists them all.
+
+- **Presets by brand and model** (Prusa, Bambu Lab, Creality, Elegoo, Anycubic, QIDI, Voron, Sovol, Snapmaker,
+  Raise3D, UltiMaker, BCN3D, FlashForge and generic ones), each with the **add-ons** that fit it: the CORE One+ takes
+  INDX with 4 or 8 tools, hardened INDX nozzles, the HT hotend or the MMU3; an X1 Carbon an AMS. Add-ons that can't
+  go together are refused (INDX and the 400 C HT hotend). Values come from the makers' published specifications:
+  check them against your printer.
+- **Your printers**, saved once for every project (`~/.pcbtestkit/printer_catalog.json`): in KiCad *Printer >
+  Printers...*, on the command line (`pcbtestkit printers add --preset bambu-x1c --addons bambu-ams --id lab-x1c`),
+  imported from a file or written by an AI agent (the MCP tools `list_printers`, `get_printer_parameters`,
+  `check_printer`, `add_printer`: the agent asks which printer you have, looks it up and fills in the rest).
+  `pcbtestkit printers export FILE` writes them with every parameter, to share.
+- **The best printer for each board** (`printer: "auto"`, the default): the toolkit rates each of your printers on
+  the board's needs (does the hinged pair fit the bed in one piece, can it weave a heat-resistant zone around the hot
+  parts, print flexible liners in the same job, ESD-safe zones) and picks the one that does the most, the simplest
+  of equals. The guide, the jig's JSON and `pcbtestkit printers choose BOARD` say which printer, which tool prints
+  which material, and why.
+- **The default setup**, until you add yours: a **Prusa CORE One+ with the INDX tool changer (4 tools) and hardened
+  nozzles**, with PETG, PA-CF, TPU 95A, ESD-safe PETG and PC on hand. It prints multi-material jigs without costly
+  machines: PA-CF zones for hot parts, TPU liners, all in one job. Prusa's 400 C HT hotend does not fit with INDX, so
+  the default reaches 300 C (PEI is out; PC, PA12 and PA-CF are in).
 
 ### Drop-in placer
 

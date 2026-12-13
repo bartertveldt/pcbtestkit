@@ -1,5 +1,8 @@
 {
   "id": "generic-mmu",
+  "type": "printer",
+  "brand": "Generic",
+  "model": "One nozzle with a material changer (MMU, AMS)",
   "name": "One nozzle with a material changer (MMU, AMS)",
   "tool_type": "mmu_single_nozzle",
   "tools": 4,

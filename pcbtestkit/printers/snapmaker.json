@@ -1,0 +1,160 @@
+{
+ "records": [
+  {
+   "id": "snapmaker-u1",
+   "type": "printer",
+   "brand": "Snapmaker",
+   "model": "U1",
+   "name": "Snapmaker U1",
+   "bed_mm": [
+    270,
+    270,
+    270
+   ],
+   "heads": [
+    {
+     "count": 4,
+     "nozzle_mm": 0.4,
+     "nozzle_options_mm": [
+      0.25,
+      0.4,
+      0.6,
+      0.8
+     ],
+     "nozzle": [
+      "hardened"
+     ],
+     "max_nozzle_c": 300,
+     "drive": "direct",
+     "slots": 1,
+     "flexible_slots": 1,
+     "max_flow_mm3_s": 30
+    }
+   ],
+   "head_change": "toolchanger",
+   "bed": {
+    "max_c": 100,
+    "surfaces": [
+     "textured PEI"
+    ]
+   },
+   "chamber": {
+    "enclosed": false,
+    "max_c": 0,
+    "heated": "none",
+    "filtration": false
+   },
+   "change_s": {
+    "head": 8,
+    "slot": 0
+   },
+   "purge": {
+    "head_mm3": 15,
+    "tower": false,
+    "wipe": true
+   },
+   "motion": {
+    "kinematics": "corexy",
+    "max_speed_mm_s": 500,
+    "accel_mm_s2": null
+   },
+   "supports": {
+    "breakaway": true,
+    "soluble": false
+   },
+   "costs": {
+    "price": null,
+    "currency": "EUR",
+    "power_w": null,
+    "hour_rate": null
+   },
+   "inventory": [
+    "pla",
+    "petg",
+    "tpu-95a",
+    "esd-petg"
+   ],
+   "calibration": {},
+   "source": "the maker's published specifications (December 2026); check your own printer",
+   "verified": null,
+   "note": "Four tool heads, each with its own nozzle (steel tipped)."
+  },
+  {
+   "id": "snapmaker-j1s",
+   "type": "printer",
+   "brand": "Snapmaker",
+   "model": "J1s",
+   "name": "Snapmaker J1s",
+   "bed_mm": [
+    300,
+    200,
+    200
+   ],
+   "heads": [
+    {
+     "count": 2,
+     "nozzle_mm": 0.4,
+     "nozzle_options_mm": [
+      0.25,
+      0.4,
+      0.6,
+      0.8
+     ],
+     "nozzle": [
+      "brass"
+     ],
+     "max_nozzle_c": 300,
+     "drive": "direct",
+     "slots": 1,
+     "flexible_slots": 1,
+     "max_flow_mm3_s": 24
+    }
+   ],
+   "head_change": "idex",
+   "bed": {
+    "max_c": 100,
+    "surfaces": [
+     "textured PEI"
+    ]
+   },
+   "chamber": {
+    "enclosed": false,
+    "max_c": 0,
+    "heated": "none",
+    "filtration": false
+   },
+   "change_s": {
+    "head": 3,
+    "slot": 0
+   },
+   "purge": {
+    "head_mm3": 20,
+    "tower": false,
+    "wipe": true
+   },
+   "motion": {
+    "kinematics": "cartesian",
+    "max_speed_mm_s": 350,
+    "accel_mm_s2": null
+   },
+   "supports": {
+    "breakaway": true,
+    "soluble": false
+   },
+   "costs": {
+    "price": null,
+    "currency": "EUR",
+    "power_w": null,
+    "hour_rate": null
+   },
+   "inventory": [
+    "pla",
+    "petg",
+    "tpu-95a"
+   ],
+   "calibration": {},
+   "source": "the maker's published specifications (December 2026); check your own printer",
+   "verified": null
+  }
+ ]
+}

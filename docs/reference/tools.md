@@ -2,7 +2,7 @@
 
 # Tool reference (agent API and MCP)
 
-The same 51 tools are available through `pcbtestkit api <tool> --args '<json>' --compact`, the MCP server (`pcbtestkit mcp`) and Python (`pcbtestkit.agent.Workspace.call`). Every call returns one JSON object with `"ok": true|false`; errors carry `code`, `message` and often `hint` or `did_you_mean`.
+The same 57 tools are available through `pcbtestkit api <tool> --args '<json>' --compact`, the MCP server (`pcbtestkit mcp`) and Python (`pcbtestkit.agent.Workspace.call`). Every call returns one JSON object with `"ok": true|false`; errors carry `code`, `message` and often `hint` or `did_you_mean`.
 
 R = read-only, W = write (stored in `pcbtestkit.json` with an audit entry; `undo_last` reverts up to 20 writes). Every write accepts `rationale` (one sentence), `dry_run` (preview the effects) and `confirm` (needed after a `CONFIRM_REQUIRED` answer). Core = included in the MCP `core` profile (tool profiles: full, core, readonly).
 
@@ -31,7 +31,13 @@ R = read-only, W = write (stored in `pcbtestkit.json` with an audit entry; `undo
 | [`set_slide_options`](#set_slide_options) | W |  | The drop-in placer (E10): enabled, kinds (both, smd, tht: which passes get one), the gate (pull, lever, sequential, none), tray (batch, per_board, magazine), actuator, layout, parts or exclude (refs), order, allow_small and the clearances |
 | [`get_costs`](#get_costs) | R |  | What this board's kit costs (jigs, fixture, pins, nest, tester) as ranges, and per tested board at a volume; or a whole test environment with path |
 | [`list_materials`](#list_materials) | R |  | Materials a jig can be made of, as rows [id, name, kind, shore, hdt_c, price_per_kg, printed], and the printer profile in use with the materials on hand |
-| [`set_printer`](#set_printer) | W |  | The printer this board's jigs are printed on: a profile id (list_materials lists them) and/or fields that override it (inventory of material ids, bed_mm), and whether and how jigs combine materials |
+| [`set_printer`](#set_printer) | W |  | The printer this board's jigs are printed on: 'auto' (the best of your catalog), an id of your catalog or a preset (list_printers), add-ons, fields that override it (inventory, bed_mm), and whether and how jigs combine materials |
+| [`list_printers`](#list_printers) | R |  | Your printer catalog (the default marked) and the presets: brands, or one brand's models with their add-ons |
+| [`get_printer_parameters`](#get_printer_parameters) | R |  | Every parameter a printer is described by (path, type, unit, allowed, what), to build one from the user's answers and your own research; with a preset id, that preset's values too |
+| [`check_printer`](#check_printer) | R |  | Check a printer before adding it: errors, warnings, a one-line summary, what it prints and why not the rest |
+| [`add_printer`](#add_printer) | W |  | Add a printer to the user's catalog (~/.pcbtestkit, every project): checked first |
+| [`remove_printer`](#remove_printer) | W |  | Remove a printer from the user's catalog |
+| [`choose_printer`](#choose_printer) | R |  | The best printer of the user's catalog for this board's jigs (hot parts, flexible liners, size), with the reasons, the tools per material, and every printer's score |
 | [`set_fixture_options`](#set_fixture_options) | W |  | Fixture options: mode (generate\|own\|none), outline, margin, panel of N x M sites, dividers, holes, routing (route, track and via sizes), every board's nest and clamp (nest_*) |
 | [`set_batch_and_programming`](#set_batch_and_programming) | W |  | Batch size (boards per fixture and jig set) and programming: headers, fixture connector type, flash command |
 | [`set_facility`](#set_facility) | W |  | Pick the test facility (tester) the fixture plugs into, by id from get_schema('facilities'): its channel count and range, fixed connector and plate, buses and runner driver |
@@ -369,16 +375,65 @@ Materials a jig can be made of, as rows [id, name, kind, shore, hdt_c, price_per
 
 ### set_printer
 
-The printer this board's jigs are printed on: a profile id (list_materials lists them) and/or fields that override it (inventory of material ids, bed_mm), and whether and how jigs combine materials.
+The printer this board's jigs are printed on: 'auto' (the best of your catalog), an id of your catalog or a preset (list_printers), add-ons, fields that override it (inventory, bed_mm), and whether and how jigs combine materials.
 
 | Argument | Type | Description |
 |---|---|---|
 | `printer` | string |  |
+| `addons` | array of string |  |
 | `inventory` | array of string |  |
 | `bed_mm` | array of number |  |
 | `materials` | object | {rigid, flexible, heat, esd}: material ids. |
 | `allow_multi_material` | boolean |  |
 | `strategy` | auto \| multi_tool \| inserts \| cast \| cut \| single |  |
+
+### list_printers
+
+Your printer catalog (the default marked) and the presets: brands, or one brand's models with their add-ons. Start here when the user names their printer.
+
+| Argument | Type | Description |
+|---|---|---|
+| `brand` | string | A brand (part of its name) to list its models. |
+
+### get_printer_parameters
+
+Every parameter a printer is described by (path, type, unit, allowed, what), to build one from the user's answers and your own research; with a preset id, that preset's values too.
+
+| Argument | Type | Description |
+|---|---|---|
+| `preset` | string |  |
+
+### check_printer
+
+Check a printer before adding it: errors, warnings, a one-line summary, what it prints and why not the rest. Nothing is saved.
+
+| Argument | Type | Description |
+|---|---|---|
+| `printer` (required) | object | A printer: {id, name, preset, addons, inventory, set: {path: value}} or a whole parameter set (get_printer_parameters). |
+
+### add_printer
+
+Add a printer to the user's catalog (~/.pcbtestkit, every project): checked first. Ask the user which printer they have, research it, build it with get_printer_parameters, then add it.
+
+| Argument | Type | Description |
+|---|---|---|
+| `printer` (required) | object | A printer: {id, name, preset, addons, inventory, set: {path: value}} or a whole parameter set (get_printer_parameters). |
+| `replace` | boolean |  |
+| `make_default` | boolean |  |
+
+### remove_printer
+
+Remove a printer from the user's catalog.
+
+| Argument | Type | Description |
+|---|---|---|
+| `id` (required) | string |  |
+
+### choose_printer
+
+The best printer of the user's catalog for this board's jigs (hot parts, flexible liners, size), with the reasons, the tools per material, and every printer's score.
+
+No arguments.
 
 ### set_fixture_options
 

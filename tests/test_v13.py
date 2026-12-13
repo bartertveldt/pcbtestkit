@@ -347,7 +347,7 @@ class TestCosts(Sample):
         from pcbtestkit import costs as K
         from pcbtestkit import pipeline
         out = os.path.join(self.tmp, "out_costs")
-        d = self.design(costs=self.OWN, production={"volume": 200})
+        d = self.design(costs=self.OWN, production={"volume": 200}, printer="generic-single")    # PLA, one material
         res = pipeline.run_pipeline(d, out, outputs={"visuals": False, "video": False})
         kit = _load(os.path.join(out, "sample_sensor-costs.json"))
         fx = _load(os.path.join(out, "sample_sensor-fixture.json"))
@@ -991,7 +991,7 @@ class TestHingedPair(Sample):
         r = build_jigs(j)
         self.assertTrue(any("one piece refused" in n for n in r["notes"]), r["notes"])
         self.assertFalse((r.get("hinge") or {}).get("one_piece"))
-        r2 = self._jigs(hinge="living", lead_trim_mm=2.0)
+        r2 = self._jigs(hinge="living", lead_trim_mm=2.0, multi_material={"allow": False})
         self.assertTrue(any("living hinge refused" in n for n in r2["notes"]))
 
     def test_knuckle_with_a_slot(self):
@@ -1205,7 +1205,11 @@ class TestMultiMaterial(unittest.TestCase):
         self.assertEqual(rows[("J1", "heat")]["state"], "accepted")      # detected hot parts, as in 1.2.0
         self.assertEqual(rows[("U1", "heat")]["state"], "accepted")
         from pcbtestkit.jig import build_jigs
-        self.assertNotIn("materials", build_jigs(d, check=False))
+        m = build_jigs(d, check=False)["materials"]     # 1.4.0: only the hot parts' heat zones (the default printer)
+        self.assertEqual(sorted(m["parts"]), ["J1", "U1"])
+        self.assertTrue(all(p["needs"] == ["heat"] for p in m["parts"].values()), m["parts"])
+        single = Design.load(self.pcb, overrides={"printer": "generic-single"})
+        self.assertNotIn("materials", build_jigs(single, check=False))     # one material: as in 1.2.0
 
     def test_needs_off_gives_the_same_jig(self):
         import hashlib
@@ -1250,7 +1254,8 @@ class TestMultiMaterial(unittest.TestCase):
         self.assertTrue(any(b["how"] == "separate" for b in m["bodies"]))
 
     def test_not_allowed_is_only_suggested(self):
-        j, _out = self.build("single", {"printer": "generic-idex", "jig": {"needs": {"C1": {"flex": "medium"}}}})
+        j, _out = self.build("single", {"printer": "generic-idex", "jig": {"needs": {"C1": {"flex": "medium"}},
+                                                                            "multi_material": {"allow": False}}})
         m = j["materials"]
         self.assertEqual(m["strategy"], "single")
         self.assertEqual(m["suggested"], "multi_tool")

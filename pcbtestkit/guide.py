@@ -581,6 +581,26 @@ def needs_table(jig: Dict[str, Any]) -> str:
                 "Every need below is in use.", body))
 
 
+def printer_section(jig: Dict[str, Any]) -> str:
+    """1.4.0 (P4): the printer the jigs are made for, how it was picked, what it does for this board and what not."""
+    pr = jig.get("printer") or {}
+    if not pr:
+        return ""
+    h = ["<h3>Printer</h3>", "<p>Made for the <b>%s</b> (%s): %s.</p>" % (_e(pr.get("name") or pr.get("id")),
+                                                                          _e(pr.get("how") or ""), _e(pr.get("summary")))]
+    if pr.get("why") or pr.get("lacks"):
+        h.append("<ul>%s%s</ul>" % ("".join("<li>%s</li>" % _e(w) for w in pr.get("why") or []),
+                                    "".join("<li class='warn'>%s</li>" % _e(w) for w in pr.get("lacks") or [])))
+    if pr.get("tools"):
+        h.append("<p class='small'>Tools: %s.</p>" % _e(", ".join("%s %s" % (t, m) for m, t in sorted(
+            pr["tools"].items(), key=lambda kv: kv[1]))))
+    if len(pr.get("candidates") or []) > 1:
+        h.append("<p class='small'>Your other printers: %s.</p>" % _e("; ".join(
+            "%s (%s)" % (c["name"], ", ".join(c["lacks"][:1]) or "as good, more tools or a dearer hour")
+            if c["ok"] else "%s (%s)" % (c["name"], ", ".join(c["lacks"][:1])) for c in pr["candidates"][1:])))
+    return "\n".join(h)
+
+
 def materials_section(jig: Dict[str, Any]) -> str:
     """E5 F5.8: the jig's materials (what each body is, grams, cost, tool), how to print and put it together, why
     it holds together (the interlocks and the checks), and what a single-material printer loses."""
@@ -1145,6 +1165,7 @@ def build_guide(design, spec: Dict[str, Any], plan: Dict[str, Any], fixture: Opt
         h.append(snug_section(jig, paths))
         h.append(heat_cards(jig))
         h.append(needs_table(jig))
+        h.append(printer_section(jig))
         h.append(materials_section(jig))
         h.append(placer_section(design, "tht", side0, nb, im))
         h.append(_hand_steps(design, jig, side0, paths.get("jig_stl", "jig.stl"), paths.get("jig_place_stl", "jig-placement.stl"), im))

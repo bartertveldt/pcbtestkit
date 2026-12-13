@@ -2,6 +2,60 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.4.0 (unreleased)
+
+Your printers, described by every parameter that matters, with presets by brand and model; the best of them chosen
+for each board; multi-material jigs by default.
+
+### Printers (P1-P7)
+- **A printer described by its parameters (P1):** the build volume; the heads (how many, nozzle size and kind:
+  brass, stainless, hardened, ruby, tungsten carbide, high-flow, high-temperature; how hot; direct or bowden; how many
+  filaments feed each head and how many of those take TPU; the flow) and how they take turns (one head, a tool
+  changer, IDEX, nozzles side by side, a filament switcher); bed, chamber, enclosure; speeds and accelerations; purge
+  and wipe; supports; calibration; costs; the materials you have. `pcbtestkit printers params` lists every parameter
+  with its unit, range and what it does. The 1.3 profiles and their flat settings (`tools`, `hardened`, ...) still
+  read.
+- **Presets by brand and model, with add-ons (P2):** Prusa, Bambu Lab, Creality, Elegoo, Anycubic, QIDI, Voron,
+  Sovol, Snapmaker, Raise3D, UltiMaker, BCN3D, FlashForge and generic printers (57 records), from the makers'
+  published specifications. Add-ons fit some models only and some can't go together: the CORE One+ takes INDX with 4
+  or 8 tools, hardened INDX nozzles, the MMU3, the 400 C HT hotend (not with INDX); an X1 Carbon an AMS; an H2D an
+  AMS 2 Pro. `pcbtestkit printers presets [brand]`, `printers show --preset ... --addons ...`.
+- **Your printers (P3),** saved once for every project (`~/.pcbtestkit/printer_catalog.json`): `pcbtestkit printers
+  add --preset bambu-x1c --addons bambu-ams --id lab-x1c --param chamber.max_c=45`, `printers catalog`, `remove`,
+  `default`, `import FILE` and `export FILE` (every parameter, to share). A preset-based printer keeps only what you
+  changed, so a preset fixed later reaches it. Calibration from the coupons (`printers calibrate`) is kept with your
+  printer.
+- **The best printer for each board (P4):** `printer` defaults to `auto`: each of your printers is rated on what the
+  board's jigs ask (the hinged pair on the bed in one piece, a heat-resistant zone around every hot part, flexible
+  liners in the same job, ESD-safe zones) and the one that does the most is used, the simplest of equals. The guide
+  has a *Printer* section, the jig's JSON a `printer` entry with which printer, which tool prints which material and
+  why; `pcbtestkit printers choose BOARD`.
+- **Multi-material jigs by default (P5):** `jig.multi_material.allow` is on, and the default setup (until you add
+  your printers) is a **Prusa CORE One+ with INDX (4 tools) and hardened nozzles** with PETG, PA-CF, TPU 95A,
+  ESD-safe PETG and PC: hot parts get a PA-CF zone woven into the jig, flexible liners print in the same job. Prusa's
+  400 C HT hotend does not fit with INDX, so the default reaches 300 C. A printer with one material gets the 1.3
+  behaviour (inserts, separate liners).
+- **The hinged pair stays one print with several materials:** `<board>-jig-hinged.3mf` has a body per material
+  (`<board>-jig-hinged-<material>.stl` each), the heat zone moved and folded with its jig.
+- **Printers through MCP (P6):** `list_printers` (brands, models, add-ons, the default setup), `get_printer_parameters`
+  (every parameter of a preset), `check_printer`, `add_printer` (dry run first), `remove_printer`, `choose_printer`;
+  `set_printer` takes `auto` and `addons`. An agent asks which printer you have, looks it up and fills in the rest.
+- **The Printers window (P7):** *Printer > Printers...* in KiCad: your printers on the left (Add, Copy, Remove, Make
+  default, Import..., Export...); on the right the one picked: brand and model, its add-ons (a clash is shown), the
+  materials on hand, what it can print and, under *Advanced parameters*, every parameter with the heads in a table.
+  The board's *Printer* page picks auto or one of your printers and says what it does for this board and why.
+
+### Smooth jig surfaces (S1)
+- **Walls that run at an angle or round follow smooth lines** instead of the 0.25 mm grid's steps: pockets for round
+  and turned parts, the outline, vents. The grid's corners on a staircase move sideways (at most 0.11 mm) onto the line
+  through its outer corners; the mesh keeps its faces, so it stays watertight and about the same size (the sample's
+  holding jig: 89,714 triangles against 89,834). Long straight walls stay straight.
+- **The fit check keeps its guarantees:** a corner only moves into the jig's material, never into a pocket, so a part
+  that clears the grid clears the smooth jig; every pocket's own cells, the posts, the stops, the registration and the
+  engraving keep their exact shape; and the check is run again on the lowest surface the smoothing can leave, so every
+  hand-soldered part still touches its pocket (`fit.smooth` in the jig's JSON). Multi-material bodies, the hinged pair,
+  batch jigs and the video's meshes use the same smooth walls. `jig.smooth: false` gives the grid's steps back.
+
 ## 1.3.3 (unreleased)
 
 The KiCad windows reorganised into menus and sub-menus, the one-piece jig pair as a real door hinge, and

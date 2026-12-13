@@ -1,0 +1,160 @@
+{
+ "records": [
+  {
+   "id": "raise3d-pro3",
+   "type": "printer",
+   "brand": "Raise3D",
+   "model": "Pro3",
+   "name": "Raise3D Pro3",
+   "bed_mm": [
+    300,
+    300,
+    300
+   ],
+   "heads": [
+    {
+     "count": 2,
+     "nozzle_mm": 0.4,
+     "nozzle_options_mm": [
+      0.25,
+      0.4,
+      0.6,
+      0.8
+     ],
+     "nozzle": [
+      "brass"
+     ],
+     "max_nozzle_c": 300,
+     "drive": "direct",
+     "slots": 1,
+     "flexible_slots": 1,
+     "max_flow_mm3_s": 20
+    }
+   ],
+   "head_change": "multi_extruder",
+   "bed": {
+    "max_c": 120,
+    "surfaces": [
+     "textured PEI"
+    ]
+   },
+   "chamber": {
+    "enclosed": true,
+    "max_c": 0,
+    "heated": "none",
+    "filtration": true
+   },
+   "change_s": {
+    "head": 10,
+    "slot": 0
+   },
+   "purge": {
+    "head_mm3": 30,
+    "tower": true,
+    "wipe": true
+   },
+   "motion": {
+    "kinematics": "cartesian",
+    "max_speed_mm_s": null,
+    "accel_mm_s2": null
+   },
+   "supports": {
+    "breakaway": true,
+    "soluble": true
+   },
+   "costs": {
+    "price": null,
+    "currency": "EUR",
+    "power_w": null,
+    "hour_rate": null
+   },
+   "inventory": [
+    "petg",
+    "asa",
+    "pc",
+    "tpu-95a"
+   ],
+   "calibration": {},
+   "source": "the maker's published specifications (December 2026); check your own printer",
+   "verified": null,
+   "note": "Two nozzles; the idle one lifts."
+  },
+  {
+   "id": "raise3d-e2",
+   "type": "printer",
+   "brand": "Raise3D",
+   "model": "E2",
+   "name": "Raise3D E2",
+   "bed_mm": [
+    330,
+    240,
+    240
+   ],
+   "heads": [
+    {
+     "count": 2,
+     "nozzle_mm": 0.4,
+     "nozzle_options_mm": [
+      0.25,
+      0.4,
+      0.6,
+      0.8
+     ],
+     "nozzle": [
+      "brass"
+     ],
+     "max_nozzle_c": 300,
+     "drive": "direct",
+     "slots": 1,
+     "flexible_slots": 1,
+     "max_flow_mm3_s": 20
+    }
+   ],
+   "head_change": "idex",
+   "bed": {
+    "max_c": 110,
+    "surfaces": [
+     "textured PEI"
+    ]
+   },
+   "chamber": {
+    "enclosed": true,
+    "max_c": 0,
+    "heated": "none",
+    "filtration": true
+   },
+   "change_s": {
+    "head": 5,
+    "slot": 0
+   },
+   "purge": {
+    "head_mm3": 20,
+    "tower": false,
+    "wipe": true
+   },
+   "motion": {
+    "kinematics": "cartesian",
+    "max_speed_mm_s": null,
+    "accel_mm_s2": null
+   },
+   "supports": {
+    "breakaway": true,
+    "soluble": true
+   },
+   "costs": {
+    "price": null,
+    "currency": "EUR",
+    "power_w": null,
+    "hour_rate": null
+   },
+   "inventory": [
+    "petg",
+    "asa",
+    "tpu-95a"
+   ],
+   "calibration": {},
+   "source": "the maker's published specifications (December 2026); check your own printer",
+   "verified": null
+  }
+ ]
+}

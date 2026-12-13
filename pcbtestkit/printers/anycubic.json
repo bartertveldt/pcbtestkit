@@ -1,0 +1,189 @@
+{
+ "records": [
+  {
+   "id": "anycubic-kobra-3",
+   "type": "printer",
+   "brand": "Anycubic",
+   "model": "Kobra 3",
+   "name": "Anycubic Kobra 3",
+   "bed_mm": [
+    250,
+    250,
+    260
+   ],
+   "heads": [
+    {
+     "count": 1,
+     "nozzle_mm": 0.4,
+     "nozzle_options_mm": [
+      0.25,
+      0.4,
+      0.6,
+      0.8
+     ],
+     "nozzle": [
+      "brass"
+     ],
+     "max_nozzle_c": 300,
+     "drive": "direct",
+     "slots": 1,
+     "flexible_slots": 1,
+     "max_flow_mm3_s": 32
+    }
+   ],
+   "head_change": "none",
+   "bed": {
+    "max_c": 120,
+    "surfaces": [
+     "textured PEI"
+    ]
+   },
+   "chamber": {
+    "enclosed": false,
+    "max_c": 0,
+    "heated": "none",
+    "filtration": false
+   },
+   "change_s": {
+    "head": 0,
+    "slot": 0
+   },
+   "purge": {
+    "head_mm3": 0,
+    "slot_mm3": 0,
+    "tower": false,
+    "wipe": false
+   },
+   "motion": {
+    "kinematics": "bedslinger",
+    "max_speed_mm_s": 600,
+    "accel_mm_s2": 20000
+   },
+   "supports": {
+    "breakaway": true,
+    "soluble": false
+   },
+   "costs": {
+    "price": null,
+    "currency": "EUR",
+    "power_w": null,
+    "hour_rate": null
+   },
+   "inventory": [
+    "pla",
+    "petg",
+    "tpu-95a"
+   ],
+   "calibration": {},
+   "source": "the maker's published specifications (December 2026); check your own printer",
+   "verified": null
+  },
+  {
+   "id": "anycubic-kobra-s1",
+   "type": "printer",
+   "brand": "Anycubic",
+   "model": "Kobra S1",
+   "name": "Anycubic Kobra S1",
+   "bed_mm": [
+    250,
+    250,
+    250
+   ],
+   "heads": [
+    {
+     "count": 1,
+     "nozzle_mm": 0.4,
+     "nozzle_options_mm": [
+      0.25,
+      0.4,
+      0.6,
+      0.8
+     ],
+     "nozzle": [
+      "hardened"
+     ],
+     "max_nozzle_c": 320,
+     "drive": "direct",
+     "slots": 1,
+     "flexible_slots": 1,
+     "max_flow_mm3_s": 32
+    }
+   ],
+   "head_change": "none",
+   "bed": {
+    "max_c": 120,
+    "surfaces": [
+     "textured PEI"
+    ]
+   },
+   "chamber": {
+    "enclosed": true,
+    "max_c": 0,
+    "heated": "none",
+    "filtration": false
+   },
+   "change_s": {
+    "head": 0,
+    "slot": 0
+   },
+   "purge": {
+    "head_mm3": 0,
+    "slot_mm3": 0,
+    "tower": false,
+    "wipe": false
+   },
+   "motion": {
+    "kinematics": "corexy",
+    "max_speed_mm_s": 600,
+    "accel_mm_s2": 20000
+   },
+   "supports": {
+    "breakaway": true,
+    "soluble": false
+   },
+   "costs": {
+    "price": null,
+    "currency": "EUR",
+    "power_w": null,
+    "hour_rate": null
+   },
+   "inventory": [
+    "petg",
+    "asa",
+    "pa-cf",
+    "tpu-95a"
+   ],
+   "calibration": {},
+   "source": "the maker's published specifications (December 2026); check your own printer",
+   "verified": null
+  },
+  {
+   "id": "anycubic-ace-pro",
+   "type": "addon",
+   "brand": "Anycubic",
+   "name": "ACE Pro (4 filaments)",
+   "short": "ACE Pro",
+   "kind": "filament switcher",
+   "fits": [
+    "anycubic-kobra-3",
+    "anycubic-kobra-s1"
+   ],
+   "set": {
+    "change_s": {
+     "slot": 60
+    },
+    "purge": {
+     "head_mm3": 0,
+     "slot_mm3": 120,
+     "tower": true,
+     "wipe": true
+    }
+   },
+   "each_head": {
+    "slots": 4,
+    "flexible_slots": 0
+   },
+   "source": "the maker's published specifications (December 2026); check your own printer"
+  }
+ ]
+}

@@ -1,0 +1,159 @@
+{
+ "records": [
+  {
+   "id": "bcn3d-epsilon-w27",
+   "type": "printer",
+   "brand": "BCN3D",
+   "model": "Epsilon W27",
+   "name": "BCN3D Epsilon W27",
+   "bed_mm": [
+    420,
+    300,
+    400
+   ],
+   "heads": [
+    {
+     "count": 2,
+     "nozzle_mm": 0.4,
+     "nozzle_options_mm": [
+      0.25,
+      0.4,
+      0.6,
+      0.8
+     ],
+     "nozzle": [
+      "brass"
+     ],
+     "max_nozzle_c": 300,
+     "drive": "direct",
+     "slots": 1,
+     "flexible_slots": 1,
+     "max_flow_mm3_s": 20
+    }
+   ],
+   "head_change": "idex",
+   "bed": {
+    "max_c": 120,
+    "surfaces": [
+     "textured PEI"
+    ]
+   },
+   "chamber": {
+    "enclosed": true,
+    "max_c": 0,
+    "heated": "none",
+    "filtration": true
+   },
+   "change_s": {
+    "head": 4,
+    "slot": 0
+   },
+   "purge": {
+    "head_mm3": 20,
+    "tower": false,
+    "wipe": true
+   },
+   "motion": {
+    "kinematics": "cartesian",
+    "max_speed_mm_s": null,
+    "accel_mm_s2": null
+   },
+   "supports": {
+    "breakaway": true,
+    "soluble": true
+   },
+   "costs": {
+    "price": null,
+    "currency": "EUR",
+    "power_w": null,
+    "hour_rate": null
+   },
+   "inventory": [
+    "petg",
+    "asa",
+    "pc",
+    "tpu-95a"
+   ],
+   "calibration": {},
+   "source": "the maker's published specifications (December 2026); check your own printer",
+   "verified": null
+  },
+  {
+   "id": "bcn3d-sigma-d25",
+   "type": "printer",
+   "brand": "BCN3D",
+   "model": "Sigma D25",
+   "name": "BCN3D Sigma D25",
+   "bed_mm": [
+    420,
+    300,
+    210
+   ],
+   "heads": [
+    {
+     "count": 2,
+     "nozzle_mm": 0.4,
+     "nozzle_options_mm": [
+      0.25,
+      0.4,
+      0.6,
+      0.8
+     ],
+     "nozzle": [
+      "brass"
+     ],
+     "max_nozzle_c": 300,
+     "drive": "direct",
+     "slots": 1,
+     "flexible_slots": 1,
+     "max_flow_mm3_s": 20
+    }
+   ],
+   "head_change": "idex",
+   "bed": {
+    "max_c": 100,
+    "surfaces": [
+     "textured PEI"
+    ]
+   },
+   "chamber": {
+    "enclosed": false,
+    "max_c": 0,
+    "heated": "none",
+    "filtration": false
+   },
+   "change_s": {
+    "head": 4,
+    "slot": 0
+   },
+   "purge": {
+    "head_mm3": 20,
+    "tower": false,
+    "wipe": true
+   },
+   "motion": {
+    "kinematics": "cartesian",
+    "max_speed_mm_s": null,
+    "accel_mm_s2": null
+   },
+   "supports": {
+    "breakaway": true,
+    "soluble": true
+   },
+   "costs": {
+    "price": null,
+    "currency": "EUR",
+    "power_w": null,
+    "hour_rate": null
+   },
+   "inventory": [
+    "pla",
+    "petg",
+    "tpu-95a"
+   ],
+   "calibration": {},
+   "source": "the maker's published specifications (December 2026); check your own printer",
+   "verified": null
+  }
+ ]
+}

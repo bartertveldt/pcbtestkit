@@ -1,0 +1,643 @@
+{
+ "records": [
+  {
+   "id": "bambu-a1-mini",
+   "type": "printer",
+   "brand": "Bambu Lab",
+   "model": "A1 mini",
+   "name": "Bambu Lab A1 mini",
+   "bed_mm": [
+    180,
+    180,
+    180
+   ],
+   "heads": [
+    {
+     "count": 1,
+     "nozzle_mm": 0.4,
+     "nozzle_options_mm": [
+      0.25,
+      0.4,
+      0.6,
+      0.8
+     ],
+     "nozzle": [
+      "stainless"
+     ],
+     "max_nozzle_c": 300,
+     "drive": "direct",
+     "slots": 1,
+     "flexible_slots": 1,
+     "max_flow_mm3_s": 28
+    }
+   ],
+   "head_change": "none",
+   "bed": {
+    "max_c": 80,
+    "surfaces": [
+     "textured PEI"
+    ]
+   },
+   "chamber": {
+    "enclosed": false,
+    "max_c": 0,
+    "heated": "none",
+    "filtration": false
+   },
+   "change_s": {
+    "head": 0,
+    "slot": 0
+   },
+   "purge": {
+    "head_mm3": 0,
+    "slot_mm3": 0,
+    "tower": false,
+    "wipe": false
+   },
+   "motion": {
+    "kinematics": "bedslinger",
+    "max_speed_mm_s": 500,
+    "accel_mm_s2": 10000
+   },
+   "supports": {
+    "breakaway": true,
+    "soluble": false
+   },
+   "costs": {
+    "price": null,
+    "currency": "EUR",
+    "power_w": null,
+    "hour_rate": null
+   },
+   "inventory": [
+    "pla",
+    "petg",
+    "tpu-95a"
+   ],
+   "calibration": {},
+   "source": "the maker's published specifications (December 2026); check your own printer",
+   "verified": null
+  },
+  {
+   "id": "bambu-a1",
+   "type": "printer",
+   "brand": "Bambu Lab",
+   "model": "A1",
+   "name": "Bambu Lab A1",
+   "bed_mm": [
+    256,
+    256,
+    256
+   ],
+   "heads": [
+    {
+     "count": 1,
+     "nozzle_mm": 0.4,
+     "nozzle_options_mm": [
+      0.25,
+      0.4,
+      0.6,
+      0.8
+     ],
+     "nozzle": [
+      "stainless"
+     ],
+     "max_nozzle_c": 300,
+     "drive": "direct",
+     "slots": 1,
+     "flexible_slots": 1,
+     "max_flow_mm3_s": 28
+    }
+   ],
+   "head_change": "none",
+   "bed": {
+    "max_c": 100,
+    "surfaces": [
+     "textured PEI"
+    ]
+   },
+   "chamber": {
+    "enclosed": false,
+    "max_c": 0,
+    "heated": "none",
+    "filtration": false
+   },
+   "change_s": {
+    "head": 0,
+    "slot": 0
+   },
+   "purge": {
+    "head_mm3": 0,
+    "slot_mm3": 0,
+    "tower": false,
+    "wipe": false
+   },
+   "motion": {
+    "kinematics": "bedslinger",
+    "max_speed_mm_s": 500,
+    "accel_mm_s2": 10000
+   },
+   "supports": {
+    "breakaway": true,
+    "soluble": false
+   },
+   "costs": {
+    "price": null,
+    "currency": "EUR",
+    "power_w": null,
+    "hour_rate": null
+   },
+   "inventory": [
+    "pla",
+    "petg",
+    "tpu-95a"
+   ],
+   "calibration": {},
+   "source": "the maker's published specifications (December 2026); check your own printer",
+   "verified": null
+  },
+  {
+   "id": "bambu-p1s",
+   "type": "printer",
+   "brand": "Bambu Lab",
+   "model": "P1S",
+   "name": "Bambu Lab P1S",
+   "bed_mm": [
+    256,
+    256,
+    256
+   ],
+   "heads": [
+    {
+     "count": 1,
+     "nozzle_mm": 0.4,
+     "nozzle_options_mm": [
+      0.25,
+      0.4,
+      0.6,
+      0.8
+     ],
+     "nozzle": [
+      "stainless"
+     ],
+     "max_nozzle_c": 300,
+     "drive": "direct",
+     "slots": 1,
+     "flexible_slots": 1,
+     "max_flow_mm3_s": 32
+    }
+   ],
+   "head_change": "none",
+   "bed": {
+    "max_c": 100,
+    "surfaces": [
+     "textured PEI"
+    ]
+   },
+   "chamber": {
+    "enclosed": true,
+    "max_c": 0,
+    "heated": "none",
+    "filtration": false
+   },
+   "change_s": {
+    "head": 0,
+    "slot": 0
+   },
+   "purge": {
+    "head_mm3": 0,
+    "slot_mm3": 0,
+    "tower": false,
+    "wipe": false
+   },
+   "motion": {
+    "kinematics": "corexy",
+    "max_speed_mm_s": 500,
+    "accel_mm_s2": 20000
+   },
+   "supports": {
+    "breakaway": true,
+    "soluble": false
+   },
+   "costs": {
+    "price": null,
+    "currency": "EUR",
+    "power_w": null,
+    "hour_rate": null
+   },
+   "inventory": [
+    "petg",
+    "asa",
+    "tpu-95a"
+   ],
+   "calibration": {},
+   "source": "the maker's published specifications (December 2026); check your own printer",
+   "verified": null
+  },
+  {
+   "id": "bambu-x1c",
+   "type": "printer",
+   "brand": "Bambu Lab",
+   "model": "X1 Carbon",
+   "name": "Bambu Lab X1 Carbon",
+   "bed_mm": [
+    256,
+    256,
+    256
+   ],
+   "heads": [
+    {
+     "count": 1,
+     "nozzle_mm": 0.4,
+     "nozzle_options_mm": [
+      0.25,
+      0.4,
+      0.6,
+      0.8
+     ],
+     "nozzle": [
+      "hardened"
+     ],
+     "max_nozzle_c": 300,
+     "drive": "direct",
+     "slots": 1,
+     "flexible_slots": 1,
+     "max_flow_mm3_s": 32
+    }
+   ],
+   "head_change": "none",
+   "bed": {
+    "max_c": 110,
+    "surfaces": [
+     "textured PEI"
+    ]
+   },
+   "chamber": {
+    "enclosed": true,
+    "max_c": 0,
+    "heated": "none",
+    "filtration": true
+   },
+   "change_s": {
+    "head": 0,
+    "slot": 0
+   },
+   "purge": {
+    "head_mm3": 0,
+    "slot_mm3": 0,
+    "tower": false,
+    "wipe": false
+   },
+   "motion": {
+    "kinematics": "corexy",
+    "max_speed_mm_s": 500,
+    "accel_mm_s2": 20000
+   },
+   "supports": {
+    "breakaway": true,
+    "soluble": false
+   },
+   "costs": {
+    "price": null,
+    "currency": "EUR",
+    "power_w": null,
+    "hour_rate": null
+   },
+   "inventory": [
+    "petg",
+    "asa",
+    "pa-cf",
+    "tpu-95a"
+   ],
+   "calibration": {},
+   "source": "the maker's published specifications (December 2026); check your own printer",
+   "verified": null
+  },
+  {
+   "id": "bambu-x1e",
+   "type": "printer",
+   "brand": "Bambu Lab",
+   "model": "X1E",
+   "name": "Bambu Lab X1E",
+   "bed_mm": [
+    256,
+    256,
+    256
+   ],
+   "heads": [
+    {
+     "count": 1,
+     "nozzle_mm": 0.4,
+     "nozzle_options_mm": [
+      0.25,
+      0.4,
+      0.6,
+      0.8
+     ],
+     "nozzle": [
+      "hardened"
+     ],
+     "max_nozzle_c": 320,
+     "drive": "direct",
+     "slots": 1,
+     "flexible_slots": 1,
+     "max_flow_mm3_s": 32
+    }
+   ],
+   "head_change": "none",
+   "bed": {
+    "max_c": 110,
+    "surfaces": [
+     "textured PEI"
+    ]
+   },
+   "chamber": {
+    "enclosed": true,
+    "max_c": 60,
+    "heated": "active",
+    "filtration": true
+   },
+   "change_s": {
+    "head": 0,
+    "slot": 0
+   },
+   "purge": {
+    "head_mm3": 0,
+    "slot_mm3": 0,
+    "tower": false,
+    "wipe": false
+   },
+   "motion": {
+    "kinematics": "corexy",
+    "max_speed_mm_s": 500,
+    "accel_mm_s2": 20000
+   },
+   "supports": {
+    "breakaway": true,
+    "soluble": false
+   },
+   "costs": {
+    "price": null,
+    "currency": "EUR",
+    "power_w": null,
+    "hour_rate": null
+   },
+   "inventory": [
+    "petg",
+    "asa",
+    "pc",
+    "pa-cf",
+    "tpu-95a"
+   ],
+   "calibration": {},
+   "source": "the maker's published specifications (December 2026); check your own printer",
+   "verified": null
+  },
+  {
+   "id": "bambu-h2d",
+   "type": "printer",
+   "brand": "Bambu Lab",
+   "model": "H2D",
+   "name": "Bambu Lab H2D",
+   "bed_mm": [
+    300,
+    320,
+    325
+   ],
+   "heads": [
+    {
+     "count": 2,
+     "nozzle_mm": 0.4,
+     "nozzle_options_mm": [
+      0.2,
+      0.4,
+      0.6,
+      0.8
+     ],
+     "nozzle": [
+      "hardened"
+     ],
+     "max_nozzle_c": 350,
+     "drive": "direct",
+     "slots": 1,
+     "flexible_slots": 1,
+     "max_flow_mm3_s": 65
+    }
+   ],
+   "head_change": "multi_extruder",
+   "bed": {
+    "max_c": 120,
+    "surfaces": [
+     "textured PEI"
+    ]
+   },
+   "chamber": {
+    "enclosed": true,
+    "max_c": 65,
+    "heated": "active",
+    "filtration": true
+   },
+   "change_s": {
+    "head": 8,
+    "slot": 50
+   },
+   "purge": {
+    "head_mm3": 30,
+    "slot_mm3": 120,
+    "tower": true,
+    "wipe": true
+   },
+   "motion": {
+    "kinematics": "corexy",
+    "max_speed_mm_s": 1000,
+    "accel_mm_s2": 20000
+   },
+   "supports": {
+    "breakaway": true,
+    "soluble": false
+   },
+   "costs": {
+    "price": null,
+    "currency": "EUR",
+    "power_w": null,
+    "hour_rate": null
+   },
+   "inventory": [
+    "petg",
+    "pa-cf",
+    "tpu-95a",
+    "pc",
+    "esd-petg"
+   ],
+   "calibration": {},
+   "source": "the maker's published specifications (December 2026); check your own printer",
+   "verified": null,
+   "note": "Two nozzles side by side; both reach 300 x 320 x 325 mm (325 x 320 x 325 mm with one)."
+  },
+  {
+   "id": "bambu-ams",
+   "type": "addon",
+   "brand": "Bambu Lab",
+   "name": "AMS (4 filaments)",
+   "short": "AMS",
+   "kind": "filament switcher",
+   "fits": [
+    "bambu-p1s",
+    "bambu-x1c",
+    "bambu-x1e"
+   ],
+   "set": {
+    "change_s": {
+     "slot": 50
+    },
+    "purge": {
+     "head_mm3": 0,
+     "slot_mm3": 120,
+     "tower": true,
+     "wipe": true
+    }
+   },
+   "each_head": {
+    "slots": 4,
+    "flexible_slots": 0
+   },
+   "excludes": [
+    "bambu-ams-2"
+   ],
+   "note": "No flexible filament through the AMS; up to four AMS units give 16 filaments.",
+   "source": "the maker's published specifications (December 2026); check your own printer"
+  },
+  {
+   "id": "bambu-ams-2",
+   "type": "addon",
+   "brand": "Bambu Lab",
+   "name": "AMS 2 Pro (4 filaments, drying)",
+   "short": "AMS 2 Pro",
+   "kind": "filament switcher",
+   "fits": [
+    "bambu-p1s",
+    "bambu-x1c",
+    "bambu-x1e"
+   ],
+   "set": {
+    "change_s": {
+     "slot": 50
+    },
+    "purge": {
+     "head_mm3": 0,
+     "slot_mm3": 120,
+     "tower": true,
+     "wipe": true
+    }
+   },
+   "each_head": {
+    "slots": 4,
+    "flexible_slots": 0
+   },
+   "excludes": [
+    "bambu-ams"
+   ],
+   "source": "the maker's published specifications (December 2026); check your own printer"
+  },
+  {
+   "id": "bambu-ams-lite",
+   "type": "addon",
+   "brand": "Bambu Lab",
+   "name": "AMS lite (4 filaments)",
+   "short": "AMS lite",
+   "kind": "filament switcher",
+   "fits": [
+    "bambu-a1-mini",
+    "bambu-a1"
+   ],
+   "set": {
+    "change_s": {
+     "slot": 60
+    },
+    "purge": {
+     "head_mm3": 0,
+     "slot_mm3": 120,
+     "tower": true,
+     "wipe": true
+    }
+   },
+   "each_head": {
+    "slots": 4,
+    "flexible_slots": 0
+   },
+   "source": "the maker's published specifications (December 2026); check your own printer"
+  },
+  {
+   "id": "bambu-h2d-ams-2",
+   "type": "addon",
+   "brand": "Bambu Lab",
+   "name": "AMS 2 Pro on the left nozzle",
+   "short": "AMS 2 Pro",
+   "kind": "filament switcher",
+   "fits": [
+    "bambu-h2d"
+   ],
+   "set": {
+    "heads": [
+     {
+      "count": 1,
+      "nozzle_mm": 0.4,
+      "nozzle_options_mm": [
+       0.2,
+       0.4,
+       0.6,
+       0.8
+      ],
+      "nozzle": [
+       "hardened"
+      ],
+      "max_nozzle_c": 350,
+      "drive": "direct",
+      "slots": 4,
+      "flexible_slots": 0,
+      "max_flow_mm3_s": 65
+     },
+     {
+      "count": 1,
+      "nozzle_mm": 0.4,
+      "nozzle_options_mm": [
+       0.2,
+       0.4,
+       0.6,
+       0.8
+      ],
+      "nozzle": [
+       "hardened"
+      ],
+      "max_nozzle_c": 350,
+      "drive": "direct",
+      "slots": 1,
+      "flexible_slots": 1,
+      "max_flow_mm3_s": 65
+     }
+    ]
+   },
+   "note": "Four filaments on the left nozzle (no TPU through the AMS), one (TPU too) on the right.",
+   "source": "the maker's published specifications (December 2026); check your own printer"
+  },
+  {
+   "id": "bambu-hardened",
+   "type": "addon",
+   "brand": "Bambu Lab",
+   "name": "Hardened steel nozzle",
+   "short": "hardened nozzle",
+   "kind": "nozzle",
+   "fits": [
+    "bambu-a1-mini",
+    "bambu-a1",
+    "bambu-p1s"
+   ],
+   "each_head": {
+    "nozzle": [
+     "hardened"
+    ]
+   },
+   "source": "the maker's published specifications (December 2026); check your own printer"
+  }
+ ]
+}

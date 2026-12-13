@@ -218,6 +218,11 @@ def run_pipeline(design: Design, out_dir: Optional[str] = None, outputs: Optiona
                          grids=jig_grids)
         if fit_dir and os.path.isdir(fit_dir):
             paths["jig_fit_check"] = fit_dir
+        try:                                             # 1.4.0: which printer, and why (P4)
+            from . import printer as PR
+            jig["printer"] = PR.report(design)
+        except Exception as e:  # noqa: BLE001 - the report never stops a run
+            design.warnings.append("printer choice not reported: %r" % e)
         if "placement" not in jig:                       # single-jig workflow
             for k in ("jig_place_stl", "jig_place_preview"):
                 paths.pop(k, None)

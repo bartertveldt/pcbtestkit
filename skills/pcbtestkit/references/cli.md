@@ -19,7 +19,7 @@ Run `pcbtestkit <command> --help` for the same text. Without a pip install use `
 | `costs` | what a board's kit or a whole test environment costs (ranges, rough prices) |
 | `jig` | solder-jig choices: part needs (flexible liners, heat, cushions, ...) |
 | `materials` | jig materials (filaments, sheets, cast silicone): list, show, validate |
-| `printers` | printer profiles: list, show, validate, calibrate (values from the coupons) |
+| `printers` | printers: your catalog (list, add, remove, default, import, export), presets by brand, the parameters, check, choose the best for a board, calibrate |
 | `doctor` | check this computer: renders (kicad-cli, 3D models, ffmpeg, KiCad's Python) |
 | `datasheet-style` | your own look for the PDF datasheets: init (a starter style), check, render (an output folder's PDFs again), use (for every project) |
 | `data` | check every built-in data file (materials, printers, part needs, prices, ...) |
@@ -419,18 +419,32 @@ pcbtestkit materials [-h] [--json] {list,show,validate} [target ...]
 
 ## `pcbtestkit printers`
 
-printer profiles: list, show, validate, calibrate (values from the coupons)
+printers: your catalog (list, add, remove, default, import, export), presets by brand, the parameters, check, choose the best for a board, calibrate
 
 ```text
-pcbtestkit printers [-h] [--set CAL_SET [CAL_SET ...]] [--json]
-                           {list,show,validate,calibrate} [target ...]
+pcbtestkit printers [-h] [--set CAL_SET [CAL_SET ...]] [--preset PRESET] [--addons ADDONS]
+                           [--id ID] [--name NAME] [--inventory INVENTORY]
+                           [--param PARAM [PARAM ...]] [--file FILE] [--replace] [--default]
+                           [--ids IDS] [--json]
+                           {list,catalog,presets,params,show,add,check,remove,default,import,export,choose,validate,calibrate}
+                           [target ...]
 ```
 
 | Argument | Meaning |
 |---|---|
-| `action` | (one of: list, show, validate, calibrate) |
+| `action` | (one of: list, catalog, presets, params, show, add, check, remove, default, import, export, choose, validate, calibrate) |
 | `--set` | calibrate: measured values, e.g. mate_clearance_mm=0.2 hinge_clearance_mm=0.3 squeeze_mm=0.15 (default: []) |
-| `target` | printer id (show) or JSON files (validate) |
+| `target` | a printer id (show, remove, default), a brand (presets), a file (import, export, validate) or a board (choose) |
+| `--preset` | add/check: the preset (pcbtestkit printers presets) |
+| `--addons` | add/check: add-on ids, comma separated (e.g. prusa-indx-4,indx-hardened-nozzles) |
+| `--id` | add/check: your id for it (my-core-one) |
+| `--name` | add/check: your name for it |
+| `--inventory` | add/check: material ids on hand, comma separated |
+| `--param` | add/check: parameters, e.g. chamber.max_c=60 heads[].nozzle=hardened (pcbtestkit printers params) |
+| `--file` | add/check: a printer's whole parameter set (JSON) |
+| `--replace` | add/import: replace a printer with the same id |
+| `--default` | add: make it your default |
+| `--ids` | export: only these ids, comma separated |
 | `--json` |  |
 
 ## `pcbtestkit doctor`

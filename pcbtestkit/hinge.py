@@ -988,11 +988,29 @@ def unfold_holding(hp: Dict[str, Any], view: Any, gh: Dict[str, Any], gp: Dict[s
 def one_piece(hp: Dict[str, Any], view: Any, gh: Dict[str, Any], gp: Dict[str, Any], hold_tris: List[Tuple],
               place_tris: List[Tuple]) -> List[Tuple]:
     """Both jigs and their hinge as one print, unfolded, moved so the print starts at (0, 0, 0)."""
+    return one_piece_bodies(hp, view, gh, gp, hold_tris, place_tris)[0]
+
+
+def one_piece_bodies(hp: Dict[str, Any], view: Any, gh: Dict[str, Any], gp: Dict[str, Any], hold_tris: List[Tuple],
+                     place_tris: List[Tuple], hold_extra: Optional[List[Tuple[str, List[Tuple]]]] = None,
+                     place_extra: Optional[List[Tuple[str, List[Tuple]]]] = None
+                     ) -> Tuple[List[Tuple], List[Tuple[str, List[Tuple]]]]:
+    """:func:`one_piece` with the other material bodies of a multi-material pair (a heat zone, a liner) moved the
+    same way: (the rigid print, [(material id, triangles)]). They print together on a printer with a tool for
+    every material."""
     tris = list(place_tris) + unfold_holding(hp, view, gh, gp, hold_tris)
     x0 = min(v[0] for tr in tris for v in tr)
     y0 = min(v[1] for tr in tris for v in tr)
     z0 = min(v[2] for tr in tris for v in tr)
-    return [tuple((v[0] - x0, v[1] - y0, v[2] - z0) for v in tr) for tr in tris]
+
+    def mv(ts: List[Tuple]) -> List[Tuple]:
+        return [tuple((v[0] - x0, v[1] - y0, v[2] - z0) for v in tr) for tr in ts]
+    others: Dict[str, List[Tuple]] = {}
+    for mid, ts in place_extra or []:
+        others.setdefault(mid, []).extend(mv(ts))
+    for mid, ts in hold_extra or []:
+        others.setdefault(mid, []).extend(mv(unfold_holding(hp, view, gh, gp, ts)))
+    return mv(tris), sorted(others.items())
 
 
 def magnet_and_screw_cells(hp: Dict[str, Any], g: Dict[str, Any], frame: str) -> List[Tuple[int, int, str]]:

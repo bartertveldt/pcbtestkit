@@ -1,0 +1,269 @@
+{
+ "records": [
+  {
+   "id": "qidi-q1-pro",
+   "type": "printer",
+   "brand": "QIDI",
+   "model": "Q1 Pro",
+   "name": "QIDI Q1 Pro",
+   "bed_mm": [
+    245,
+    245,
+    240
+   ],
+   "heads": [
+    {
+     "count": 1,
+     "nozzle_mm": 0.4,
+     "nozzle_options_mm": [
+      0.25,
+      0.4,
+      0.6,
+      0.8
+     ],
+     "nozzle": [
+      "hardened"
+     ],
+     "max_nozzle_c": 350,
+     "drive": "direct",
+     "slots": 1,
+     "flexible_slots": 1,
+     "max_flow_mm3_s": 35
+    }
+   ],
+   "head_change": "none",
+   "bed": {
+    "max_c": 120,
+    "surfaces": [
+     "textured PEI"
+    ]
+   },
+   "chamber": {
+    "enclosed": true,
+    "max_c": 60,
+    "heated": "active",
+    "filtration": false
+   },
+   "change_s": {
+    "head": 0,
+    "slot": 0
+   },
+   "purge": {
+    "head_mm3": 0,
+    "slot_mm3": 0,
+    "tower": false,
+    "wipe": false
+   },
+   "motion": {
+    "kinematics": "corexy",
+    "max_speed_mm_s": 600,
+    "accel_mm_s2": 20000
+   },
+   "supports": {
+    "breakaway": true,
+    "soluble": false
+   },
+   "costs": {
+    "price": null,
+    "currency": "EUR",
+    "power_w": null,
+    "hour_rate": null
+   },
+   "inventory": [
+    "petg",
+    "pc",
+    "pa-cf",
+    "tpu-95a"
+   ],
+   "calibration": {},
+   "source": "the maker's published specifications (December 2026); check your own printer",
+   "verified": null
+  },
+  {
+   "id": "qidi-plus4",
+   "type": "printer",
+   "brand": "QIDI",
+   "model": "Plus4",
+   "name": "QIDI Plus4",
+   "bed_mm": [
+    305,
+    305,
+    280
+   ],
+   "heads": [
+    {
+     "count": 1,
+     "nozzle_mm": 0.4,
+     "nozzle_options_mm": [
+      0.25,
+      0.4,
+      0.6,
+      0.8
+     ],
+     "nozzle": [
+      "hardened"
+     ],
+     "max_nozzle_c": 370,
+     "drive": "direct",
+     "slots": 1,
+     "flexible_slots": 1,
+     "max_flow_mm3_s": 35
+    }
+   ],
+   "head_change": "none",
+   "bed": {
+    "max_c": 120,
+    "surfaces": [
+     "textured PEI"
+    ]
+   },
+   "chamber": {
+    "enclosed": true,
+    "max_c": 65,
+    "heated": "active",
+    "filtration": false
+   },
+   "change_s": {
+    "head": 0,
+    "slot": 0
+   },
+   "purge": {
+    "head_mm3": 0,
+    "slot_mm3": 0,
+    "tower": false,
+    "wipe": false
+   },
+   "motion": {
+    "kinematics": "corexy",
+    "max_speed_mm_s": 600,
+    "accel_mm_s2": 20000
+   },
+   "supports": {
+    "breakaway": true,
+    "soluble": false
+   },
+   "costs": {
+    "price": null,
+    "currency": "EUR",
+    "power_w": null,
+    "hour_rate": null
+   },
+   "inventory": [
+    "petg",
+    "pc",
+    "pa-cf",
+    "tpu-95a"
+   ],
+   "calibration": {},
+   "source": "the maker's published specifications (December 2026); check your own printer",
+   "verified": null
+  },
+  {
+   "id": "qidi-x-max-3",
+   "type": "printer",
+   "brand": "QIDI",
+   "model": "X-Max 3",
+   "name": "QIDI X-Max 3",
+   "bed_mm": [
+    325,
+    325,
+    315
+   ],
+   "heads": [
+    {
+     "count": 1,
+     "nozzle_mm": 0.4,
+     "nozzle_options_mm": [
+      0.25,
+      0.4,
+      0.6,
+      0.8
+     ],
+     "nozzle": [
+      "hardened"
+     ],
+     "max_nozzle_c": 350,
+     "drive": "direct",
+     "slots": 1,
+     "flexible_slots": 1,
+     "max_flow_mm3_s": 35
+    }
+   ],
+   "head_change": "none",
+   "bed": {
+    "max_c": 120,
+    "surfaces": [
+     "textured PEI"
+    ]
+   },
+   "chamber": {
+    "enclosed": true,
+    "max_c": 65,
+    "heated": "active",
+    "filtration": false
+   },
+   "change_s": {
+    "head": 0,
+    "slot": 0
+   },
+   "purge": {
+    "head_mm3": 0,
+    "slot_mm3": 0,
+    "tower": false,
+    "wipe": false
+   },
+   "motion": {
+    "kinematics": "corexy",
+    "max_speed_mm_s": 600,
+    "accel_mm_s2": 20000
+   },
+   "supports": {
+    "breakaway": true,
+    "soluble": false
+   },
+   "costs": {
+    "price": null,
+    "currency": "EUR",
+    "power_w": null,
+    "hour_rate": null
+   },
+   "inventory": [
+    "petg",
+    "pc",
+    "pa-cf",
+    "tpu-95a"
+   ],
+   "calibration": {},
+   "source": "the maker's published specifications (December 2026); check your own printer",
+   "verified": null
+  },
+  {
+   "id": "qidi-box",
+   "type": "addon",
+   "brand": "QIDI",
+   "name": "QIDI Box (4 filaments)",
+   "short": "QIDI Box",
+   "kind": "filament switcher",
+   "fits": [
+    "qidi-plus4",
+    "qidi-q1-pro"
+   ],
+   "set": {
+    "change_s": {
+     "slot": 60
+    },
+    "purge": {
+     "head_mm3": 0,
+     "slot_mm3": 120,
+     "tower": true,
+     "wipe": true
+    }
+   },
+   "each_head": {
+    "slots": 4,
+    "flexible_slots": 0
+   },
+   "source": "the maker's published specifications (December 2026); check your own printer"
+  }
+ ]
+}

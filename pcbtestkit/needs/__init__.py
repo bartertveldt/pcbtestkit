@@ -670,11 +670,11 @@ def heat_plan(design, fp, params: Dict[str, Any], hot_why: Optional[List[str]] =
     dur = float(p["duration_s"]) if p.get("duration_s") not in (None, "auto") else 4.0 * max(1, joints)
     cool = float(p["cooldown_s"]) if p.get("cooldown_s") not in (None, "auto") else \
         max(0.0, round(30.0 * (mt - 60.0) / 100.0))
-    prof = PR.resolve(design.cfg, getattr(design, "project_dir", "") or "", getattr(design, "user_config", None))
+    prof = PR.for_design(design)
     rigid_id = str(((jc.get("materials") or {}).get("rigid")) or (prof.get("inventory") or ["pla"])[0])
     rigid = M.get(rigid_id) or M.get("pla")
     allow_mm = bool(((jc.get("multi_material") or {}).get("allow")))
-    hand = PR.on_hand(prof)
+    hand = PR.on_hand(prof, design.cfg, getattr(design, "project_dir", "") or "")
     want_mat = str(p.get("material") or "auto")
     heat_mat = None
     if want_mat != "auto":

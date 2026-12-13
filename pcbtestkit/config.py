@@ -184,7 +184,8 @@ DEFAULTS: Dict[str, Any] = {
                  "stencil_shrink_mm": 0.02,
                  "reflow": {"process": "auto", "paste": "sac305", "stencil_mm": "auto", "peak_c": "auto",
                             "flux": "no_clean"}},
-    "printer": "",                  # printer profile id (pcbtestkit printers list) or {"id": ..., "inventory": [...]}
+    "printer": "auto",              # "auto": the best of your printers (pcbtestkit printers catalog) for the board; an id;
+                                    # or {"id": ..., "addons": [...], "inventory": [...]} (pcbtestkit printers presets)
     # what it costs: your own prices on top of pcbtestkit/pricing (every price a number or [low, typical, high])
     "costs": {"currency": "", "fab_table": "pool", "labour": False, "items": {}, "rates": {}},
     "production": {"volume": 0, "years": 1},   # boards to test (0 = not set: per-board cost shown at 100)
@@ -248,7 +249,7 @@ DEFAULTS: Dict[str, Any] = {
         # several materials in one jig (E5): allow, then strategy auto | multi_tool | inserts | cast | cut | single;
         # interlock: woodpile beams where materials meet (beam_width_mm auto = 2 x nozzle, beam_layers, layer_mm,
         # depth_cells, boundary_avoidance_cells, orientation_deg, min_reach_ratio)
-        "multi_material": {"allow": False, "strategy": "auto", "interlock": {}, "max_soft_fraction": 0.15,
+        "multi_material": {"allow": True, "strategy": "auto", "interlock": {}, "max_soft_fraction": 0.15,
                            "min_anchor_ratio": 0.3},
         "floor_mm": 2.0,
         "rim_mm": 3.0,
@@ -283,6 +284,7 @@ DEFAULTS: Dict[str, Any] = {
         "badge_sides": True,             # 1.3.3: "PCB TestKit" along the closed pair's sides, split between the jigs
         "badge": False,                  # 1.3.3: small "PCB TestKit" lettering all over each jig's bottom face
         "badge_mm": 0.3,                 # how deep that lettering is cut into the bottom
+        "smooth": True,                  # 1.4.0 (S1): walls at an angle or round follow smooth lines, not the grid's steps
         # the hinged pair (E4): print_in_place | pin | slotted | living (multi-material) | none; lift_off = slotted
         "hinge": "print_in_place",       # one piece printed unfolded: a snug door hinge on a slide; none = two separate jigs
         "hinge_edge": "auto",            # auto | north | south | east | west

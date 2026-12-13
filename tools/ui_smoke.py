@@ -8,7 +8,9 @@ The one-board window: every page of its tree of menus is shown and pictured (DIR
 refreshed, the settings collected; with --baseline they are compared with a pcbtestkit.json the earlier dialog saved
 for the same untouched board (every key there must come out the same). The catalog window: the board (and --second)
 added, a board's node opened (every page of its own under it), every page pictured (DIR/catalog-NN-<page>.png), and
-nothing saved when nothing changed. Every page, its Advanced settings open too, must fit the window's width (no
+nothing saved when nothing changed. The Printers window (in a settings folder of the run's own): a printer added from
+a preset with an add-on and a changed parameter, a clash of add-ons refused, saved, offered on the Printer page
+(DIR/printers-NN-*.png). Every page, its Advanced settings open too, must fit the window's width (no
 sideways scrolling; --size 984x728 tries a 1024 x 768 screen). Exits 1 on any failure. Needs wx (KiCad's Python) and a desktop session.
 """
 import argparse
@@ -125,6 +127,90 @@ def main(argv=None):
             i += 1
         return names
 
+    def printers_window(dlg, bs):
+        """1.4.0: the Printers window (your catalog, in a settings folder of this run's own): the default setup,
+        a printer added from a preset with an add-on and a changed parameter, a clash refused, saved; the board's
+        Printer page offers them."""
+        from pcbtk_ui.pcbtestkit import printer as PR
+        from pcbtk_ui.plugin.printers_dialog import PrintersDialog
+        pd = PrintersDialog(dlg, os.path.dirname(os.path.abspath(a.board)))
+        pd.Show()
+        if a.size:
+            pd.SetSize(wx.Size(*[int(v) for v in a.size.lower().split("x")]))
+            pd.Layout()
+        wx.SafeYield()
+        grab(pd, "printers-00-empty")
+        pd.on_add(None)
+        wx.SafeYield()
+        grab(pd, "printers-01-default-setup")
+        e = pd._entry()
+        if not e or e.get("preset") != PR.DEFAULT_SETUP["preset"]:
+            fails.append("printers: Add does not start from the default setup")
+        pd.brand.SetStringSelection("Bambu Lab")
+        pd.on_brand(None)
+        pd.model.SetSelection(pd.model_ids.index("bambu-x1c"))
+        pd.on_model(None)
+        ev = wx.CommandEvent(wx.wxEVT_CHECKLISTBOX)
+        ev.SetInt(pd.addon_ids.index("bambu-ams"))
+        pd.addons.Check(ev.GetInt(), True)
+        pd.on_addon(ev)
+        pd.name.ChangeValue("Lab X1C")
+        pd.pid.ChangeValue("lab-x1c")
+        pd.adv.Expand()
+        pd.right.Layout()
+        pd.right.FitInside()
+        pd._apply()
+        pd.fields["chamber.max_c"].ChangeValue("45")
+        pd._apply()
+        pd._refresh()
+        wx.SafeYield()
+        grab(pd, "printers-02-x1c-ams-advanced")
+        if pd.right.GetVirtualSize().width > pd.right.GetClientSize().width + 2:
+            fails.append("printers: the window scrolls sideways (%d in %d)" % (pd.right.GetVirtualSize().width,
+                                                                               pd.right.GetClientSize().width))
+        pd.on_add(None)                                     # a second one: INDX with the HT hotend can't be
+        e2 = pd._entry()
+        e2["addons"] = ["prusa-indx-4", "prusa-ht-hotend"]
+        pd._fill_addons(e2["preset"], e2["addons"])
+        pd._refresh()
+        if "can't go with" not in pd.problem.GetLabel():
+            fails.append("printers: INDX with the HT hotend was not refused (%r)" % pd.problem.GetLabel()[:200])
+        wx.SafeYield()
+        grab(pd, "printers-03-clash")
+        e2["addons"] = list(PR.DEFAULT_SETUP["addons"])
+        pd._fill_addons(e2["preset"], e2["addons"])
+        pd._refresh()
+        said = []
+        wx.MessageBox = lambda *x, **k: said.append(x[0] if x else "") or wx.OK
+        pd.EndModal = lambda code: said.append("closed %s" % code)
+        pd.on_save(None)
+        cat_ = PR.catalog()
+        ids = [x["id"] for x in cat_["printers"]]
+        if ids != ["lab-x1c", "my-printer"]:
+            fails.append("printers: saved %s (%s)" % (ids, said[-1:]))
+        else:
+            x1c = PR.your_printers()["lab-x1c"]
+            if x1c["tools"] != 4 or x1c["chamber"]["max_c"] != 45 or x1c["name"] != "Lab X1C":
+                fails.append("printers: the X1C was saved as %s, %s tools, chamber %s" % (
+                    x1c["name"], x1c["tools"], x1c["chamber"]["max_c"]))
+        pd.Destroy()
+        print("printers window: %s saved" % ", ".join(ids))
+        bs._printer_options()
+        vals = [v for v, _l in bs.printer_opts]
+        if vals[:3] != ["auto", "lab-x1c", "my-printer"]:
+            fails.append("board window: the Printer page offers %s" % vals)
+        bs.printer_ch.SetSelection(vals.index("lab-x1c"))
+        bs._on_printer()
+        if (dlg.collect().get("printer")) != "lab-x1c":
+            fails.append("board window: the printer picked was not saved (%r)" % dlg.collect().get("printer"))
+        dlg.goto("printer")
+        wx.SafeYield()
+        grab(dlg, "board-printer-yours")
+        bs.printer_ch.SetSelection(0)
+        bs._on_printer()
+        if "printer" in dlg.collect() and "printer" not in bs.user:
+            fails.append("board window: auto written into pcbtestkit.json")
+
     def run():
         try:
             # ---- the one-board window
@@ -195,6 +281,7 @@ def main(argv=None):
             if unnamed:
                 fails.append("board window: advanced settings without a plain name: %s" % unnamed[:6])
             print("advanced settings in the window: %d, on %d pages" % (len(bs.raw_ctl), len(panes)))
+            printers_window(dlg, bs)
             if a.generate:
                 # Generate as a person would: the settings saved, the pipeline run, the "done" window answered
                 for k in ("visuals", "video"):
@@ -263,6 +350,9 @@ def main(argv=None):
             print("%d problem(s)" % len(fails))
             keep.Destroy()
             wx.CallAfter(app.ExitMainLoop)
+    # your printers (1.4.0) go to a settings folder of this run's own: the real catalog is never touched
+    import tempfile
+    os.environ["PCBTESTKIT_HOME"] = tempfile.mkdtemp(prefix="pcbtk_ui_home_")
     # a real main loop, as in KiCad (Generate's modal progress window needs one); a hidden window keeps it running
     keep = wx.Frame(None)
     wx.CallLater(200, run)

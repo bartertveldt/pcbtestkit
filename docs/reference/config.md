@@ -330,7 +330,7 @@ The printer the jigs are printed on: a profile id (pcbtestkit printers list) or 
 
 ```json
 {
-  "printer": ""
+  "printer": "auto"
 }
 ```
 
@@ -446,7 +446,7 @@ Solder-jig parts (auto = all THT), pocket clearances and depths, part heights by
     "needs_esd": "off",
     "materials": {},
     "multi_material": {
-      "allow": false,
+      "allow": true,
       "strategy": "auto",
       "interlock": {},
       "max_soft_fraction": 0.15,
@@ -482,6 +482,7 @@ Solder-jig parts (auto = all THT), pocket clearances and depths, part heights by
     "badge_sides": true,
     "badge": false,
     "badge_mm": 0.3,
+    "smooth": true,
     "hinge": "print_in_place",
     "hinge_edge": "auto",
     "hinge_clearance_mm": 0.35,

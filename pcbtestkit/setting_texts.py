@@ -205,6 +205,10 @@ _ROWS = [
     ("jig.resolution_mm", "jig", "Pockets", "Grid size (mm)",
      "The jigs are made on a grid this fine. Smaller is more exact and smoother but makes bigger files and takes "
      "longer (0.1 to 1)."),
+    ("jig.smooth", "jig", "Pockets", "Smooth walls",
+     "Walls that run at an angle or round (pockets, the outline) follow smooth lines instead of the grid's steps. "
+     "Corners only move into the jig's material, never into a pocket, so every part still fits as the fit check "
+     "says; pockets, posts and stops keep their exact shape where parts touch them."),
     ("jig.pocket_floor", "jig", "Pockets", "Pocket floors", "The shape of a pocket's bottom."),
     ("jig.hold_clearance_mm", "jig", "Pockets", "Play around held parts (mm)",
      "Every hand-soldered part has at least this much room sideways in its pocket."),

@@ -268,7 +268,7 @@ class JigMesh:
                 idx: Dict[Tuple[float, float, float], int] = {}
                 vs: List[Tuple[float, float, float]] = []
                 fs = []
-                for tri in L.mesh(mi):
+                for tri in L.mesh(mi, grid.get("warp")):
                     f = []
                     for q in tri:
                         if q not in idx:
@@ -285,9 +285,9 @@ class JigMesh:
                     rgb = tuple(int(col[k:k + 2], 16) / 255.0 for k in (1, 3, 5)) if len(col) == 7 else (0.23, 0.49, 0.85)
                     m.mats_extra.append((vs, fs, rgb))
             if not any(mi == 0 for mi, _v, _f in meshes):
-                verts, faces = render_mesh(grid["H"], grid["nx"], grid["ny"], grid["res"])
+                verts, faces = render_mesh(grid["H"], grid["nx"], grid["ny"], grid["res"], grid.get("warp"))
         else:
-            verts, faces = render_mesh(grid["H"], grid["nx"], grid["ny"], grid["res"])
+            verts, faces = render_mesh(grid["H"], grid["nx"], grid["ny"], grid["res"], grid.get("warp"))
         m.verts = verts
         m.faces = _faces_txt(faces)
         m.zmax = max(v[2] for v in verts) if verts else 0.0

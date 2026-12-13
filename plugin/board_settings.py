@@ -1298,36 +1298,97 @@ class BoardSettings:
         self._raw_settings(pane, ps, "assembly")
 
     def _p_printer(self, p, s):
-        from ..pcbtestkit import printer as PR
+        """1.4.0 (P7): which of your printers this board's jigs are made for; Printers... opens your catalog."""
         cfg = self.cfg
-        lib, _w = PR.load(getattr(self.design, "project_dir", "") or "")
-        self.pr_ids = sorted(lib)
-        want = cfg.get("printer") or ""
-        cur_id = want if isinstance(want, str) else (want or {}).get("id", "")
+        self.printer_page = p
         g = self._form(p, s)
-        self.printer_ch = wx.Choice(p, choices=["(default)"] + ["%s: %s" % (k, lib[k].get("name", k)) for k in self.pr_ids])
-        self.printer_ch.SetSelection(1 + self.pr_ids.index(cur_id) if cur_id in self.pr_ids else 0)
+        self.printer_ch = wx.Choice(p, choices=[])
+        self._printer_options()
         self._field(p, g, "Printer", self.printer_ch,
-                    "The jigs, nests and placers are made for it (bed size, materials, nozzle). A catalog of your "
-                    "printers with presets by brand and model comes in 1.4.0.")
+                    "The jigs, nests and placers are made for it: its bed, how many materials it prints in one job, "
+                    "its nozzles' heat. Auto picks the one of your printers that meets most of this board's needs.")
+        row = wx.BoxSizer(wx.HORIZONTAL)
+        btn = wx.Button(p, label="Printers...")
+        btn.SetToolTip("Your printers, for every project: add yours from presets (brand, model, add-ons), change any "
+                       "parameter, import, export")
+        btn.Bind(wx.EVT_BUTTON, self.on_printers)
+        row.Add(btn, 0, wx.RIGHT, 10)
+        g.Add(wx.StaticText(p, label="Your printers"), 0, wx.TOP, 4)
+        col = wx.BoxSizer(wx.VERTICAL)
+        col.Add(row, 0)
+        tip = wraps(wx.StaticText(p, label="Saved once for every project (in your settings folder, not the board's)."))
+        tip.SetForegroundColour(self._grey())
+        col.Add(tip, 0, wx.TOP, 3)
+        g.Add(col, 1, wx.EXPAND)
+        self.printer_why = wx.StaticText(p, label="")
+        s.Add(self.printer_why, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
         pane, ps = self._advanced(p, s)
         g2 = self._form(pane, ps)
-        prof = PR.resolve(cfg, getattr(self.design, "project_dir", "") or "", self.design.user_config)
-        self.inventory = wx.TextCtrl(pane, value=", ".join(prof.get("inventory") or []), size=(320, -1))
-        self._field(pane, g2, "Materials on hand", self.inventory,
-                    "Material ids, comma separated ('pcbtestkit materials list' shows them).")
-        self.printer_lib = lib
+        want = cfg.get("printer")
+        inv = list((want or {}).get("inventory") or []) if isinstance(want, dict) else []
+        self.inventory = wx.TextCtrl(pane, value=", ".join(inv), size=(320, -1))
+        self._field(pane, g2, "Materials on hand for this board", self.inventory,
+                    "Empty: the printer's own list (Printers...). Material ids, comma separated ('pcbtestkit materials "
+                    "list'); used with a printer picked for this board, not with auto.")
         self.printer_ch.Bind(wx.EVT_CHOICE, self._on_printer)
         self._raw_settings(pane, ps, "printer")
+        wx.CallAfter(self._printer_why)
+
+    def _printer_options(self):
+        from ..pcbtestkit import printer as PR
+        pdir = getattr(self.design, "project_dir", "") or ""
+        want = self.cfg.get("printer")
+        cur = want if isinstance(want, str) else str((want or {}).get("id") or "")
+        cur = cur or "auto"
+        yours = PR.your_printers(pdir)
+        opts = [("auto", "Auto: the best of your printers" if len(yours) > 1 else
+                 ("Auto: your printer (%s)" % next(iter(yours.values()))["name"] if yours else
+                  "Auto: the default setup (%s)" % PR.DEFAULT_SETUP["name"]))]
+        opts += [(pid, p_["name"]) for pid, p_ in yours.items()]
+        if cur not in [o[0] for o in opts]:
+            found = PR._lookup(cur, pdir)
+            opts.append((cur, "%s (set for this board)" % (found or {}).get("name", cur)))
+        self.printer_opts = opts
+        keep = self._val(opts, self.printer_ch) if self.printer_ch.GetCount() else cur
+        self.printer_ch.Set([lab for _v, lab in opts])
+        vals = [v for v, _l in opts]
+        self.printer_ch.SetSelection(vals.index(keep) if keep in vals else 0)
+
+    def _printer_why(self):
+        """What the printer picked does for this board (the reasons of P4)."""
+        from ..pcbtestkit import printer as PR
+        try:
+            r = PR.explain(self.design, self._val(self.printer_opts, self.printer_ch))
+            lines = ["Made for: %s (%s)" % (r["printer"].get("name"), r["how"]), "    " + PR.describe(r["printer"])]
+            lines += ["  - " + w for w in r["why"]] + ["  - not possible: " + w for w in r["lacks"]]
+            if r.get("tools"):
+                lines.append("  - tools: " + ", ".join("%s %s" % (t, m) for m, t in sorted(r["tools"].items(),
+                                                                                         key=lambda kv: kv[1])))
+            text = "\n".join(lines)
+        except Exception as e:  # noqa: BLE001 - the explanation never stops the window
+            text = "The printer's fit for this board could not be worked out: %s" % e
+        try:
+            wraps(self.printer_why, text)
+            self._relayout(self.printer_page)
+        except RuntimeError:                               # the window is gone
+            pass
+
+    def on_printers(self, _evt=None):
+        from .printers_dialog import PrintersDialog
+        dlg = PrintersDialog(self.win, getattr(self.design, "project_dir", "") or "")
+        try:
+            if dlg.ShowModal() == wx.ID_OK:
+                self._printer_options()
+                self._printer_why()
+        finally:
+            dlg.Destroy()
 
     def _on_printer(self, _evt=None):
-        """A printer chosen: its own materials on hand fill the field (edit them after)."""
-        k = self.printer_ch.GetSelection()
-        if k > 0:
-            inv = self.printer_lib.get(self.pr_ids[k - 1], {}).get("inventory") or []
-            self.inventory.SetValue(", ".join(str(x) for x in inv))
+        """A printer chosen: what it does for this board."""
+        self._printer_why()
         if _evt is not None:
             _evt.Skip()
+
 
     # ------------------------------------------------------------------ Pictures and video, datasheets, costs
     def _p_pictures(self, p, s):
@@ -1826,17 +1887,20 @@ class BoardSettings:
             jg["needs"] = self.jig_needs
         else:
             jg.pop("needs", None)
-        # E5: the printer, its materials on hand and multi-material jigs
-        k = self.printer_ch.GetSelection()
+        # E5 / 1.4.0: the printer (auto: the best of your printers), materials on hand for this board, multi-material
+        pid = self._val(self.printer_opts, self.printer_ch)
         inv = [x.strip().lower() for x in self.inventory.GetValue().replace(";", ",").split(",") if x.strip()]
-        if k > 0:
-            from ..pcbtestkit import printer as PR
-            pid = self.pr_ids[k - 1]
-            base = PR.load(getattr(self.design, "project_dir", "") or "")[0].get(pid) or {}
-            u["printer"] = pid if inv == [str(x).lower() for x in base.get("inventory") or []] else \
-                {"id": pid, "inventory": inv}
-        elif inv and isinstance(u.get("printer"), dict):
-            u["printer"]["inventory"] = inv
+        old = u.get("printer")
+        if pid == "auto":
+            if old not in (None, "", "auto"):
+                u["printer"] = "auto"
+        else:
+            keep = dict(old) if isinstance(old, dict) and str(old.get("id")) == pid else {}
+            keep.pop("inventory", None)
+            keep["id"] = pid
+            if inv:
+                keep["inventory"] = inv
+            u["printer"] = keep if set(keep) != {"id"} else pid
         jg["multi_material"] = dict(jg.get("multi_material") or {}, allow=self.mm_allow.GetValue(),
                                     strategy=self.mm_strats[max(0, self.mm_strat.GetSelection())])
         u["slide"] = dict(u.get("slide") or {}, enabled=self.slide_on.GetValue(),
