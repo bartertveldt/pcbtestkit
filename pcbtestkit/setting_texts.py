@@ -252,7 +252,8 @@ _ROWS = [
     ("jig.needs_esd", "jig", "Part needs", "ESD-safe contact",
      "Suggest ESD-safe material where static-sensitive parts touch the jig."),
     # ---- Jig pair and hinge
-    ("jig.hinge_edge", "jig_pair", "Hinge", "Hinge on which edge", "auto: the edge where the fold clears every part."),
+    ("jig.hinge_edge", "jig_pair", "Hinge", "Hinge on which edge",
+     "The board edge the jigs fold over (north is the board's top edge in KiCad)."),
     ("jig.hinge_gap_mm", "jig_pair", "Hinge", "Play in the one-piece hinge (mm)",
      "Around the printed pin, between the knuckles and in the slide. 0.3 is snug; use 0.4 if your printer fuses them."),
     ("jig.hinge_printed_pin_mm", "jig_pair", "Hinge", "Printed pin diameter (mm)",

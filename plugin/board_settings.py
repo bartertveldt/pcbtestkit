@@ -152,7 +152,11 @@ class BoardSettings:
     # ------------------------------------------------------------------ building blocks
     @staticmethod
     def _grey():
-        return wx.SystemSettings.GetColour(wx.SYS_COLOUR_GRAYTEXT)
+        """The explanations' colour: between the text and the background (readable, light or dark)."""
+        fg = wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOWTEXT)
+        bg = wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOW)
+        mix = lambda a, b: int(round(0.6 * a + 0.4 * b))
+        return wx.Colour(mix(fg.Red(), bg.Red()), mix(fg.Green(), bg.Green()), mix(fg.Blue(), bg.Blue()))
 
     @staticmethod
     def _relayout(win):
@@ -220,7 +224,7 @@ class BoardSettings:
     def _note(p, sizer, text, width=760):
         t = wx.StaticText(p, label=text)
         t.Wrap(width)
-        t.SetForegroundColour(wx.SystemSettings.GetColour(wx.SYS_COLOUR_GRAYTEXT))
+        t.SetForegroundColour(BoardSettings._grey())
         sizer.Add(t, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
         return t
 
@@ -278,8 +282,13 @@ class BoardSettings:
                 dtxt = ("Default: %s." % self._raw_default_text(k, d)) if k in self.raw_dflt else ""
                 rng = self._range(k)
                 if rng and kind == "num":
-                    dtxt += " From %g to %g." % rng
+                    dtxt += " From %s to %s." % (self._num(rng[0]), self._num(rng[1]))
                 self._field(parent, g, name, ctl, (text + "  " + dtxt).strip())
+
+    @staticmethod
+    def _num(v) -> str:
+        """10,000,000 rather than 1e+07."""
+        return "{:,}".format(int(v)) if float(v).is_integer() and abs(v) < 1e15 else "%g" % v
 
     def _raw_default_text(self, k, d):
         if k in ST.CHOICES:
@@ -338,7 +347,7 @@ class BoardSettings:
                 raise ValueError("%r is not a number" % txt)
             rng = self._range(k)
             if rng and not rng[0] <= v <= rng[1]:
-                raise ValueError("%g is not between %g and %g" % (v, rng[0], rng[1]))
+                raise ValueError("%s is not between %s and %s" % (self._num(v), self._num(rng[0]), self._num(rng[1])))
             return v
         if kind == "json":
             if not txt:
