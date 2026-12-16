@@ -1,4 +1,4 @@
-"""Tests of the 1.3.0 backlog (docs/roadmap/v1.3.0.md): every test names the item it checks."""
+"""Tests of the 1.3.0 items: every test names the item (E, F, A, B) it checks."""
 import json
 import math
 import re
@@ -280,15 +280,16 @@ class TestSnugness(Sample):
     def test_clay_shots_only_when_asked_or_needed(self):
         from pcbtestkit.animate import Stage
         from pcbtestkit.jig import build_jigs
-        for clay, want in (("off", False), ("on", True), ("auto", False)):
-            d = self.design(video={"clay": clay})
+        for clay, want in (("off", False), ("on", True), ("auto", False), (None, True)):
+            d = self.design(video={"clay": clay} if clay else {})
             st = Stage.__new__(Stage)
             st.design, st.jig = d, build_jigs(d, grids={})
             self.assertEqual(st.clay_on(), want, clay)     # the sample has no loose part: auto leaves the video as it was
 
     def test_clay_is_seen_through_the_holding_jig(self):
-        """E3: the holding jig is see-through (neutral grey) in the fit-foil shots, and the foil is a thin,
-        see-through sheet: clear before it is pressed, in the fit's colour after."""
+        """E3: the holding jig is see-through (neutral grey) in the clay shots, and the clay is see-through: in its
+        own colour as laid on (yours: video.clay_color, video.clay_transparency), squeezed down to the room left and
+        in that room's colour where the jig reaches it."""
         from pcbtestkit import animate as A
         from pcbtestkit import visuals as V
         tmp = tempfile.mkdtemp()
@@ -303,17 +304,35 @@ class TestSnugness(Sample):
         self.assertIn("transparency 0.62", text)
         self.assertIn("diffuseColor 0.860 0.870 0.900", text)
         self.assertEqual(st.ghost(src), g)                                    # written once
-        st._clay_res = 0.5
         st.design = self.design()
-        foil = st.foil_mm()
-        self.assertAlmostEqual(foil, 0.3)                                       # paper thin
-        _p, wrl = st._clay_wrl(os.path.join(tmp, "f"), [(0.0, 0.0, 1.0, 1.0 + foil, 0)], (0.2, 0.5, 1.0))
-        pts = wrl.split("point [")[1].split("]")[0]
-        zs = [float(v.split()[2]) * 2.54 for v in pts.split(",")]
-        self.assertAlmostEqual(max(zs) - min(zs), foil, places=3)
-        self.assertIn("transparency %.2f" % A.FOIL_T, wrl)                     # the part shows through it
-        _p, clear = st._clay_wrl(os.path.join(tmp, "g"), [(0.0, 0.0, 1.0, 1.0 + foil, None)], (0.2, 0.5, 1.0))
-        self.assertIn("transparency %.2f" % A.FOIL_CLEAR_T, clear)             # not pressed yet: clear
+        thick = st.clay_mm()
+        self.assertAlmostEqual(thick, 2.0)
+        cells = {(i, j): (1.0 if i < 2 else 0.0, 0.3 if i < 2 else 5.0) for i in range(4) for j in range(3)}
+        corner = lambda i, j: (i * 0.5, -j * 0.5)
+
+        def zs_of(wrl):
+            out = {}
+            for shape in wrl.split("Shape {")[1:]:
+                key = "fresh" if "transparency %.2f" % A.CLAY_FRESH_T in shape else "band"
+                pts = shape.split("point [")[1].split("]")[0]
+                out.setdefault(key, []).extend(float(v.split()[2]) * 2.54 for v in pts.split(","))
+            return out
+        _p, laid = st._clay_body(os.path.join(tmp, "c"), cells, corner, thick, None, (0.2, 0.5, 1.0))
+        self.assertEqual(set(zs_of(laid)), {"fresh"})                          # not pressed yet: all fresh clay
+        self.assertAlmostEqual(max(zs_of(laid)["fresh"]), 1.0 + thick, places=3)
+        _p, pressed = st._clay_body(os.path.join(tmp, "d"), cells, corner, thick, 0.0, (0.2, 0.5, 1.0))
+        z = zs_of(pressed)
+        self.assertIn("transparency %.2f" % A.CLAY_T, pressed)                 # the part shows through it
+        self.assertLessEqual(max(z["band"]), 1.0 + 0.3 + 1e-3)                # squeezed down to the room left
+        self.assertAlmostEqual(max(z["fresh"]), thick, places=3)               # out of the jig's reach: as laid
+        _p, half = st._clay_body(os.path.join(tmp, "e"), cells, corner, thick, 0.0, (0.2, 0.5, 1.0), cut=-0.6)
+        self.assertLess(half.count(",-1"), pressed.count(",-1"))               # cut open: fewer faces
+        st.design = self.design(video={"clay_color": "#FF0000", "clay_transparency": 0.7})   # your own colour
+        _p, red = st._clay_body(os.path.join(tmp, "r"), cells, corner, st.clay_mm(), None, (0.2, 0.5, 1.0))
+        self.assertIn("diffuseColor 1.000 0.000 0.000", red)
+        self.assertIn("transparency 0.70", red)
+        self.assertEqual(A._rgb01([255, 0, 0], (0, 0, 0)), (1.0, 0.0, 0.0))
+        self.assertEqual(A._rgb01("not a colour", (0.1, 0.2, 0.3)), (0.1, 0.2, 0.3))
         for q in ("standard", "best"):                                        # see-through needs refractions
             self.assertTrue(V.RAYTRACE_PRESETS[q].get("raytrace_refractions"))
 
@@ -641,6 +660,23 @@ class TestRenders(unittest.TestCase):
 
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_stencil_sheet_has_an_opening_for_every_pad(self):
+        """1.3.5: the paste shot's stencil is a steel sheet with an opening over every pad; its top is the sheet less
+        the openings, and every opening has its four walls."""
+        from pcbtestkit import animate as A
+        holes = [(-5.0, -1.0, -3.0, 1.0), (2.0, 2.0, 3.0, 4.0), (2.5, -4.0, 4.0, -3.0)]
+        v, f = A._sheet_with_holes(-10.0, -6.0, 10.0, 6.0, holes, 0.0, 0.12)
+
+        def area(face):
+            pts = [v[i] for i in face]
+            return abs(sum(pts[k][0] * pts[(k + 1) % len(pts)][1] - pts[(k + 1) % len(pts)][0] * pts[k][1]
+                           for k in range(len(pts)))) / 2.0
+        top = [fc for fc in f if all(abs(v[i][2] - 0.12) < 1e-9 for i in fc)]
+        want = 20.0 * 12.0 - sum((c - a) * (d - b) for a, b, c, d in holes)
+        self.assertAlmostEqual(sum(area(fc) for fc in top), want, places=6)
+        walls = [fc for fc in f if len({round(v[i][2], 3) for i in fc}) == 2]
+        self.assertEqual(len(walls), 4 * (len(holes) + 1))
 
     def test_png_reader_and_hue_share(self):
         from pcbtestkit import fitmap as FM
@@ -993,6 +1029,94 @@ class TestHingedPair(Sample):
         self.assertFalse((r.get("hinge") or {}).get("one_piece"))
         r2 = self._jigs(hinge="living", lead_trim_mm=2.0)
         self.assertTrue(any("living hinge refused" in n for n in r2["notes"]))
+
+    def test_the_video_never_moves_one_jig_through_the_other(self):
+        """1.3.5: in the video the holding jig folds about the placement jig's pin (its slot turning with it) and,
+        after the flip, the placement jig swings up and away: neither goes into the other jig on the way."""
+        import math
+        from pcbtestkit import animate as A
+        from pcbtestkit import video as V
+        from pcbtestkit.hinge import fold_slide
+        from pcbtestkit.pipeline import run_pipeline
+        from pcbtestkit.visuals import Renderer
+        self.assertEqual(fold_slide(120.0, 4.0), 0.0)                     # standing up: the pin at the slot's end
+        self.assertEqual(fold_slide(30.0, 4.0), 4.0)                      # over the parts: slid out the whole slot
+        self.assertAlmostEqual(fold_slide(75.0, 4.0), 2.0)
+        cap = {}
+
+        def fake(design, spec, plan, fixture, jig, visuals, out_dir, out_path, work_dir=None, size=None, fade=0.6,
+                 paths=None, visuals_dir=None, progress=None, cancel=None):
+            rd = Renderer(visuals_dir, 160, 90, quality="basic", renderer="builtin")
+            cap["st"] = A.Stage(design, plan, fixture, jig, paths, rd, os.path.join(rd.scene_dir, "anim"), 6,
+                                (160, 90), "basic")
+            return {"ok": False, "reason": "test"}
+        old = V.build_video
+        V.build_video = fake
+        try:
+            run_pipeline(self.design(outputs={"video": True, "visuals": False, "report": False, "datasheets": False,
+                                              "placer_video": False}), os.path.join(self.tmp, "out_pass"))
+        finally:
+            V.build_video = old
+        st = cap["st"]
+        tw, hp = st.two(), st.jig["hinge"]
+        ax = hp["axis"]
+
+        def verts(m):
+            return list(m.verts) + [p for v, _f, _c in (getattr(m, "extra", None) or []) for p in v]
+
+        def top_of(vs, M):
+            top = {}
+            for p in vs:
+                x, y, z = M.apply(p)
+                k = (int(math.floor(x)), int(math.floor(y)))
+                top[k] = max(z, top.get(k, -1e9))
+            return top
+
+        def depths(vs, M, top, pin):
+            """How far each vertex of the moving jig is below the still jig's top, away from the knuckles."""
+            out = []
+            for p in vs:
+                x, y, z = M.apply(p)
+                tz = top.get((int(math.floor(x)), int(math.floor(y))))
+                off = abs(x - pin[0]) if ax["along"] == "y" else abs(y - pin[1])
+                out.append(tz - z if tz is not None and off > hp["knuckle_r"] + 3.0 else 0.0)
+            return out
+
+        def pin_at(pose):
+            return pose.apply(((ax["at"] - st.vbb.cx) if ax["along"] == "y" else 0.0,
+                               -(ax["at"] - st.vbb.cy) if ax["along"] == "x" else 0.0, hp["z_axis"] - st.t))
+        va, vb = verts(tw["mesh_a"]), verts(tw["mesh_b"])
+        up, fin = tw["up"], tw["final"]
+        top_a, top_b = top_of(va, up * tw["A_D"].inv()), top_of(vb, fin * tw["B_D"].inv())
+        # what nests in the other jig when the pair is closed (posts, rims) is left out; everything else of the
+        # moving jig must stay above the still jig at every moment
+        fold = [lambda t: depths(vb, st.fold_motion(t) * up * tw["B_D"].inv(), top_a, pin_at(up)), 1.0]
+        swing = [lambda t: depths(va, st.swing_motion(t) * fin * tw["A_D"].inv(), top_b, pin_at(fin)), 0.0]
+        for f, closed in (fold, swing):
+            free = [k for k, d in enumerate(f(closed)) if d < 0.3]
+            self.assertGreater(len(free), 100)
+            for k in range(25):
+                d = f(k / 24.0)
+                self.assertLess(max(d[i] for i in free), 0.5, k / 24.0)
+        # the hinge itself: the pin is the placement jig's and the slot is in the holding jig's knuckles. While the
+        # holding jig folds the pin stays in its slot (closed it is at the slot's top end, the slot reaching down
+        # the slot's length); while the placement jig swings away the pin only slides along the slot
+        slot = float(hp.get("slot_mm") or 0.0)
+        P = pin_at(up)
+        for k in range(25):
+            q = st.fold_motion(k / 24.0).inv().apply(P)                  # the pin, in the closed holding jig
+            self.assertAlmostEqual(q[0], P[0], places=6)
+            self.assertAlmostEqual(q[1], P[1], places=6)
+            self.assertTrue(P[2] - slot - 1e-6 <= q[2] <= P[2] + 1e-6, (k, q[2] - P[2]))
+        P = pin_at(fin)
+        for k in range(25):
+            q = st.swing_motion(k / 24.0).apply(P)                        # the pin, carried by the placement jig
+            self.assertAlmostEqual(q[0], P[0], places=6)
+            self.assertAlmostEqual(q[1], P[1], places=6)
+            self.assertTrue(P[2] - 1e-6 <= q[2] <= P[2] + slot + 1e-6, (k, q[2] - P[2]))
+        # the swing goes up: the part of the placement jig over the board's middle rises
+        z0 = fin.apply((0.0, 0.0, 0.0))[2]
+        self.assertGreater((st.swing_motion(0.6) * fin).apply((0.0, 0.0, 0.0))[2], z0 + 5.0)
 
     def test_knuckle_with_a_slot(self):
         from pcbtestkit import hinge as Hg

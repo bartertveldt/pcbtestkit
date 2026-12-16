@@ -12,11 +12,17 @@ video. Built so AI assistants can drive it cheaply.**
 ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
 ![MCP server](https://img.shields.io/badge/MCP-server-black)
 
-![The two solder jigs: parts fitted in the placement jig, holding jig on top, stack turned over, soldered](docs/media/demo.gif)
+![The hinged jig pair: the holding jig folds over the parts on its hinge, the stack is turned over, the placement jig swings up and away and every lead is soldered](docs/media/demo.gif)
 
-*Rendered by KiCad itself from the KiCad demo board pic_programmer: the 55 hand-soldered parts are fitted with
-the PCB top side up in the generated placement jig, the holding jig closes over them, the stack is turned over,
-the placement jig comes off and every lead is soldered.*
+*From the explainer video of the bundled sample board: the generated jig pair, printed as one hinged piece. The
+holding jig folds over the parts on its hinge pin and comes straight down its slot, the stack is turned over, the
+placement jig swings up and away and every lead is soldered from above. The whole video:
+[sample_sensor-explainer.mp4](docs/examples/sample_sensor/sample_sensor-explainer.mp4).*
+
+| How snug every part sits | The paste print |
+|---|---|
+| ![See-through clay over the parts is squeezed by the see-through holding jig and takes the colour of the room left; the jigs go and the clay is cut open](docs/media/clay.gif) | ![A steel stencil on the bare board, the squeegee pushes a bead of paste across it, the openings fill and the stencil lifts off](docs/media/paste.gif) |
+| See-through clay over the parts, squeezed by the holding jig: thin and dark blue where a part sits snug, thicker and orange to red where it is loose. Then the jigs go and the clay is cut open. | The stencil comes down on the bare board, the squeegee pushes a bead of paste across it, every opening fills and a brick of paste stays on every pad. |
 
 ---
 
@@ -58,7 +64,7 @@ the placement jig comes off and every lead is soldered.*
 | **`runner/`** | A Raspberry Pi / microcontroller test runner that executes the plan board by board through a batch, programs each board through the fixture, with MicroPython firmware for RP2040/ESP32 front-ends. Testing with your own tester instead? Describe it as a [test facility](docs/FACILITIES.md): its fixed connector, plate, buses (CAN, USB, Ethernet, ...) and runner driver. |
 | **`<board>-guide.html`** | Start here: a step-by-step visual guide with KiCad 3D renders and the explainer video. It covers what to fix, how to build the fixture, how to test and how to use the jigs. |
 | **`<board>-report.html`** | Everything above on one page, with a board map. |
-| **`<board>-explainer.mp4`** | Optional ~50 s video with real 3D animation rendered by KiCad: assembly, jig, fixture, test. |
+| **`<board>-explainer.mp4`** | Optional video with real 3D animation: the paste print, assembly, the hinged jigs folding and swinging, the clay that shows how snug every part sits, soldering, the fixture and the test. |
 | **`datasheets/`, `MANIFEST.json`** | A datasheet for every output: every printed part (size, mass, material, print settings, fits, checks, life, cost), stencil and printer bed, and the fixture board in depth (stack-up, fab class and which fabs make it, drills, holes, every pogo pin, the connector pinout, channels, bill of materials, ordering, assembly). As pages, JSON and **PDF in your own style** (page, fonts, colours, logo, letterhead, header and footer; see [docs/DATASHEETS.md](docs/DATASHEETS.md)), and all of them in one PDF book; the manifest lists every file with its size and SHA-256. |
 | **`station.html`, `index.html`** | For a test station: every board type on it, with its videos. For a whole catalog: every board with its batch size, station and a short explanation, linked to its guide. See [The pages](#the-pages-one-board-a-station-a-catalog). |
 | **AI interface** | 51 validated tools via CLI, MCP server and Python, an agent skill, `AGENTS.md` and `llms.txt`, designed for low token use. |
@@ -210,7 +216,7 @@ The ordered class also sets the limits of the generic manufacturing checks.
 **Adding a fab or standard takes no code:** `pcbtestkit classes template`, type the numbers as the source writes
 them (`"4mil"`, `"100um"`), add test vectors, `pcbtestkit classes validate`, and drop the file in
 `~/.pcbtestkit/classsystems/` or `<project>/classsystems/`. [docs/CLASS_SYSTEMS.md](docs/CLASS_SYSTEMS.md) covers
-the framework, the source and check date of every built-in number, and the roadmap.
+the framework and the source and check date of every built-in number.
 
 ---
 
@@ -587,17 +593,24 @@ from a board is escaped (see [Security and privacy](#security-and-privacy)).
 the fixture and pins, the board lowering onto them, the printed jig and the parts in their pockets.
 
 `--video` (or the dialog checkbox) adds an MP4 whose motion shots are real 3D animation, rendered frame by frame
-by KiCad's own renderer:
+by KiCad's own renderer, or by PCB TestKit's built-in renderer from KiCad's 3D export where KiCad cannot draw (a
+locked or sleeping computer, `visuals.renderer`). Only the shots a board needs are made:
 
 | Shot | What moves |
 |---|---|
 | Intro | The camera circles the finished board |
-| Assemble the board | Bare PCB; the parts the jig does not hold drop onto their pads |
-| Print the two jigs | Both jigs grow layer by layer under moving print heads |
+| Print the paste | A steel stencil with an opening over every pad comes down on the bare board; the squeegee lowers and pushes a rolling bead of paste across it, every opening it passes fills; the stencil comes off and a brick of paste stays on every pad |
+| Load and drop | The drop-in placer on the board: one press and the parts slide onto their pads |
+| Assemble the board | The parts the jig does not hold drop onto their pads |
+| Reflow | The parts settle as the paste melts and the joints turn bright |
+| Print the two jigs | The jig pair grows layer by layer under moving print heads, printed unfolded as one hinged piece |
 | Fit the parts in the placement jig | The PCB drops in top side up; the hand-soldered parts drop into their holes |
-| Put the holding jig on top | The holding jig comes down over the parts, pockets first |
+| How the board lies in the placement jig | See-through clay on the jig; the board comes down and squeezes it, lifts away, the jig goes out of view and the clay shows where the board rests and how much room is left under it |
+| Fold the holding jig over | It turns about the hinge pin, slides out along its slot while it stands up and comes straight down the slot over the parts (without a hinge: it comes down from above) |
+| Latch it | A close look at the latch that holds the pair shut |
+| How snug every part sits | See-through clay over the parts; the see-through holding jig comes down and squeezes it, the clay taking the colour of the room left (dark blue snug, orange to red loose); both jigs go out of view and the clay is cut open to show its section |
 | Turn the stack over | The whole stack lifts, turns over and lands on the holding jig |
-| Lift off the placement jig | It lifts away; every lead now points up |
+| Unlatch and swing the placement jig away | It lifts up its slot, clear of the leads, and swings up and away on its hinge; every lead now points up |
 | Solder from above | A soldering iron works along the leads and solder joints appear (sped up after the first ones) |
 | Lift out the finished board | The board rises and turns over; the camera follows it |
 | Build the fixture | The pogo pins drop into the fixture PCB |
@@ -608,6 +621,12 @@ Each frame is an ordinary `.kicad_pcb` scene where only 3D-model offsets and rot
 jig use the board's own 3D models turned over with the PCB, so they line up with their holes exactly. A batch shows
 every board the jigs hold. Renders use a private KiCad model cache and settings folder, so your KiCad settings and
 cache stay as they are.
+
+**The clay.** The two clay shots show how snug every part sits: see-through clay squeezed between the parts and
+the holding jig (and between the board and the placement jig), coloured by the room left, then seen on its own from
+above. `video.clay`: `on` (default), `auto` (only when a part sits loose or touches its jig) or `off`;
+`video.clay_color` and `video.clay_transparency` set the clay's own colour and how see-through it is (also in the
+KiCad dialog); `video.clay_mm` how thick it is laid on.
 
 **Ray tracing and speed.** kicad-cli always ray-traces; `video.quality` picks how much: `basic` (flat, 0.4 s per
 frame on an 8-core laptop), `standard` (default: shadows and ambient occlusion, 0.8 s), `best` (adds anti-aliasing
@@ -786,7 +805,7 @@ python3 install.py --version 10.0         # try it in your KiCad
 ```
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) (repository map and rules). Releases and the
-KiCad / Claude Code marketplaces: [docs/PUBLISHING.md](docs/PUBLISHING.md). Changes: [CHANGELOG.md](CHANGELOG.md). Planned: [ROADMAP.md](ROADMAP.md).
+KiCad / Claude Code marketplaces: [docs/PUBLISHING.md](docs/PUBLISHING.md). Changes: [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

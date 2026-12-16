@@ -403,19 +403,29 @@ def _jig_points(view, gh, k: int = 6) -> List[Tuple[float, float, float]]:
     return pts
 
 
+def fold_slide(deg: float, slot: float) -> float:
+    """How far the holding jig is slid out along its slot (its own up, closed) at ``deg`` from closed while it
+    folds: none lying open as printed, all of it once it is past standing up (slid while it stands between 90 and 60
+    degrees), so it turns down onto the board with the pin at the slot's far end and then comes straight down."""
+    if slot <= 0 or deg >= 90.0:
+        return 0.0
+    return slot if deg <= 60.0 else slot * (90.0 - deg) / 30.0
+
+
 def _fold_sweep(view, gh, gp, env, axis, slot: float, step: float,
                 pts: Optional[List[Tuple[float, float, float]]] = None) -> Tuple[int, List[str]]:
-    """Turn the holding jig about the axis (raised by ``slot``: the last part of the motion is then straight down)
-    from closed to standing up (100 degrees: past that it is far from the board), and count where its solid meets a
-    part or the PCB."""
+    """Turn the holding jig about the pin (slid out along its slot by :func:`fold_slide`: the last part of the motion
+    is then straight down) from closed to standing up (100 degrees: past that it is far from the board), and count
+    where its solid meets a part or the PCB. The pin stays where it is (it is the placement jig's): the slot turns
+    with the holding jig."""
     res, nx, ny = env[-1]
     t = float(view.board.thickness)
-    zc = axis["z"] + slot
+    zc = axis["z"]
     along_x = axis["along"] == "x"
     c = axis["at"]
     # the far side of the jig goes up first: turning the "1" edges' way is negative in (u = across, v = up)
     side = -1.0 if axis["edge"] in ("y1", "x1") else 1.0
-    pts = [(x, y, z + slot) for x, y, z in (pts if pts is not None else _jig_points(view, gh))]
+    pts = list(pts if pts is not None else _jig_points(view, gh))
     bb = view.board.outline_bbox()
     hits = 0
     parts: List[str] = []
@@ -423,10 +433,11 @@ def _fold_sweep(view, gh, gp, env, axis, slot: float, step: float,
     for deg in angles:
         a = math.radians(deg) * side
         ca, sa = math.cos(a), math.sin(a)
+        lift = fold_slide(deg, slot)
         n_here = 0
         for x, y, z in pts:
             u = (y if along_x else x) - c
-            v = z - zc
+            v = z + lift - zc
             u2, v2 = u * ca - v * sa, u * sa + v * ca
             z2 = zc + v2
             if z2 < -0.5:
