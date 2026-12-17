@@ -103,6 +103,10 @@ jig pair as a real door hinge, and "PCB TestKit" on the closed pair's sides. It 
   their circles, so 0.3 mm is the least clearance anywhere.
 - Tests turn every knuckle, the leaf and the slide through the whole fold against the other jig, run the slide over its
   travel, check that it stops at both ends and cannot pull out sideways, and that the first layers stay apart.
+- **The door hinge in the video**: the leaf with its tongue is a piece of its own and the rail blocks ride on the
+  holding jig. While the holding jig folds over, the leaf turns with it round the pin and the jig slides along it; after
+  the flip the leaf lifts with the pin in its rail and stays upright while the placement jig swings away (before, the
+  video showed the placement jig's knuckles only).
 
 ### PCB TestKit on the closed pair
 - "PCB TestKit" along every free side of the hinged pair where the two jigs meet, split between them: the top half of

@@ -1209,6 +1209,11 @@ class Stage:
         for path, m in ((wa, mesh_a), (wb, mesh_b)):
             with open(path, "w", encoding="ascii") as fh:
                 fh.write(m.wrl(None, getattr(m, "extra", None) or ()))
+        wl = None
+        if getattr(self, "_leaf", None):                            # the door hinge's leaf (1.4.0)
+            wl = self.scene_file("anim_jig_leaf")
+            with open(wl, "w", encoding="ascii") as fh:
+                fh.write("#VRML V2.0 utf8\n" + "".join(_shape_wrl(v, _faces_txt(f), col, 0.6) for v, f, col in self._leaf))
         # bench plate: hidden under whichever jig lies on it (the overlap of both footprints)
         a_w = (up * A_D.inv()).t
         bx0, by0, bx1, by1 = mesh_b.bbox
@@ -1242,7 +1247,7 @@ class Stage:
         joints_all = self.scene_file("anim_joints")
         with open(joints_all, "w", encoding="ascii") as fh:
             fh.write(joints_wrl(pads, t))
-        self._two = {"B_D": B_D, "A_D": A_D, "final": final, "up": up, "wa": wa, "wb": wb, "mesh_a": mesh_a, "mesh_b": mesh_b,
+        self._two = {"B_D": B_D, "A_D": A_D, "final": final, "up": up, "wa": wa, "wb": wb, "wl": wl, "mesh_a": mesh_a, "mesh_b": mesh_b,
                      "plate": (plate[:end], plate[end:]), "no_plate": (bare[:bend], bare[bend:]), "parts": parts, "pads": pads, "iron": iron, "joints": joints_all,
                      "support": support, "rest": rest, "stack": (max(by1 - by0, ay1_ - ay0_), support + rest + t)}
         return self._two
@@ -1269,14 +1274,17 @@ class Stage:
         if place_ is None and self.paths.get("jig_place_stl") and os.path.exists(self.paths["jig_place_stl"]):
             place_ = JigMesh(self.paths["jig_place_stl"])
         hold.extra, extra_p = [], []
+        self._leaf = []
         hp = (self.jig or {}).get("hinge") or {}
         if hp.get("hinge", "none") != "none" and place_ is not None:
             try:                                        # the knuckles and latch blocks show in the video too (E4)
                 from .hinge import shells
                 from .sides import view as _view
                 sh = shells(hp, _view(self.design, self.side), g["holding"], g["placement"])
-                hold.extra = [(v, list(f), JigMesh.COLOR) for v, f in sh.get("holding") or []]
+                hold.extra = [(v, list(f), JigMesh.COLOR) for v, f in (sh.get("holding") or []) + (sh.get("rail") or [])]
                 extra_p = [(v, list(f), JigMesh.COLOR) for v, f in sh.get("placement") or []]
+                # the door hinge's leaf turns on the pin and slides in the holding jig's rail: a piece of its own
+                self._leaf = [(v, list(f), JigMesh.COLOR) for v, f in (sh.get("leaf") or []) + (sh.get("tongue") or [])]
             except Exception as exc:  # noqa: BLE001 - the picture works without them
                 self.log.append("animation: hinge shapes left out (%r)" % exc)
         if place_ is not None:
@@ -1315,9 +1323,10 @@ class Stage:
 
     def stack_items(self, pose: Xf, a: Optional[Xf] = None, b: Optional[Xf] = None, parts_lift: Optional[Dict[str, float]] = None,
                     pcb_lift: float = 0.0, pcb: bool = True, parts: bool = True, seated: bool = False,
-                    ghost_b: bool = False) -> List[list]:
+                    ghost_b: bool = False, leaf: Optional[Xf] = None) -> List[list]:
         """Everything that rides with the PCB(s) at pose (world <- D of the first board); a/b = extra world motion of
-        each jig (None = jig not shown). seated=True: the parts sit on the PCB, so the whole assembled board is one
+        each jig (None = jig not shown); leaf = the door hinge's leaf, with the holding jig unless given (it stays on
+        the pin while the holding jig slides along it). seated=True: the parts sit on the PCB, so the whole assembled board is one
         exported model (one file for KiCad to load instead of the bare board plus every part model). Every board
         of a batch the jigs hold rides along."""
         tw = self.two()
@@ -1326,6 +1335,9 @@ class Stage:
             items.append(place("JIG_A", tw["wa"], a * pose * tw["A_D"].inv()))
         if b is not None:
             items.append(place("JIG_B", self.ghost(tw["wb"]) if ghost_b else tw["wb"], b * pose * tw["B_D"].inv()))
+        lm = leaf if leaf is not None else b
+        if lm is not None and tw.get("wl"):
+            items.append(place("JIG_L", self.ghost(tw["wl"]) if ghost_b else tw["wl"], lm * pose * tw["B_D"].inv()))
         for k, off in enumerate(self.boards()):
             sfx = "" if k == 0 else "_%d" % (k + 1)
             pk = pose * off
@@ -1806,22 +1818,27 @@ class Stage:
         sign = 1.0 if up_pos > turn(-0.3).apply(far)[2] else -1.0     # either jig: its far side goes up
         return turn(sign * angle)
 
-    def fold_motion(self, t: float) -> Xf:
+    def fold_motion(self, t: float, leaf: bool = False) -> Xf:
         """The holding jig's extra world motion at time t (0..1) of the fold: the pin is the placement jig's, so the
         holding jig turns about it, slid out along its slot while it stands up, and comes straight down the slot at
-        the end (1.3.3: it turned about a point above the pin before and went into the placement jig)."""
+        the end (1.3.3: it turned about a point above the pin before and went into the placement jig). leaf=True:
+        the door hinge's leaf, which turns the same but stays on the pin (the jig slides along it)."""
         from .hinge import fold_slide
         slot = float(self.jig["hinge"].get("slot_mm") or 0.0)
         a = math.radians(175.0) * (1.0 - smooth(phase(t, 0.0, 0.7 if slot else 0.9)))
         out = fold_slide(math.degrees(a), slot) if t < 0.7 else slot * (1.0 - smooth(phase(t, 0.7, 0.95)))
-        return self._hinge_turn(self.two()["up"], a, "hold") * Xf.T(0, 0, out)
+        turn = self._hinge_turn(self.two()["up"], a, "hold")
+        return turn if leaf else turn * Xf.T(0, 0, out)
 
-    def swing_motion(self, t: float) -> Xf:
+    def swing_motion(self, t: float, leaf: bool = False) -> Xf:
         """The placement jig's extra world motion at time t (0..1) after the flip: up its slot (when it has one),
-        then it swings up and away about the pin it carries (1.3.3: it swung down through the holding jig before)."""
+        then it swings up and away about the pin it carries (1.3.3: it swung down through the holding jig before).
+        leaf=True: the door hinge's leaf, which lifts with the pin in the holding jig's rail and does not turn."""
         hp = self.jig["hinge"]
         lift = float((hp.get("swing") or {}).get("lift_mm") or 0.0) if hp.get("slot_mm") else 0.0
         up_ = lift * smooth(phase(t, 0.0, 0.3))
+        if leaf:
+            return Xf.T(0, 0, up_)
         a = math.radians(170.0) * smooth(phase(t, 0.3 if lift else 0.0, 1.0))
         return Xf.T(0, 0, up_) * self._hinge_turn(self.two()["final"], a, "place")
 
@@ -1834,9 +1851,10 @@ class Stage:
         n = self.n(seconds)
         for i in range(n):
             t = i / float(n - 1)
-            b = self.fold_motion(t)
+            b, lf = self.fold_motion(t), self.fold_motion(t, leaf=True)
             s.add(self.png("fold", i), self.cam(32 + 4 * smooth(t), zoom=0.62, rise=12.0),
-                  make=lambda prefix, b=b: (self.scene2(self.stack_items(tw["up"], a=Xf(), b=b, seated=True)), {}))
+                  make=lambda prefix, b=b, lf=lf: (self.scene2(self.stack_items(tw["up"], a=Xf(), b=b, seated=True,
+                                                                                leaf=lf)), {}))
         return s
 
     def shot_latch(self, seconds: float = 1.4) -> Optional[Shot]:
@@ -1861,9 +1879,10 @@ class Stage:
         s = Shot("swing", self.fps, hold=0.5)
         n = self.n(seconds)
         for i in range(n):
-            mv = self.swing_motion(i / float(n - 1))
+            mv, lf = self.swing_motion(i / float(n - 1)), self.swing_motion(i / float(n - 1), leaf=True)
             s.add(self.png("swing", i), self.cam(32, zoom=0.62, rise=14.0),
-                  make=lambda prefix, mv=mv: (self.scene2(self.stack_items(tw["final"], a=mv, b=Xf(), seated=True)), {}))
+                  make=lambda prefix, mv=mv, lf=lf: (self.scene2(self.stack_items(tw["final"], a=mv, b=Xf(), seated=True,
+                                                                                  leaf=lf)), {}))
         return s
 
     def shot_flip(self, seconds: float = 3.0) -> Optional[Shot]:

@@ -1117,6 +1117,29 @@ class TestHingedPair(Sample):
         # the swing goes up: the part of the placement jig over the board's middle rises
         z0 = fin.apply((0.0, 0.0, 0.0))[2]
         self.assertGreater((st.swing_motion(0.6) * fin).apply((0.0, 0.0, 0.0))[2], z0 + 5.0)
+        # 1.4.0, the door hinge: its leaf is a piece of its own in the video. It turns with the holding jig but stays
+        # round the pin (the jig slides along it), and after the flip it lifts with the pin and does not turn
+        P = pin_at(up)
+        for k in range(25):
+            t_ = k / 24.0
+            lf, hj = st.fold_motion(t_, leaf=True), st.fold_motion(t_)
+            for c_, w_ in zip(lf.apply(P), P):
+                self.assertAlmostEqual(c_, w_, places=6)                  # the leaf's knuckle stays on the pin
+            d_ = (hj.inv() * lf).apply((0.0, 0.0, 0.0))                   # the jig only slides along it: no turn
+            e_ = (hj.inv() * lf).apply((10.0, 10.0, 10.0))
+            for c_, w_ in zip(e_, (10.0 + d_[0], 10.0 + d_[1], 10.0 + d_[2])):
+                self.assertAlmostEqual(c_, w_, places=6)
+        P = pin_at(fin)
+        for k in range(25):
+            t_ = k / 24.0
+            lf = st.swing_motion(t_, leaf=True)
+            for c_, w_ in zip(lf.apply(P), st.swing_motion(t_).apply(P)):
+                self.assertAlmostEqual(c_, w_, places=6)                  # round the pin as it lifts
+            self.assertAlmostEqual(lf.apply((5.0, 0.0, 0.0))[0] - lf.apply((0.0, 0.0, 0.0))[0], 5.0, places=6)
+        if hp.get("one_piece"):
+            self.assertTrue(st.two().get("wl"))                          # the leaf has its scene file
+            items = st.stack_items(up, a=A.Xf(), b=st.fold_motion(0.5), leaf=st.fold_motion(0.5, leaf=True))
+            self.assertIn("JIG_L", "".join(str(it) for it in items))
 
     def test_knuckle_with_a_slot(self):
         from pcbtestkit import hinge as Hg
