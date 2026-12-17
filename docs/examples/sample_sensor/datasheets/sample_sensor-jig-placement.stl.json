@@ -4,18 +4,18 @@
   "layer_mm": 0.2,
   "material": "pla",
   "size_mm": [
-   177.5,
-   147.5,
-   15.0
+   194.71,
+   148.7,
+   22.19
   ],
-  "volume_mm3": 292345.0
+  "volume_mm3": 308665.0
  },
  "file": "sample_sensor-jig-placement.stl",
  "files": [
   "sample_sensor-jig-placement.stl",
   "sample_sensor-jig-placement.png"
  ],
- "generator": "PCB TestKit 1.3.0",
+ "generator": "PCB TestKit 1.3.3",
  "id": "sample_sensor-jig-placement.stl",
  "image": "../sample_sensor-jig-placement.png",
  "kind": "printed",
@@ -41,15 +41,15 @@
    "rows": [
     [
      "Size (X x Y x Z, as printed)",
-     "177.5 x 147.5 x 15.0 mm"
+     "194.7 x 148.7 x 22.2 mm"
     ],
     [
      "Volume",
-     "292.3 cm3"
+     "308.7 cm3"
     ],
     [
      "Triangles",
-     "243204"
+     "258364"
     ],
     [
      "Jig size (from the jig plan)",
@@ -87,15 +87,15 @@
     ],
     [
      "Mass",
-     "181 g (127 to 290 g with the walls and infill a slicer chooses)"
+     "191 g (134 to 306 g with the walls and infill a slicer chooses)"
     ],
     [
      "Print time",
-     "about 7.4 h (3.8 to 16.2 h)"
+     "about 7.8 h (4.0 to 17.1 h)"
     ],
     [
      "Cost",
-     "\u20ac14.7 (5.61 to 54.3)"
+     "\u20ac15.5 (5.92 to 57.3)"
     ],
     [
      "Layer height",
@@ -115,7 +115,7 @@
     ],
     [
      "Supports",
-     "none needed"
+     "about 1069 mm2 faces down above the bed (up to 20.0 mm): bridges or supports as the slicer decides"
     ]
    ],
    "title": "Material and printing"

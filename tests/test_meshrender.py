@@ -78,6 +78,29 @@ class TestMeshes(unittest.TestCase):
         self.tmp = tempfile.mkdtemp(prefix="pcbtk_mr_")
         self.addCleanup(shutil.rmtree, self.tmp, True)
 
+    def test_vrml_scene_graph_transforms_and_reuse(self):
+        """1.3.3: KiCad's board export places every part's model in nested Transforms and uses a shape again by
+        name (DEF / USE); every placed copy is read where KiCad puts it."""
+        text = """#VRML V2.0 utf8
+Transform { translation 10 0 0 children [
+  Transform { rotation 0 0 1 1.5707963 translation 0 5 0 children [
+    DEF CUBE Shape { appearance Appearance { material DEF RED Material { diffuseColor 1 0 0 transparency 0.25 } }
+      geometry IndexedFaceSet { coord Coordinate { point [ 0 0 0, 1 0 0, 1 1 0, 0 1 0 ] } coordIndex [ 0, 1, 2, 3, -1 ] } }
+  ] }
+] }
+Group { children [ Transform { scale 2 2 2 children [ USE CUBE ] } ] }
+Shape { appearance Appearance { material USE RED } geometry IndexedFaceSet { coord Coordinate { point [ 0 0 1, 1 0 1, 0 1 1 ] } coordIndex [ 0 1 2 -1 ] } }
+"""
+        ms = MR.vrml_meshes(text, unit=1.0)
+        self.assertEqual(len(ms), 3)
+        self.assertTrue(all(m.rgb == (1.0, 0.0, 0.0) and abs(m.alpha - 0.75) < 1e-9 for m in ms))
+        a = ms[0].v
+        # (1, 0, 0) turned 90 degrees about z is (0, 1, 0), then moved by (0, 5, 0) and (10, 0, 0)
+        self.assertAlmostEqual(a[3], 10.0, places=5)
+        self.assertAlmostEqual(a[4], 6.0, places=5)
+        self.assertEqual(max(ms[1].v[0::3]), 2.0)                       # the reused cube, scaled
+        self.assertEqual(len(ms[0].f), 6)                               # the quad as two triangles
+
     def test_vrml_with_colours_and_kicad_placement(self):
         from pcbtestkit.parts3d import _model_to_board
         from pcbtestkit.pcb import load_board

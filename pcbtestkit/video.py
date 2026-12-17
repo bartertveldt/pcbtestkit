@@ -194,8 +194,8 @@ def _hand_pass_scenes(jig, shots, im, sfx: str = "", side: Optional[str] = None,
                                 % max(1.0, float(pj.get("lead_clearance_mm", 10.0)) - 0.5)))
         if shot.get("clay_place"):
             scenes.append(_anim(shot["clay_place"], step=1, title="How the board lies in the placement jig",
-                                caption="A clear foil under the board, pressed: its colour shows where the board rests "
-                                        "and how much room is left."))
+                                caption="Clear clay on the jig, squeezed by the board: its shape and colour show where the "
+                                        "board rests and how much room is left under it."))
         if shot.get("cover"):
             scenes.append(_anim(shot["cover"], step=1, title="Put the holding jig on top",
                                 caption="Pockets down: every part sits in its pocket, the posts go through the mounting holes."))
@@ -211,8 +211,8 @@ def _hand_pass_scenes(jig, shots, im, sfx: str = "", side: Optional[str] = None,
                                         (hpg.get("latch") or "briefcase")))
         if shot.get("clay_hold"):
             scenes.append(_anim(shot["clay_hold"], step=1, title="How snug every part sits",
-                                caption="A clear foil pressed between the parts and the holding jig: dark blue where a "
-                                        "part sits snug, orange to red where it is loose.",
+                                caption="Clear clay over the parts, squeezed by the holding jig: thin and dark blue where a "
+                                        "part sits snug, thicker and orange to red where it is loose.",
                                 sub="Grey hatching in the guide marks room left on purpose (leads, inserts)."))
         if shot.get("flip"):
             scenes.append(_anim(shot["flip"], step=1, title="Turn the stack over",

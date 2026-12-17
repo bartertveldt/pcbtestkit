@@ -37,7 +37,7 @@ sys.path.insert(0, ROOT)
 # settings written next to a copy of the demo before it is generated (pcbtestkit.json)
 SHOWCASE = {
     # the sample shows what 1.3.0 adds: a batch of four, the magazine placer (with the printed paste stencil that
-    # comes with it, the placer video and the clearing strip) and the fit-foil shots in the explainer
+    # comes with it, the placer video and the clearing strip) and the clay shots in the explainer
     "sample_sensor": {
         "batch": {"count": 4},
         "slide": {"enabled": True, "tray": "magazine"},

@@ -18,7 +18,7 @@ Cheapest start for an agent: run `python3 -m pcbtestkit guide` (or `pcbtestkit g
 ## Understand it
 
 - [README](README.md): features, install, usage, validation, limitations
-- [Class systems](docs/CLASS_SYSTEMS.md): fab class framework, sources, roadmap
+- [Class systems](docs/CLASS_SYSTEMS.md): fab class framework, sources
 - [Examples](docs/examples/README.md): complete outputs for three boards
 
 ## Optional

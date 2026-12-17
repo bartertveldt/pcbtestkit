@@ -313,8 +313,10 @@ DEFAULTS: Dict[str, Any] = {
     },
     "video": {
         "animate": True,            # real 3D motion shots rendered with kicad-cli; false = quick stills-only video
-        "clay": "auto",             # E3 fit-foil shots: auto (when a part sits loose or touches) | on | off
-        "foil_mm": 0.3,             # the fit foil's thickness: a clear sheet that takes each part's fit colour
+        "clay": "on",               # E3 clay shots: on | auto (only when a part sits loose or touches) | off
+        "clay_mm": 2.0,             # how thick the see-through clay is laid on before the jig squeezes it
+        "clay_color": "#B8B3DB",    # the clay's own colour (#RRGGBB) where no jig has pressed it: a soft lilac
+        "clay_transparency": 0.45,  # how see-through the clay is: 0 solid .. 0.9 nearly clear (pressed clay a bit less)
         "fps": 24,
         "width": 1280,
         "height": 720,

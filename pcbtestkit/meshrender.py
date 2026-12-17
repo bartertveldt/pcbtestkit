@@ -45,61 +45,212 @@ class Mesh:
 # --------------------------------------------------------------------------------------------------------------- #
 # reading meshes
 # --------------------------------------------------------------------------------------------------------------- #
-_SHAPE = re.compile(r"\bShape\s*\{")
-_DEFMAT = re.compile(r"DEF\s+([^\s{]+)\s+Material\s*\{([^}]*)\}")
 _vrml_cache: Dict[Tuple[str, float, int], List[Mesh]] = {}
 
 
-def _mat(body: str) -> Tuple[Tuple[float, float, float], float]:
-    m = re.search(r"diffuseColor\s+([-\d.eE+]+)[\s,]+([-\d.eE+]+)[\s,]+([-\d.eE+]+)", body)
-    rgb = (float(m.group(1)), float(m.group(2)), float(m.group(3))) if m else (0.6, 0.6, 0.6)
-    t = re.search(r"transparency\s+([-\d.eE+]+)", body)
-    return rgb, 1.0 - (float(t.group(1)) if t else 0.0)
-
-
 def read_vrml(path: str) -> List[Mesh]:
-    """The shapes of a VRML 2 file with their colours, in the model's frame in mm (KiCad: 1 unit = 0.1 inch)."""
+    """The shapes of a VRML 2 file with their colours, in the model's frame in mm (KiCad: 1 unit = 0.1 inch). The
+    scene graph is followed: Transform nodes (nested, as KiCad's board export places every part's model) and shapes
+    used again by name (DEF / USE)."""
     st = os.stat(path)
     key = (os.path.abspath(path), st.st_mtime, st.st_size)
     if key in _vrml_cache:
         return _vrml_cache[key]
     with open(path, "r", encoding="latin-1") as fh:
         text = fh.read()
-    mats = {m.group(1): _mat(m.group(2)) for m in _DEFMAT.finditer(text)}
-    starts = [m.start() for m in _SHAPE.finditer(text)] + [len(text)]
+    out = vrml_meshes(text)
+    if len(_vrml_cache) > 64:
+        _vrml_cache.clear()
+    _vrml_cache[key] = out
+    return out
+
+
+_TOK = re.compile(r'"(?:[^"\\]|\\.)*"|[{}\[\]]|[^\s{}\[\],"#]+|#[^\n]*')
+_GROUPS = ("Transform", "Group", "Collision", "Anchor", "Billboard", "Switch", "LOD")
+
+
+class _Node:
+    __slots__ = ("kind", "f")
+
+    def __init__(self, kind: str):
+        self.kind, self.f = kind, {}
+
+
+def _vrml_tree(text: str) -> List[Any]:
+    """The top-level nodes of a VRML 2 file (fields: numbers as lists of floats, nodes as _Node)."""
+    toks = [t for t in _TOK.findall(text) if not t.startswith("#")]
+    n = len(toks)
+    defs: Dict[str, Any] = {}
+    pos = 0
+
+    def node(i: int) -> Tuple[Any, int]:
+        """The node at toks[i] (DEF name Kind {...} | USE name | Kind {...})."""
+        name = None
+        if toks[i] == "USE":
+            return defs.get(toks[i + 1]), i + 2
+        if toks[i] == "DEF":
+            name, i = toks[i + 1], i + 2
+        nd = _Node(toks[i])
+        i += 1
+        if i < n and toks[i] == "{":
+            i += 1
+            while i < n and toks[i] != "}":
+                fname = toks[i]
+                i += 1
+                if fname in ("ROUTE", "PROTO", "EXTERNPROTO"):
+                    continue
+                val, i = value(i)
+                nd.f[fname] = val
+            i += 1
+        if name:
+            defs[name] = nd
+        return nd, i
+
+    def is_node(i: int) -> bool:
+        t = toks[i]
+        return t in ("DEF", "USE") or (i + 1 < n and toks[i + 1] == "{" and t[:1].isalpha())
+
+    def value(i: int) -> Tuple[Any, int]:
+        if toks[i] == "[":
+            i += 1
+            items: List[Any] = []
+            nums: List[float] = []
+            while i < n and toks[i] != "]":
+                if is_node(i):
+                    nd, i = node(i)
+                    items.append(nd)
+                    continue
+                try:
+                    nums.append(float(toks[i]))
+                except ValueError:
+                    pass
+                i += 1
+            return (items if items else nums), i + 1
+        if is_node(i):
+            return node(i)
+        if toks[i] == "NULL":
+            return None, i + 1
+        nums = []
+        while i < n:
+            try:
+                nums.append(float(toks[i]))
+            except ValueError:
+                if toks[i] in ("TRUE", "FALSE") and not nums:
+                    return toks[i] == "TRUE", i + 1
+                if toks[i].startswith('"') and not nums:
+                    return toks[i][1:-1], i + 1
+                break
+            i += 1
+        return nums, i
+
+    tops = []
+    while pos < n:
+        if is_node(pos):
+            nd, pos = node(pos)
+            tops.append(nd)
+        else:
+            pos += 1
+    return tops
+
+
+def _axis_rot(r: Sequence[float]) -> List[List[float]]:
+    x, y, z, a = (list(r) + [0.0, 0.0, 1.0, 0.0])[:4]
+    ln = math.sqrt(x * x + y * y + z * z) or 1.0
+    x, y, z = x / ln, y / ln, z / ln
+    c, s, k = math.cos(a), math.sin(a), 1.0 - math.cos(a)
+    return [[c + x * x * k, x * y * k - z * s, x * z * k + y * s],
+            [y * x * k + z * s, c + y * y * k, y * z * k - x * s],
+            [z * x * k - y * s, z * y * k + x * s, c + z * z * k]]
+
+
+def _xf_of(nd: "_Node") -> List[float]:
+    """A Transform node's 3 x 4 map: T x C x R x SR x S x -SR x -C (VRML97)."""
+    def v3(name, d):
+        v = nd.f.get(name)
+        return (list(v) + list(d))[:3] if isinstance(v, list) and len(v) >= 3 else list(d)
+    t, c, s = v3("translation", (0, 0, 0)), v3("center", (0, 0, 0)), v3("scale", (1, 1, 1))
+    r = nd.f.get("rotation") if isinstance(nd.f.get("rotation"), list) else [0, 0, 1, 0]
+    so = nd.f.get("scaleOrientation") if isinstance(nd.f.get("scaleOrientation"), list) else [0, 0, 1, 0]
+    R, SR = _axis_rot(r), _axis_rot(so)
+    SRt = [[SR[j][i] for j in range(3)] for i in range(3)]
+    S = [[s[0], 0, 0], [0, s[1], 0], [0, 0, s[2]]]
+    L = _mm(_mm(_mm(R, SR), S), SRt)
+    # p' = T + C + L (p - C)
+    off = [t[k] + c[k] - sum(L[k][j] * c[j] for j in range(3)) for k in range(3)]
+    return [L[0][0], L[0][1], L[0][2], off[0], L[1][0], L[1][1], L[1][2], off[1], L[2][0], L[2][1], L[2][2], off[2]]
+
+
+def vrml_meshes(text: str, unit: float = 2.54) -> List[Mesh]:
+    """Every shape of a VRML 2 text, placed by its Transform nodes, in mm (``unit`` mm per file unit)."""
     out: List[Mesh] = []
-    for a, b in zip(starts, starts[1:]):
-        blk = text[a:b]
-        use = re.search(r"material\s+USE\s+([^\s}]+)", blk)
-        inline = re.search(r"Material\s*\{([^}]*)\}", blk)
-        rgb, alpha = mats.get(use.group(1), ((0.6, 0.6, 0.6), 1.0)) if use else \
-            _mat(inline.group(1)) if inline else ((0.6, 0.6, 0.6), 1.0)
-        pm = re.search(r"point\s*\[([^\]]*)\]", blk)
-        cm = re.search(r"coordIndex\s*\[([^\]]*)\]", blk)
-        if not pm or not cm:
-            continue
-        try:
-            v = [float(x) * 2.54 for x in pm.group(1).replace(",", " ").split()]
-            idx = [int(x) for x in cm.group(1).replace(",", " ").split()]
-        except ValueError:
-            continue
-        nv = len(v) // 3
+    ident = [1.0, 0, 0, 0, 0, 1.0, 0, 0, 0, 0, 1.0, 0]
+
+    def colour(shape: "_Node") -> Tuple[Tuple[float, float, float], float]:
+        app = shape.f.get("appearance")
+        mat = app.f.get("material") if isinstance(app, _Node) else None
+        if not isinstance(mat, _Node):
+            return (0.6, 0.6, 0.6), 1.0
+        d = mat.f.get("diffuseColor")
+        rgb = (d[0], d[1], d[2]) if isinstance(d, list) and len(d) >= 3 else (0.6, 0.6, 0.6)
+        tr = mat.f.get("transparency")
+        return rgb, 1.0 - (tr[0] if isinstance(tr, list) and tr else 0.0)
+
+    def shape(nd: "_Node", a: List[float]) -> None:
+        g = nd.f.get("geometry")
+        if not isinstance(g, _Node) or g.kind != "IndexedFaceSet":
+            return
+        co = g.f.get("coord")
+        pts = co.f.get("point") if isinstance(co, _Node) else None
+        idx = g.f.get("coordIndex")
+        if not isinstance(pts, list) or not isinstance(idx, list) or not pts or not idx:
+            return
+        nv = len(pts) // 3
+        v: List[float] = []
+        a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11 = a
+        for i in range(0, nv * 3, 3):
+            x, y, z = pts[i], pts[i + 1], pts[i + 2]
+            v += ((a0 * x + a1 * y + a2 * z + a3) * unit, (a4 * x + a5 * y + a6 * z + a7) * unit,
+                  (a8 * x + a9 * y + a10 * z + a11) * unit)
         f: List[int] = []
         face: List[int] = []
-        for k in idx + [-1]:
+        for k in idx + [-1.0]:
+            k = int(k)
             if k >= 0:
                 face.append(k)
                 continue
             if len(face) >= 3 and max(face) < nv:
-                a0 = face[0]
+                b0 = face[0]
                 for q in range(1, len(face) - 1):
-                    f += (a0, face[q], face[q + 1])
+                    f += (b0, face[q], face[q + 1])
             face = []
         if f:
-            out.append(Mesh(v[:nv * 3], f, rgb, alpha))
-    if len(_vrml_cache) > 64:
-        _vrml_cache.clear()
-    _vrml_cache[key] = out
+            rgb, alpha = colour(nd)
+            out.append(Mesh(v, f, rgb, alpha))
+
+    def walk(nd: Any, a: List[float], depth: int) -> None:
+        if not isinstance(nd, _Node) or depth > 64:
+            return
+        if nd.kind == "Shape":
+            shape(nd, a)
+            return
+        if nd.kind in _GROUPS:
+            here = _compose(a, _xf_of(nd)) if nd.kind == "Transform" else a
+            kids = nd.f.get("children")
+            if nd.kind in ("Switch", "LOD"):
+                kids = nd.f.get("choice") or nd.f.get("level") or kids
+                if nd.kind == "Switch":
+                    w = nd.f.get("whichChoice")
+                    k = int(w[0]) if isinstance(w, list) and w else -1
+                    kids = [kids[k]] if isinstance(kids, list) and 0 <= k < len(kids) else []
+                elif isinstance(kids, list) and kids:
+                    kids = kids[:1]
+            if isinstance(kids, _Node):
+                kids = [kids]
+            for k in kids or []:
+                walk(k, here, depth + 1)
+
+    for top in _vrml_tree(text):
+        walk(top, ident, 0)
     return out
 
 
@@ -326,6 +477,16 @@ def _ry(a: float):
 def _rz(a: float):
     c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
     return [[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]]
+
+
+def _compose(a: List[float], b: List[float]) -> List[float]:
+    """a after b (3 x 4 affine maps)."""
+    out = []
+    for r in range(3):
+        for c in range(4):
+            v = sum(a[r * 4 + k] * b[k * 4 + c] for k in range(3))
+            out.append(v + (a[r * 4 + 3] if c == 3 else 0.0))
+    return out
 
 
 def _mm(a, b):

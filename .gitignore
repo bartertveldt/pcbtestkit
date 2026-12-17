@@ -25,3 +25,7 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+
+# Plans are kept private
+ROADMAP.md
+docs/roadmap/

@@ -1409,6 +1409,27 @@ class BoardSettings:
             "standard": "Shadows: minutes, in the background.",
             "best": "Smooth edges as well: about 2x slower.",
             "high": "KiCad's own: about 6x slower."}, opts=self.vq_opts)
+        # the see-through clay of the fit shots: its colour and how clear it is (1.3.3)
+        vcfg = cfg.get("video") or {}
+        try:
+            from ..pcbtestkit.animate import _rgb01
+            r_, g_, b_ = _rgb01(vcfg.get("clay_color"), (0.72, 0.7, 0.86))
+        except Exception:  # noqa: BLE001
+            r_, g_, b_ = 0.72, 0.7, 0.86
+        row = wx.BoxSizer(wx.HORIZONTAL)
+        self.clay_color = wx.ColourPickerCtrl(p, colour=wx.Colour(int(round(r_ * 255)), int(round(g_ * 255)),
+                                                                  int(round(b_ * 255))))
+        row.Add(self.clay_color, 0, wx.ALIGN_CENTER_VERTICAL)
+        row.Add(wx.StaticText(p, label="  see-through:"), 0, wx.ALIGN_CENTER_VERTICAL)
+        try:
+            see = int(round(100 * float(vcfg.get("clay_transparency", 0.45))))
+        except (TypeError, ValueError):
+            see = 45
+        self.clay_see = wx.Slider(p, value=max(0, min(90, see)), minValue=0, maxValue=90, size=(140, -1))
+        row.Add(self.clay_see, 0, wx.ALIGN_CENTER_VERTICAL)
+        self._field(p, g, "Clay in the video", row,
+                    "The see-through clay that shows how snug every part sits: its own colour where no jig presses it "
+                    "(pressed clay takes the colour of the room left), and how clear it is (left solid, right clear).")
         pane, ps = self._advanced(p, s)
         g2 = self._form(pane, ps)
         self.renderer_opts = [("auto", "automatic"), ("kicad", "KiCad"), ("builtin", "PCB TestKit's own")]
@@ -1840,6 +1861,9 @@ class BoardSettings:
                 from ..pcbtestkit import settings
                 settings.remember_environment(u["environment"])
         u.setdefault("video", {})["quality"] = self._val(self.vq_opts, self.video_quality)
+        cc = self.clay_color.GetColour()
+        u["video"]["clay_color"] = "#%02X%02X%02X" % (cc.Red(), cc.Green(), cc.Blue())
+        u["video"]["clay_transparency"] = round(self.clay_see.GetValue() / 100.0, 2)
         vis = u.setdefault("visuals", {})
         vis["quality"] = self._val(self.iq_opts, self.image_quality)
         rnd = self._val(self.renderer_opts, self.renderer)

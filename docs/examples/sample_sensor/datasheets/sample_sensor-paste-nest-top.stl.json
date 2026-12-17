@@ -15,7 +15,7 @@
   "sample_sensor-paste-nest-top.stl",
   "sample_sensor-paste-nest-top.png"
  ],
- "generator": "PCB TestKit 1.3.0",
+ "generator": "PCB TestKit 1.3.3",
  "id": "sample_sensor-paste-nest-top.stl",
  "image": "../sample_sensor-paste-nest-top.png",
  "kind": "printed",
