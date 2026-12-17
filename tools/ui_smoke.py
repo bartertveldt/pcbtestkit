@@ -84,8 +84,9 @@ def main(argv=None):
                         not isinstance(ch, wx.CollapsiblePane):
                     r = ch.GetScreenRect()
                     lab = ch.GetLabel() if hasattr(ch, "GetLabel") else ""
-                    found.append((r.x - left + r.width, "%s %r at %d, %d wide" % (
-                        type(ch).__name__, lab[:30].replace("\n", " "), r.x - left, r.width)))
+                    found.append((r.x - left + r.width, "%s %r at %d, %d wide, %d line(s), wrapped to %s" % (
+                        type(ch).__name__, lab[:30].replace("\n", " "), r.x - left, r.width, lab.count("\n") + 1,
+                        getattr(ch, "_pcbtk_wrapped", "-"))))
                 visit(ch)
         visit(pg)
         return "; ".join(t for _r, t in sorted(found, reverse=True)[:3])

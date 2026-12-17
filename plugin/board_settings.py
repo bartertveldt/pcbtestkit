@@ -12,6 +12,7 @@ import json
 import os
 import shlex
 import sys
+import textwrap
 
 import wx
 import wx.grid
@@ -107,11 +108,27 @@ def _page_of(win):
     return win
 
 
+def wrap_to(st, text, width):
+    """``text`` on ``st`` in lines no wider than ``width``: wx's own wrap, and where it leaves the text wider than that
+    (as the Printers window's material note was on Windows), lines broken at the text's mean character width."""
+    st.SetLabel(text)
+    st.Wrap(width)
+    try:
+        st.InvalidateBestSize()
+        if st.GetBestSize().width <= width + 8:
+            return
+        sample = "abcdefghijklmnopqrstuvwxyz ABCDEFGHIJ 0123456789"
+        per = max(1.0, st.GetTextExtent(sample).width / float(len(sample)))
+        n = max(16, int(width / per) - 2)
+        st.SetLabel("\n".join(textwrap.fill(par, n) if par else "" for par in text.split("\n")))
+    except RuntimeError:                                   # the window is gone
+        pass
+
+
 def wraps(st, text=None, width=520):
     """Mark a text to wrap to its page's width (the page wraps it again when resized or a section unfolds)."""
     st._pcbtk_text = st.GetLabel() if text is None else text
-    st.SetLabel(st._pcbtk_text)
-    st.Wrap(getattr(st, "_pcbtk_wrapped", width))
+    wrap_to(st, st._pcbtk_text, getattr(st, "_pcbtk_wrapped", width))
     pg = _page_of(st.GetParent())
     if pg is not None:
         texts = _WRAPPED.setdefault(pg.GetId(), [])
@@ -146,8 +163,7 @@ def rewrap(p, force=False):
         w = max(200, min(720, cw - (st.GetScreenPosition().x - left) - 20))
         if getattr(st, "_pcbtk_wrapped", None) != w:
             st._pcbtk_wrapped = w
-            st.SetLabel(st._pcbtk_text)
-            st.Wrap(w)
+            wrap_to(st, st._pcbtk_text, w)
     p.Layout()
     p.FitInside()
 
