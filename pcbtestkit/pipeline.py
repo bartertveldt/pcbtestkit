@@ -276,6 +276,8 @@ def run_pipeline(design: Design, out_dir: Optional[str] = None, outputs: Optiona
             fitd[key] = sn
             for which, f in (sn.get("png") or {}).items():
                 paths["jig_fit_%s_%s_png" % (key, which)] = os.path.join(out_dir, f)
+            for ref, f in (sn.get("stills") or {}).items():         # V1.2: the worst-fitting parts in 3D
+                paths["jig_fit_%s_3d_%s" % (key, ref)] = os.path.join(out_dir, f)
         if fitd:
             paths["jig_fit"] = os.path.join(out_dir, "%s-jig-fit.json" % name)
             _write_json(paths["jig_fit"], {"bands_mm": next(iter(fitd.values()))["bands"], "jigs": fitd,

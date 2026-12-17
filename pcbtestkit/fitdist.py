@@ -177,23 +177,15 @@ def step_of(d: float) -> int:
 
 
 def palette(bands: Sequence[float]) -> List[Tuple[float, float, float]]:
-    """A colour per step: the bands' colours (snug .. very loose) interpolated at each step's distance."""
+    """A colour per step: the colour of the band it falls in (snug .. very loose), as in the guide's legend."""
     from .fitmap import band_colors, _rgb
     cols = [tuple(c / 255.0 for c in _rgb(h)) for h in band_colors(bands)]
-    marks = [0.0] + [float(b) for b in bands]                  # where each band colour sits
-    out = []
-    for s in list(STEPS) + [max(STEPS) * 1.5]:
-        if s >= marks[-1]:
-            out.append(cols[-1])
-            continue
-        k = max(n for n in range(len(marks)) if marks[n] <= s)
-        f = (s - marks[k]) / (marks[k + 1] - marks[k])
-        a, b = cols[k], cols[min(k + 1, len(cols) - 1)]
-        out.append(tuple(a[n] + (b[n] - a[n]) * f for n in range(3)))
-    return out
+    lims = [float(x) for x in bands]
+    return [cols[next((k for k, lim in enumerate(lims) if s <= lim + 1e-9), len(lims))]
+            for s in list(STEPS) + [max(STEPS) * 1.5]]
 
 
-def part_meshes(meas: Dict[str, Any], field: JigField, bands: Sequence[float], ghost: float = 0.22,
+def part_meshes(meas: Dict[str, Any], field: JigField, bands: Sequence[float], ghost: float = 0.12,
                 margin: float = 2.0) -> List[Any]:
     """Meshes for :mod:`meshrender` (KiCad's 3D frame: y up): the part, one mesh per colour step (each triangle by
     its vertices' mean distance), and the jig's underside around it, see-through."""

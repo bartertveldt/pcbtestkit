@@ -2144,6 +2144,11 @@ def build_jigs(design: Design, stl_path: Optional[str] = None, scad_path: Option
                     write_png(path, fld, sn.get("bands") or (0.2, 0.5, 1.0),
                               g.get(which, {}).get("H"), scheme=str(sn.get("scheme") or "fixed"))
                     sn.setdefault("png", {})[which] = os.path.basename(path)
+            if dist and file_for:                           # V1.2: the worst-fitting parts in 3D, coloured
+                try:
+                    _fit_stills(v, dist, sn, name)
+                except Exception as e:  # noqa: BLE001 - only pictures of the fit
+                    log.append("3D fit pictures not drawn: %r" % e)
         if fit_dir:
             jig["fit_files"] = _fit_files(v, g, mounted, "%s-%s" % (design.board.name, side))
         if files.get("cut"):                                # 1.4.0: the guide's cut viewer (V1.6)
@@ -2277,7 +2282,40 @@ def _distances(v: Design, hg: Dict[str, Any], meshes: Dict[str, Any], hold: List
         parts[r] = (m["tris"], m["d"])
     purpose = sorted(r for r, x in (room or {}).items()
                      if max(float(x.get(k, 0) or 0) for k in ("x_mm", "y_mm", "z_mm")) > 0)
-    return summary, {"parts": parts, "room": purpose}
+    return summary, {"parts": parts, "room": purpose, "field": field}
+
+
+STILL_ORDER = (("interference", 0), ("tight", 1), ("loose", 2), ("snug", 3))
+
+
+def worst_fitting(stats: Dict[str, Any], near: Dict[str, Any], k: int = 5) -> List[str]:
+    """V1.2: the ``k`` parts that fit worst, measured in 3D (``near``: :func:`_distances`' summary): into the jig
+    (the deepest first), then tight, loose (the loosest first), snug (tight and snug: the least room beside it
+    first). Room left on purpose is not a misfit."""
+    def key(r):
+        verdict = str((stats.get(r) or {}).get("verdict") or "snug")
+        sev = next((n for w, n in STILL_ORDER if verdict.startswith(w)), 3)
+        lo, side = float(near[r]["min_mm"]), near[r].get("beside_mm")
+        if sev == 0:                                    # the deepest into the jig first
+            return (sev, lo, r)
+        if sev == 2:                                    # the loosest first
+            return (sev, -max(lo, side or 0.0), r)
+        return (sev, lo if side is None else side, r)   # the least side play first (a part rests on the ceiling)
+    return sorted((r for r in near if (stats.get(r) or {}).get("verdict") != "intentional room"), key=key)[:k]
+
+
+def _fit_stills(v: Design, dist: Dict[str, Any], sn: Dict[str, Any], name: Any, k: int = 5) -> None:
+    """V1.2: a picture of each of the ``k`` worst-fitting parts, coloured by its distance to the holding jig, the
+    pocket ghosted over it: ``<board>-fit-3d-<ref>.png``, in ``sn["stills"]`` ({ref: file name})."""
+    from . import fitdist as FD
+    from . import fitmap as FM
+    t = float(v.board.thickness)
+    bands = sn.get("bands") or FM.DEFAULT_BANDS
+    for r in worst_fitting(sn.get("holding") or {}, sn.get("distance") or {}, k):
+        got = (dist.get("parts") or {}).get(r)
+        path = name("fit-3d-%s" % re.sub(r"[^A-Za-z0-9_.-]", "_", r), "png") if got else None
+        if path and FD.still({"tris": got[0], "d": got[1]}, dist["field"], bands, t, path):
+            sn.setdefault("stills", {})[r] = os.path.basename(path)
 
 
 def fit_check(v: Design, g: Dict[str, Dict[str, Any]], jig: Dict[str, Any], mounted: Optional[set],

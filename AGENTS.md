@@ -69,7 +69,7 @@ Never read generated files whole (`*-spec.json`, `*.html`, `*.kicad_pcb`, `*.stl
 | `pcbtestkit/setting_texts.py` | Every setting's page, section, plain name and explanation, and its choices in words: the windows' *Advanced settings*. A new setting in `config.py` needs a line here (a test checks). |
 | `pcbtestkit/settings.py` | Settings for every project (`~/.pcbtestkit/settings.json`, `PCBTESTKIT_HOME`): the remembered test environment, caches. |
 | `pcbtestkit/spec.py`, `report.py`, `guide.py`, `visuals.py` | Spec JSON, HTML report, visual guide, KiCad 3D renders. |
-| `pcbtestkit/fitdist.py` | Every held part's true 3D distance to the holding jig (V1.2): above and beside it, per vertex; the cut viewer colours the parts with it, `jig-fit.json` has each part's nearest point. |
+| `pcbtestkit/fitdist.py` | Every held part's true 3D distance to the holding jig (V1.2): above and beside it, per vertex; the cut viewer colours the parts with it, `jig-fit.json` has each part's nearest point, the worst-fitting parts get a picture each (`still`). |
 | `pcbtestkit/cutview.py` | The guide's cut viewer (V1.6): the board, parts and closed jigs as packed meshes in the page, its script (WebGL view, the section at any line across X, Y or Z, gaps measured). |
 | `pcbtestkit/htmlkit.py` | The one design every page shares (guide, report, station page, environment catalog): stylesheet, hero, video blocks, cards, sortable tables, the Content-Security-Policy and its hashed scripts, breadcrumbs (`set_context`). |
 | `pcbtestkit/animate.py`, `video.py`, `video_frames.py`, `video_job.py` | 3D-animated explainer (kicad-cli per frame, ray-tracing presets), storyboard, wx captions, the background job with its progress window. |

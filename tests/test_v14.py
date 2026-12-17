@@ -568,6 +568,27 @@ class TestDistances(unittest.TestCase):
         self.assertEqual(FD.step_of(-0.005), 0)            # touching, not inside
         self.assertEqual(FD.step_of(-0.05), -1)
 
+    def test_the_worst_fitting_and_their_colours(self):
+        from pcbtestkit import fitdist as FD
+        from pcbtestkit import fitmap as FM
+        from pcbtestkit.jig import worst_fitting
+        stats = {"A": {"verdict": "snug"}, "B": {"verdict": "snug"}, "C": {"verdict": "loose: consider a flexible "
+                 "liner"}, "D": {"verdict": "interference"}, "E": {"verdict": "intentional room"},
+                 "F": {"verdict": "loose: consider a flexible liner"}, "G": {"verdict": "tight: may bind on this "
+                 "printer"}}
+        near = {"A": {"min_mm": 0.0, "beside_mm": 0.3}, "B": {"min_mm": 0.0, "beside_mm": 0.16},
+                "C": {"min_mm": 0.6, "beside_mm": 0.2}, "D": {"min_mm": -0.2, "beside_mm": 0.1},
+                "E": {"min_mm": 0.0, "beside_mm": 2.0}, "F": {"min_mm": 0.0, "beside_mm": 1.4},
+                "G": {"min_mm": 0.0, "beside_mm": 0.05}}
+        self.assertEqual(worst_fitting(stats, near), ["D", "G", "F", "C", "B"])      # not E: its room is on purpose
+        self.assertEqual(worst_fitting(stats, near, 2), ["D", "G"])
+        bands = (0.2, 0.5, 1.0)                            # the stills use the legend's colours, nothing between
+        cols = [tuple(c / 255.0 for c in FM._rgb(h)) for h in FM.band_colors(bands)]
+        pal = FD.palette(bands)
+        self.assertTrue(set(pal) <= set(cols))
+        for k, lim in enumerate(FD.STEPS):
+            self.assertEqual(pal[k], cols[FM.band_of(lim, bands)], lim)
+
 
 class TestCutViewer(Sample):
     """V1.6: the guide's cut viewer: the scene packed, the viewer's core (under Node where it is), the guide."""
@@ -667,6 +688,13 @@ class TestCutViewer(Sample):
         with open(os.path.join(out, "sample_sensor-jig-fit.json"), encoding="utf-8") as fh:
             fit = json.load(fh)
         self.assertEqual(set(fit["jigs"]["hand_top"]["distance"]), held)
+        stills = fit["jigs"]["hand_top"].get("stills") or {}                   # the worst-fitting parts in 3D
+        self.assertTrue(stills and len(stills) <= 5 and set(stills) <= held)
+        for ref, f in stills.items():
+            with open(os.path.join(out, f), "rb") as fh:
+                self.assertEqual(fh.read(8), b"\x89PNG\r\n\x1a\n")
+            self.assertIn("%s (" % ref, html)
+        self.assertIn("The parts that fit worst, in 3D", html)
         out2 = os.path.join(self.tmp, "cut_out2")
         pipeline.run_pipeline(self.design(outputs={"cut_view": False}), out2, outputs={"visuals": False, "video": False})
         with open(os.path.join(out2, "sample_sensor-guide.html"), encoding="utf-8") as fh:

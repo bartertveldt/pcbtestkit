@@ -219,12 +219,18 @@ GUIDE_CSS = """
 
 
 def _png(path: Optional[str], cap: str) -> str:
+    cell = _png_cell(path, cap)
+    return "<div class='grid2'>%s</div>" % cell if cell else ""
+
+
+def _png_cell(path: Optional[str], cap: str) -> str:
+    """One picture with its caption, for a ``grid2`` that may hold several."""
     if not path or not os.path.exists(path):
         return ""
     import base64
     with open(path, "rb") as fh:
-        return ("<div class='grid2'><div><img alt='%s' style='max-width:100%%;border-radius:8px' src='data:image/png;base64,%s'>"
-                "<div class='cap'>%s</div></div></div>" % (_e(cap), base64.b64encode(fh.read()).decode(), _e(cap)))
+        return ("<div><img alt='%s' style='max-width:100%%;border-radius:8px' src='data:image/png;base64,%s'>"
+                "<div class='cap'>%s</div></div>" % (_e(cap), base64.b64encode(fh.read()).decode(), _e(cap)))
 
 
 def _prog_title(kind: str, plan: Dict[str, Any]) -> str:
@@ -561,9 +567,24 @@ def snug_section(jig: Dict[str, Any], paths: Dict[str, str]) -> str:
         n3 = ("<td>%s</td>" % ("-" if nb is None else "%.2f" % nb)) if near else ""
         rows.append("<tr><td>%s</td><td>%.2f</td><td>%.2f</td><td>%s</td>%s<td>%s</td>%s<td>%s</td></tr>" % (
             _e(ref), x["min_gap_mm"], x["max_gap_mm"], _e(side), n3, _e(share), odds, _e(x["verdict"])))
+    shots = []                                        # V1.2: the worst-fitting parts in 3D
+    for ref in (sn.get("stills") or {}):
+        nb = near.get(ref) or {}
+        p = paths.get("jig_fit_%s_3d_%s" % (key, ref))
+        if p and nb:
+            said = ["%.2f mm into the jig" % -nb["min_mm"] if nb["min_mm"] < 0 else
+                    "%.2f mm %s it" % (nb["min_mm"], "beside" if nb.get("where") == "beside" else "above")]
+            if nb.get("beside_mm") is not None and nb.get("where") != "beside":
+                said.append("%.2f mm beside it" % nb["beside_mm"])
+            shots.append(_png_cell(p, "%s (%s), nearest: %s" % (ref, (st.get(ref) or {}).get("verdict", ""),
+                                                                 ", ".join(said))))
     pl = sn.get("placement")
     extra = ("<p class='small'>Under the board in the placement jig: %.2f to %.2f mm where it rests (the lead wells "
              "and reliefs are intentional room).</p>" % (pl["min_gap_mm"], pl["max_gap_mm"])) if pl else ""
+    if shots:
+        extra += ("<p class='small'>The parts that fit worst, in 3D: each coloured on its own surface by how far the "
+                  "holding jig is (the colours above), the pocket see-through over it.</p><div class='grid2'>%s</div>"
+                  % "".join(shots))
     secs = sn.get("sections") or []
     if secs:                                          # V1.1: true cuts through the closed jigs, with their gaps
         extra += ("<h4>Cut through the closed jigs</h4><p class='small'>True to scale: the holding jig hatched, the "

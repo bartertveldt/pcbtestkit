@@ -64,6 +64,9 @@ exported once, Blender as a render engine, and how long the renders will take. I
 - **In the guide's table and `jig-fit.json`:** a column *Beside it, 3D*, the nearest the jig comes to the part
   where it is a wall, not the ceiling it rests on; every part's nearest point (`distance`, as x and y in the PCB
   editor and the height above the board).
+- **The parts that fit worst, as pictures:** under the guide's table, up to five parts in 3D, each coloured on its
+  own surface, the pocket see-through over it: into the jig first, then tight, loose (the loosest first) and snug
+  (the least room beside it first). `<board>-fit-3d-<ref>.png`; room left on purpose is not a misfit.
 - **A cut fixed (V1.1):** where a pocket's ceiling was level with a part's top, the cuts took its edge for a wall
   and showed too little room beside flat-topped parts (stand-in boxes, mostly).
 
