@@ -268,6 +268,17 @@ class BoardSettings:
             ctl.Bind(wx.EVT_CHOICE, update)
         return ctl
 
+    @staticmethod
+    def _align_forms(*forms):
+        """Forms one under the other with one label column (their controls in line), however long their names are.
+        Call once their fields are added."""
+        labels = [it.GetWindow() for g in forms for i, it in enumerate(g.GetChildren())
+                  if i % 2 == 0 and it.GetWindow() is not None]
+        if labels:
+            w = max(lb.GetBestSize().width for lb in labels)
+            for lb in labels:
+                lb.SetMinSize(wx.Size(w, -1))
+
     def _advanced(self, p, s, label="Advanced settings"):
         """A folded section at the bottom of a page; returns its panel and sizer (create its controls on the panel)."""
         cp = wx.CollapsiblePane(p, label=label, style=wx.CP_DEFAULT_STYLE | wx.CP_NO_TLW_RESIZE)
@@ -1394,21 +1405,96 @@ class BoardSettings:
     def _p_pictures(self, p, s):
         cfg = self.cfg
         vc = cfg.get("visuals") or {}
+        g = g_engine = self._form(p, s)
+        # R3 (1.4.0): the render engine first; what is shown below it changes with the engine
+        try:
+            from ..pcbtestkit import settings as SET
+            home = SET.load()
+        except Exception:  # noqa: BLE001
+            home = {}
+        saved = home.get("render") if isinstance(home.get("render"), dict) else {}
+        names = {"kicad": "KiCad", "builtin": "PCB TestKit's own", "blender": "Blender"}
+        self.renderer_opts = [("auto", "automatic"), ("kicad", "KiCad"), ("builtin", "PCB TestKit's own"),
+                              ("blender", "Blender")]
+        self.renderer = self._choice(p, self.renderer_opts, str(vc.get("renderer") or "auto"))
+        self.renderer_was = self._val(self.renderer_opts, self.renderer)
+        self._field(p, g, "Render engine", self.renderer, helps={
+            "auto": ("Your default: %s." % names.get(str(saved.get("renderer")), "?")) if saved.get("renderer") else
+                    "KiCad; PCB TestKit's own renderer for a picture KiCad leaves a model out of.",
+            "kicad": "KiCad's own ray tracer: built into KiCad, nothing to install.",
+            "builtin": "PCB TestKit's own: no KiCad 3D viewer needed (a locked or closed computer); flat light.",
+            "blender": "Blender (free): Eevee for draft to best, Cycles for ray traced. One Blender draws a whole "
+                       "video."}, opts=self.renderer_opts)
+        st = wx.BoxSizer(wx.VERTICAL)
+        self.engine_status = wx.StaticText(p, label="")
+        st.Add(self.engine_status, 0)
+        self.blender_link = None
+        try:
+            import wx.adv as wxadv
+            from ..pcbtestkit.blender import DOWNLOAD_URL
+            self.blender_link = wxadv.HyperlinkCtrl(p, label="Download Blender (free, blender.org)", url=DOWNLOAD_URL)
+            st.Add(self.blender_link, 0, wx.TOP, 4)
+        except Exception:  # noqa: BLE001 - no link: the status text names the address
+            pass
+        self.blender_pick = wx.FilePickerCtrl(p, path=str(home.get("blender_path") or ""), message="The Blender program",
+                                              style=wx.FLP_OPEN | wx.FLP_USE_TEXTCTRL)
+        self.blender_pick.SetMinSize(wx.Size(WIDE, -1))
+        st.Add(self.blender_pick, 0, wx.TOP, 4)
+        self.engine_default = wx.CheckBox(p, label="Use this engine for every board (your default)")
+        self.engine_default.SetValue(True)
+        st.Add(self.engine_default, 0, wx.TOP, 6)
+        self._field(p, g, "", st)
+        # Blender's own settings, shown when Blender draws
+        self.blender_panel = wx.Panel(p)
+        bs = wx.BoxSizer(wx.VERTICAL)
+        self.blender_panel.SetSizer(bs)
+        gb = self._form(self.blender_panel, bs)
+        bc = dict(vc.get("blender") or {})
+        for k, v in (saved.get("blender") or {}).items():
+            bc.setdefault(k, v)
+        self.bl_engine_opts = [("auto", "as the quality says"), ("eevee", "Eevee (fast, GPU)"),
+                               ("cycles", "Cycles (ray traced)")]
+        self.bl_engine = self._choice(self.blender_panel, self.bl_engine_opts, str(bc.get("engine") or "auto"))
+        self._field(self.blender_panel, gb, "Blender engine", self.bl_engine, helps={
+            "auto": "Eevee for draft, standard and best; Cycles for ray traced.",
+            "eevee": "Real-time quality on the graphics card: seconds per frame.",
+            "cycles": "Path traced: true shadows, reflections and see-through parts; slower, best with a GPU."},
+            opts=self.bl_engine_opts)
+        self.bl_samples = wx.SpinCtrl(self.blender_panel, min=0, max=4096, initial=int(bc.get("samples") or 0))
+        self._field(self.blender_panel, gb, "Samples", self.bl_samples,
+                    "0: the quality's (8 to 64 for Eevee, 128 for Cycles). More: smoother, slower.")
+        self.bl_denoise = wx.CheckBox(self.blender_panel, label="")
+        self.bl_denoise.SetValue(bool(bc.get("denoise", True)))
+        self._field(self.blender_panel, gb, "Denoise", self.bl_denoise, "Cycles: clean pictures from fewer samples.")
+        self.bl_device_opts = [("auto", "the GPU if there is one"), ("gpu", "GPU"), ("cpu", "CPU")]
+        self.bl_device = self._choice(self.blender_panel, self.bl_device_opts, str(bc.get("device") or "auto"))
+        self._field(self.blender_panel, gb, "Device", self.bl_device, "Where Cycles renders.")
+        s.Add(self.blender_panel, 0, wx.EXPAND)
         g = self._form(p, s)
-        self.iq_opts = [("basic", "basic"), ("standard", "standard"), ("best", "best"), ("high", "KiCad high")]
+        self.iq_opts = [("basic", "draft"), ("standard", "standard"), ("best", "best"), ("high", "ray traced")]
         self.image_quality = self._choice(p, self.iq_opts, str(vc.get("quality") or "best"), 2)
         self._field(p, g, "3D pictures", self.image_quality, helps={
             "basic": "Flat light: fastest, fine for a first look.",
             "standard": "Shadows.",
-            "best": "Shadows and smooth edges: about a minute for a guide's pictures.",
-            "high": "KiCad's own soft shadows and reflections: hardly different, about 6x slower."}, opts=self.iq_opts)
-        self.vq_opts = [("basic", "basic"), ("standard", "standard"), ("best", "best"), ("high", "KiCad high")]
+            "best": "Shadows and smooth edges: about a minute for a guide's pictures with KiCad.",
+            "high": "Ray traced: KiCad's soft shadows and reflections (about 6x slower), or Blender's Cycles."},
+            opts=self.iq_opts)
+        self.vq_opts = [("basic", "draft"), ("standard", "standard"), ("best", "best"), ("high", "ray traced")]
         self.video_quality = self._choice(p, self.vq_opts, str((cfg.get("video") or {}).get("quality") or "standard"), 1)
         self._field(p, g, "Explainer video", self.video_quality, helps={
             "basic": "Flat light: the fastest video.",
             "standard": "Shadows: minutes, in the background.",
             "best": "Smooth edges as well: about 2x slower.",
-            "high": "KiCad's own: about 6x slower."}, opts=self.vq_opts)
+            "high": "Ray traced: KiCad's own (about 6x slower) or Blender's Cycles."}, opts=self.vq_opts)
+        # R3.1: how long it will take, measured on this computer
+        self.render_estimate = wx.StaticText(p, label="")
+        self.render_estimate.SetForegroundColour(self._grey())
+        self._field(p, g, "Time on this computer", self.render_estimate)
+        for ctl in (self.renderer, self.image_quality, self.video_quality, self.bl_engine):
+            ctl.Bind(wx.EVT_CHOICE, self._on_engine)
+        self.blender_pick.Bind(wx.EVT_FILEPICKER_CHANGED, self._on_engine)
+        self.bl_samples.Bind(wx.EVT_SPINCTRL, self._on_engine)
+        self._on_engine()
         # the see-through clay of the fit shots: its colour and how clear it is (1.3.3)
         vcfg = cfg.get("video") or {}
         try:
@@ -1430,22 +1516,90 @@ class BoardSettings:
         self._field(p, g, "Clay in the video", row,
                     "The see-through clay that shows how snug every part sits: its own colour where no jig presses it "
                     "(pressed clay takes the colour of the room left), and how clear it is (left solid, right clear).")
+        self._align_forms(g_engine, gb, g)
         pane, ps = self._advanced(p, s)
-        g2 = self._form(pane, ps)
-        self.renderer_opts = [("auto", "automatic"), ("kicad", "KiCad"), ("builtin", "PCB TestKit's own")]
-        self.renderer = self._choice(pane, self.renderer_opts, str(vc.get("renderer") or "auto"))
-        try:
+        self._raw_settings(pane, ps, "pictures")
+
+    def engine_now(self) -> str:
+        """The engine that will draw, as the page is set: automatic is KiCad where it is installed (R3)."""
+        rnd = self._val(self.renderer_opts, self.renderer)
+        if rnd == "auto":
+            saved = {}
+            try:
+                from ..pcbtestkit import settings as SET
+                saved = SET.load().get("render") or {}
+            except Exception:  # noqa: BLE001
+                pass
+            rnd = str(saved.get("renderer") or "auto")
+        if rnd == "auto":
+            from ..pcbtestkit.visuals import find_kicad_cli
+            return "kicad" if find_kicad_cli() else "builtin"
+        if rnd == "blender":
+            from ..pcbtestkit.blender import find_blender
+            return "blender" if self._blender_exe() or find_blender() else "builtin"
+        return rnd
+
+    def _blender_exe(self):
+        path = self.blender_pick.GetPath() if hasattr(self, "blender_pick") else ""
+        return path if path and os.path.isfile(path) else None
+
+    def _on_engine(self, e=None):
+        """Show what the chosen engine needs: whether this computer has it (and where to get it), its own settings,
+        and how long the chosen pictures and videos will take (R3, R3.1)."""
+        if e is not None:
+            e.Skip()
+        rnd = self._val(self.renderer_opts, self.renderer)
+        blender = rnd == "blender"
+        text, missing = "", False
+        if blender:
+            from ..pcbtestkit.blender import DOWNLOAD_URL, find_blender
+            exe = self._blender_exe() or find_blender()
+            if exe:
+                text = "Blender found: %s" % exe
+            else:
+                missing = True
+                text = ("Blender is not installed here: until it is, PCB TestKit's own renderer draws. Install it "
+                        "from %s (free), then choose its program below if it is not found." % DOWNLOAD_URL)
+        elif rnd in ("kicad", "auto"):
             from ..pcbtestkit.visuals import find_kicad_cli
             cli = find_kicad_cli()
-        except Exception:  # noqa: BLE001
-            cli = None
-        self._field(pane, g2, "Who draws them", self.renderer,
-                    ("KiCad found: %s." % cli) if cli else "KiCad (kicad-cli) was not found here.", helps={
-                        "auto": "KiCad; PCB TestKit's own renderer for a picture KiCad leaves a model out of.",
-                        "kicad": "Always KiCad (ray traced).",
-                        "builtin": "Always PCB TestKit's own renderer: no KiCad 3D viewer needed, 1.3 to 1.8x slower."},
-                    opts=self.renderer_opts)
-        self._raw_settings(pane, ps, "pictures")
+            text = ("KiCad found: %s" % cli) if cli else "KiCad (kicad-cli) was not found here: PCB TestKit's own " \
+                                                         "renderer draws."
+        wraps(self.engine_status, text)
+        self.engine_status.Show(bool(text))
+        if self.blender_link is not None:
+            self.blender_link.Show(missing)
+        self.blender_pick.Show(blender)
+        self.blender_panel.Show(blender)
+        try:
+            self.render_estimate.SetLabel(self.estimate_text())
+        except Exception as exc:  # noqa: BLE001 - only an estimate
+            self.render_estimate.SetLabel("(no estimate: %s)" % exc)
+        wraps(self.render_estimate)
+        self._relayout(self.renderer.GetParent())
+
+    def estimate_text(self) -> str:
+        """R3.1: the pictures and videos this board makes, at the qualities and sizes chosen, with the engine chosen."""
+        from ..pcbtestkit import rendertime as RT
+        cfg, eng = self.cfg, self.engine_now()
+        vc, vd, out = cfg.get("visuals") or {}, cfg.get("video") or {}, cfg.get("outputs") or {}
+        scenes = {"stills": {"quality": self._val(self.iq_opts, self.image_quality),
+                             "w": int(vc.get("width") or 1600), "h": int(vc.get("height") or 1000)}}
+        vsize = {"w": int(vd.get("width") or 1280), "h": int(vd.get("height") or 720), "fps": float(vd.get("fps") or 24)}
+        if out.get("video"):
+            scenes["explainer"] = dict(vsize, quality=self._val(self.vq_opts, self.video_quality))
+            if out.get("placer_video", "auto") in ("auto", True) and (cfg.get("slide") or {}).get("enabled"):
+                scenes["placer"] = dict(vsize, quality=str(vd.get("placer_quality") or "basic"))
+        est = RT.estimate(eng, scenes, getattr(self, "board_path", None))
+        names = {"stills": "pictures", "explainer": "explainer video", "placer": "placer video"}
+        parts = ["%s %s" % (names[k], RT.words(v["seconds"])) for k, v in est["scenes"].items()]
+        engine = {"kicad": "KiCad", "builtin": "PCB TestKit's own renderer", "blender": "Blender"}.get(eng, eng)
+        t = "%s with %s." % (", ".join(parts).capitalize(), engine)
+        if not out.get("video"):
+            t += " The video is off (Outputs)."
+        if not est["measured"]:
+            t += " A first guess: measured here after the first run."
+        return t
 
     def _p_datasheets(self, p, s):
         dcfg = self.cfg.get("datasheets") or {}
@@ -1869,6 +2023,23 @@ class BoardSettings:
         rnd = self._val(self.renderer_opts, self.renderer)
         if rnd != "auto" or "renderer" in vis:
             vis["renderer"] = rnd
+        bl = {"engine": self._val(self.bl_engine_opts, self.bl_engine), "samples": int(self.bl_samples.GetValue()),
+              "denoise": bool(self.bl_denoise.GetValue()), "device": self._val(self.bl_device_opts, self.bl_device)}
+        if rnd == "blender" or "blender" in vis:
+            vis["blender"] = bl
+        try:                                                 # R3: the engine is remembered for every board
+            from ..pcbtestkit import settings as SET
+            from ..pcbtestkit.visuals import remember_render_choice
+            # an engine picked (automatic when it was picked here: no default any more)
+            if self.engine_default.GetValue() and (rnd != "auto" or self.renderer_was != "auto"):
+                remember_render_choice(rnd, bl if rnd == "blender" else {})
+            exe = self._blender_exe()
+            d = SET.load()
+            if exe and d.get("blender_path") != exe:
+                d["blender_path"] = exe
+                SET.save(d)
+        except (OSError, ValueError):
+            pass
         if not isinstance(u.get("facility"), dict):          # an inline definition stays as it is
             u["facility"] = self.fac_ids[max(0, self.facility.GetSelection())]
         fx["route"] = self.route_fx.GetValue()

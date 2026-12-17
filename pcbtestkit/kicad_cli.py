@@ -12,7 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 _SEV = {"error": "major", "warning": "minor", "exclusion": "info", "info": "info"}
 
@@ -55,11 +55,25 @@ def find_kicad_cli() -> Optional[str]:
     return None
 
 
+_VERSIONS: Dict[Tuple[str, float], str] = {}
+
+
 def kicad_version(cli: str) -> str:
+    """kicad-cli's version (asked once per process and kicad-cli file)."""
     try:
-        return subprocess.run([cli, "version"], capture_output=True, timeout=30, **QUIET).stdout.strip()
+        key = (cli, os.path.getmtime(cli))
+    except OSError:
+        key = (cli, 0.0)
+    if key in _VERSIONS:
+        return _VERSIONS[key]
+    try:
+        v = subprocess.run([cli, "version"], capture_output=True, timeout=30, **QUIET).stdout.strip()
     except (OSError, subprocess.SubprocessError):
         return ""
+    if isinstance(v, bytes):
+        v = v.decode("utf-8", "replace")
+    _VERSIONS[key] = v
+    return v
 
 
 def _run(args: List[str], timeout: int = 300) -> subprocess.CompletedProcess:

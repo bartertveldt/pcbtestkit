@@ -148,7 +148,7 @@ server (chat apps). See [AI assistants and automation](#ai-assistants-and-automa
 5. **Fixture:** generate a pogo-pin fixture board / design your own from a probe-point list / no fixture; pogo family and mounting, outline, routing, the nest and clamp, the test facility, boards per batch.
 6. **Test environment:** stations made earlier for many boards that this board's fixture plugs into (best match, a folder, a station board), and the way to the catalog of boards.
 7. **Solder jigs:** tick the parts you hand-solder, set a part's height, room, heat or needs. **Jig pair and hinge**, **Materials and heat**, **Drop-in placer** under it.
-8. **Printer:** the printer this board's jigs are made for (auto: the best of your printers) and why; **Printers...** opens your printers, for every project: add yours from presets by brand, model and add-ons (an INDX tool changer, an AMS, a hotend), change any parameter, import and export. **Assembly (SMD)**, **Pictures and video** (KiCad or PCB TestKit's own renderer, the quality of pictures and video), **Datasheets** (PDF in your style), **Costs and timing** (how many you make, the currency, prices and times), **AI assistant** (optional).
+8. **Printer:** the printer this board's jigs are made for (auto: the best of your printers) and why; **Printers...** opens your printers, for every project: add yours from presets by brand, model and add-ons (an INDX tool changer, an AMS, a hotend), change any parameter, import and export. **Assembly (SMD)**, **Pictures and video** (the render engine: KiCad, PCB TestKit's own or Blender, saved as your default; the quality of pictures and video; how long the renders will take on this computer), **Datasheets** (PDF in your style), **Costs and timing** (how many you make, the currency, prices and times), **AI assistant** (optional).
 9. **Generate.** *Catalog of boards...* opens the window for many boards.
 
 Settings are stored in `pcbtestkit.json` next to the project. Commit it with the design.
@@ -633,7 +633,9 @@ the fixture and pins, the board lowering onto them, the printed jig and the part
 
 `--video` (or the dialog checkbox) adds an MP4 whose motion shots are real 3D animation, rendered frame by frame
 by KiCad's own renderer, or by PCB TestKit's built-in renderer from KiCad's 3D export where KiCad cannot draw (a
-locked or sleeping computer, `visuals.renderer`). Only the shots a board needs are made:
+locked or sleeping computer), or by [Blender](https://www.blender.org/download/) when it is installed and chosen
+(`visuals.renderer`: Eevee, or Cycles ray tracing; one Blender process draws the whole video from meshes KiCad exports
+once). Only the shots a board needs are made:
 
 | Shot | What moves |
 |---|---|

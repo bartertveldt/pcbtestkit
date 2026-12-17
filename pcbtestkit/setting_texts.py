@@ -16,7 +16,7 @@ ON_PAGES = (
     "testplan.pogo", "testplan.pogo_mount", "testplan.signals", "testplan.max_channels", "testplan.adc_max_v",
     "fixture.mode", "fixture.outline", "fixture.panel", "fixture.route", "fixture.nest.enabled", "fixture.nest.entry",
     "batch.count", "batch.cols", "environment", "video.quality", "video.clay_color", "video.clay_transparency",
-    "visuals.quality", "visuals.renderer", "facility",
+    "visuals.quality", "visuals.renderer", "visuals.blender", "facility",
     "program.connector", "program.command", "supply", "nets", "stack", "jig.parts", "jig.ignore", "jig.ignore_models",
     "jig.room", "jig.needs", "jig.heights", "printer", "jig.multi_material.allow", "jig.multi_material.strategy",
     "slide.enabled", "slide.kinds", "slide.gate", "slide.tray", "slide.layout", "jig.heat_insert_mm",

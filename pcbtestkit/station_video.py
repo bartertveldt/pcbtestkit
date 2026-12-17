@@ -66,7 +66,9 @@ class StationScene:
         from .project import locate
         self.st, self.fac, self.out, self.work = st, fac, out_dir, work
         self.size, self.quality = size, quality
-        self.rd = Renderer(work, size[0], size[1], quality=quality)
+        from .visuals import render_choice
+        rc = render_choice(None)                    # the engine saved as your default (R3)
+        self.rd = Renderer(work, size[0], size[1], quality=quality, renderer=rc["renderer"], blender=rc["blender"])
         sd = self.rd.scene_dir
         self.station = fac.get("_station_path") or station_board(fac, os.path.join(sd, "station_board.kicad_pcb"))
         sb = load_board(self.station)
@@ -354,10 +356,14 @@ def build_station_video(st: Dict[str, Any], fac: Dict[str, Any], out_dir: str, f
                    make=lambda prefix, it=sc.items(bd, slide, lift, drops, clamps): (sc.text(it), {}))
         sh.meta = {"row": bd["row"]}
         shots.append(sh)
-    stats = render_shots(shots, sc.rd, workers, progress) if shots else {}
-    still = os.path.join(parts, "station_still.png")
-    if man.get("still_key") != base or not os.path.exists(still):
-        sc.rd.render(sc.station, still, rotate="-40,0,25", zoom=0.85, perspective=True, quality=quality, stackup_colors=True)
+    try:
+        stats = render_shots(shots, sc.rd, workers, progress) if shots else {}
+        still = os.path.join(parts, "station_still.png")
+        if man.get("still_key") != base or not os.path.exists(still):
+            sc.rd.render(sc.station, still, rotate="-40,0,25", zoom=0.85, perspective=True, quality=quality,
+                         stackup_colors=True)
+    finally:
+        sc.rd.close()
     scenes: List[Dict[str, Any]] = []
     outs: List[str] = []
     made: Dict[str, str] = {}

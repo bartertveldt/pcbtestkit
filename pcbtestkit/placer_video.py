@@ -1286,8 +1286,9 @@ def build_shots(design, paths: Dict[str, str], visuals_dir: str, fps: float = 24
                 cancel=None) -> Dict[str, Any]:
     """Render every placer shot into <visuals_dir>/scenes/placer/frames. Returns {"shots", "entries", "stats",
     "log"}; ``render=False`` only builds the shots (their frames are not rendered: tests, dry runs)."""
-    rd = Renderer(visuals_dir, size[0], size[1], quality=quality,
-                  renderer=str(((getattr(design, "cfg", None) or {}).get("visuals") or {}).get("renderer") or "auto"))
+    from .visuals import render_choice
+    rc = render_choice(getattr(design, "cfg", None))
+    rd = Renderer(visuals_dir, size[0], size[1], quality=quality, renderer=rc["renderer"], blender=rc["blender"])
     res: Dict[str, Any] = {"shots": {}, "entries": [], "stats": {}, "log": rd.log}
     es = entries(design)
     if not es:
@@ -1330,7 +1331,14 @@ def build_shots(design, paths: Dict[str, str], visuals_dir: str, fps: float = 24
                 os.remove(os.path.join(out, f))
     with open(marker, "w", encoding="utf-8") as fh:
         fh.write(fp)
-    res["stats"] = render_shots(shots, rd, workers, progress, resume=True, cancel=cancel)
+    try:
+        res["stats"] = render_shots(shots, rd, workers, progress, resume=True, cancel=cancel)
+    finally:
+        rd.close()
+    bpath = getattr(getattr(design, "board", None), "path", None)
+    if bpath and res["stats"].get("frames"):
+        from . import rendertime
+        rendertime.remember_frames(bpath, "placer", int(res["stats"]["frames"]), fps)
     for sh in shots:
         if sh.files:
             res["shots"][sh.name] = {"images": sh.files, "fps": sh.fps, "hold": sh.hold, "meta": sh.meta}

@@ -6,7 +6,29 @@ All notable changes. Versions follow [Semantic Versioning](https://semver.org).
 
 Your printers, described by every parameter that matters, with presets by brand and model; the best of them chosen
 for each board; multi-material jigs by default. The KiCad windows reorganised into menus and sub-menus, the one-piece
-jig pair as a real door hinge, and "PCB TestKit" on the closed pair's sides. It includes every fix of 1.3.3.
+jig pair as a real door hinge, and "PCB TestKit" on the closed pair's sides. Pictures and videos drawn from meshes
+exported once, Blender as a render engine, and how long the renders will take. It includes every fix of 1.3.3.
+
+### Rendering: meshes exported once, Blender, the engine you choose (R2, R2.1, R3, R3.1)
+- **Meshes exported once (R2):** where PCB TestKit's own renderer draws, KiCad exports the board alone once and every
+  part's 3D model once, on its own (cached by the file and KiCad's version); every picture and video frame places
+  those meshes, so KiCad no longer runs for every frame. A model KiCad cannot export on its own still works: the
+  whole scene is exported then, as before. kicad-cli's version is asked once per run.
+- **Blender (R2.1):** choose Blender as the render engine and one Blender process draws all of a run's pictures and
+  frames from the same meshes, every mesh sent to it once: Eevee for draft, standard and best, Cycles (ray traced,
+  denoised) for "ray traced", on the GPU where there is one. Its camera is KiCad's, so a picture is framed the same
+  whichever engine draws it. Blender's engine, samples, denoising and device can be set (`visuals.blender`). Without
+  Blender, or if it fails, PCB TestKit's own renderer draws and the render log says why. Nothing is downloaded:
+  Blender is found where its installers put it, by the `blender` command, by `PCBTESTKIT_BLENDER`, or where you
+  pointed the window to it.
+- **The engine you choose (R3):** *Pictures and video* starts with the render engine: automatic, KiCad, PCB TestKit's
+  own or Blender. Choosing one checks at once whether this computer has it; if Blender is missing the page links to
+  its download and lets you point to its program. Blender's own settings show only when Blender draws. The engine you
+  choose is saved as your default for every board whose engine is automatic (the station video too). The qualities
+  are named draft, standard, best and ray traced.
+- **How long it will take (R3.1):** the page shows how long the pictures and the videos you chose will take with the
+  engine and qualities chosen. Every run measures this computer's speed per engine and quality and every board's
+  number of frames (`~/.pcbtestkit/render_times.json`); until then the estimate is a first guess and says so.
 
 ### Printers (P1-P7)
 - **A printer described by its parameters (P1):** the build volume; the heads (how many, nozzle size and kind:

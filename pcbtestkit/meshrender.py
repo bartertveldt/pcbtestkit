@@ -25,6 +25,7 @@ import re
 import struct
 import subprocess
 import tempfile
+import threading
 import zlib
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -330,18 +331,36 @@ def _cache_dir() -> str:
     return os.path.join(home(), "cache", "meshrender")
 
 
-def export_glb(text: str, src_dir: str, log: Optional[List[str]] = None) -> Optional[str]:
-    """KiCad's GLB export of a board (its text), with solder mask, silkscreen, pads and tracks; cached by content
-    and KiCad's version. None without kicad-cli or when the export fails."""
+def export_glb(text: str, src_dir: str, log: Optional[List[str]] = None, flags: Optional[List[str]] = None,
+               key: Optional[str] = None) -> Optional[str]:
+    """KiCad's GLB export of a board (its text), with solder mask, silkscreen, pads and tracks (``flags``: others);
+    cached by content (or ``key``, what the export depends on) and KiCad's version. None without kicad-cli or when
+    the export fails."""
     from .kicad_cli import QUIET, find_kicad_cli, kicad_version
     cli = find_kicad_cli()
     if not cli or os.environ.get("PCBTESTKIT_NO_KICAD_3D"):
         return None
+    flags = GLB_FLAGS if flags is None else flags
     data = text.encode("utf-8")
-    key = hashlib.sha1(data + ("|%s|%d|%s" % (kicad_version(cli), MESH_REV, " ".join(GLB_FLAGS))).encode())
-    out = os.path.join(_cache_dir(), key.hexdigest()[:24] + ".glb")
+    basis = data if key is None else key.encode("utf-8")
+    hk = hashlib.sha1(basis + ("|%s|%d|%s" % (kicad_version(cli), MESH_REV, " ".join(flags))).encode())
+    out = os.path.join(_cache_dir(), hk.hexdigest()[:24] + ".glb")
     if os.path.exists(out):
         return out
+    with _EXPORT_LOCK:                                   # frames rendered at once wait for one export of a file
+        lock = _EXPORT_LOCKS.setdefault(out, threading.Lock())
+    with lock:
+        if os.path.exists(out):
+            return out
+        return _export(cli, data, flags, out, log)
+
+
+_EXPORT_LOCK = threading.Lock()
+_EXPORT_LOCKS: Dict[str, Any] = {}
+
+
+def _export(cli: str, data: bytes, flags: List[str], out: str, log: Optional[List[str]]) -> Optional[str]:
+    from .kicad_cli import QUIET
     os.makedirs(os.path.dirname(out), exist_ok=True)
     # every export in a folder of its own: kicad-cli writes its scratch files ($tempfile$.bin.tmp) under fixed names
     # in the working folder, so two exports at once in one folder spoil each other (the paths in ``text`` are absolute)
@@ -351,7 +370,7 @@ def export_glb(text: str, src_dir: str, log: Optional[List[str]] = None) -> Opti
     try:
         with open(src, "wb") as fh:
             fh.write(data)
-        r = subprocess.run([cli, "pcb", "export", "glb", "--force"] + GLB_FLAGS + ["-o", tmp, src],
+        r = subprocess.run([cli, "pcb", "export", "glb", "--force"] + flags + ["-o", tmp, src],
                            capture_output=True, timeout=900, cwd=work, **QUIET)
         ok = r.returncode == 0 and os.path.getsize(tmp) > 20
         if not ok and log is not None:
@@ -367,6 +386,100 @@ def export_glb(text: str, src_dir: str, log: Optional[List[str]] = None) -> Opti
     import shutil
     shutil.rmtree(work, ignore_errors=True)
     return out if ok else None
+
+
+# --------------------------------------------------------------------------------------------------------------- #
+# R2: meshes exported once. The board without its parts once per board, every part's model once (on its own, at the
+# origin), then placed here for every picture and frame: no KiCad run per frame.
+# --------------------------------------------------------------------------------------------------------------- #
+_PARSED: Dict[str, List["Mesh"]] = {}             # a GLB file -> its meshes, read once per process
+_PARSED_LOCK = threading.Lock()
+_MODEL_FAIL: Dict[str, float] = {}                # model files KiCad could not export (by mtime): not tried again
+
+
+def glb_meshes(path: str) -> List["Mesh"]:
+    """The meshes of a GLB file, read once per process."""
+    with _PARSED_LOCK:
+        got = _PARSED.get(path)
+    if got is None:
+        got = read_glb(path)
+        with _PARSED_LOCK:
+            if len(_PARSED) > 400:
+                _PARSED.clear()
+            _PARSED[path] = got
+    return got
+
+
+def _bare_text(text: str) -> str:
+    """A board's text without the toolkit's scene footprints (they only carry a model: a jig, the DUT, a part that
+    moves): the same for every frame of a shot, whatever moves in it. The parts' models go with the export's flags."""
+    from .visuals import footprint_spans
+    out, pos = [], 0
+    for s0, e0, _ref in footprint_spans(text):
+        body = text[s0:e0]
+        out.append(text[pos:s0])
+        pos = e0
+        if '"PCBTestKit:Scene"' not in body[:200]:
+            out.append(body)
+    out.append(text[pos:])
+    return "".join(out)
+
+
+def board_glb(text: str, src_dir: str, log: Optional[List[str]] = None) -> Optional[str]:
+    """KiCad's export of the board alone (body, copper, mask, silkscreen; no parts), once per board."""
+    from .parts3d import board_for_export
+    return export_glb(board_for_export(_bare_text(text), src_dir, ["*"]), src_dir, log,
+                      GLB_FLAGS + ["--no-components"])
+
+
+def _inverse(a: List[float]) -> List[float]:
+    m = [[a[0], a[1], a[2]], [a[4], a[5], a[6]], [a[8], a[9], a[10]]]
+    det = (m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) +
+           m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]))
+    if abs(det) < 1e-12:
+        raise ValueError("a model placement that cannot be undone")
+    inv = [[(m[(c + 1) % 3][(r + 1) % 3] * m[(c + 2) % 3][(r + 2) % 3] -
+             m[(c + 1) % 3][(r + 2) % 3] * m[(c + 2) % 3][(r + 1) % 3]) / det for c in range(3)] for r in range(3)]
+    t = (a[3], a[7], a[11])
+    ti = [-(inv[r][0] * t[0] + inv[r][1] * t[1] + inv[r][2] * t[2]) for r in range(3)]
+    return [inv[0][0], inv[0][1], inv[0][2], ti[0], inv[1][0], inv[1][1], inv[1][2], ti[1],
+            inv[2][0], inv[2][1], inv[2][2], ti[2]]
+
+
+def _compose(a: List[float], b: List[float]) -> List[float]:
+    """a after b (3 x 4 affine maps)."""
+    out = []
+    for r in range(3):
+        for c in range(4):
+            v = sum(a[r * 4 + k] * b[k * 4 + c] for k in range(3))
+            out.append(v + (a[r * 4 + 3] if c == 3 else 0.0))
+    return out
+
+
+def model_meshes(path: str, log: Optional[List[str]] = None) -> Optional[Tuple[str, List["Mesh"], List[float]]]:
+    """A part's 3D model (a STEP file, say) as KiCad exports it, on its own at the origin: (its key, the meshes, the
+    map that takes them back to the model's own frame). Exported once (cached by the file and KiCad's version); None
+    when KiCad cannot export it here."""
+    from . import kicad_writer as W
+    from .pcb import load_board
+    from .visuals import model_footprint
+    try:
+        st = os.stat(path)
+    except OSError:
+        return None
+    if _MODEL_FAIL.get(path) == st.st_mtime:
+        return None
+    text = W.board([], [W.gr_rect(-1, -1, 1, 1, "Edge.Cuts", 0.1),
+                        model_footprint("M", 0.0, 0.0, path.replace("\\", "/"))])
+    glb = export_glb(text, os.path.dirname(path), log, ["--no-board-body"],
+                     "model|%s|%d|%d" % (path.replace("\\", "/"), st.st_size, int(st.st_mtime)))
+    if not glb:
+        _MODEL_FAIL[path] = st.st_mtime
+        return None
+    b = load_board(path + ".kicad_pcb", text=text)
+    fp = b.footprints[0]
+    a0 = _affine(fp, fp.models[0], float(b.thickness or 1.6))
+    return "glb|" + glb, glb_meshes(glb), _inverse(a0)
 
 
 def _affine(fp: Any, m: Any, t: float) -> List[float]:
@@ -397,9 +510,24 @@ def _box(x0: float, y0: float, z0: float, x1: float, y1: float, z1: float, rgb, 
     return Mesh(v, f, rgb, alpha)
 
 
+Part = Tuple[str, List["Mesh"], Optional[List[float]]]   # (what the meshes are, the meshes, where they go: None = there)
+
+
 def scene_meshes(board_path: str, log: Optional[List[str]] = None, kicad: bool = True
                  ) -> Tuple[List[Mesh], Tuple[float, float, float, float], float]:
     """(meshes, board edge box (x0, y0, x1, y1) in board coordinates, thickness) of a scene board."""
+    parts, box, t = scene_parts(board_path, log, kicad)
+    out: List[Mesh] = []
+    for _key, ms, a in parts:
+        out += ms if a is None else [_apply(x, a) for x in ms]
+    return out, box, t
+
+
+def scene_parts(board_path: str, log: Optional[List[str]] = None, kicad: bool = True
+                ) -> Tuple[List[Part], Tuple[float, float, float, float], float]:
+    """A scene board as parts: (key, meshes in their own frame, the affine map that places them or None), the board
+    edge box (x0, y0, x1, y1) in board coordinates and its thickness. The same key is the same meshes, in every
+    frame: the board alone, every library model, every model file of the toolkit (R2)."""
     from .models3d import resolve_model_path
     from .parts3d import board_for_export
     from .pcb import load_board
@@ -413,8 +541,9 @@ def scene_meshes(board_path: str, log: Optional[List[str]] = None, kicad: bool =
     else:
         box = (bb.x0, bb.y0, bb.x1, bb.y1)
     pdir = os.path.dirname(os.path.abspath(board_path))
-    meshes: List[Mesh] = []
+    parts: List[Part] = []
     mine: List[str] = []                                  # the model references read here (left out of the export)
+    others: List[Tuple[Any, Any, str]] = []               # every other model (STEP): exported on its own, once (R2)
     for fp in b.footprints:                               # every VRML model that is there: read and placed here
         for m in fp.models:
             if m.hide:
@@ -422,20 +551,52 @@ def scene_meshes(board_path: str, log: Optional[List[str]] = None, kicad: bool =
             path = resolve_model_path(m.path, pdir)
             if (not path or not os.path.isfile(path)) and not os.path.isabs(m.path) and os.path.isfile(m.path):
                 path = os.path.abspath(m.path)            # relative to the current folder, as KiCad finds it too
+            if path and os.path.isfile(path) and not path.lower().endswith(".wrl"):
+                others.append((fp, m, path))
+                continue
             if not path or not path.lower().endswith(".wrl") or not os.path.isfile(path):
                 continue                                  # (a missing .wrl: KiCad's export uses its STEP model)
             mine.append(m.path)
             try:
-                parts = read_vrml(path)
+                got = read_vrml(path)
+                st = os.stat(path)
             except (OSError, ValueError) as e:
                 if log is not None:
                     log.append("model %s not read: %s" % (os.path.basename(path), e))
                 continue
-            if not parts and log is not None:
+            if not got and log is not None:
                 log.append("model %s has no shapes" % os.path.basename(path))
-            a = _affine(fp, m, t)
-            meshes += [_apply(p, a) for p in parts]
+            parts.append(("wrl|%s|%d|%d" % (os.path.abspath(path), st.st_size, int(st.st_mtime * 1000)), got,
+                          _affine(fp, m, t)))
     glb, text, names = None, "", []
+    if kicad and not os.environ.get("PCBTESTKIT_WHOLE_SCENE_EXPORT"):
+        # R2: the board alone, once per board; every other model on its own, once; placed here
+        with open(board_path, "r", encoding="utf-8") as fh:
+            text = fh.read()
+        placed: Optional[List[Part]] = []
+        bare = board_glb(text, pdir, log)
+        todo = sorted({path for _fp, _m, path in others})
+        got_all: Dict[str, Any] = {}
+        if bare and len(todo) > 1:                       # the first time: every model exported at once
+            from concurrent.futures import ThreadPoolExecutor
+            with ThreadPoolExecutor(max_workers=min(8, len(todo))) as ex:
+                got_all = dict(zip(todo, ex.map(lambda q: model_meshes(q, log), todo)))
+        for fp, m, path in others if bare else []:
+            one = got_all[path] if path in got_all else model_meshes(path, log)
+            if one is None:
+                if log is not None:
+                    log.append("%s could not be made on its own: KiCad draws the whole scene instead" %
+                               os.path.basename(path))
+                placed = None
+                break
+            key, ms, back = one
+            placed.append((key, ms, _compose(_affine(fp, m, t), back)))
+        if bare and placed is not None:
+            try:
+                return [("glb|" + bare, glb_meshes(bare), None)] + placed + parts, box, t
+            except (OSError, ValueError, KeyError, IndexError, struct.error) as e:
+                if log is not None:
+                    log.append("KiCad's 3D export of the bare board not read: %r" % e)
     if kicad:                                             # the board and every other model: KiCad's own export
         with open(board_path, "r", encoding="utf-8") as fh:
             text = fh.read()
@@ -446,7 +607,7 @@ def scene_meshes(board_path: str, log: Optional[List[str]] = None, kicad: bool =
         if not glb:
             break
         try:
-            meshes = read_glb(glb) + meshes
+            parts.insert(0, ("glb|" + glb, read_glb(glb), None))
             break
         except (OSError, ValueError, KeyError, IndexError, struct.error) as e:
             try:                                          # a spoiled cache file: made once more
@@ -457,8 +618,9 @@ def scene_meshes(board_path: str, log: Optional[List[str]] = None, kicad: bool =
             if not glb and log is not None:
                 log.append("KiCad's 3D export not read: %r" % e)
     if not glb:                                           # no KiCad: the board as a plain green slab
-        meshes.insert(0, _box(box[0], -box[3], 0.0, box[2], -box[1], t, (0.08, 0.26, 0.15)))
-    return meshes, box, t
+        parts.insert(0, ("slab|%.3f|%.3f|%.3f|%.3f|%.3f" % (box[0], box[1], box[2], box[3], t),
+                         [_box(box[0], -box[3], 0.0, box[2], -box[1], t, (0.08, 0.26, 0.15))], None))
+    return parts, box, t
 
 
 # --------------------------------------------------------------------------------------------------------------- #
@@ -477,16 +639,6 @@ def _ry(a: float):
 def _rz(a: float):
     c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
     return [[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]]
-
-
-def _compose(a: List[float], b: List[float]) -> List[float]:
-    """a after b (3 x 4 affine maps)."""
-    out = []
-    for r in range(3):
-        for c in range(4):
-            v = sum(a[r * 4 + k] * b[k * 4 + c] for k in range(3))
-            out.append(v + (a[r * 4 + 3] if c == 3 else 0.0))
-    return out
 
 
 def _mm(a, b):
@@ -729,13 +881,16 @@ def render(board: str, png: str, w: int, h: int, side: str = "top", rotate: Opti
            ss: int = 2, log: Optional[List[str]] = None, kicad: bool = True) -> bool:
     """Draw the scene board ``board`` into ``png`` the way ``kicad-cli pcb render`` would frame it."""
     info: List[str] = []
-    meshes, box, t = scene_meshes(board, info, kicad=kicad)
+    parts, box, t = scene_parts(board, info, kicad=kicad)
+    meshes: List[Mesh] = []
+    for _key, ms, a in parts:
+        meshes += ms if a is None else [_apply(x, a) for x in ms]
     cam = Camera(w, h, box, t, side, rotate, zoom, perspective, pan, pivot)
     write_png(png, draw(meshes, cam, ss), w, h)
     if log is not None:
         log.extend(info)
         log.append("built-in %s: %d meshes, %d triangles, board %s, %.0f x %.0f mm" % (
             os.path.basename(png), len(meshes), sum(len(m.f) // 3 for m in meshes),
-            "from KiCad's 3D export" if not any("export" in i for i in info) and kicad else "as a plain slab",
+            "as a plain slab" if any(k.startswith("slab|") for k, _m, _a in parts) else "from KiCad's 3D export",
             box[2] - box[0], box[3] - box[1]))
     return True

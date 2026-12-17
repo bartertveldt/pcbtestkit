@@ -40,7 +40,8 @@ from . import kicad_writer as W
 from .kicad_cli import sexpr_path
 from .sexpr import dumps, fmt_num
 from .sides import view
-from .visuals import Renderer, _block_end, cylinder, footprint_spans, hide_models, model_footprint, read_stl, write_wrl
+from .visuals import (Renderer, _block_end, cylinder, footprint_spans, hide_models, model_footprint, read_stl,
+                      render_choice, write_wrl)
 
 ISO = -38.0                 # camera tilt (deg) used by all shots
 
@@ -651,6 +652,8 @@ def render_shots(shots: Sequence[Shot], rd: Renderer, workers: int = 0,
         os.rmdir(tmp)
     except OSError:
         pass
+    if hasattr(rd, "note_batch"):                   # R3.1: this computer's speed
+        rd.note_batch([jobs[i][1]["png"] for i in todo if results[i]], time.time() - t0)
     if stopped:
         raise Cancelled("cancelled after %d of %d frames" % (sum(results), total))
     return {"frames": total, "rendered": sum(results) - kept, "kept": kept, "seconds": round(time.time() - t0, 1),
@@ -2294,8 +2297,8 @@ def build_shots(design, plan, fixture, jig, paths, visuals_dir: str, fps: float 
     other side) gets the jig shots again as <shot>_<side>, e.g. "place2_bottom".
     Returns {"shots": {name: {"images", "fps", "hold", "meta"}}, "stats", "log"}.
     """
-    rd = Renderer(visuals_dir, size[0], size[1], quality=quality,
-                  renderer=str(((getattr(design, "cfg", None) or {}).get("visuals") or {}).get("renderer") or "auto"))
+    rc = render_choice(getattr(design, "cfg", None))
+    rd = Renderer(visuals_dir, size[0], size[1], quality=quality, renderer=rc["renderer"], blender=rc["blender"])
     res: Dict[str, Any] = {"shots": {}, "log": rd.log, "stats": {}}
     if not rd.available:
         rd.log.append("animation: kicad-cli not found")
@@ -2335,7 +2338,14 @@ def build_shots(design, plan, fixture, jig, paths, visuals_dir: str, fps: float 
         if sh is not None and sh.jobs:
             sh.name = key
             shots.append(sh)
-    res["stats"] = render_shots(shots, rd, workers, progress, resume=resume, cancel=cancel)
+    try:
+        res["stats"] = render_shots(shots, rd, workers, progress, resume=resume, cancel=cancel)
+    finally:
+        rd.close()
+    bpath = getattr(getattr(design, "board", None), "path", None)
+    if bpath and only is None and res["stats"].get("frames"):
+        from . import rendertime
+        rendertime.remember_frames(bpath, "explainer", int(res["stats"]["frames"]), fps)
     for sh in shots:
         if sh.files:
             res["shots"][sh.name] = {"images": sh.files, "fps": sh.fps, "hold": sh.hold, "meta": sh.meta}
