@@ -37,7 +37,7 @@ The ordered class also sets the limits used by the generic `MFG-*` checks (track
 |---|---|---|---|---|
 | `eurocircuits-2024` | Pattern class 3–9 × drill class A–E, pooling services, base-copper limits, IPI | verified | [Eurocircuits classification](https://www.eurocircuits.com/pcb-design-guidelines/classification/) (table 07/05/2024; checked 2026-11-19) | plating-index rule |
 | `jlcpcb-2026` | Standard vs small-via (surcharge) tiers; track/space by layers and copper; rings, holes, slots, hole-to-copper, mask dam, silk, board size | verified | [JLCPCB capabilities](https://jlcpcb.com/capabilities/pcb-capabilities) (2026-11-20) | HDI, flex, aluminium; inner-copper-specific track/space |
-| `pcbway-standard-2026` | Standard PCB table; hole-size surcharge tier | verified | [PCBWay capabilities](https://www.pcbway.com/capabilities.html) (2026-11-20) | Advanced table (see roadmap) |
+| `pcbway-standard-2026` | Standard PCB table; hole-size surcharge tier | verified | [PCBWay capabilities](https://www.pcbway.com/capabilities.html) (2026-11-20) | Advanced table |
 | `oshpark-2026` | 2-layer, 2-layer 2 oz 0.8 mm, 4-layer, 6-layer services | verified | [OSH Park KiCad rules](https://docs.oshpark.com/design-tools/kicad/kicad-design-rules/) + service pages (2026-11-20) | Super Swift, Medium Run, After Dark |
 | `aisler-2025` | All six published stack-ups: 2L 35 µm HASL/ENIG, 2L 70 µm HASL/ENIG, 4L 35 µm ENIG, 6L+ 35 µm ENIG; via/component-hole split at 0.45 mm; castellations only on ENIG; mask dam required on HASL | verified | [AISLER design rules](https://community.aisler.net/t/pcb-design-rules/41) index and its six pages (updated 2025-07-07 to 2025-12-05; checked 2026-11-21) | 6L+ board thickness and inner copper (not stated by AISLER) |
 | `wurth-basic-2022` | BASIC design rules Standard/Advanced; spacing per starting foil | verified | [Würth BASIC poster v2.2 12.2022](https://www.we-online.com/files/pdf1/design-rules-poster-basic-cbt-en.pdf) (2026-11-20) | HDI, flex, heavy-copper rule sets |
@@ -49,27 +49,6 @@ The ordered class also sets the limits used by the generic `MFG-*` checks (track
 | `ipc-6012-ring` | Class 1/2/3 annular ring with the fab's registration; plating as an order note | partial | [Altium on IPC-6012 class 3 rings](https://resources.altium.com/p/meeting-standards-ipc-6012-class-3-annular-ring) | everything in IPC-6012 except ring and plating |
 
 *Status* means: **verified**, every number was checked against the source on the stated date; **secondary**, reproduced from secondary sources because the standard is paywalled; **partial**, only part of the source is encoded.
-
-## Roadmap: systems to add
-
-Most of these are a JSON file plus test vectors. Rows marked *metric* first need a new measurement in `measure.py` / `catalog.py`.
-
-| # | System | What is needed | Notes |
-|---|---|---|---|
-| 1 | PCBWay Advanced (Normal / Medium / High difficulty) | confirm the column mapping with PCBWay | The table on [capabilities.html](https://www.pcbway.com/capabilities.html) has ambiguous columns, and [advanced-pcb-capabilities.html](https://www.pcbway.com/advanced-pcb-capabilities.html) conflicts with it (e.g. via ring 3 mil vs 4–8 mil). The layout maps onto a `difficulty` dimension with copper-conditional limits |
-| 2 | OSH Park Super Swift, Medium Run, After Dark | service pages | Probably the 2-layer rules with other materials or turnaround |
-| 3 | JLCPCB HDI / flex / aluminium | capability page sections | HDI needs microvia metrics (*metric*: microvia drill and capture pad) |
-| 4 | Multi-CB other copper thicknesses | Multi-CB's copper-thickness page | `multicb-2026` covers 35 µm only |
-| 5 | Beta LAYOUT / PCB-POOL | capability page | |
-| 6 | PCBgogo, Elecrow; the advanced tiers of NextPCB, Seeed Fusion and ALLPCB | capability pages | Elecrow's documents contradict each other (6 vs 4 mil tracks); confirm with Elecrow first |
-| 7 | Eurocircuits services in detail (IMS, semi-flex, BINDI) | service pages | Service-specific limits beyond the pooling column |
-| 8 | Würth HDI / flex / heavy copper | Würth design-rule documents | Same structure as `wurth-basic-2022` |
-| 9 | IPC-2221 producibility levels A/B/C | the standard (paywalled) | Fabrication allowance per level for land size (hole + 2 × ring + allowance) |
-| 10 | IPC-7351 density levels (most/nominal/least) | the standard | *metric*: footprint land-pattern geometry vs component; a different measurement from fab limits |
-| 11 | IPC-2226 HDI types I–VI | the standard | *metric*: via structure (stacked/staggered microvias, buried cores) |
-| 12 | IPC-6013 flex / rigid-flex classes | the standard | *metric*: bend areas, coverlay |
-| 13 | IEC 60664-1 / IEC 62368-1 creepage and clearance | the standards | Context: pollution degree, material group, overvoltage category, working voltage. *metric*: creepage along the surface around slots (current gap = straight-line clearance) |
-| 14 | Silkscreen-to-pad clearance | — | *metric*: now a manual order note; measure silk geometry against mask openings |
 
 ## Adding a system (about 15 minutes for a typical fab page)
 

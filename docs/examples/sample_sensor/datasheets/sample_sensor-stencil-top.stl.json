@@ -16,7 +16,7 @@
   "sample_sensor-paste-top.svg",
   "sample_sensor-paste-top.gbr"
  ],
- "generator": "PCB TestKit 1.3.0",
+ "generator": "PCB TestKit 1.3.3",
  "id": "sample_sensor-stencil-top.stl",
  "image": null,
  "kind": "stencil",

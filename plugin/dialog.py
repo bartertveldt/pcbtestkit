@@ -175,6 +175,23 @@ class MainDialog(wx.Dialog):
         keys = [k for k, _ in self.vq_opts]
         self.video_quality.SetSelection(keys.index(vq) if vq in keys else 1)
         box.Add(self.video_quality, 0, wx.LEFT | wx.BOTTOM, 24)
+        # the clay that shows how snug every part sits: its own colour and how see-through it is
+        vc = cfg.get("video") or {}
+        crow = wx.BoxSizer(wx.HORIZONTAL)
+        crow.Add(wx.StaticText(p, label="Video clay colour:"), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
+        self.clay_color = wx.ColourPickerCtrl(p, colour=wx.Colour(str(vc.get("clay_color") or "#B8B3DB")))
+        crow.Add(self.clay_color, 0, wx.RIGHT, 12)
+        crow.Add(wx.StaticText(p, label="see-through:"), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
+        try:
+            ct = int(round(100 * float(vc.get("clay_transparency", 0.45))))
+        except (TypeError, ValueError):
+            ct = 45
+        self.clay_see = wx.Slider(p, value=max(0, min(90, ct)), minValue=0, maxValue=90, size=(160, -1),
+                                  style=wx.SL_HORIZONTAL | wx.SL_LABELS)
+        self.clay_see.SetToolTip("How see-through the clay is, in %: 0 solid, 90 nearly clear. The colours of the room "
+                                 "left (dark blue snug, orange to red loose) stay; only the clay's own colour changes.")
+        crow.Add(self.clay_see, 0)
+        box.Add(crow, 0, wx.LEFT | wx.BOTTOM, 24)
         # the guide's 3D images: best is the default, high (KiCad's own soft shadows) is about 6x slower
         self.iq_opts = [("basic", "3D images: basic (flat, fastest)"), ("standard", "3D images: standard (shadows)"),
                         ("best", "3D images: best (shadows, anti-aliasing)"), ("high", "3D images: KiCad high (6x slower)")]
@@ -1111,6 +1128,9 @@ class MainDialog(wx.Dialog):
             from ..pcbtestkit import settings
             settings.remember_environment(u["environment"])
         u.setdefault("video", {})["quality"] = self.vq_opts[max(0, self.video_quality.GetSelection())][0]
+        cc = self.clay_color.GetColour()
+        u["video"]["clay_color"] = "#%02X%02X%02X" % (cc.Red(), cc.Green(), cc.Blue())
+        u["video"]["clay_transparency"] = round(self.clay_see.GetValue() / 100.0, 2)
         u.setdefault("visuals", {})["quality"] = self.iq_opts[max(0, self.image_quality.GetSelection())][0]
         if not isinstance(u.get("facility"), dict):          # an inline definition stays as it is
             u["facility"] = self.fac_ids[max(0, self.facility.GetSelection())]

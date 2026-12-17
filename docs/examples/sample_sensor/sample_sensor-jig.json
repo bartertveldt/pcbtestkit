@@ -524,7 +524,11 @@
     "Matched pair: both jigs are 88.8 x 73.8 mm; the holding jig's lip slides over the placement jig's frame and two tapered pins find their sockets (one round, one slot), so the stack closes in one position only (jig.pair matched).",
     "Two-jig workflow: put the PCB top side up in the placement jig, fit the parts, put this holding jig on top (pockets down), turn the stack over, lift off the placement jig and solder from above.",
     "Fit check (26 parts, their 3D shapes): nothing touches on the way in; all 5 hand-soldered parts touch their pockets (or their inserts) as the board lands on the support (within 0.01 mm) and are held on all four sides (0.19 to 0.41 mm of play, inserts in place); held by the part beside it, too close for a jig wall between them: C1 -x against U1 (0.19 mm), U1 +x against C1 (1.19 mm); room: U1 1.0 mm around, 1.0 mm deeper; the holding jig closes over the placement jig without touching it. Estimated (box) shapes: J1, TP1, TP2, TP3, TP4.",
-    "Batch of 4 boards: every jig holds all of them (2 x 2)."
+    "Batch of 4 boards: every jig holds all of them (2 x 2).",
+    "Hinged pair: a slotted hinge on the east edge (9 knuckles, a 3.0 mm pin, a 12.0 mm slot) and a briefcase latches; the holding jig folds over the placement jig, the latch makes the stack rigid for turning it over.",
+    "Hinge: one piece refused: the unfolded pair (179 x 313 mm) does not fit the 220 x 220 mm printer bed (batch.bed_mm) on any edge; the jigs are printed apart and joined by a pin",
+    "Hinge: slotted hinge: a plain hinge would sweep C1, C1_b2, C1_b3 on the east edge; the pin runs in a 12.0 mm slot, so the holding jig comes straight down for the last 12.0 mm",
+    "Hinge: slotted hinge: after the flip the leads stand 9.5 mm into the placement jig; the pin runs in a 12.0 mm slot, so the placement jig lifts straight off them before it swings away"
   ],
   "scad": "sample_sensor-jig.scad",
   "pair": {
@@ -664,10 +668,42 @@
       "batch_count": 4
     },
     "preview_png": "sample_sensor-jig-placement.png",
+    "badge": [
+      {
+        "wall": "Y0",
+        "letters_mm": 4.0,
+        "lines": 1,
+        "frame": true,
+        "size_mm": [
+          35.9,
+          7.7
+        ]
+      },
+      {
+        "wall": "Y1",
+        "letters_mm": 4.0,
+        "lines": 1,
+        "frame": true,
+        "size_mm": [
+          35.9,
+          7.7
+        ]
+      },
+      {
+        "wall": "X0",
+        "letters_mm": 4.5,
+        "lines": 1,
+        "frame": false,
+        "size_mm": [
+          36.2,
+          5.1
+        ]
+      }
+    ],
     "mesh": {
-      "triangles": 243204,
+      "triangles": 258364,
       "unmatched_edges": 0,
-      "volume_mm3": 292345.2,
+      "volume_mm3": 308665.3,
       "watertight": true
     },
     "stl": "sample_sensor-jig-placement.stl"
@@ -1090,13 +1126,207 @@
     ]
   },
   "preview_png": "sample_sensor-jig.png",
+  "badge": [
+    {
+      "wall": "Y0",
+      "letters_mm": 6.0,
+      "lines": 1,
+      "frame": true,
+      "size_mm": [
+        52.7,
+        11.3
+      ]
+    },
+    {
+      "wall": "Y1",
+      "letters_mm": 6.0,
+      "lines": 1,
+      "frame": true,
+      "size_mm": [
+        52.7,
+        11.3
+      ]
+    },
+    {
+      "wall": "X0",
+      "letters_mm": 4.5,
+      "lines": 2,
+      "frame": true,
+      "size_mm": [
+        25.2,
+        14.3
+      ]
+    }
+  ],
   "mesh": {
-    "triangles": 341596,
+    "triangles": 359576,
     "unmatched_edges": 0,
-    "volume_mm3": 524069.1,
+    "volume_mm3": 544533.7,
     "watertight": true
   },
   "stl": "sample_sensor-jig.stl",
+  "hinge": {
+    "hinge": "slotted",
+    "latch": "briefcase",
+    "notes": [
+      "one piece refused: the unfolded pair (179 x 313 mm) does not fit the 220 x 220 mm printer bed (batch.bed_mm) on any edge; the jigs are printed apart and joined by a pin",
+      "slotted hinge: a plain hinge would sweep C1, C1_b2, C1_b3 on the east edge; the pin runs in a 12.0 mm slot, so the holding jig comes straight down for the last 12.0 mm",
+      "slotted hinge: after the flip the leads stand 9.5 mm into the placement jig; the pin runs in a 12.0 mm slot, so the placement jig lifts straight off them before it swings away"
+    ],
+    "one_piece": false,
+    "edge": "x1",
+    "edge_word": "east",
+    "axis": {
+      "edge": "x1",
+      "along": "y",
+      "at": 269.914,
+      "z": 5.69
+    },
+    "z_axis": 5.69,
+    "knuckle_r": 4.5,
+    "pin_d": 3.0,
+    "hole_d": 3.3,
+    "clearance_mm": 0.35,
+    "slot_mm": 12.0,
+    "knuckles": [
+      {
+        "from": 65.7,
+        "to": 81.778,
+        "jig": "placement"
+      },
+      {
+        "from": 82.128,
+        "to": 98.206,
+        "jig": "holding"
+      },
+      {
+        "from": 98.556,
+        "to": 114.633,
+        "jig": "placement"
+      },
+      {
+        "from": 114.983,
+        "to": 131.061,
+        "jig": "holding"
+      },
+      {
+        "from": 131.411,
+        "to": 147.489,
+        "jig": "placement"
+      },
+      {
+        "from": 147.839,
+        "to": 163.917,
+        "jig": "holding"
+      },
+      {
+        "from": 164.267,
+        "to": 180.344,
+        "jig": "placement"
+      },
+      {
+        "from": 180.694,
+        "to": 196.772,
+        "jig": "holding"
+      },
+      {
+        "from": 197.122,
+        "to": 213.2,
+        "jig": "placement"
+      }
+    ],
+    "fold": {
+      "ok": true,
+      "hits": 0,
+      "parts": [
+        "C1",
+        "C1_b2",
+        "C1_b3",
+        "C1_b4",
+        "C2",
+        "C2_b2",
+        "C2_b3",
+        "C2_b4",
+        "C7_b4",
+        "D2_b2",
+        "D2_b4",
+        "J1_b2",
+        "J1_b4",
+        "J2",
+        "J2_b2",
+        "J2_b3",
+        "J2_b4",
+        "J3",
+        "J3_b2",
+        "J3_b3",
+        "J3_b4",
+        "U1",
+        "U1_b2",
+        "U1_b3",
+        "U1_b4",
+        "U2_b2",
+        "U2_b4"
+      ],
+      "step_deg": 2.0
+    },
+    "swing": {
+      "lead_mm": 9.5,
+      "lift_mm": 10.0
+    },
+    "tried": [
+      {
+        "edge": "south",
+        "ok": false,
+        "slot": 0.0,
+        "hits": 1696
+      },
+      {
+        "edge": "north",
+        "ok": false,
+        "slot": 0.0,
+        "hits": 2415
+      },
+      {
+        "edge": "east",
+        "ok": true,
+        "slot": 12.0,
+        "hits": 0
+      }
+    ],
+    "latch_edge": "x0",
+    "latches": [
+      {
+        "edge": "west",
+        "along": 114.87
+      },
+      {
+        "edge": "west",
+        "along": 164.03
+      }
+    ],
+    "wall_mm": 2.17,
+    "web_mm": [
+      9.7,
+      17.7,
+      8.0,
+      23.7,
+      9.7,
+      23.7,
+      8.0,
+      17.7,
+      9.7
+    ],
+    "files": {
+      "lever": "sample_sensor-jig-latch-lever.stl",
+      "pin": "sample_sensor-jig-pin.stl"
+    },
+    "shells": {
+      "holding": 10,
+      "placement": 12,
+      "lever": 6,
+      "pin": 1
+    }
+  },
   "needs": [
     {
       "ref": "C1",

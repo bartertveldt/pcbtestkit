@@ -2,10 +2,53 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.3.3 (2026-12-17)
+
+Fixes to the explainer video: the hinged jigs no longer pass through each other, the parts sit where they belong
+in every picture, the paste print is shown the way it is done and the fit is shown with clay again.
+
+### The hinged jigs in the video
+- **The jigs went through each other.** After the stack was turned over, the placement jig swung *down*, through the
+  holding jig, instead of up and away from it. While the holding jig folded over, it turned about a point above the
+  hinge pin, which the pin and the slot cannot do, and went up to 4 mm into the placement jig near the end. It now
+  turns about the pin, slides out along its slot while it stands up and comes straight down the slot over the parts;
+  after the flip the placement jig lifts up its slot and swings up and away. A test follows both jigs through every
+  step of both motions and checks that neither goes into the other.
+- The fold check that decides how long the slot is used the same wrong motion; it now checks the real one.
+
+### Parts in their places
+- **Parts were missing or in the wrong place** in the pictures the built-in renderer draws (the pictures KiCad does
+  not draw, for example on a locked or sleeping computer): only the parts of the first few footprints appeared, and
+  the parts in the jigs were left out. The renderer read KiCad's 3D export without its placements (nested
+  `Transform`s) and without the models it uses again by name (`DEF`/`USE`); it now follows KiCad's whole scene.
+
+### The paste print
+- The `paste` shot shows the print as it is done: a steel stencil in its frame, with an opening over every pad, comes
+  down on the bare board; the squeegee lowers and pushes a rolling bead of paste across it; every opening it passes
+  fills; the squeegee lifts, the stencil comes off and a brick of paste stays on every pad, seen close up.
+
+### How snug every part sits: see-through clay
+- The clay shots show **see-through clay** instead of the thin fit foil. Clay (`video.clay_mm`, 2 mm) is laid over
+  the board and its parts in the placement jig; the see-through holding jig comes down and squeezes it. Wherever the
+  jig reaches the clay, it is pressed down to the room left above the part and takes that room's colour (dark blue
+  snug, orange to red loose; colour-blind safe), strong over a part and fainter over the bare board. Then both jigs
+  go out of view and the formed clay stays on the board, the parts seen through it; it is cut open to show its
+  section (thin over a part that sits snug, thick over one that is loose), closes again, the board and its parts
+  drop away and the camera turns to look down on the clay alone: an overview of the whole fit. In the second shot
+  the board squeezes clay on the placement jig, lifts away, and the camera looks down on that clay too.
+- **The clay's colour is yours to choose:** `video.clay_color` (`#RRGGBB`, a soft lilac by default) is the clay's own
+  colour where no jig has pressed it, and `video.clay_transparency` (0 solid to 0.9 nearly clear, 0.45 by default)
+  how see-through it is; the pressed clay follows it. Both are in the KiCad dialog next to the video quality (a colour
+  picker and a slider).
+- The clay shots are in every video (`video.clay`: `on` by default; `auto` shows them only when a part sits loose or
+  touches its jig, `off` leaves them out). `video.foil_mm` is gone.
+
+### Public documents
+- The plans for coming versions are no longer published with the code.
+
 ## 1.3.2 (2026-12-12)
 
-The fixes from using 1.3.1 on Windows, and the jigs as one hinged piece. What comes next is in
-[docs/roadmap/v1.4.0.md](docs/roadmap/v1.4.0.md).
+The fixes from using 1.3.1 on Windows, and the jigs as one hinged piece.
 
 ### Pictures that never go missing (R1)
 - **PCB TestKit's own renderer** (`pcbtestkit/meshrender.py`, standard library only): a scene drawn from its meshes
@@ -14,7 +57,7 @@ The fixes from using 1.3.1 on Windows, and the jigs as one hinged piece. What co
   reproduced from measurements (top and bottom views, the tilt and turn, zoom, pan, pivot, perspective), so a picture
   is framed the same whichever renderer draws it: every marker of the calibration scenes lands within about a pixel
   of KiCad's. A 1600 x 1000 picture of a jig on its board takes 1 to 4 s, 1.3 to 1.8 times as long as KiCad (it is
-  there so no picture goes missing; the faster pipeline is 1.4.0's).
+  there so no picture goes missing).
 - **Where KiCad does not draw the toolkit's 3D models** (a computer that is locked, asleep or closed, a folder KiCad
   cannot open), the jig, placer and step pictures were left out ("jig still not visible ... the picture is left
   out"), and the placer video showed no slides. A run now checks first whether KiCad draws them on this computer (a
@@ -75,7 +118,6 @@ The fixes from using 1.3.1 on Windows, and the jigs as one hinged piece. What co
 
 ## 1.3.0 (2026-12-11)
 
-1.3.0 is built against [docs/roadmap/v1.3.0.md](docs/roadmap/v1.3.0.md); the item ids (E, F, A, B) are that document's.
 It includes the 1.2.1 fixes below (1.2.1 was never released on its own).
 
 **Highlights**

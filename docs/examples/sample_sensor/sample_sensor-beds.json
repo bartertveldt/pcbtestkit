@@ -12,11 +12,13 @@
    ],
    "parts": [
     "Drop-in placer gate (THT top) (turned)",
+    "Hinge pin",
     "Drop-in placer rod (THT top)",
-    "Drop-in placer rod (SMD top)"
+    "Drop-in placer rod (SMD top)",
+    "Hinge lever"
    ],
-   "grams": 47.0,
-   "print_h": 2.3,
+   "grams": 51.0,
+   "print_h": 2.8,
    "too_big": false,
    "file": null
   },
@@ -26,12 +28,12 @@
     "PLA"
    ],
    "parts": [
-    "Drop-in placer slides (THT top)",
+    "Holding jig (top side)",
     "Fixture nest (turned)",
     "Fixture nest (turned)"
    ],
-   "grams": 711.0,
-   "print_h": 28.8,
+   "grams": 345.0,
+   "print_h": 14.2,
    "too_big": false,
    "file": null
   },
@@ -41,12 +43,12 @@
     "PLA"
    ],
    "parts": [
-    "Drop-in placer tray (THT top)",
+    "Placement jig (top side)",
     "Fixture nest (turned)",
     "Fixture nest (turned)"
    ],
-   "grams": 59.0,
-   "print_h": 2.8,
+   "grams": 199.0,
+   "print_h": 8.4,
    "too_big": false,
    "file": null
   },
@@ -56,13 +58,13 @@
     "PLA"
    ],
    "parts": [
-    "Paste-print nest (bottom side)",
+    "Drop-in placer slides (THT top)",
     "Fixture press plate (turned)",
     "Fixture press plate (turned)",
     "Fixture press plate (turned)"
    ],
-   "grams": 96.0,
-   "print_h": 4.4,
+   "grams": 736.0,
+   "print_h": 29.9,
    "too_big": false,
    "file": null
   },
@@ -72,14 +74,14 @@
     "PLA"
    ],
    "parts": [
-    "Paste-print nest (top side)",
+    "Drop-in placer tray (THT top)",
     "Fixture press plate (turned)",
     "Fixture clamp adapter",
     "Fixture clamp adapter",
     "Fixture clamp adapter"
    ],
-   "grams": 120.0,
-   "print_h": 5.5,
+   "grams": 103.0,
+   "print_h": 4.8,
    "too_big": false,
    "file": null
   },
@@ -89,11 +91,11 @@
     "PLA"
    ],
    "parts": [
-    "Holding jig (top side)",
+    "Paste-print nest (bottom side)",
     "Fixture clamp adapter"
    ],
-   "grams": 338.0,
-   "print_h": 13.8,
+   "grams": 77.0,
+   "print_h": 3.4,
    "too_big": false,
    "file": null
   },
@@ -103,10 +105,10 @@
     "PLA"
    ],
    "parts": [
-    "Placement jig (top side)"
+    "Paste-print nest (top side)"
    ],
-   "grams": 181.0,
-   "print_h": 7.4,
+   "grams": 68.0,
+   "print_h": 2.9,
    "too_big": false,
    "file": null
   },
@@ -126,6 +128,6 @@
    "file": null
   }
  ],
- "parts": 15,
+ "parts": 17,
  "note": "grams and hours are the cost model's middle values (pricing tables); the slicer has the real ones"
 }

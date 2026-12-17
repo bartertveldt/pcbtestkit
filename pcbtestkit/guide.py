@@ -552,8 +552,8 @@ def snug_section(jig: Dict[str, Any], paths: Dict[str, str]) -> str:
     pl = sn.get("placement")
     extra = ("<p class='small'>Under the board in the placement jig: %.2f to %.2f mm where it rests (the lead wells "
              "and reliefs are intentional room).</p>" % (pl["min_gap_mm"], pl["max_gap_mm"])) if pl else ""
-    return ("<h3>How snug every part sits</h3><p class='small'>The gap between each part and its jig, as if a clear "
-            "pressure foil had been pressed between them: dark blue where the fit is snug, orange to red where it is "
+    return ("<h3>How snug every part sits</h3><p class='small'>The gap between each part and its jig, as if clear "
+            "clay had been squeezed between them: dark blue where the fit is snug, orange to red where it is "
             "loose. A loose part "
             "can get a flexible liner (part needs). Numbers for agents: <code>%s</code>.</p>%s%s"
             "<table class='sortable'><tr><th>Part</th><th>Smallest gap (mm)</th><th>Largest gap (mm)</th>"

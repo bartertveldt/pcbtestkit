@@ -232,8 +232,28 @@ class Template:
 # VRML meshes written per frame
 # --------------------------------------------------------------------------- #
 _S = 1.0 / 2.54             # KiCad reads VRML models in 0.1 inch units
-FOIL_T = 0.25               # the pressed fit foil: tinted by the fit, the part still seen through it
-FOIL_CLEAR, FOIL_CLEAR_T = (0.92, 0.94, 0.97), 0.6     # the foil before it is pressed: clear
+CLAY_T = 0.25               # squeezed clay over a part: in the colour of the room left, the part seen through it
+CLAY_BOARD_T = 0.6          # squeezed clay over the bare board: the same colour, fainter, so the parts stand out
+CLAY_FRESH, CLAY_FRESH_T = (0.72, 0.7, 0.86), 0.45     # clay the jig has not reached: a soft lilac, see-through
+
+
+def _rgb01(value: Any, default: Tuple[float, float, float]) -> Tuple[float, float, float]:
+    """A colour from a setting: "#RRGGBB", or [r, g, b] in 0..1 or 0..255; the default when it is not one."""
+    try:
+        if isinstance(value, str):
+            h = value.strip().lstrip("#")
+            if len(h) == 3:
+                h = "".join(c * 2 for c in h)
+            if len(h) == 6:
+                return tuple(int(h[k:k + 2], 16) / 255.0 for k in (0, 2, 4))  # type: ignore[return-value]
+        elif isinstance(value, (list, tuple)) and len(value) == 3:
+            c = [float(x) for x in value]
+            if max(c) > 1.0:
+                c = [x / 255.0 for x in c]
+            return tuple(max(0.0, min(1.0, x)) for x in c)  # type: ignore[return-value]
+    except (TypeError, ValueError):
+        pass
+    return default
 
 
 def _shape_wrl(verts, faces_txt: str, col, shininess=0.3) -> str:
@@ -342,6 +362,71 @@ class JigMesh:
 def _box(x0, y0, z0, x1, y1, z1):
     v = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]
     f = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    return v, f
+
+
+def _sheet_with_holes(x0: float, y0: float, x1: float, y1: float, holes: Sequence[Tuple[float, float, float, float]],
+                      z0: float, z1: float) -> Tuple[list, list]:
+    """A flat sheet (a stencil) from z0 to z1 with rectangular openings: its top and bottom merged into as few
+    rectangles as the openings allow, the walls of every opening and of its outline."""
+    import bisect
+    hs = [(max(x0, a), max(y0, b), min(x1, c), min(y1, d)) for a, b, c, d in holes if c > x0 and a < x1 and d > y0 and b < y1]
+    xs = sorted({x0, x1} | {h[0] for h in hs} | {h[2] for h in hs})
+    ys = sorted({y0, y1} | {h[1] for h in hs} | {h[3] for h in hs})
+    nx, ny = len(xs) - 1, len(ys) - 1
+    full = [[True] * nx for _ in range(ny)]
+    for a, b, c, d in hs:
+        i0, i1 = bisect.bisect_left(xs, a), bisect.bisect_left(xs, c)
+        j0, j1 = bisect.bisect_left(ys, b), bisect.bisect_left(ys, d)
+        for j in range(j0, j1):
+            row = full[j]
+            for i in range(i0, i1):
+                row[i] = False
+    rects = []
+    open_: Dict[Tuple[int, int], int] = {}
+    for j in range(ny + 1):
+        runs = set()
+        if j < ny:
+            i = 0
+            while i < nx:
+                if full[j][i]:
+                    k = i
+                    while k < nx and full[j][k]:
+                        k += 1
+                    runs.add((i, k))
+                    i = k
+                else:
+                    i += 1
+        for r in list(open_):
+            if r not in runs:
+                rects.append((r[0], open_.pop(r), r[1], j))
+        for r in runs:
+            open_.setdefault(r, j)
+    v: List[Tuple[float, float, float]] = []
+    f: List[Tuple[int, ...]] = []
+    for i0, j0, i1, j1 in rects:
+        k = len(v)
+        a, b, c, d = xs[i0], ys[j0], xs[i1], ys[j1]
+        v += [(a, b, z1), (c, b, z1), (c, d, z1), (a, d, z1), (a, b, z0), (c, b, z0), (c, d, z0), (a, d, z0)]
+        f += [(k, k + 1, k + 2, k + 3), (k + 7, k + 6, k + 5, k + 4)]
+    for a, b, c, d in hs + [(x0, y0, x1, y1)]:
+        k = len(v)
+        v += [(a, b, z0), (c, b, z0), (c, d, z0), (a, d, z0), (a, b, z1), (c, b, z1), (c, d, z1), (a, d, z1)]
+        f += [(k, k + 1, k + 5, k + 4), (k + 1, k + 2, k + 6, k + 5), (k + 2, k + 3, k + 7, k + 6), (k + 3, k, k + 4, k + 7)]
+    return v, f
+
+
+def _roll(x: float, y0: float, y1: float, z: float, r: float, n: int = 16) -> Tuple[list, list]:
+    """A round bead (a cylinder along y) of radius r, its axis at (x, z)."""
+    v, f = [], []
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        v += [(x + r * math.cos(a), y0, z + r * math.sin(a)), (x + r * math.cos(a), y1, z + r * math.sin(a))]
+    for i in range(n):
+        j = (i + 1) % n
+        f.append((2 * i, 2 * j, 2 * j + 1, 2 * i + 1))
+    f.append(tuple(2 * i for i in range(n))[::-1])
+    f.append(tuple(2 * i + 1 for i in range(n)))
     return v, f
 
 
@@ -850,67 +935,111 @@ class Stage:
     def _smd_top(self) -> List[Any]:
         return [fp for fp in self.b.footprints if fp.ref and fp.side == "top" and fp.is_smd and fp.pads]
 
-    def _paste_shapes(self, bright: bool = False) -> List[Tuple[list, list, tuple]]:
-        """Paste deposits (or, after the reflow, bright joints) on every SMD pad of the top side, in model
-        coordinates of a footprint at the board centre (y up, z 0 = the board's top face)."""
-        out_v: List[Tuple[float, float, float]] = []
-        out_f: List[Tuple[int, ...]] = []
-        hgt = 0.12 if not bright else 0.09
+    def _paste_pads(self) -> List[Tuple[float, float, float, float]]:
+        """Every top-side paste aperture (x0, y0, x1, y1) in model coordinates of a footprint at the board centre
+        (y up): the pad's outline, 90 % of it (the stencil's usual reduction)."""
+        out = []
         for fp in self._smd_top():
             for pd in fp.pads:
                 if pd.is_tht or not any(l.endswith("Paste") for l in pd.layers):
                     continue
-                w, h = pd.w * 0.45, pd.h * 0.45
-                cx, cy = pd.x - self.bb.cx, -(pd.y - self.bb.cy)
-                b = len(out_v)
-                v, f = _box(cx - w, cy - h, 0.0, cx + w, cy + h, hgt)
-                out_v += v
-                out_f += [tuple(i + b for i in face) for face in f]
-        col = (0.86, 0.87, 0.9) if bright else (0.55, 0.56, 0.58)
+                pts = pd.polygon()
+                xs = [x - self.bb.cx for x, _y in pts]
+                ys = [-(y - self.bb.cy) for _x, y in pts]
+                mx, my = (min(xs) + max(xs)) / 2.0, (min(ys) + max(ys)) / 2.0
+                hw, hh = 0.45 * (max(xs) - min(xs)), 0.45 * (max(ys) - min(ys))
+                if hw > 0.02 and hh > 0.02:
+                    out.append((mx - hw, my - hh, mx + hw, my + hh))
+        return out
+
+    def _paste_shapes(self, bright: bool = False, upto: Optional[float] = None) -> List[Tuple[list, list, tuple]]:
+        """Paste deposits (or, after the reflow, bright joints) on every SMD pad of the top side, in model
+        coordinates of a footprint at the board centre (y up, z 0 = the board's top face). ``upto``: only the
+        apertures the squeegee has passed (their middle left of x = upto)."""
+        out_v: List[Tuple[float, float, float]] = []
+        out_f: List[Tuple[int, ...]] = []
+        hgt = 0.12 if not bright else 0.09
+        for x0, y0, x1, y1 in self._paste_pads():
+            if upto is not None and (x0 + x1) / 2.0 > upto:
+                continue
+            b = len(out_v)
+            v, f = _box(x0, y0, 0.0, x1, y1, hgt)
+            out_v += v
+            out_f += [tuple(i + b for i in face) for face in f]
+        col = (0.86, 0.87, 0.9) if bright else (0.42, 0.43, 0.46)
         return [(out_v, out_f, col)] if out_f else []
 
     def _smd_models(self) -> Dict[str, str]:
-        """The paste, the joints, the stencil and the squeegee as scene models (written once)."""
+        """The paste, the joints, the stencil (a steel sheet in its frame with an opening over every pad), the
+        squeegee (an angled blade in its holder) and the bead of paste it pushes, as scene models (written once)."""
         if getattr(self, "_smd_m", None) is not None:
             return self._smd_m
         from .visuals import scene_model
         sd = self.rd.scene_dir
-        w, h = self.bb.w / 2 + 6.0, self.bb.h / 2 + 6.0
-        sv, sf = _box(-w, -h, 0.0, w, h, 0.12)
-        qv, qf = _box(-1.5, -h, 0.0, 1.5, h, 9.0)
+        w, h = self.bb.w / 2 + 14.0, self.bb.h / 2 + 14.0
+        sheet = _sheet_with_holes(-w, -h, w, h, self._paste_pads(), 0.0, 0.12)
+        frame = []
+        for x0, y0, x1, y1 in ((-w, -h, w, -h + 4), (-w, h - 4, w, h), (-w, -h + 4, -w + 4, h - 4), (w - 4, -h + 4, w, h - 4)):
+            frame.append(_box(x0, y0, 0.12, x1, y1, 3.2))
+        L = self.bb.h / 2 + 8.0
+        tilt = math.radians(30.0)                                  # the blade leans back, its edge leading
+
+        def lean(pts):
+            return [(u * math.cos(tilt) - v * math.sin(tilt), y, u * math.sin(tilt) + v * math.cos(tilt)) for u, y, v in pts]
+        bv, bf = _box(0.0, -L, 0.0, 0.7, L, 14.0)
+        hv, hf = _box(-2.0, -L - 1.0, 9.0, 2.7, L + 1.0, 15.0)
+        bead_v, bead_f = _roll(1.75, -L + 0.5, L - 0.5, 1.3 + 0.0, 1.3, 18)
         self._smd_m = {"paste": scene_model(sd, "anim_paste", self._paste_shapes(False)) if self._paste_shapes() else "",
                        "joints": scene_model(sd, "anim_joints_bright", self._paste_shapes(True)) if self._paste_shapes() else "",
-                       "stencil": scene_model(sd, "anim_stencil", [(sv, sf, (0.78, 0.8, 0.84, 0.35))]),
-                       "squeegee": scene_model(sd, "anim_squeegee", [(qv, qf, (0.2, 0.3, 0.75))])}
+                       "stencil": scene_model(sd, "anim_stencil", [(sheet[0], sheet[1], (0.82, 0.84, 0.87))] +
+                                              [(v, f, (0.62, 0.64, 0.68)) for v, f in frame], shininess=0.6),
+                       "squeegee": scene_model(sd, "anim_squeegee", [(lean(bv), bf, (0.78, 0.8, 0.83)),
+                                                                     (lean(hv), hf, (0.22, 0.36, 0.68))], shininess=0.5),
+                       "bead": scene_model(sd, "anim_paste_bead", [(bead_v, bead_f, (0.5, 0.51, 0.53))], shininess=0.15)}
         return self._smd_m
 
     def shot_paste(self) -> Optional[Shot]:
-        """The paste printed through the stencil: the stencil comes down on the bare board, the squeegee sweeps
-        across, the stencil lifts and leaves a deposit on every pad (E9)."""
+        """The paste printed through the stencil (E9): the steel stencil comes down on the bare board, the squeegee
+        lowers and pushes a rolling bead of paste across it, every opening it passes fills with paste, the
+        squeegee lifts away and the stencil comes off, leaving a brick of paste on every pad."""
         if not self.smd_house() or not self._smd_top():
             return None
         m = self._smd_models()
         if not m["paste"]:
             return None
+        from .visuals import scene_model
         hide = {fp.ref: (0.0, True) for fp in self.b.footprints if fp.ref}
         tpl = Template(self.dut_text, list(hide))
-        s = Shot("paste", self.fps, hold=0.6)
-        s.meta = {"pads": sum(1 for fp in self._smd_top() for pd in fp.pads if not pd.is_tht)}
-        n = self.n(3.2)
+        s = Shot("paste", self.fps, hold=0.8)
+        s.meta = {"pads": len(self._paste_pads())}
+        n = self.n(5.0)
         cx, cy = self.bb.cx, self.bb.cy
-        w = self.bb.w / 2 + 4.0
+        x_start, x_end = -(self.bb.w / 2 + 8.0), self.bb.w / 2 + 8.0
+        filled: Dict[int, str] = {}
         for i in range(n):
             t = i / float(n - 1)
-            down = 1.0 - smooth(phase(t, 0.0, 0.25))                 # the stencil comes down
-            up = smooth(phase(t, 0.75, 1.0))                          # and lifts again
-            lift = 20.0 * (down + up)
-            items = [model_footprint("STENCIL", cx, cy, m["stencil"], offset=(0.0, 0.0, lift))]
-            if 0.25 <= t <= 0.75:
-                k = smooth(phase(t, 0.25, 0.75))
-                items.append(model_footprint("SQUEEGEE", cx - w + 2 * w * k, cy, m["squeegee"], offset=(0.0, 0.0, 0.12)))
-            if t > 0.75:
+            sten = 15.0 * (1.0 - smooth(phase(t, 0.0, 0.14))) + 0.5 * smooth(phase(t, 0.78, 0.84)) + \
+                120.0 * smooth(phase(t, 0.84, 0.94))                  # down; after the print a slow snap-off, then away
+            items = [model_footprint("STENCIL", cx, cy, m["stencil"], offset=(0.0, 0.0, sten))]
+            if 0.12 <= t <= 0.8:
+                sx = x_start + (x_end - x_start) * smooth(phase(t, 0.2, 0.7))
+                sz = 0.12 + 10.0 * (1.0 - smooth(phase(t, 0.12, 0.2))) + 30.0 * smooth(phase(t, 0.7, 0.8))
+                items.append(model_footprint("SQUEEGEE", cx + sx, cy, m["squeegee"], offset=(0.0, 0.0, sz)))
+                if t <= 0.72:
+                    items.append(model_footprint("BEAD", cx + sx, cy, m["bead"], offset=(0.0, 0.0, sz)))
+                if t >= 0.2:
+                    k = int(round(sx * 4))                       # the deposits so far (every 0.25 mm of travel)
+                    if k not in filled:
+                        sh = self._paste_shapes(False, upto=sx)
+                        filled[k] = scene_model(self.rd.scene_dir, "anim_paste_part", sh) if sh else ""
+                    if filled[k]:
+                        items.append(model_footprint("PASTE", cx, cy, filled[k]))
+            if t > 0.8:
                 items.append(model_footprint("PASTE", cx, cy, m["paste"]))
-            s.add(self.png("paste", i), self.cam(25 + 10 * smooth(t), zoom=0.9),
+            if t > 0.94:
+                items = items[1:]                                     # the stencil is out of view
+            close = smooth(phase(t, 0.9, 1.0))
+            s.add(self.png("paste", i), self.cam(20 + 14 * smooth(t), zoom=0.82 + 0.4 * close, tilt=-46.0 + 6.0 * close),
                   make=lambda prefix, it=items: (tpl.text(hide, it), {}))
         return s
 
@@ -1088,6 +1217,10 @@ class Stage:
         px1, py1 = min(bx1, a_w[0] + ax1_) - 1.0, min(by1, a_w[1] + ay1_) - 1.0
         plate = W.board([], [W.gr_rect(px0, -py1, px1, -py0)], thickness=0.2)
         end = plate.rstrip().rfind(")")
+        # the same scene without the bench plate (both jigs gone): two specks at its corners keep the camera's frame
+        bare = W.board([], [W.gr_rect(px0, -py1, px0 + 0.2, -py1 + 0.2), W.gr_rect(px1 - 0.2, -py0 - 0.2, px1, -py0)],
+                       thickness=0.2)
+        bend = bare.rstrip().rfind(")")
         # parts in D, solder joints, iron
         parts = []
         for ref in self.jig_parts:
@@ -1110,7 +1243,7 @@ class Stage:
         with open(joints_all, "w", encoding="ascii") as fh:
             fh.write(joints_wrl(pads, t))
         self._two = {"B_D": B_D, "A_D": A_D, "final": final, "up": up, "wa": wa, "wb": wb, "mesh_a": mesh_a, "mesh_b": mesh_b,
-                     "plate": (plate[:end], plate[end:]), "parts": parts, "pads": pads, "iron": iron, "joints": joints_all,
+                     "plate": (plate[:end], plate[end:]), "no_plate": (bare[:bend], bare[bend:]), "parts": parts, "pads": pads, "iron": iron, "joints": joints_all,
                      "support": support, "rest": rest, "stack": (max(by1 - by0, ay1_ - ay0_), support + rest + t)}
         return self._two
 
@@ -1346,142 +1479,293 @@ class Stage:
         sel = select_parts(v)[0]
         meshes = view_meshes(v, present_parts(v, sel, None))
         if which == "hold":
-            return FM.holding_field(v, g["holding"], meshes, [fp.ref for fp in sel], JQ), g["holding"], v
+            return FM.holding_field(v, g["holding"], meshes, [fp.ref for fp in sel], JQ), g["holding"], meshes
         if not g.get("placement", {}).get("H"):
             return None
-        return FM.placement_field(v, g["placement"], meshes, JQ), g["placement"], v
+        return FM.placement_field(v, g["placement"], meshes, JQ), g["placement"], meshes
 
-    def _clay_wrl(self, prefix: str, cells: List[Tuple[float, float, float, float, int]], bands: Sequence[float]) -> str:
-        """The fit foil (x, y, z0, z1 in D, band; band None: still clear, not pressed yet) as one see-through shape
-        per colour (KiCad's VRML reader keeps materials per shape, not per vertex)."""
+    def clay_mm(self) -> float:
+        """How thick the clay is laid on (``video.clay_mm``): thicker than the loosest fit band, so the jig
+        reaches it wherever a part has a pocket."""
+        from . import fitmap as FM
+        try:
+            mm = float((self.design.cfg.get("video") or {}).get("clay_mm", 0.0) or 0.0)
+        except (TypeError, ValueError):
+            mm = 0.0
+        if mm <= 0:
+            mm = 2.0 * FM.bands(self.design.cfg)[-1]
+        return max(0.5, min(6.0, mm))
+
+    def clay_look(self) -> Tuple[Tuple[float, float, float], float, float, float]:
+        """The clay's own colour and how see-through it is (``video.clay_color``, ``video.clay_transparency``):
+        (rgb, fresh clay's transparency, pressed over a part, pressed over the bare board). The pressed clay keeps the
+        fit bands' colours; it is a little less see-through over a part and more over the bare board."""
+        v = (getattr(self, "design", None) and self.design.cfg.get("video")) or {}
+        rgb = _rgb01(v.get("clay_color"), CLAY_FRESH)
+        try:
+            tr = max(0.0, min(0.9, float(v.get("clay_transparency", CLAY_FRESH_T))))
+        except (TypeError, ValueError):
+            tr = CLAY_FRESH_T
+        return rgb, tr, round(tr * CLAY_T / CLAY_FRESH_T, 2), round(min(0.9, tr + CLAY_BOARD_T - CLAY_FRESH_T), 2)
+
+    @staticmethod
+    def _coarse(cells: Dict[Tuple[int, int], Tuple[float, Optional[float]]], most: int = 4000):
+        """The clay's cells in blocks of k x k when there are more than ``most`` (the block lies on its highest
+        point and gets its least room): (cells, k)."""
+        k = 1
+        while len(cells) / float(k * k) > most:
+            k += 1
+        if k == 1:
+            return cells, 1
+        out: Dict[Tuple[int, int], Tuple[float, Optional[float]]] = {}
+        for (i, j), (bot, gap) in cells.items():
+            key = (i // k, j // k)
+            cur = out.get(key)
+            if cur is None:
+                out[key] = (bot, gap)
+            else:
+                g2 = gap if cur[1] is None else (cur[1] if gap is None else min(cur[1], gap))
+                out[key] = (max(cur[0], bot), g2)
+        return out, k
+
+    def _clay_body(self, prefix: str, cells, corner, thick: float, press: Optional[float], bands: Sequence[float],
+                   cut: Optional[float] = None, drop: float = 0.0):
+        """The clay as one see-through body in D (a shape per colour: KiCad's VRML reader keeps materials per
+        shape). ``cells``: {(i, j): (z it lies on, room above it to what presses it or None)}; ``corner(i, j)``: a
+        cell corner's (x, y) in D. ``press``: how far the pressing jig or board still is from its place (None: not
+        come down yet). Where it reaches the clay the clay is squeezed down to the room left and takes that room's
+        colour (dark blue snug .. orange to red loose; pink where the jig cuts into a part), elsewhere it stays
+        a soft see-through lilac. Over a part the colour is strong, over the bare board faint. ``cut``: only the cells at y >= cut (D), the cut face showing the clay's section."""
         from . import fitmap as FM
         cols = [FM._rgb(c) for c in FM.band_colors(bands)] + [FM._rgb(FM.INTERFERENCE)]
-        res = self._clay_res
-        out = ["#VRML V2.0 utf8\n"]
-        from .layered import _rects
-        for b in sorted({c[4] for c in cells}, key=lambda v: -9 if v is None else v):
-            verts: List[Tuple[float, float, float]] = []
-            faces: List[Tuple[int, ...]] = []
-            # cells of one colour at one height merged into rectangles: a see-through foil must not show a wall
-            # between every pair of cells
-            groups: Dict[Tuple[float, float], Set[Tuple[int, int]]] = {}
-            for x, y, z0, z1, bb in cells:
-                if bb == b:
-                    groups.setdefault((round(z0, 1), round(max(z1, z0 + 0.05) - z0, 2)), set()).add(
-                        (int(round(x / res - 0.5)), int(round(y / res - 0.5))))
-            for (z0, th), cs in groups.items():
-                for i0, j0, i1, j1 in _rects(cs):
-                    # a foil: its top and bottom surface only (side walls between neighbours at a slightly other
-                    # height would show as streaks through it)
-                    xa, ya, xb, yb = i0 * res, j0 * res, i1 * res, j1 * res
-                    k = len(verts)
-                    verts += [(xa, ya, z0 + th), (xb, ya, z0 + th), (xb, yb, z0 + th), (xa, yb, z0 + th),
-                              (xa, ya, z0), (xb, ya, z0), (xb, yb, z0), (xa, yb, z0)]
-                    faces += [(k, k + 1, k + 2, k + 3), (k + 7, k + 6, k + 5, k + 4)]
-            if faces:
-                if b is None:
-                    rgb, tr = FOIL_CLEAR, FOIL_CLEAR_T
-                else:
-                    c = cols[b if b >= 0 else -1]
-                    rgb, tr = (c[0] / 255.0, c[1] / 255.0, c[2] / 255.0), FOIL_T
-                out.append(_shape_wrl(verts, _faces_txt(faces), rgb, 0.4).replace(
-                    "shininess 0.40 }", "shininess 0.40 transparency %.2f }" % tr))
-        path = prefix + "_clay.wrl"
-        return path, "".join(out)
+        body: Dict[Tuple[int, int], Tuple[float, float]] = {}
+        band: Dict[Tuple[int, int], Optional[int]] = {}
+        on_part: Dict[Tuple[int, int], bool] = {}
+        for (i, j), (bot, room) in cells.items():
+            if cut is not None and (corner(i, j)[1] + corner(i, j + 1)[1]) / 2.0 < cut:
+                continue
+            r = None if room is None or press is None else room + press
+            if r is not None and r < thick:
+                band[(i, j)] = FM.band_of(r, bands)
+                th = max(0.04, r)
+            else:
+                band[(i, j)] = None
+                th = thick
+            body[(i, j)] = (bot + drop, bot + drop + th)
+            on_part[(i, j)] = bot > 0.05
+        # corners: the clay lies on the highest thing around a corner, its top is the mean of the cells around it
+        # but never above a jig face that presses one of them, so the clay is one smooth body that keeps its imprint
+        acc: Dict[Tuple[int, int], List[float]] = {}
+        for (i, j), (lo, hi) in body.items():
+            pressed = band[(i, j)] is not None
+            for c in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)):
+                a = acc.setdefault(c, [-1e9, 0.0, 0, 1e9])
+                a[0] = max(a[0], lo)
+                a[1] += hi
+                a[2] += 1
+                if pressed:
+                    a[3] = min(a[3], hi)
+        zc = {c: (a[0], max(min(a[1] / a[2], a[3]), a[0] + 0.03)) for c, a in acc.items()}
+        groups: Dict[Tuple[Optional[int], bool], Tuple[list, list, dict]] = {}
 
-    def shot_clay_hold(self, seconds: float = 6.0) -> Optional[Shot]:
-        """A thin clear fit foil is laid over the parts in the placement jig, the see-through holding jig comes down
-        and presses it: like a pressure-indicating film the foil takes the colour of each part's fit (dark blue snug,
-        orange to red loose), the jig lifts away and the coloured foil stays on the parts (E3)."""
-        if not self.two_ok() or not self.clay_on():
-            return None
-        from . import fitmap as FM
+        def vid(gr, c, top):
+            vs, _fs, idx = gr
+            key = (c, top)
+            if key not in idx:
+                x, y = corner(*c)
+                idx[key] = len(vs)
+                vs.append((x, y, zc[c][1] if top else zc[c][0]))
+            return idx[key]
+        for (i, j) in body:
+            gr = groups.setdefault((band[(i, j)], band[(i, j)] is not None and on_part[(i, j)]), ([], [], {}))
+            cs = ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))
+            gr[1].append(tuple(vid(gr, c, True) for c in cs))
+            gr[1].append(tuple(vid(gr, c, False) for c in reversed(cs)))
+            for (di, dj), (c0, c1) in (((0, -1), (cs[0], cs[1])), ((1, 0), (cs[1], cs[2])), ((0, 1), (cs[2], cs[3])),
+                                       ((-1, 0), (cs[3], cs[0]))):
+                if (i + di, j + dj) not in body:                 # the clay's edge (and the cut face)
+                    gr[1].append((vid(gr, c0, False), vid(gr, c1, False), vid(gr, c1, True), vid(gr, c0, True)))
+        out = ["#VRML V2.0 utf8\n"]
+        fresh, tr_fresh, tr_part, tr_board = self.clay_look()
+        for key in sorted(groups, key=lambda v: (-9 if v[0] is None else v[0], v[1])):
+            vs, fs, _idx = groups[key]
+            b, part = key
+            if b is None:
+                rgb, tr = fresh, tr_fresh
+            else:
+                c = cols[b if b >= 0 else -1]
+                rgb, tr = (c[0] / 255.0, c[1] / 255.0, c[2] / 255.0), tr_part if part else tr_board
+            out.append(_shape_wrl(vs, _faces_txt(fs), rgb, 0.25).replace(
+                "shininess 0.25 }", "shininess 0.25 transparency %.2f }" % tr))
+        return prefix + "_clay.wrl", "".join(out)
+
+    def _clay_hold_cells(self):
+        """The clay over the board in the placement jig: {(i, j): (z it lies on in D, room up to the holding jig)}
+        on the holding jig's grid, its corner function and the grid."""
+        from . import parts3d as P3
+        from .jig import Q as JQ
         got = self._clay_field("hold")
         if not got:
             return None
-        fld, g, v = got
-        tw = self.two()
-        bands = FM.bands(self.design.cfg)
-        foil = self.foil_mm()
-        self._clay_res = g["res"]
-        base = self.t + g["support"]
-        cx, cy = self.vbb.cx, self.vbb.cy
-        cells = []
-        for key, (gap, _ref) in fld["cells"].items():
-            j, i = divmod(key, g["nx"])
-            x, y = g["ox"] + (i + 0.5) * g["res"], g["oy"] + (j + 0.5) * g["res"]
-            hi = base - g["H"][j][i] / 100.0 - gap
-            cells.append((x - cx, -(y - cy), hi - self.t, FM.band_of(gap, bands)))
-        s = Shot("clay_hold", self.fps, hold=0.6)
-        s.meta = {"cells": len(cells), "foil_mm": foil}
-        n = self.n(seconds)
-        h0 = max(35.0, 0.25 * self.big)
-        for i in range(n):
-            t = i / float(n - 1)
-            drop = 12.0 * (1.0 - smooth(phase(t, 0.0, 0.2)))                  # the foil is laid over the parts
-            h = h0 * (1.0 - smooth(phase(t, 0.2, 0.5))) + 4.0 * h0 * smooth(phase(t, 0.72, 0.92))  # up, out of view
-            pressed = t >= 0.5
-            boxes = [(x, y, z + drop, z + drop + foil, b if pressed else None) for x, y, z, b in cells]
-            jig_b = Xf.T(0, 0, h) if t >= 0.2 else None
-            s.add(self.png("clay_hold", i), self.cam(32 + 24 * smooth(phase(t, 0.6, 1.0)), zoom=0.8,
-                                                     rise=0.3 * min(h, h0) + 6.0),
-                  make=lambda prefix, bx=boxes, jb=jig_b: self._clay_scene(prefix, bx, bands, tw["up"], jb, hold_jig=True,
-                                                                         ghost=True))
-        return s
+        _fld, g, meshes = got
+        t = self.t
+        H, nx, ny, res, ox, oy = g["H"], g["nx"], g["ny"], g["res"], g["ox"], g["oy"]
+        base = t + g["support"]
+        top: Dict[int, float] = {}
+        for _ref, pm in meshes.items():
+            tris = [tr for tr in pm.tris if max(tr[2], tr[5], tr[8]) > t + 0.05]
+            for key, (_lo, hi) in P3.envelope(tris, ox, oy, res, nx, ny, 0.0).items():
+                if hi > top.get(key, t):
+                    top[key] = hi
+        bb, cx, cy = self.vbb, self.vbb.cx, self.vbb.cy
+        x0, x1, y0, y1 = cx - bb.w / 2 + 0.3, cx + bb.w / 2 - 0.3, cy - bb.h / 2 + 0.3, cy + bb.h / 2 - 0.3
+        cells: Dict[Tuple[int, int], Tuple[float, Optional[float]]] = {}
+        for j in range(ny):
+            y = oy + (j + 0.5) * res
+            if not y0 <= y <= y1:
+                continue
+            for i in range(nx):
+                x = ox + (i + 0.5) * res
+                if not x0 <= x <= x1:
+                    continue
+                bot = top.get(j * nx + i, t)
+                hq = H[j][i]
+                room = (base - hq / float(JQ)) - bot if hq > 0 else None
+                if room is not None and room < 0 and bot <= t + 0.01:
+                    continue                                 # a post of the jig through a mounting hole: no clay
+                cells[(i, j)] = (bot - t, room)
+        cells, k = self._coarse(cells)
+        return cells, (lambda i, j: (ox + i * k * res - cx, -(oy + j * k * res - cy)))
 
-    def foil_mm(self) -> float:
-        """The fit foil's thickness (``video.foil_mm``): thin, like a sheet of paper or plastic."""
-        try:
-            return max(0.05, min(1.0, float((self.design.cfg.get("video") or {}).get("foil_mm", 0.3))))
-        except (TypeError, ValueError):
-            return 0.3
-
-    def shot_clay_place(self, seconds: float = 5.0) -> Optional[Shot]:
-        """The fit foil on the placement jig; the PCB with its parts comes down and presses it, then lifts: the foil
-        shows where the board rests and how much room is left under it (E3)."""
-        if not self.two_ok() or not self.clay_on():
-            return None
-        from . import fitmap as FM
+    def _clay_place_cells(self):
+        """The clay on the placement jig, under the board: {(i, j): (the jig's top in D, room up to the board or
+        what hangs under it)} and its corner function."""
         got = self._clay_field("place")
         if not got:
             return None
-        fld, g, v = got
-        tw = self.two()
-        bands = FM.bands(self.design.cfg)
-        foil = self.foil_mm()
-        self._clay_res = g["res"]
+        fld, g, _m = got
         cx, cy = self.vbb.cx, self.vbb.cy
-        cells = []
+        cells: Dict[Tuple[int, int], Tuple[float, Optional[float]]] = {}
         for key, (gap, _ref) in fld["cells"].items():
             if key in fld["intentional"]:
                 continue
             j, i = divmod(key, g["nx"])
-            x, y = g["ax0"] + (i + 0.5) * g["res"], g["ay1"] - (j + 0.5) * g["res"]
-            top = g["H"][j][i] / 100.0 - g["rest"]
-            cells.append((x - cx, -(y - cy), top - self.t, FM.band_of(gap, bands)))
-        s = Shot("clay_place", self.fps, hold=0.6)
-        s.meta = {"cells": len(cells), "foil_mm": foil}
+            cells[(i, j)] = (g["H"][j][i] / 100.0 - g["rest"] - self.t, gap)
+        cells, k = self._coarse(cells)
+        res = g["res"]
+        return cells, (lambda i, j: (g["ax0"] + i * k * res - cx, -(g["ay1"] - j * k * res - cy)))
+
+    def _cut_row(self, cells, corner, thick: float) -> Optional[float]:
+        """Where to cut the squeezed clay open: the row (y in D) through the most clay the jig squeezed over parts."""
+        rows: Dict[int, int] = {}
+        for (i, j), (bot, room) in cells.items():
+            if room is not None and room < thick and bot > 0.2:          # squeezed over a part
+                rows[j] = rows.get(j, 0) + 1
+        if not rows:
+            return None
+        js = sorted({j for _i, j in cells})
+        lo, hi = js[0] + 0.3 * (js[-1] - js[0]), js[0] + 0.7 * (js[-1] - js[0])     # well inside: a half to look at
+        mid = (js[0] + js[-1]) / 2.0
+        inner = [r for r in sorted(rows) if lo <= r <= hi]
+        if not inner:
+            return corner(0, int(round(mid)))[1]
+        j = max(inner, key=lambda r: (rows[r], -abs(r - mid)))
+        return corner(0, j)[1] + (corner(0, j + 1)[1] - corner(0, j)[1]) / 2.0
+
+    def shot_clay_hold(self, seconds: float = 12.0) -> Optional[Shot]:
+        """See-through clay is laid over the board and its parts in the placement jig, the see-through holding jig
+        comes down and squeezes it: wherever the jig reaches it the clay is pressed down to the room left above
+        the part and takes that room's colour (dark blue snug, orange to red loose). Then both jigs go out of view,
+        the formed clay is cut open to show its section (thin over a part that sits snug, thick over one that is
+        loose), closes again, the board and its parts drop away and the camera turns to look down on the clay
+        alone: an overview of the whole fit (E3)."""
+        if not self.two_ok() or not self.clay_on():
+            return None
+        from . import fitmap as FM
+        got = self._clay_hold_cells()
+        if not got:
+            return None
+        cells, corner = got
+        tw = self.two()
+        bands = FM.bands(self.design.cfg)
+        thick = self.clay_mm()
+        cut_y = self._cut_row(cells, corner, thick)
+        ys = [corner(i, j)[1] for (i, j) in cells] or [0.0]
+        s = Shot("clay_hold", self.fps, hold=1.4)
+        s.meta = {"cells": len(cells), "clay_mm": thick}
+        n = self.n(seconds)
+        h0 = max(35.0, 0.25 * self.big)
+        for i in range(n):
+            t = i / float(n - 1)
+            drop = 12.0 * (1.0 - smooth(phase(t, 0.0, 0.08)))                       # the clay is laid on
+            h = h0 * (1.0 - smooth(phase(t, 0.09, 0.28))) + 4.0 * h0 * smooth(phase(t, 0.33, 0.43))  # down, up, away
+            press = None if t < 0.09 else (h if t < 0.33 else 0.0)
+            gone = smooth(phase(t, 0.35, 0.45))                                      # the placement jig goes too
+            jig_b = Xf.T(0, 0, h) if 0.09 <= t < 0.43 else None
+            jig_a = Xf.T(0, 0, -3.0 * h0 * gone) if t < 0.45 else None
+            cut = None
+            if cut_y is not None and 0.48 < t < 0.72:                                # cut open, then closed again
+                k = smooth(phase(t, 0.48, 0.58)) * (1.0 - smooth(phase(t, 0.64, 0.72)))
+                cut = min(ys) - 1.0 + (cut_y - min(ys) + 1.0) * k
+            sink = 3.0 * h0 * smooth(phase(t, 0.7, 0.8))                             # the board drops away
+            board = t < 0.8
+            look = smooth(phase(t, 0.36, 0.6))
+            over = smooth(phase(t, 0.8, 0.97))                                       # to an overview from above
+            z = 32 + 26 * look - 58 * over
+            tilt = ISO + (ISO + 8.0) * -over
+            s.add(self.png("clay_hold", i), self.cam(z, zoom=0.8 + 0.3 * look - 0.1 * over, tilt=tilt,
+                                                     rise=0.3 * min(h, h0) + 6.0 * (1.0 - look)),
+                  make=lambda prefix, d=drop, p=press, jb=jig_b, ja=jig_a, c=cut, pl=gone <= 0, sk=sink, bd=board:
+                  self._clay_scene(prefix, self._clay_body(prefix, cells, corner, thick, p, bands, cut=c, drop=d),
+                                   tw["up"], jig_a=ja, jig_b=jb, seated=True, ghost=True, plate=pl, pcb_lift=-sk,
+                                   board=bd))
+        return s
+
+    def shot_clay_place(self, seconds: float = 8.0) -> Optional[Shot]:
+        """See-through clay on the placement jig; the board with its parts comes down and squeezes it, lifts away
+        and the jig goes out of view: the formed clay shows where the board rests and how much room is left
+        under it, and the camera turns to look down on it (E3)."""
+        if not self.two_ok() or not self.clay_on():
+            return None
+        from . import fitmap as FM
+        got = self._clay_place_cells()
+        if not got:
+            return None
+        cells, corner = got
+        tw = self.two()
+        bands = FM.bands(self.design.cfg)
+        thick = self.clay_mm()
+        s = Shot("clay_place", self.fps, hold=1.0)
+        s.meta = {"cells": len(cells), "clay_mm": thick}
         n = self.n(seconds)
         h0 = max(25.0, 0.2 * self.big)
         for i in range(n):
             t = i / float(n - 1)
-            h = h0 * (1.0 - smooth(phase(t, 0.1, 0.5))) + 1.6 * h0 * smooth(phase(t, 0.7, 0.95))
-            pressed = t >= 0.5
-            boxes = [(x, y, z, z + foil, b if pressed else None) for x, y, z, b in cells]
-            s.add(self.png("clay_place", i), self.cam(28 + 20 * smooth(phase(t, 0.6, 1.0)), zoom=0.8,
-                                                      rise=0.3 * min(h, h0) + 4.0),
-                  make=lambda prefix, bx=boxes, h=h: self._clay_scene(prefix, bx, bands, tw["up"], None, hold_jig=False,
-                                                                       pcb_lift=h))
+            h = h0 * (1.0 - smooth(phase(t, 0.06, 0.3))) + 4.0 * h0 * smooth(phase(t, 0.36, 0.5))
+            press = h if t < 0.36 else 0.0
+            gone = smooth(phase(t, 0.45, 0.56))
+            jig_a = Xf.T(0, 0, -3.0 * h0 * gone) if t < 0.56 else None
+            look = smooth(phase(t, 0.45, 0.65))
+            over = smooth(phase(t, 0.7, 0.95))
+            s.add(self.png("clay_place", i), self.cam(28 + 24 * look - 52 * over, zoom=0.8 + 0.3 * look - 0.1 * over,
+                                                      tilt=ISO + (ISO + 8.0) * -over,
+                                                      rise=0.3 * min(h, h0) + 4.0 * (1.0 - look)),
+                  make=lambda prefix, p=press, h=h, ja=jig_a, show=t < 0.5, pl=gone <= 0: self._clay_scene(
+                      prefix, self._clay_body(prefix, cells, corner, thick, p, bands), tw["up"], jig_a=ja, jig_b=None,
+                      pcb_lift=h, board=show, plate=pl))
         return s
 
-    def _clay_scene(self, prefix, boxes, bands, pose, jig_b, hold_jig: bool, pcb_lift: float = 0.0,
-                    ghost: bool = False):
-        path, text = self._clay_wrl(prefix, boxes, bands)
-        items = self.stack_items(pose, a=Xf(), b=jig_b, seated=hold_jig and pcb_lift == 0.0, pcb_lift=pcb_lift,
-                                 parts_lift={r: pcb_lift for r in self.jig_parts} if pcb_lift else None,
-                                 ghost_b=ghost)
+    def _clay_scene(self, prefix, clay, pose, jig_a=None, jig_b=None, seated: bool = False, pcb_lift: float = 0.0,
+                    ghost: bool = False, board: bool = True, plate: bool = True):
+        path, text = clay
+        if board:
+            items = self.stack_items(pose, a=jig_a, b=jig_b, seated=seated and pcb_lift == 0.0, pcb_lift=pcb_lift,
+                                     parts_lift={r: pcb_lift for r in self.jig_parts} if pcb_lift else None,
+                                     ghost_b=ghost)
+        else:
+            items = self.stack_items(pose, a=jig_a, b=jig_b, pcb=False, parts=False, ghost_b=ghost)
         items.append(place("CLAY", path, pose))
-        return self.scene2(items), {path: text}
+        return self.scene2(items, None if plate else self.two()["no_plate"]), {path: text}
 
     def shot_cover(self, seconds: float = 2.4) -> Optional[Shot]:
         if not self.two_ok():
@@ -1519,25 +1803,38 @@ class Stage:
         def turn(a):
             return Xf.T(*P) * R(a) * Xf.T(-P[0], -P[1], -P[2])
         up_pos = turn(0.3).apply(far)[2]
-        sign = 1.0 if up_pos > turn(-0.3).apply(far)[2] else -1.0
-        if mover == "place":
-            sign = -sign
+        sign = 1.0 if up_pos > turn(-0.3).apply(far)[2] else -1.0     # either jig: its far side goes up
         return turn(sign * angle)
+
+    def fold_motion(self, t: float) -> Xf:
+        """The holding jig's extra world motion at time t (0..1) of the fold: the pin is the placement jig's, so the
+        holding jig turns about it, slid out along its slot while it stands up, and comes straight down the slot at
+        the end (1.3.3: it turned about a point above the pin before and went into the placement jig)."""
+        from .hinge import fold_slide
+        slot = float(self.jig["hinge"].get("slot_mm") or 0.0)
+        a = math.radians(175.0) * (1.0 - smooth(phase(t, 0.0, 0.7 if slot else 0.9)))
+        out = fold_slide(math.degrees(a), slot) if t < 0.7 else slot * (1.0 - smooth(phase(t, 0.7, 0.95)))
+        return self._hinge_turn(self.two()["up"], a, "hold") * Xf.T(0, 0, out)
+
+    def swing_motion(self, t: float) -> Xf:
+        """The placement jig's extra world motion at time t (0..1) after the flip: up its slot (when it has one),
+        then it swings up and away about the pin it carries (1.3.3: it swung down through the holding jig before)."""
+        hp = self.jig["hinge"]
+        lift = float((hp.get("swing") or {}).get("lift_mm") or 0.0) if hp.get("slot_mm") else 0.0
+        up_ = lift * smooth(phase(t, 0.0, 0.3))
+        a = math.radians(170.0) * smooth(phase(t, 0.3 if lift else 0.0, 1.0))
+        return Xf.T(0, 0, up_) * self._hinge_turn(self.two()["final"], a, "place")
 
     def shot_fold(self, seconds: float = 2.6) -> Optional[Shot]:
         """The holding jig folds over on its hinge (and comes straight down its slot, if it has one)."""
         if not self.two_ok() or not self.hinged():
             return None
         tw = self.two()
-        hp = self.jig["hinge"]
-        slot = float(hp.get("slot_mm") or 0.0)
         s = Shot("fold", self.fps, hold=0.5)
         n = self.n(seconds)
         for i in range(n):
             t = i / float(n - 1)
-            a = math.radians(175.0) * (1.0 - smooth(phase(t, 0.0, 0.7 if slot else 0.9)))
-            down = slot * (1.0 - smooth(phase(t, 0.7, 0.95))) if slot else 0.0
-            b = Xf.T(0, 0, down) * self._hinge_turn(tw["up"], a, "hold")
+            b = self.fold_motion(t)
             s.add(self.png("fold", i), self.cam(32 + 4 * smooth(t), zoom=0.62, rise=12.0),
                   make=lambda prefix, b=b: (self.scene2(self.stack_items(tw["up"], a=Xf(), b=b, seated=True)), {}))
         return s
@@ -1561,15 +1858,10 @@ class Stage:
         if not self.two_ok() or not self.hinged():
             return None
         tw = self.two()
-        hp = self.jig["hinge"]
-        lift = float((hp.get("swing") or {}).get("lift_mm") or 0.0) if hp.get("slot_mm") else 0.0
         s = Shot("swing", self.fps, hold=0.5)
         n = self.n(seconds)
         for i in range(n):
-            t = i / float(n - 1)
-            up_ = lift * smooth(phase(t, 0.0, 0.3))
-            a = math.radians(170.0) * smooth(phase(t, 0.3 if lift else 0.0, 1.0))
-            mv = Xf.T(0, 0, up_) * self._hinge_turn(tw["final"], a, "place")
+            mv = self.swing_motion(i / float(n - 1))
             s.add(self.png("swing", i), self.cam(32, zoom=0.62, rise=14.0),
                   make=lambda prefix, mv=mv: (self.scene2(self.stack_items(tw["final"], a=mv, b=Xf(), seated=True)), {}))
         return s
