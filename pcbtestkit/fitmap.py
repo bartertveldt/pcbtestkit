@@ -181,9 +181,11 @@ def placement_field(view: Any, g: Dict[str, Any], meshes: Dict[str, Any], Q: int
 # ------------------------------------------------------------------------------------------------------------- #
 # V1.1: the true cut through the closed stack (holding jig, parts, board), measured, and drawn for the guide
 # ------------------------------------------------------------------------------------------------------------- #
-def section_rows(field: Dict[str, Any], stats: Dict[str, Any], k: int = 3, apart: float = 2.0) -> List[Tuple[int, str]]:
+def section_rows(field: Dict[str, Any], stats: Dict[str, Any], k: int = 3,
+                 apart: float = 2.0) -> List[Tuple[int, str, str]]:
     """The rows worth cutting: through the part with the least side play (else the smallest gap above it), then the
-    rows across the most held parts; at least ``apart`` mm from each other. [(row, why)]."""
+    rows across the most held parts; at least ``apart`` mm from each other. [(row, why, the part it is through or
+    "")]."""
     nx, res = field["nx"], float(field["res"])
     by_ref: Dict[str, List[int]] = {}
     per_row: Dict[int, set] = {}
@@ -192,20 +194,20 @@ def section_rows(field: Dict[str, Any], stats: Dict[str, Any], k: int = 3, apart
         by_ref.setdefault(ref, []).append(j)
         per_row.setdefault(j, set()).add(ref)
     judged = {r: x for r, x in stats.items() if x.get("verdict") != "intentional room" and r in by_ref}
-    out: List[Tuple[int, str]] = []
+    out: List[Tuple[int, str, str]] = []
 
     def far(j):
-        return all(abs(j - o) * res >= apart for o, _w in out)
+        return all(abs(j - o) * res >= apart for o, _w, _r in out)
     if judged:
         tight = min(judged, key=lambda r: (judged[r].get("side_play_min_mm") if judged[r].get("side_play_min_mm")
                                            is not None else 99.0, judged[r]["min_gap_mm"], r))
         rows = sorted(by_ref[tight])
-        out.append((rows[len(rows) // 2], "through %s, the part with the least room" % tight))
+        out.append((rows[len(rows) // 2], "through %s, the part with the least room" % tight, tight))
     for j in sorted(per_row, key=lambda j: (-len(per_row[j]), j)):
         if len(out) >= k:
             break
         if far(j):
-            out.append((j, "across %s" % ", ".join(sorted(per_row[j]))))
+            out.append((j, "across %s" % ", ".join(sorted(per_row[j])), ""))
     return out
 
 
@@ -304,10 +306,12 @@ def sections(view: Any, g: Dict[str, Any], meshes: Dict[str, Any], hold: List[st
              stats: Dict[str, Any], k: int = 3) -> List[Dict[str, Any]]:
     """V1.1: up to ``k`` cuts through the closed stack (:func:`section_rows`, :func:`section`)."""
     out = []
-    for row, why in section_rows(field, stats, k):
+    for row, why, ref in section_rows(field, stats, k):
         sec = section(view, g, meshes, hold, Q, row)
         if sec:
             sec["why"] = why
+            if ref:
+                sec["focus"] = ref
             out.append(sec)
     return out
 

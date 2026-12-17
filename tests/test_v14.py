@@ -518,5 +518,114 @@ class TestSectionSweep(unittest.TestCase):
         self.assertEqual(len(secs), 1)                                          # the others are not 2 mm away
         self.assertTrue(secs[0]["why"].startswith("through X1"))
 
+
+class TestCutViewer(Sample):
+    """V1.6: the guide's cut viewer: the scene packed, the viewer's core (under Node where it is), the guide."""
+
+    def test_the_scene_packed_and_back(self):
+        from pcbtestkit import cutview as CV
+
+        def box(x0, y0, z0, x1, y1, z1):
+            c = [(x, y, z) for z in (z0, z1) for y in (y0, y1) for x in (x0, x1)]
+            out = []
+            for q in ((0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)):
+                out += [(c[q[0]], c[q[1]], c[q[2]]), (c[q[0]], c[q[2]], c[q[3]])]
+            return out
+        scene = [{"name": "X1", "kind": "part", "role": "part", "ref": "X1", "tris": box(100.123, -80.5, 1.6, 110, -70, 4.2)
+                  + [((1, 1, 1), (1, 1, 1), (2, 2, 2))]},                       # a degenerate one: left out
+                 {"name": "holding jig", "kind": "jig", "role": "holding", "ref": "", "tris": box(95, -85, 0, 115, -65, 9)}]
+        data = CV.pack(scene)
+        self.assertEqual(data["format"], CV.FORMAT)
+        back = {b["name"]: b for b in CV.unpack(json.loads(json.dumps(data)))}
+        self.assertEqual(len(back["X1"]["tris"]), 12)
+        self.assertEqual(len(back["X1"]["points"]), 8)                         # welded
+        xs = sorted({round(p[0], 3) for p in back["X1"]["points"]})
+        self.assertEqual(xs, [100.12, 110.0])                                   # in 0.01 mm steps
+        self.assertEqual(back["holding jig"]["role"], "holding")
+
+    def test_the_viewers_core(self):
+        from pcbtestkit import cutview as CV
+        self.assertNotIn("</script", CV.CUT_JS.lower())
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("no Node.js here: the viewer's core is checked where it is")
+        import subprocess
+        tmp = tempfile.mkdtemp(prefix="cut", dir=self.tmp)
+        js, harness = os.path.join(tmp, "cut.js"), os.path.join(tmp, "harness.js")
+        with open(js, "w", encoding="utf-8") as fh:
+            fh.write(CV.CUT_JS)
+        with open(harness, "w", encoding="utf-8") as fh:
+            fh.write(NODE_HARNESS)
+        r = subprocess.run([node, harness, js], capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        out = json.loads(r.stdout)
+        self.assertEqual(set(out["gap"].values()), {1.0})                      # 1 mm to the walls, every way
+        self.assertEqual(out["inside"], [True, False])
+        self.assertEqual(out["filled"], 100 * 20)                              # 10 x 2 mm at 10 px per mm
+        self.assertEqual(out["gaps"], [["above", 0.5], ["left", 0.3], ["right", 0.4]])
+
+    @slow
+    def test_the_guide_has_it_and_can_leave_it_out(self):
+        import base64
+        import hashlib
+        import re
+        from pcbtestkit import cutview as CV
+        from pcbtestkit import pipeline
+        out = os.path.join(self.tmp, "cut_out")
+        pipeline.run_pipeline(self.design(), out, outputs={"visuals": False, "video": False})
+        with open(os.path.join(out, "sample_sensor-guide.html"), encoding="utf-8") as fh:
+            html = fh.read()
+        sha = base64.b64encode(hashlib.sha256(CV.CUT_JS.encode("utf-8")).digest()).decode()
+        self.assertIn("script-src 'sha256-%s'" % sha, html)
+        self.assertIn("<script>%s</script>" % CV.CUT_JS, html)
+        self.assertFalse(re.search(r"\son[a-z]+=", html))                    # no inline handlers
+        m = re.search(r"<script type='application/json' id='pcbtk-cut-data'>(.*?)</script>", html, re.S)
+        data = json.loads(m.group(1))
+        kinds = {b["kind"] for b in data["bodies"]}
+        self.assertEqual(kinds, {"board", "part", "jig"})
+        self.assertEqual({b["role"] for b in data["bodies"] if b["kind"] == "jig"}, {"holding", "placement"})
+        self.assertEqual(data["start"]["axis"], "y")
+        self.assertIsNotNone(data["start"]["at"])                              # through the part with least room
+        self.assertTrue(os.path.exists(os.path.join(out, "sample_sensor-cut-view.json")))
+        out2 = os.path.join(self.tmp, "cut_out2")
+        pipeline.run_pipeline(self.design(outputs={"cut_view": False}), out2, outputs={"visuals": False, "video": False})
+        with open(os.path.join(out2, "sample_sensor-guide.html"), encoding="utf-8") as fh:
+            html2 = fh.read()
+        self.assertNotIn("pcbtk-cut-data", html2)
+        self.assertIn("script-src 'none'", html2)
+        self.assertFalse(os.path.exists(os.path.join(out2, "sample_sensor-cut-view.json")))
+
+
+NODE_HARNESS = r"""
+const core = require(process.argv[2]);
+function box(x0, y0, z0, x1, y1, z1) {
+  const P = [x0,y0,z0, x1,y0,z0, x1,y1,z0, x0,y1,z0, x0,y0,z1, x1,y0,z1, x1,y1,z1, x0,y1,z1];
+  const I = [0,2,1, 0,3,2, 4,5,6, 4,6,7, 0,1,5, 0,5,4, 1,2,6, 1,6,5, 2,3,7, 2,7,6, 3,0,4, 3,4,7];
+  return {P: new Float32Array(P), I: new Uint16Array(I), box: [x0, y0, z0, x1, y1, z1]};
+}
+function merge(a, b) {
+  const n = a.P.length / 3, P = new Float32Array(a.P.length + b.P.length), I = new Uint16Array(a.I.length + b.I.length);
+  P.set(a.P); P.set(b.P, a.P.length); I.set(a.I); for (let k = 0; k < b.I.length; k++) I[a.I.length + k] = b.I[k] + n;
+  return {P, I, box: a.box.map((v, k) => k < 3 ? Math.min(v, b.box[k]) : Math.max(v, b.box[k]))};
+}
+const part = box(0, 0, 0, 10, 10, 2);
+const jig = merge(merge(box(-4, -4, 0, -1, 14, 4), box(11, -4, 0, 14, 14, 4)),
+                  merge(box(-1, -4, 0, 11, -1, 4), box(-1, 11, 0, 11, 14, 4)));
+const out = {gap: {}};
+for (const axis of ["x", "y", "z"]) for (const flip of [false, true]) {
+  const fr = core.frame(axis, flip), c = (axis === "z" ? 1.0 : 5.0) + 1e-4;
+  out.gap[axis + (flip ? "-" : "+")] = +core.nearest(core.slice(part, c, fr), core.slice(jig, c, fr))[0].toFixed(4);
+}
+const sp = core.slice(part, 5.0001, core.frame("y", false));
+out.inside = [core.inside(sp, 5, 1), core.inside(sp, 12, 1)];
+let filled = 0;
+core.spans(sp, {s: 10, ox: 10, oy: 40}, 140, 60).forEach(r => { if (r) for (let k = 0; k + 1 < r.length; k += 2) filled += Math.ceil(r[k + 1] - 0.5) - Math.ceil(r[k] - 0.5); });
+out.filled = filled;
+const p2 = [0,0,10,0, 10,0,10,2, 10,2,0,2, 0,2,0,0];
+const j2 = {name: "holding jig", segs: [-0.3,0,-0.3,3, -0.3,3,10.4,3, 10.4,3,10.4,0, 4,2.5,6,2.5]};
+out.gaps = core.gaps(p2, [j2], true).map(g => [g.what, +g.d[0].toFixed(3)]);
+console.log(JSON.stringify(out));
+"""
+
 if __name__ == "__main__":
     unittest.main()

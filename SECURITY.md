@@ -102,8 +102,9 @@ Out of scope:
   the ones you set up yourself: a facility driver that talks to your tester, and maintainer tools such as
   `tools/build_pcm.py --submission`. See [PRIVACY.md](PRIVACY.md).
 - **Generated pages are self-contained and locked down.** Every page carries a Content-Security-Policy that blocks
-  everything from the network, frames, forms and plugins. The only script allowed is the page's own, by its SHA-256
-  hash (it sorts and filters tables). Every text that comes from a board, a schematic or a setting is HTML-escaped,
+  everything from the network, frames, forms and plugins. The only scripts allowed are the toolkit's own, each by its
+  SHA-256 hash: one sorts and filters tables, and the guide's cut viewer draws the jigs (WebGL and a canvas, from
+  data in the page; nothing is fetched). Every text that comes from a board, a schematic or a setting is HTML-escaped,
   and a test checks this with injected HTML.
 - **Untrusted files are only parsed.** PCB TestKit never evaluates or unpickles what it reads. KiCad files are read
   by an S-expression parser, and formulas in class-system files by a small, restricted arithmetic evaluator (no

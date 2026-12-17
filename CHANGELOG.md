@@ -37,6 +37,20 @@ exported once, Blender as a render engine, and how long the renders will take. I
   any height (to the pocket wall, from the part's true outline, not the grid's). The numbers are in `jig-fit.json`
   (`snug.sections`).
 
+### Cut it yourself: the jigs in 3D in the guide (V1.6)
+- **A cut viewer in the guide:** under *How snug every part sits*, the board, its parts and both jigs, closed as they
+  are when you solder, from the same meshes as the STLs. Turn them in 3D (drag, wheel to zoom), choose the cut
+  across X, Y or Z with a slider or a number (x and y as in KiCad's PCB editor, heights from the board face the parts
+  sit on), look from the other side, cut the 3D view open or see the jigs through. Beside it the section at that
+  line, true to scale: the jigs hatched, the board, the parts named, and in magenta where a part and a jig overlap.
+  Click a part for its gaps to the holding jig in that cut, above it and on its left and right, drawn as dimensions;
+  Shift-drag measures anything. It opens through the part with the least room.
+- **Works offline, in the page:** the meshes are in the guide itself (`outputs.cut_view`, on by default; it makes
+  the guide 0.3 to 3 MB larger) and in `<board>-cut-view.json`. Its script is allowed by its hash, like the table
+  script; without WebGL the section still works.
+- **The fit-check STLs now have the smooth walls:** `jig-fit-check/` holds the jigs as they are printed (`jig.smooth`),
+  not on the 0.25 mm grid.
+
 ### The fit judged against your printer (V1.4)
 - **Side play against the printer that prints the jig:** how much room a part has beside it in its pocket is now
   judged against that printer's accuracy for walls in the jig's material: tight (a wall that lands that far in stops

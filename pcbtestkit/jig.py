@@ -2049,7 +2049,8 @@ def build_jigs(design: Design, stl_path: Optional[str] = None, scad_path: Option
                png_path: Optional[str] = None, place_stl: Optional[str] = None,
                place_png: Optional[str] = None, grids: Optional[Dict[str, Dict[str, Any]]] = None,
                file_for: Optional[Callable[[str, str], str]] = None, check: bool = True,
-               fit_dir: Optional[str] = None, hand_jigs: bool = True) -> Dict[str, Any]:
+               fit_dir: Optional[str] = None, hand_jigs: bool = True,
+               cut_view: Optional[str] = None) -> Dict[str, Any]:
     """Every solder jig of the board, in assembly order (:func:`assembly_passes`). ``hand_jigs=False``: only the
     paste-print nests of the SMD passes (a board with no hand-soldered parts gets no hand jigs; the result has
     ``nests_only`` and its nests in ``extra``).
@@ -2060,7 +2061,8 @@ def build_jigs(design: Design, stl_path: Optional[str] = None, scad_path: Option
     "nest_top"). ``file_for(tag, ext)`` names their files; None computes the geometry only. ``grids`` receives
     the heightmaps per side ({"top": {"holding", "placement"}, ...}; "holding"/"placement" = the first pass).
     ``check``: every jig set gets ``fit``, the check against the parts' 3D shapes (:mod:`pcbtestkit.jigfit`).
-    ``fit_dir``: also write every pass's jigs in place on the board there (:func:`write_fit_files`)."""
+    ``fit_dir``: also write every pass's jigs in place on the board there (:func:`write_fit_files`). ``cut_view``: the
+    first pass's board, parts and jigs for the guide's cut viewer, written there (:mod:`pcbtestkit.cutview`)."""
     jc = design.cfg["jig"]
     two = str(jc.get("workflow", "two_jig")).lower().replace("-", "_") != "single"
     stop_len = float(jc.get("stop_length_mm", 8.0))
@@ -2142,6 +2144,15 @@ def build_jigs(design: Design, stl_path: Optional[str] = None, scad_path: Option
                     sn.setdefault("png", {})[which] = os.path.basename(path)
         if fit_dir:
             jig["fit_files"] = _fit_files(v, g, mounted, "%s-%s" % (design.board.name, side))
+        if files.get("cut"):                                # 1.4.0: the guide's cut viewer (V1.6)
+            try:
+                from . import cutview as CV
+                secs = ((jig.get("fit") or {}).get("snug") or {}).get("sections") or [{}]
+                CV.write(files["cut"], fit_scene(v, g, mounted, log=log, light=True), v, side,
+                         focus=str(secs[0].get("focus") or ""))
+                jig["cut_view"] = os.path.basename(files["cut"])
+            except Exception as e:  # noqa: BLE001 - only a view of the jigs
+                log.append("cut view not written: %r" % e)
         return jig
 
     def _fit_files(v, g, mounted, stem, nest=False):
@@ -2157,7 +2168,7 @@ def build_jigs(design: Design, stl_path: Optional[str] = None, scad_path: Option
     p_mounted = refs - (later[primary["pass"]] if primary else set())
     if want_hand:
         jig = hand_jig(p_side, p_mounted, {"stl": stl_path, "scad": scad_path, "png": png_path, "place_stl": place_stl,
-                                           "place_png": place_png})
+                                           "place_png": place_png, "cut": cut_view})
         grids["holding"], grids["placement"] = grids[p_side]["holding"], grids[p_side].get("placement", {})
         jig["key"] = "hand_%s" % p_side if primary else None
     else:
@@ -2417,10 +2428,12 @@ the jigs are placed on those faces too. Print the jig STLs next to this folder, 
 """
 
 
-def write_fit_files(v: Design, g: Dict[str, Dict[str, Any]], mounted: Optional[set], prefix: str,
-                    nest: bool = False, log: Optional[List[str]] = None) -> List[str]:
-    """The board with its parts and the jigs of one pass in their working position, in KiCad's 3D coordinates
-    (see FIT_README). ``prefix``: the path the file names start with. Returns the files written."""
+def fit_scene(v: Design, g: Dict[str, Dict[str, Any]], mounted: Optional[set], nest: bool = False,
+              log: Optional[List[str]] = None, light: bool = False) -> List[Dict[str, Any]]:
+    """The board, every part on it during one pass and that pass's jigs in their working position, in KiCad's 3D
+    coordinates (X, Y up, Z): [{"name", "kind": "board" / "part" / "jig", "role", "ref", "tris"}]. The jigs as printed
+    (their smooth walls too); ``light``: the jigs as :func:`render_mesh` (the same surface in far fewer triangles,
+    not watertight: for viewing, not printing)."""
     base = getattr(v, "_d", v)
     t = float(v.board.thickness)
     turned = getattr(v, "up_side", "top") == "bottom"
@@ -2432,36 +2445,59 @@ def write_fit_files(v: Design, g: Dict[str, Dict[str, Any]], mounted: Optional[s
     def k(xv: float, yv: float, zv: float, facing: str):
         x, y, z = (xv, -yv, t - zv) if turned else (xv, yv, zv)
         return P3.to_kicad(base, facing, x, y, z)
-    out = []
-    board: List[Tuple] = []
-    for tri in P3.board_body(base, log) or []:
-        board.append((tri[0:3], tri[3:6], tri[6:9]))
+
+    def jig_tris(gg: Dict[str, Any]) -> List[Tuple]:
+        if not light:
+            return heightmap_mesh(gg["H"], gg["nx"], gg["ny"], gg["res"], gg.get("warp"))
+        V, F = render_mesh(gg["H"], gg["nx"], gg["ny"], gg["res"], gg.get("warp"))
+        return [(V[f[0]], V[f[n]], V[f[n + 1]]) for f in F for n in range(1, len(f) - 1)]
+    out: List[Dict[str, Any]] = []
+    board = [(tri[0:3], tri[3:6], tri[6:9]) for tri in P3.board_body(base, log) or []]
+    if not board:                                       # no KiCad to export the board: its outline's box
+        bb = base.board.outline_bbox()
+        x0, x1, y0, y1 = bb.x0, bb.x1, -bb.y1, -bb.y0
+        c = [(x, y, z) for z in (0.0, t) for y in (y0, y1) for x in (x0, x1)]
+        for q in ((0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)):
+            board += [(c[q[0]], c[q[1]], c[q[2]]), (c[q[0]], c[q[2]], c[q[3]])]
+    out.append({"name": "board", "kind": "board", "role": "board", "ref": "", "tris": board})
     for fp in present:
         pm = meshes.get(fp.ref)
         if pm is None:
             continue
         side = getattr(fp, "_orig", fp).side
-        for a in pm.tris:
-            board.append((P3.to_kicad(base, side, a[0], a[1], a[2]), P3.to_kicad(base, side, a[3], a[4], a[5]),
-                          P3.to_kicad(base, side, a[6], a[7], a[8])))
-    path = prefix + "-board.stl"
-    write_stl(path, board, "PCB TestKit fit check: %s and its parts" % v.board.name)
-    out.append(path)
+        out.append({"name": fp.ref, "kind": "part", "role": "part", "ref": fp.ref, "tris": [
+            (P3.to_kicad(base, side, a[0], a[1], a[2]), P3.to_kicad(base, side, a[3], a[4], a[5]),
+             P3.to_kicad(base, side, a[6], a[7], a[8])) for a in pm.tris]})
     hg = g.get("holding")
     if hg and not nest:
-        tris = heightmap_mesh(hg["H"], hg["nx"], hg["ny"], hg["res"])
         S = hg["support"]
-        moved = [tuple(k(p[0] + hg["ox"], p[1] + hg["oy"], t + S - p[2], up) for p in tr) for tr in tris]
-        path = prefix + "-holding-jig.stl"
-        write_stl(path, moved, "PCB TestKit fit check: holding jig in place")
-        out.append(path)
+        out.append({"name": "holding jig", "kind": "jig", "role": "holding", "ref": "", "tris": [
+            tuple(k(p[0] + hg["ox"], p[1] + hg["oy"], t + S - p[2], up) for p in tr) for tr in jig_tris(hg)]})
     pg = g.get("placement")
     if pg:
-        tris = heightmap_mesh(pg["H"], pg["nx"], pg["ny"], pg["res"])
-        moved = [tuple(k(p[0] + pg["ax0"], pg["ay1"] - p[1], p[2] - pg["rest"], down) for p in tr) for tr in tris]
-        path = prefix + ("-nest.stl" if nest else "-placement-jig.stl")
-        write_stl(path, moved, "PCB TestKit fit check: %s in place" % ("paste-print nest" if nest else "placement jig"))
-        out.append(path)
+        out.append({"name": "paste-print nest" if nest else "placement jig", "kind": "jig",
+                    "role": "nest" if nest else "placement", "ref": "", "tris": [
+                        tuple(k(p[0] + pg["ax0"], pg["ay1"] - p[1], p[2] - pg["rest"], down) for p in tr)
+                        for tr in jig_tris(pg)]})
+    return out
+
+
+def write_fit_files(v: Design, g: Dict[str, Dict[str, Any]], mounted: Optional[set], prefix: str,
+                    nest: bool = False, log: Optional[List[str]] = None) -> List[str]:
+    """The board with its parts and the jigs of one pass in their working position, in KiCad's 3D coordinates
+    (see FIT_README; :func:`fit_scene`). ``prefix``: the path the file names start with. Returns the files written."""
+    scene = fit_scene(v, g, mounted, nest, log)
+    out = []
+    path = prefix + "-board.stl"
+    write_stl(path, [tr for b in scene if b["kind"] in ("board", "part") for tr in b["tris"]],
+              "PCB TestKit fit check: %s and its parts" % v.board.name)
+    out.append(path)
+    names = {"holding": "-holding-jig.stl", "placement": "-placement-jig.stl", "nest": "-nest.stl"}
+    for b in scene:
+        if b["kind"] == "jig":
+            path = prefix + names[b["role"]]
+            write_stl(path, b["tris"], "PCB TestKit fit check: %s in place" % b["name"])
+            out.append(path)
     return out
 
 

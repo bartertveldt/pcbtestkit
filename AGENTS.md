@@ -69,7 +69,8 @@ Never read generated files whole (`*-spec.json`, `*.html`, `*.kicad_pcb`, `*.stl
 | `pcbtestkit/setting_texts.py` | Every setting's page, section, plain name and explanation, and its choices in words: the windows' *Advanced settings*. A new setting in `config.py` needs a line here (a test checks). |
 | `pcbtestkit/settings.py` | Settings for every project (`~/.pcbtestkit/settings.json`, `PCBTESTKIT_HOME`): the remembered test environment, caches. |
 | `pcbtestkit/spec.py`, `report.py`, `guide.py`, `visuals.py` | Spec JSON, HTML report, visual guide, KiCad 3D renders. |
-| `pcbtestkit/htmlkit.py` | The one design every page shares (guide, report, station page, environment catalog): stylesheet, hero, video blocks, cards, sortable tables, the Content-Security-Policy and its one hashed script, breadcrumbs (`set_context`). |
+| `pcbtestkit/cutview.py` | The guide's cut viewer (V1.6): the board, parts and closed jigs as packed meshes in the page, its script (WebGL view, the section at any line across X, Y or Z, gaps measured). |
+| `pcbtestkit/htmlkit.py` | The one design every page shares (guide, report, station page, environment catalog): stylesheet, hero, video blocks, cards, sortable tables, the Content-Security-Policy and its hashed scripts, breadcrumbs (`set_context`). |
 | `pcbtestkit/animate.py`, `video.py`, `video_frames.py`, `video_job.py` | 3D-animated explainer (kicad-cli per frame, ray-tracing presets), storyboard, wx captions, the background job with its progress window. |
 | `pcbtestkit/placer_video.py` | The drop-in placer's video (`<board>-placer.mp4`): its printed parts as meshes from the plan, cut-aways, shuttle, spring and part motion. |
 | `pcbtestkit/datasheets.py` | A datasheet for every output (A9): printed parts, stencils, beds, KiCad projects (fixture and station boards), as pages and JSON in `datasheets/`; `MANIFEST.json`. |
@@ -97,7 +98,8 @@ Never read generated files whole (`*-spec.json`, `*.html`, `*.kicad_pcb`, `*.stl
 - **No absolute paths in output files.** Outputs are shared; write file names relative to the project/output folder.
 - **Pages go through `htmlkit`.** Escape every text from a board, a schematic or a setting with `htmlkit.esc`; load
   nothing from the network; no inline event handlers or new scripts (the page's Content-Security-Policy allows only
-  `htmlkit.TABLE_JS` by its hash). Bump `htmlkit.PAGE_REV` when a page changes visibly.
+  `htmlkit.TABLE_JS` and the guide's `cutview.CUT_JS`, each by its hash, given to `htmlkit.head(scripts=...)`).
+  Bump `htmlkit.PAGE_REV` when a page changes visibly.
 - **Workflows**: pin every action to a full commit SHA (with the version in a comment), keep `permissions` minimal
   and `persist-credentials: false` on checkouts.
 - **Tools never raise**: `Workspace.call` returns `{"ok": false, "error": {"code", "message", "hint"?}}`. New tools

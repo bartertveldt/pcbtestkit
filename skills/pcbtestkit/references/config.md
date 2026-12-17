@@ -555,7 +555,8 @@ Which files a run writes by default.
     "keep_scenes": false,
     "placer_video": "auto",
     "datasheets": true,
-    "jig_fit_check": true
+    "jig_fit_check": true,
+    "cut_view": true
   }
 }
 ```

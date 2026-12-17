@@ -9,6 +9,7 @@ from collections import Counter
 from typing import Any, Dict, List, Optional
 
 from . import classify as C
+from . import cutview as CV
 from . import htmlkit as K
 from .report import CSS, SEV_COLOR, board_svg
 
@@ -571,6 +572,13 @@ def snug_section(jig: Dict[str, Any], paths: Dict[str, str]) -> str:
                       "<table><tr><th>Part</th><th>Above (mm)</th><th>Left (mm)</th><th>Right (mm)</th></tr>%s"
                       "</table>" % (FM.section_svg(sec, b, _e), sec["y_mm"], _e(sec.get("why") or ""),
                                     FM.section_rows_html(sec, _e)))
+    cv = paths.get("cut_view")
+    if cv and os.path.exists(cv) and jig.get("cut_view"):    # 1.4.0, V1.6: cut it yourself, anywhere
+        with open(cv, encoding="utf-8") as fh:
+            extra += ("<h4 id='cut-viewer'>Cut it yourself</h4><p class='small'>The board, its parts and the jigs as "
+                      "they are printed (<code>%s</code>), closed: cut them along X, Y or Z anywhere, see the section "
+                      "true to scale and click a part for its gaps.</p>" % _e(os.path.basename(cv)))
+            extra += CV.block(fh.read(), _e)
     if tol:
         sb = sn.get("side_bands") or []
         judged = ("<p class='small'>The side play is judged against the printer that prints the jig (%s, in %s): %s. "
@@ -851,7 +859,9 @@ def build_guide(design, spec: Dict[str, Any], plan: Dict[str, Any], fixture: Opt
                ("#files", "Files", False)]
     show_jig = bool(jig) and ap0.get("hand", True)
     smd_nav = bool(getattr(design, "smd_info", None))
-    h: List[str] = [K.head("%s - production guide" % title, "How to %s: %s" % (howto, title), css=GUIDE_CSS),
+    cut_js = [CV.CUT_JS] if (show_jig and paths.get("cut_view") and os.path.exists(paths["cut_view"])) else []
+    h: List[str] = [K.head("%s - production guide" % title, "How to %s: %s" % (howto, title), css=GUIDE_CSS,
+                           scripts=cut_js),
                     K.hero("Production guide", title, lead, pills, stats, actions),
                     K.nav([("video", "Video") if have_video or paths.get("video_error") else ("", ""),
                            ("order", "Before you order"), ("fixture", "1 · " + fix_title), ("test", "2 · Run a test"),

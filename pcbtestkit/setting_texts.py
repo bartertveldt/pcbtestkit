@@ -41,6 +41,9 @@ _ROWS = [
      "and checksum. As PDF too: Datasheets page."),
     ("outputs.jig_fit_check", "overview", "More outputs", "Jig fit check files",
      "The jigs placed on the board in KiCad's 3D coordinates (jig-fit-check/), to see the fit in any STL viewer."),
+    ("outputs.cut_view", "overview", "More outputs", "Cut viewer in the guide",
+     "The board, its parts and the jigs in the guide, to turn and to cut along X, Y or Z with the gaps measured "
+     "(makes the guide 0.3 to 3 MB larger)."),
     ("outputs.placer_video", "overview", "More outputs", "Drop-in placer video",
      "A video of how the drop-in placer works (only when there is a placer)."),
     ("outputs.keep_scenes", "overview", "More outputs", "Keep the video's working files",

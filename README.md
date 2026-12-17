@@ -377,7 +377,9 @@ at least the clearance and less than the clearance plus one cell of the jig's gr
 than a jig wall needs, each holds the other on that side (the check names them). Every export checks all of this against
 the 3D shapes with its own exact method, including how far each part slides each way (`fit` in `*-jig.json`, and
 the guide), and says which parts it could only estimate (no 3D model: a box from the courtyard and height). `jig-fit-check/` has the board and each jig in its working position, in
-KiCad's 3D coordinates, to open together in any STL viewer.
+KiCad's 3D coordinates, to open together in any STL viewer. The guide's **cut viewer** shows the same meshes:
+turn the closed jigs in 3D, cut them across X, Y or Z anywhere, and click a part in the section for its gaps above
+it and on either side (`outputs.cut_view`).
 
 Details:
 

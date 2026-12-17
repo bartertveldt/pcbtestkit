@@ -215,9 +215,12 @@ def run_pipeline(design: Design, out_dir: Optional[str] = None, outputs: Optiona
         jig = build_jigs(design, paths["jig_stl"], paths["jig_scad"], paths["jig_preview"],
                          paths["jig_place_stl"], paths["jig_place_preview"],
                          file_for=lambda tag, ext: os.path.join(out_dir, "%s-%s.%s" % (name, tag, ext)), fit_dir=fit_dir,
-                         grids=jig_grids)
+                         grids=jig_grids, cut_view=(os.path.join(out_dir, "%s-cut-view.json" % name)
+                                                    if want.get("cut_view", True) else None))
         if fit_dir and os.path.isdir(fit_dir):
             paths["jig_fit_check"] = fit_dir
+        if jig.get("cut_view"):                          # 1.4.0: the guide's cut viewer (V1.6)
+            paths["cut_view"] = os.path.join(out_dir, jig["cut_view"])
         try:                                             # 1.4.0: which printer, and why (P4)
             from . import printer as PR
             jig["printer"] = PR.report(design)
