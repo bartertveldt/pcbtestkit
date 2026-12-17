@@ -49,12 +49,12 @@ pcbtestkit run [-h] [--config CONFIG] [--probe-side {auto,bottom,top}]
                       [--slide-kinds {both,smd,tht}]
                       [--hinge {none,pin,print_in_place,lift_off,slotted,living}]
                       [--latch {auto,briefcase,snap,magnet,screw,none}]
-                      [--renderer {auto,kicad,builtin}] [--datasheet-style JSON]
+                      [--renderer {auto,kicad,builtin,blender}] [--datasheet-style JSON]
                       [--no-datasheet-pdf] [--no-fixture] [--no-route] [--no-jig] [--no-bed-files]
                       [--no-jig-fit-files] [--no-runner] [--no-visuals] [--video]
                       [--placer-video [{on,off}]] [--video-fps VIDEO_FPS] [--video-stills]
-                      [--video-quality {basic,standard,best,high}]
-                      [--image-quality {basic,standard,best,high}] [--background] [-q]
+                      [--video-quality {basic,standard,best,high,ultra}]
+                      [--image-quality {basic,standard,best,high,ultra}] [--background] [-q]
                       project
 ```
 
@@ -97,7 +97,7 @@ pcbtestkit run [-h] [--config CONFIG] [--probe-side {auto,bottom,top}]
 | `--slide-kinds` | which passes get a drop-in placer: both (default), smd (the SMD parts, on their paste: the printed stencil comes with it) or tht (the through-hole parts, in their holes) (one of: both, smd, tht) |
 | `--hinge` | the solder jigs as one hinged pair (default print_in_place: both jigs and the hinge in one print that cannot come apart; pin: two pieces joined by a pin; a closed slot is added by itself when a part is in the swing or the leads are long; lift_off means slotted) or none (two separate jigs) (one of: none, pin, print_in_place, lift_off, slotted, living) |
 | `--latch` | what holds the folded pair shut (default auto: a snap under 60 mm, else a briefcase latch) (one of: auto, briefcase, snap, magnet, screw, none) |
-| `--renderer` | who draws the pictures and video frames: auto (KiCad; PCB TestKit's own renderer where KiCad does not draw its 3D models), kicad, builtin (no KiCad 3D viewer needed) (one of: auto, kicad, builtin) |
+| `--renderer` | who draws the pictures and video frames: auto (PCB TestKit's own renderer on the graphics card where there is one, else KiCad), kicad, builtin (PCB TestKit's own: the graphics card, else the processor; no KiCad 3D viewer needed), blender (one of: auto, kicad, builtin, blender) |
 | `--datasheet-style` | the style of the PDF datasheets (page, fonts, colours, logo, letterhead, header and footer): a file from 'pcbtestkit datasheet-style init' |
 | `--no-datasheet-pdf` | the datasheets as pages and JSON only, no PDF |
 | `--no-fixture` |  |
@@ -111,8 +111,8 @@ pcbtestkit run [-h] [--config CONFIG] [--probe-side {auto,bottom,top}]
 | `--placer-video` | the drop-in placer's own video (<board>-placer.mp4): how its shuttle, spring, gate and chutes work, in cut-aways rendered from its printed parts; made with --video by default, on its own with --placer-video (needs slide.enabled) (one of: on, off) |
 | `--video-fps` | frame rate of the video's motion shots (default 24) |
 | `--video-stills` | quick video from stills only, without the 3D animation |
-| `--video-quality` | ray tracing of the motion shots (default standard: shadows and ambient occlusion) (one of: basic, standard, best, high) |
-| `--image-quality` | ray tracing of the guide's 3D images (default best: shadows, anti-aliasing; high = KiCad's own, about 6x slower) (one of: basic, standard, best, high) |
+| `--video-quality` | the motion shots: basic (flat light), standard (default: shadows and ambient occlusion), best (smooth edges), high (ray traced), ultra (ray traced, four times the samples; KiCad draws it as high) (one of: basic, standard, best, high, ultra) |
+| `--image-quality` | the guide's 3D images: as --video-quality (default best) (one of: basic, standard, best, high, ultra) |
 | `--background` | with --video: make everything else now and render the video in a background job (progress window) |
 | `-q`, `--quiet` |  |
 
@@ -290,8 +290,8 @@ pcbtestkit environment [-h] [--use-station USE_STATION] [--use-batch USE_BATCH] 
                               [--max-batch MAX_BATCH] [--plate PLATE] [--name NAME]
                               [--priorities PRIORITIES] [--layout LAYOUT] [--jobs JOBS]
                               [--video {none,swap,all}]
-                              [--image-quality {basic,standard,best,high}]
-                              [--video-quality {basic,standard,best,high}]
+                              [--image-quality {basic,standard,best,high,ultra}]
+                              [--video-quality {basic,standard,best,high,ultra}]
                               [--video-boards VIDEO_BOARDS] [--no-visuals] [--no-route]
                               [--no-resume] [--top TOP] [--strict] [--background] [--window]
                               [--when-done {none,sleep,hibernate,shutdown}] [--grace GRACE]
@@ -326,8 +326,8 @@ pcbtestkit environment [-h] [--use-station USE_STATION] [--use-batch USE_BATCH] 
 | `--layout` | how the stations are laid out: auto (default: the one worth the most for what it costs), general (one main station, more for what it cannot take), specialized-N (N stations for groups of similar boards) or split-<bus> (e.g. split-ethernet) |
 | `--jobs` | boards worked on at the same time (default: cores - 1, at most 8) |
 | `--video` | build: swap = each station's video of its fixtures and boards (default), all = also every board type's explainer (KiCad 3D animation, minutes each), none (one of: none, swap, all; default: swap) |
-| `--image-quality` | ray tracing of the guides' 3D images (default best; high is about 6x slower) (one of: basic, standard, best, high) |
-| `--video-quality` | ray tracing of the videos (station videos default basic, board explainers standard) (one of: basic, standard, best, high) |
+| `--image-quality` | ray tracing of the guides' 3D images (default best; high is about 6x slower) (one of: basic, standard, best, high, ultra) |
+| `--video-quality` | ray tracing of the videos (station videos default basic, board explainers standard) (one of: basic, standard, best, high, ultra) |
 | `--video-boards` | build/add: board types in each station's video: the first build shows N, an add appends up to N of the new boards (default 8; about a minute of rendering each) (default: 8) |
 | `--no-visuals` | build: skip the KiCad 3D renders in the guides |
 | `--no-route` | build: leave the fixture boards unrouted (faster) |

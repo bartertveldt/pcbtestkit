@@ -36,6 +36,7 @@ PRESETS: Dict[str, Dict[str, Any]] = {
     "standard": {"engine": "eevee", "samples": 32, "denoise": False},
     "best": {"engine": "eevee", "samples": 64, "denoise": False},
     "high": {"engine": "cycles", "samples": 128, "denoise": True},
+    "ultra": {"engine": "cycles", "samples": 512, "denoise": True},
 }
 ENGINES = ("auto", "eevee", "cycles")
 DEVICES = ("auto", "gpu", "cpu")

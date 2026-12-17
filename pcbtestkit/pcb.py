@@ -728,9 +728,12 @@ def load_project_rules(pro_path: str) -> Tuple[Dict[str, float], List[Dict[str, 
     return rules, classes
 
 
-def load_board(path: str, pro_path: Optional[str] = None, text: Optional[str] = None) -> Board:
-    """Parse a .kicad_pcb file, or ``text`` (the file's content; ``path`` then only names it)."""
-    root = S.parse(text) if text is not None else S.load(path)
+def load_board(path: str, pro_path: Optional[str] = None, text: Optional[str] = None,
+               root: Optional[list] = None) -> Board:
+    """Parse a .kicad_pcb file, or ``text`` (the file's content; ``path`` then only names it), or take ``root``,
+    the file already parsed (nested lists)."""
+    if root is None:
+        root = S.parse(text) if text is not None else S.load(path)
     if not S.is_node(root, "kicad_pcb"):
         raise ValueError("%s is not a KiCad board file" % path)
     b = Board(path=os.path.abspath(path))

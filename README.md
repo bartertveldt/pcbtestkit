@@ -62,7 +62,7 @@ placement jig swings up and away and every lead is soldered from above. The whol
 | **`<board>-fixture.kicad_pcb`** | A bed-of-nails fixture PCB: pogo pins at the probe points, a header for the Pi/MCU, dividers, a power terminal, guide-pin holes from the board's mounting holes, cut-outs for tall parts and stacked boards, routed on two layers by the built-in router. One site per board for a batch, all on one connector in the middle; two plates (`-fixture-top` / `-fixture-bottom`) when probing both sides. |
 | **`<board>-jig-placement.stl`, `<board>-jig.stl` / `.scad`** | Two 3D-printable solder jigs that work as a pair: fit the hand-soldered parts with the PCB top side up in the placement jig, close the holding jig over them, turn the stack over, lift off the placement jig and solder. Every part stays flush and square. Parts on both sides: a jig set per side (`-jig-bottom*.stl`) and a paste-print nest for the second SMD side. For a batch every jig holds several boards (as many as fit your printer bed). |
 | **`runner/`** | A Raspberry Pi / microcontroller test runner that executes the plan board by board through a batch, programs each board through the fixture, with MicroPython firmware for RP2040/ESP32 front-ends. Testing with your own tester instead? Describe it as a [test facility](docs/FACILITIES.md): its fixed connector, plate, buses (CAN, USB, Ethernet, ...) and runner driver. |
-| **`<board>-guide.html`** | Start here: a step-by-step visual guide with KiCad 3D renders and the explainer video. It covers what to fix, how to build the fixture, how to test and how to use the jigs. |
+| **`<board>-guide.html`** | Start here: a step-by-step visual guide with 3D renders and the explainer video. It covers what to fix, how to build the fixture, how to test and how to use the jigs. |
 | **`<board>-report.html`** | Everything above on one page, with a board map. |
 | **`<board>-explainer.mp4`** | Optional video with real 3D animation: the paste print, assembly, the hinged jigs folding and swinging, the clay that shows how snug every part sits, soldering, the fixture and the test. |
 | **`datasheets/`, `MANIFEST.json`** | A datasheet for every output: every printed part (size, mass, material, print settings, fits, checks, life, cost), stencil and printer bed, and the fixture board in depth (stack-up, fab class and which fabs make it, drills, holes, every pogo pin, the connector pinout, channels, bill of materials, ordering, assembly). As pages, JSON and **PDF in your own style** (page, fonts, colours, logo, letterhead, header and footer; see [docs/DATASHEETS.md](docs/DATASHEETS.md)), and all of them in one PDF book; the manifest lists every file with its size and SHA-256. |
@@ -635,10 +635,10 @@ from a board is escaped (see [Security and privacy](#security-and-privacy)).
 the fixture and pins, the board lowering onto them, the printed jig and the parts in their pockets.
 
 `--video` (or the dialog checkbox) adds an MP4 whose motion shots are real 3D animation, rendered frame by frame
-by KiCad's own renderer, or by PCB TestKit's built-in renderer from KiCad's 3D export where KiCad cannot draw (a
-locked or sleeping computer), or by [Blender](https://www.blender.org/download/) when it is installed and chosen
-(`visuals.renderer`: Eevee, or Cycles ray tracing; one Blender process draws the whole video from meshes KiCad exports
-once). Only the shots a board needs are made:
+by PCB TestKit's own renderer on the graphics card (see *The renderer* below), by KiCad's own renderer, or by
+[Blender](https://www.blender.org/download/) when it is installed and chosen (`visuals.renderer`: Eevee, or Cycles
+ray tracing; one Blender process draws the whole video from meshes KiCad exports once). Only the shots a board needs
+are made:
 
 | Shot | What moves |
 |---|---|
@@ -672,12 +672,18 @@ above. `video.clay`: `on` (default), `auto` (only when a part sits loose or touc
 `video.clay_color` and `video.clay_transparency` set the clay's own colour and how see-through it is (also in the
 KiCad dialog); `video.clay_mm` how thick it is laid on.
 
-**Ray tracing and speed.** kicad-cli always ray-traces; `video.quality` picks how much: `basic` (flat, 0.4 s per
-frame on an 8-core laptop), `standard` (default: shadows and ambient occlusion, 0.8 s), `best` (adds anti-aliasing
-and textures, 1.6 s) and `high` (KiCad's own: soft shadows and reflections, 4.7 s). About 0.5 s of every frame is
-kicad-cli starting and loading the scene, and KiCad renders one frame per call, so PCB TestKit renders as many
-frames at once as the computer has cores. `--video-fps 15` cuts the frames, `--video-stills` makes a stills-only
-video in under a minute. Settings: the `video` section of `pcbtestkit.json`.
+**The renderer.** PCB TestKit draws the pictures and the video on the graphics card itself (OpenGL through the
+driver, nothing to install). KiCad exports the board and every 3D model once; each model goes to the GPU once and
+stays there, so a video frame costs only drawing it, in KiCad's own camera and colours. `video.quality` and
+`visuals.quality` pick how much: `basic` (key, fill and sky light), `standard` (default for the video: soft
+shadows and ambient occlusion), `best` (default for pictures: smoother edges and shadows), `high` (ray traced on the
+GPU: soft shadows, light bouncing between the parts, reflections on metal) and `ultra` (ray traced with four times
+the samples). On an Apple M3 a 1280 x 720 picture takes 0.017 s at standard and 0.29 s ray traced, against 0.64 s and
+3.1 s with KiCad drawing (CHANGELOG has the whole table). Where there is no graphics driver (a server, a virtual machine) the processor draws instead;
+`visuals.renderer` `kicad` makes KiCad draw (kicad-cli, about 0.5 s of every frame spent starting and loading the
+scene, so as many frames at once as the computer has cores). `--video-fps 15` cuts the frames, `--video-stills` makes
+a stills-only video in under a minute. Settings: the `video` section of `pcbtestkit.json`. `pcbtestkit doctor
+renders` checks the GPU renderer too; what its driver says is in `~/.pcbtestkit/gpu-renderer.log`.
 
 **In the background.** From the KiCad dialog the video renders in a background job after the other outputs: one
 process (no window per frame), one small progress window with frames done, speed, time left and Cancel, and KiCad
@@ -815,8 +821,9 @@ Checked against KiCad 10.0.8 and the 19 demo projects that ship with it (19,069 
   that is fitted on the probed side covers its own pads: leave it unfitted in production or probe from the other side.
 - A stacked board is modelled as a box (its outline and height); the fixture plate is flat, so test points on top of
   a stacked board are not probed (test that board with its own fixture).
-- The video renders every frame with KiCad, so it takes minutes, not seconds. Windows is supported but has had less
-  testing than macOS and Linux.
+- The video takes minutes where the GPU renderer cannot run and KiCad draws every frame. The GPU renderer is tested
+  on macOS (Apple silicon); on Windows and Linux it falls back to the processor if the driver does not give it
+  OpenGL 3.3. Windows is supported but has had less testing than macOS and Linux.
 
 ---
 

@@ -36,34 +36,44 @@ MESH_REV = 1
 
 
 class Mesh:
-    """Triangles: ``v`` flat [x, y, z, ...], ``f`` flat vertex indices (three per triangle), one colour."""
-    __slots__ = ("v", "f", "rgb", "alpha")
+    """Triangles: ``v`` flat [x, y, z, ...], ``f`` flat vertex indices (three per triangle), one colour. R4:
+    ``metal`` and ``rough`` (glTF's metallic and roughness, None: not given), ``linear`` (the colour is in linear
+    light, as glTF stores a STEP model's colours; else sRGB, as KiCad writes the board's own)."""
+    __slots__ = ("v", "f", "rgb", "alpha", "metal", "rough", "linear")
 
-    def __init__(self, v: List[float], f: List[int], rgb: Tuple[float, float, float], alpha: float = 1.0):
+    def __init__(self, v: List[float], f: List[int], rgb: Tuple[float, float, float], alpha: float = 1.0,
+                 metal: Optional[float] = None, rough: Optional[float] = None, linear: bool = False):
         self.v, self.f, self.rgb, self.alpha = v, f, rgb, alpha
+        self.metal, self.rough, self.linear = metal, rough, linear
 
 
 # --------------------------------------------------------------------------------------------------------------- #
 # reading meshes
 # --------------------------------------------------------------------------------------------------------------- #
-_vrml_cache: Dict[Tuple[str, float, int], List[Mesh]] = {}
+_vrml_cache: Dict[str, List[Mesh]] = {}
 
 
 def read_vrml(path: str) -> List[Mesh]:
     """The shapes of a VRML 2 file with their colours, in the model's frame in mm (KiCad: 1 unit = 0.1 inch). The
     scene graph is followed: Transform nodes (nested, as KiCad's board export places every part's model) and shapes
     used again by name (DEF / USE)."""
-    st = os.stat(path)
-    key = (os.path.abspath(path), st.st_mtime, st.st_size)
-    if key in _vrml_cache:
-        return _vrml_cache[key]
-    with open(path, "r", encoding="latin-1") as fh:
-        text = fh.read()
-    out = vrml_meshes(text)
-    if len(_vrml_cache) > 64:
-        _vrml_cache.clear()
-    _vrml_cache[key] = out
-    return out
+    return read_vrml_keyed(path)[1]
+
+
+def read_vrml_keyed(path: str) -> Tuple[str, List[Mesh]]:
+    """(the file's content hash, :func:`read_vrml`'s meshes). Kept by content: a video writes the same model again
+    for every frame under another name, and it is read (and drawn by the GPU renderer, R4) once."""
+    import hashlib
+    with open(path, "rb") as fh:
+        data = fh.read()
+    key = hashlib.sha1(data).hexdigest()
+    got = _vrml_cache.get(key)
+    if got is None:
+        got = vrml_meshes(data.decode("latin-1"))
+        if len(_vrml_cache) > 64:
+            _vrml_cache.clear()
+        _vrml_cache[key] = got
+    return key, got
 
 
 _TOK = re.compile(r'"(?:[^"\\]|\\.)*"|[{}\[\]]|[^\s{}\[\],"#]+|#[^\n]*')
@@ -292,6 +302,16 @@ def read_glb(path: str) -> List[Mesh]:
         c = (mats[mi].get("pbrMetallicRoughness") or {}).get("baseColorFactor") or [0.6, 0.6, 0.6, 1.0]
         return (float(c[0]), float(c[1]), float(c[2])), float(c[3]) if len(c) > 3 else 1.0
 
+    def pbr(mi: Optional[int]) -> Tuple[Optional[float], Optional[float], bool]:
+        """(metallic, roughness, linear): KiCad writes its board's materials with both factors and in sRGB; a STEP
+        model's colours come without them, in linear light (glTF's own)."""
+        if mi is None or mi >= len(mats):
+            return None, None, False
+        p = mats[mi].get("pbrMetallicRoughness") or {}
+        if "metallicFactor" in p or "roughnessFactor" in p:
+            return float(p.get("metallicFactor", 0.0)), float(p.get("roughnessFactor", 0.5)), False
+        return None, None, True
+
     def walk(ni: int, m: List[float]) -> None:
         nd = nodes[ni]
         w = _mat_mul(m, _node_matrix(nd))
@@ -309,7 +329,7 @@ def read_glb(path: str) -> List[Mesh]:
                     gz = w[8] * x + w[9] * y + w[10] * z + w[11]
                     v += (gx * 1000.0, -gz * 1000.0, gy * 1000.0)       # glTF Y up -> KiCad 3D (Z up, Y = -y)
                 rgb, alpha = colour(prim.get("material"))
-                out.append(Mesh(v, [int(i) for i in idx[:len(idx) // 3 * 3]], rgb, alpha))
+                out.append(Mesh(v, [int(i) for i in idx[:len(idx) // 3 * 3]], rgb, alpha, *pbr(prim.get("material"))))
         for c in nd.get("children", []):
             walk(c, w)
 
@@ -410,6 +430,50 @@ def glb_meshes(path: str) -> List["Mesh"]:
     return got
 
 
+# A video's frames are scene boards that differ from the one before in a few blocks (the parts that moved): each
+# top-level block (a footprint, a drawing, the setup) is parsed once, kept by its text, and the bare board (without
+# the scene's parts) is put together from the blocks too
+_TOP_BLOCK = re.compile(r"\n(?=\t\(|  \()")
+_BLOCKS: Dict[str, Tuple[list, bool]] = {}              # block text -> (its parsed forms, a scene part)
+_BLOCKS_LOCK = threading.Lock()
+
+
+def scene_board(text: str) -> Tuple[Optional[list], Optional[str]]:
+    """(the board's text parsed, its bare text as :func:`_bare_text` gives it) from blocks parsed before where it
+    can; (None, None) when the text is not laid out one top-level block per line (then parse it whole)."""
+    from . import sexpr as S
+    i0 = text.find("(kicad_pcb")
+    i1 = text.rfind(")")
+    if i0 < 0 or i1 <= i0 or text[:i0].strip() or text[i1 + 1:].strip():
+        return None, None
+    pieces = _TOP_BLOCK.split(text[i0 + len("(kicad_pcb"):i1])
+    root: list = ["kicad_pcb"]
+    bare: List[str] = []
+    try:
+        for p in pieces:
+            got = _BLOCKS.get(p)
+            if got is None:
+                forms = S.parse("(_ " + p + "\n)")[1:]
+                body = p.lstrip()
+                scene = (len(forms) == 1 and isinstance(forms[0], list) and forms[0][:1] in (["footprint"], ["module"])
+                         and '"PCBTestKit:Scene"' in body[:200])
+                got = (forms, scene)
+                with _BLOCKS_LOCK:
+                    if len(_BLOCKS) > 20000:
+                        _BLOCKS.clear()
+                    _BLOCKS[p] = got
+            root.extend(got[0])
+            if got[1]:
+                body = p.strip()
+                k = p.find(body)
+                bare.append(p[:k] + p[k + len(body):])
+            else:
+                bare.append(p)
+    except S.SexprError:
+        return None, None
+    return root, text[:i0] + "(kicad_pcb" + "\n".join(bare) + text[i1:]
+
+
 def _bare_text(text: str) -> str:
     """A board's text without the toolkit's scene footprints (they only carry a model: a jig, the DUT, a part that
     moves): the same for every frame of a shot, whatever moves in it. The parts' models go with the export's flags."""
@@ -425,11 +489,13 @@ def _bare_text(text: str) -> str:
     return "".join(out)
 
 
-def board_glb(text: str, src_dir: str, log: Optional[List[str]] = None) -> Optional[str]:
-    """KiCad's export of the board alone (body, copper, mask, silkscreen; no parts), once per board."""
+def board_glb(text: str, src_dir: str, log: Optional[List[str]] = None, bare: Optional[str] = None
+              ) -> Optional[str]:
+    """KiCad's export of the board alone (body, copper, mask, silkscreen; no parts), once per board. ``bare``: the
+    board's text without the scene's parts, when it is known already."""
     from .parts3d import board_for_export
-    return export_glb(board_for_export(_bare_text(text), src_dir, ["*"]), src_dir, log,
-                      GLB_FLAGS + ["--no-components"])
+    return export_glb(board_for_export(bare if bare is not None else _bare_text(text), src_dir, ["*"]), src_dir,
+                      log, GLB_FLAGS + ["--no-components"])
 
 
 def _inverse(a: List[float]) -> List[float]:
@@ -469,6 +535,24 @@ def model_meshes(path: str, log: Optional[List[str]] = None) -> Optional[Tuple[s
         return None
     if _MODEL_FAIL.get(path) == st.st_mtime:
         return None
+    mk = (path, st.st_size, st.st_mtime_ns)                 # a video asks for the same models in every frame
+    if mk in _MODEL_KEPT:
+        return _MODEL_KEPT[mk]
+    got = _model_meshes(path, st, log)
+    if got is not None:
+        if len(_MODEL_KEPT) > 256:
+            _MODEL_KEPT.clear()
+        _MODEL_KEPT[mk] = got
+    return got
+
+
+_MODEL_KEPT: Dict[Tuple[str, int, int], Tuple[str, List["Mesh"], List[float]]] = {}
+
+
+def _model_meshes(path: str, st: Any, log: Optional[List[str]]) -> Optional[Tuple[str, List["Mesh"], List[float]]]:
+    from . import kicad_writer as W
+    from .pcb import load_board
+    from .visuals import model_footprint
     text = W.board([], [W.gr_rect(-1, -1, 1, 1, "Edge.Cuts", 0.1),
                         model_footprint("M", 0.0, 0.0, path.replace("\\", "/"))])
     glb = export_glb(text, os.path.dirname(path), log, ["--no-board-body"],
@@ -501,7 +585,7 @@ def _apply(mesh: Mesh, a: List[float]) -> Mesh:
     for k in range(0, len(v), 3):
         x, y, z = v[k], v[k + 1], v[k + 2]
         out += (a0 * x + a1 * y + a2 * z + a3, a4 * x + a5 * y + a6 * z + a7, a8 * x + a9 * y + a10 * z + a11)
-    return Mesh(out, mesh.f, mesh.rgb, mesh.alpha)
+    return Mesh(out, mesh.f, mesh.rgb, mesh.alpha, mesh.metal, mesh.rough, mesh.linear)
 
 
 def _box(x0: float, y0: float, z0: float, x1: float, y1: float, z1: float, rgb, alpha: float = 1.0) -> Mesh:
@@ -531,7 +615,10 @@ def scene_parts(board_path: str, log: Optional[List[str]] = None, kicad: bool = 
     from .models3d import resolve_model_path
     from .parts3d import board_for_export
     from .pcb import load_board
-    b = load_board(board_path)
+    with open(board_path, "r", encoding="utf-8") as fh:
+        text = fh.read()
+    root, bare_text = scene_board(text)
+    b = load_board(board_path, text=None if root is not None else text, root=root)
     t = float(b.thickness or 1.6)
     bb = b.outline_bbox()
     if not bb.valid:
@@ -558,23 +645,19 @@ def scene_parts(board_path: str, log: Optional[List[str]] = None, kicad: bool = 
                 continue                                  # (a missing .wrl: KiCad's export uses its STEP model)
             mine.append(m.path)
             try:
-                got = read_vrml(path)
-                st = os.stat(path)
+                digest, got = read_vrml_keyed(path)
             except (OSError, ValueError) as e:
                 if log is not None:
                     log.append("model %s not read: %s" % (os.path.basename(path), e))
                 continue
             if not got and log is not None:
                 log.append("model %s has no shapes" % os.path.basename(path))
-            parts.append(("wrl|%s|%d|%d" % (os.path.abspath(path), st.st_size, int(st.st_mtime * 1000)), got,
-                          _affine(fp, m, t)))
-    glb, text, names = None, "", []
+            parts.append(("wrl|" + digest, got, _affine(fp, m, t)))
+    glb, names = None, []
     if kicad and not os.environ.get("PCBTESTKIT_WHOLE_SCENE_EXPORT"):
         # R2: the board alone, once per board; every other model on its own, once; placed here
-        with open(board_path, "r", encoding="utf-8") as fh:
-            text = fh.read()
         placed: Optional[List[Part]] = []
-        bare = board_glb(text, pdir, log)
+        bare = board_glb(text, pdir, log, bare_text)
         todo = sorted({path for _fp, _m, path in others})
         got_all: Dict[str, Any] = {}
         if bare and len(todo) > 1:                       # the first time: every model exported at once
@@ -598,8 +681,6 @@ def scene_parts(board_path: str, log: Optional[List[str]] = None, kicad: bool = 
                 if log is not None:
                     log.append("KiCad's 3D export of the bare board not read: %r" % e)
     if kicad:                                             # the board and every other model: KiCad's own export
-        with open(board_path, "r", encoding="utf-8") as fh:
-            text = fh.read()
         import glob as _glob
         names = sorted(set(_glob.escape(p.replace("\\", "/").rsplit("/", 1)[-1]) for p in mine))
         glb = export_glb(board_for_export(text, pdir, names), pdir, log)

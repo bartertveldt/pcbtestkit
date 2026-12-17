@@ -116,7 +116,7 @@ class _Env(unittest.TestCase):
         self.tmp = tempfile.mkdtemp(prefix="pcbtk_bl_")
         self.addCleanup(shutil.rmtree, self.tmp, True)
         keys = ("PCBTESTKIT_HOME", "PCBTESTKIT_BLENDER", "PCBTESTKIT_NO_KICAD_3D", "PCBTESTKIT_RENDERER",
-                "FAKE_BLENDER_LOG", "FAKE_BLENDER_MODE")
+                "FAKE_BLENDER_LOG", "FAKE_BLENDER_MODE", "PCBTESTKIT_NO_GPU")
         old = {k: os.environ.get(k) for k in keys}
 
         def restore():
@@ -130,6 +130,7 @@ class _Env(unittest.TestCase):
             os.environ.pop(k, None)
         os.environ["PCBTESTKIT_HOME"] = os.path.join(self.tmp, "home")
         os.environ["PCBTESTKIT_NO_KICAD_3D"] = "1"          # the board as a slab: fast, the same everywhere
+        os.environ["PCBTESTKIT_NO_GPU"] = "1"               # the processor's renderer: the same everywhere
         self.log = os.path.join(self.tmp, "blender.log")
         os.environ["FAKE_BLENDER_LOG"] = self.log
 

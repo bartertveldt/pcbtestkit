@@ -52,7 +52,7 @@ SPEC_SCHEMA = "pcbtestkit-environment-spec/1"
 MARKER = ".pcbtestkit-environment"
 BUSES = ("can", "uart", "i2c", "rs485", "usb", "ethernet")
 ENTRIES = ("front", "left")
-QUALITIES = ("basic", "standard", "best", "high")      # kicad-cli ray tracing (see visuals.RAYTRACE_PRESETS)
+QUALITIES = ("basic", "standard", "best", "high", "ultra")      # see visuals.QUALITIES
 PROFILE_REV = 4          # bumped when the fixture layout changes what a board profile says (sites are re-measured)
 
 SPEC_DEFAULTS: Dict[str, Any] = {

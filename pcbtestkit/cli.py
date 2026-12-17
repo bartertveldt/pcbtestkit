@@ -990,11 +990,12 @@ def build_parser() -> argparse.ArgumentParser:
                         "with --placer-video (needs slide.enabled)")
     p.add_argument("--video-fps", type=float, help="frame rate of the video's motion shots (default 24)")
     p.add_argument("--video-stills", action="store_true", help="quick video from stills only, without the 3D animation")
-    p.add_argument("--video-quality", choices=["basic", "standard", "best", "high"],
-                   help="ray tracing of the motion shots (default standard: shadows and ambient occlusion)")
-    p.add_argument("--image-quality", choices=["basic", "standard", "best", "high"],
-                   help="ray tracing of the guide's 3D images (default best: shadows, anti-aliasing; high = KiCad's "
-                        "own, about 6x slower)")
+    p.add_argument("--video-quality", choices=["basic", "standard", "best", "high", "ultra"],
+                   help="the motion shots: basic (flat light), standard (default: shadows and ambient occlusion), "
+                        "best (smooth edges), high (ray traced), ultra (ray traced, four times the samples; KiCad "
+                        "draws it as high)")
+    p.add_argument("--image-quality", choices=["basic", "standard", "best", "high", "ultra"],
+                   help="the guide's 3D images: as --video-quality (default best)")
     p.add_argument("--background", action="store_true",
                    help="with --video: make everything else now and render the video in a background job (progress window)")
     p.add_argument("-q", "--quiet", action="store_true")
@@ -1107,9 +1108,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--video", choices=["none", "swap", "all"], default="swap",
                    help="build: swap = each station's video of its fixtures and boards (default), all = also every "
                         "board type's explainer (KiCad 3D animation, minutes each), none")
-    p.add_argument("--image-quality", choices=["basic", "standard", "best", "high"],
+    p.add_argument("--image-quality", choices=["basic", "standard", "best", "high", "ultra"],
                    help="ray tracing of the guides' 3D images (default best; high is about 6x slower)")
-    p.add_argument("--video-quality", choices=["basic", "standard", "best", "high"],
+    p.add_argument("--video-quality", choices=["basic", "standard", "best", "high", "ultra"],
                    help="ray tracing of the videos (station videos default basic, board explainers standard)")
     p.add_argument("--video-boards", type=int, default=8, help="build/add: board types in each station's video: the "
                                                                  "first build shows N, an add appends up to N of the new "

@@ -258,7 +258,11 @@ def _rgb01(value: Any, default: Tuple[float, float, float]) -> Tuple[float, floa
 
 
 def _shape_wrl(verts, faces_txt: str, col, shininess=0.3) -> str:
-    pts = ",\n".join("%.4f %.4f %.4f" % (x * _S, y * _S, z * _S) for x, y, z in verts)
+    return _shape_pts_wrl(",\n".join("%.4f %.4f %.4f" % (x * _S, y * _S, z * _S) for x, y, z in verts), faces_txt, col,
+                          shininess)
+
+
+def _shape_pts_wrl(pts: str, faces_txt: str, col, shininess=0.3) -> str:
     return ("Shape { appearance Appearance { material Material { diffuseColor %.3f %.3f %.3f "
             "specularColor 0.25 0.25 0.25 shininess %.2f } }\n geometry IndexedFaceSet { solid FALSE creaseAngle 0.6 "
             "coord Coordinate { point [\n%s ] }\n coordIndex [\n%s ] } }\n" % (col[0], col[1], col[2], shininess, pts, faces_txt))
@@ -344,8 +348,14 @@ class JigMesh:
         gives exactly the part printed so far: top faces above the cap collapse into the current layer."""
         if zcap is None and not extra and self._full is not None:
             return self._full
-        verts = self.verts if zcap is None else [(x, y, z if z < zcap else zcap) for x, y, z in self.verts]
-        out = ["#VRML V2.0 utf8\n", _shape_wrl(verts, self.faces, self.COLOR)]
+        if zcap is None:
+            out = ["#VRML V2.0 utf8\n", _shape_wrl(self.verts, self.faces, self.COLOR)]
+        else:                       # printed so far: each vertex's x y (and z) written once, the cap once a frame
+            if getattr(self, "_pt_txt", None) is None:
+                self._pt_txt = [("%.4f %.4f " % (x * _S, y * _S), z, "%.4f" % (z * _S)) for x, y, z in self.verts]
+            cz = "%.4f" % (zcap * _S)
+            pts = ",\n".join(xy + (zt if z < zcap else cz) for xy, z, zt in self._pt_txt)
+            out = ["#VRML V2.0 utf8\n", _shape_pts_wrl(pts, self.faces, self.COLOR)]
         for v, f, col in getattr(self, "mats_extra", None) or ():      # E5: the other materials' bodies
             if zcap is not None:
                 if min(p[2] for p in v) >= zcap:
@@ -1551,6 +1561,19 @@ class Stage:
         come down yet). Where it reaches the clay the clay is squeezed down to the room left and takes that room's
         colour (dark blue snug .. orange to red loose; pink where the jig cuts into a part), elsewhere it stays
         a soft see-through lilac. Over a part the colour is strong, over the bare board faint. ``cut``: only the cells at y >= cut (D), the cut face showing the clay's section."""
+        # neighbouring frames often ask for the same clay (before the jig reaches it, while the camera moves): the
+        # last ones are kept by what they are made of (the same cells and corner objects, kept alive here)
+        memo = self.__dict__.setdefault("_clay_memo", [])
+        mk = (thick, press, tuple(bands), cut, drop, self.clay_look())
+        for c_, k_, m_, text_ in memo:
+            if c_ is cells and k_ is corner and m_ == mk:
+                return prefix + "_clay.wrl", text_
+        name, text = self._clay_body_made(prefix, cells, corner, thick, press, bands, cut, drop)
+        memo.insert(0, (cells, corner, mk, text))
+        del memo[16:]
+        return name, text
+
+    def _clay_body_made(self, prefix, cells, corner, thick, press, bands, cut, drop):
         from . import fitmap as FM
         cols = [FM._rgb(c) for c in FM.band_colors(bands)] + [FM._rgb(FM.INTERFERENCE)]
         body: Dict[Tuple[int, int], Tuple[float, float]] = {}
@@ -1910,8 +1933,9 @@ class Stage:
             G = Xf.T(base[0], base[1], base[2] + lift) * rot * Xf.T(-u[0], -u[1], -u[2])
             pose = G * tw["up"]
             s.add(self.png("flip", i), self.cam(32, zoom=0.6 - 0.12 * math.sin(math.pi * a), rise=lift + 10.0),
-                  make=lambda prefix, pose=pose: (self.scene2(self.stack_items(pose, a=Xf(), b=Xf(), seated=True)), {}))
-        return s
+                  make=lambda prefix, pose=pose: (self.scene2(self.stack_items(pose, a=Xf(), b=Xf(), seated=True),
+                                                              tw["no_plate"]), {}))
+        return s                                # (no bench plate: the stack lifts off it, it would show)
 
     def shot_unload(self, seconds: float = 2.2) -> Optional[Shot]:
         if not self.two_ok():

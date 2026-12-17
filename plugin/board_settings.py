@@ -1436,9 +1436,10 @@ class BoardSettings:
         self.renderer_was = self._val(self.renderer_opts, self.renderer)
         self._field(p, g, "Render engine", self.renderer, helps={
             "auto": ("Your default: %s." % names.get(str(saved.get("renderer")), "?")) if saved.get("renderer") else
-                    "KiCad; PCB TestKit's own renderer for a picture KiCad leaves a model out of.",
+                    "PCB TestKit's own renderer on the graphics card where there is one (the fastest), else KiCad.",
             "kicad": "KiCad's own ray tracer: built into KiCad, nothing to install.",
-            "builtin": "PCB TestKit's own: no KiCad 3D viewer needed (a locked or closed computer); flat light.",
+            "builtin": "PCB TestKit's own: on the graphics card, shadows to ray traced, many times faster than "
+                       "KiCad; on the processor (flat light) where there is no graphics driver.",
             "blender": "Blender (free): Eevee for draft to best, Cycles for ray traced. One Blender draws a whole "
                        "video."}, opts=self.renderer_opts)
         st = wx.BoxSizer(wx.VERTICAL)
@@ -1487,21 +1488,25 @@ class BoardSettings:
         self._field(self.blender_panel, gb, "Device", self.bl_device, "Where Cycles renders.")
         s.Add(self.blender_panel, 0, wx.EXPAND)
         g = self._form(p, s)
-        self.iq_opts = [("basic", "draft"), ("standard", "standard"), ("best", "best"), ("high", "ray traced")]
+        self.iq_opts = [("basic", "draft"), ("standard", "standard"), ("best", "best"), ("high", "ray traced"),
+                        ("ultra", "ray traced, ultra")]
         self.image_quality = self._choice(p, self.iq_opts, str(vc.get("quality") or "best"), 2)
         self._field(p, g, "3D pictures", self.image_quality, helps={
             "basic": "Flat light: fastest, fine for a first look.",
             "standard": "Shadows.",
-            "best": "Shadows and smooth edges: about a minute for a guide's pictures with KiCad.",
-            "high": "Ray traced: KiCad's soft shadows and reflections (about 6x slower), or Blender's Cycles."},
+            "best": "Shadows and smooth edges: seconds on the graphics card, about a minute with KiCad.",
+            "high": "Ray traced: soft shadows, light between the parts and reflections (KiCad: about 6x slower).",
+            "ultra": "Ray traced with four times the samples: the cleanest (KiCad draws it as ray traced)."},
             opts=self.iq_opts)
-        self.vq_opts = [("basic", "draft"), ("standard", "standard"), ("best", "best"), ("high", "ray traced")]
+        self.vq_opts = [("basic", "draft"), ("standard", "standard"), ("best", "best"), ("high", "ray traced"),
+                        ("ultra", "ray traced, ultra")]
         self.video_quality = self._choice(p, self.vq_opts, str((cfg.get("video") or {}).get("quality") or "standard"), 1)
         self._field(p, g, "Explainer video", self.video_quality, helps={
             "basic": "Flat light: the fastest video.",
             "standard": "Shadows: minutes, in the background.",
             "best": "Smooth edges as well: about 2x slower.",
-            "high": "Ray traced: KiCad's own (about 6x slower) or Blender's Cycles."}, opts=self.vq_opts)
+            "high": "Ray traced: on the graphics card about a second a frame; KiCad's about 6x slower.",
+            "ultra": "Ray traced with four times the samples."}, opts=self.vq_opts)
         # R3.1: how long it will take, measured on this computer
         self.render_estimate = wx.StaticText(p, label="")
         self.render_estimate.SetForegroundColour(self._grey())
@@ -1547,6 +1552,10 @@ class BoardSettings:
             except Exception:  # noqa: BLE001
                 pass
             rnd = str(saved.get("renderer") or "auto")
+        if rnd in ("auto", "builtin"):
+            from ..pcbtestkit import glrender as GR
+            if GR.available():
+                return "gpu"
         if rnd == "auto":
             from ..pcbtestkit.visuals import find_kicad_cli
             return "kicad" if find_kicad_cli() else "builtin"
@@ -1609,7 +1618,8 @@ class BoardSettings:
         est = RT.estimate(eng, scenes, getattr(self, "board_path", None))
         names = {"stills": "pictures", "explainer": "explainer video", "placer": "placer video"}
         parts = ["%s %s" % (names[k], RT.words(v["seconds"])) for k, v in est["scenes"].items()]
-        engine = {"kicad": "KiCad", "builtin": "PCB TestKit's own renderer", "blender": "Blender"}.get(eng, eng)
+        engine = {"kicad": "KiCad", "builtin": "PCB TestKit's own renderer", "blender": "Blender",
+                  "gpu": "PCB TestKit's own renderer on the graphics card"}.get(eng, eng)
         t = "%s with %s." % (", ".join(parts).capitalize(), engine)
         if not out.get("video"):
             t += " The video is off (Outputs)."

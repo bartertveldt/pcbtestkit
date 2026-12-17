@@ -115,6 +115,80 @@ jobs:
             out-fallback/visuals/*.png
             out-fallback/*.mp4
 
+  gpu-renderer:
+    # the native GPU renderer (R4) through each system's own way to OpenGL, on runners without a GPU: Mesa's software
+    # OpenGL (llvmpipe) answers the same calls a graphics driver does (WGL on Windows, EGL on Linux); every GPU test
+    # must run (none skipped), then a whole run with its video drawn by the GPU renderer
+    name: GPU renderer (${{ matrix.os }}, Python ${{ matrix.python }}, Mesa llvmpipe)
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            python: "3.9"
+          - os: windows-latest
+            python: "3.12"
+          - os: ubuntu-latest
+            python: "3.12"
+    env:
+      GALLIUM_DRIVER: llvmpipe
+      PCBTESTKIT_GPU_SOFTWARE: "1"
+      PCBTESTKIT_REQUIRE_GPU: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Mesa's OpenGL beside python.exe (mesa-dist-win 26.3.1, checked against its published SHA-256)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          curl.exe -sSfL -o mesa.7z https://github.com/pal1000/mesa-dist-win/releases/download/26.3.1/mesa3d-26.3.1-release-msvc.7z
+          $h = (Get-FileHash mesa.7z -Algorithm SHA256).Hash.ToLower()
+          if ($h -ne "64e84cf13d67dd354640bf443ed0445e6a83afd06a5729f0750b3744d633b3f1") { throw "Mesa's checksum is $h" }
+          7z x mesa.7z -omesa | Out-Null
+          $dir = Split-Path (python -c "import sys; print(sys.executable)")
+          foreach ($f in "opengl32.dll", "libgallium_wgl.dll", "libglapi.dll") {
+            if (Test-Path "mesa\x64\$f") { Copy-Item "mesa\x64\$f" $dir; Write-Output "$f -> $dir" }
+          }
+      - name: ffmpeg and wxPython for the video's captions (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          choco install ffmpeg -y --no-progress
+          python -m pip install --only-binary=:all: wxPython==4.2.2
+      - name: Mesa's OpenGL and EGL (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -y -q libegl1 libopengl0 libgl1-mesa-dri
+      - name: The OpenGL the GPU renderer gets here
+        run: python -m pcbtestkit.glrender
+      - name: The GPU renderer's tests (every preset, ray traced too, the server and its pool; none skipped)
+        run: python -m unittest tests.test_glrender -v
+      - name: Sample board, a short, quick video
+        shell: bash
+        run: |
+          python examples/make_sample.py
+          echo '{"video": {"fps": 4, "quality": "basic"}}' > examples/sample_sensor/pcbtestkit.json
+      - name: Renders, the 3D animation and the explainer, drawn by the GPU renderer
+        run: python -m pcbtestkit run examples/sample_sensor/sample_sensor.kicad_pcb --out out --no-kicad --video
+      - name: Every jig picture is there and was drawn on the GPU, the video too (Windows)
+        if: runner.os == 'Windows'
+        run: python tools/check_pictures.py out --gpu --video sample_sensor-explainer.mp4
+      - name: Every jig picture is there and was drawn on the GPU (Linux, no captions there)
+        if: runner.os == 'Linux'
+        run: python tools/check_pictures.py out --gpu
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: gpu-renderer-${{ matrix.os }}-${{ matrix.python }}
+          path: |
+            out/visuals/render.log
+            out/visuals/*.png
+            out/*.mp4
+            ~/.pcbtestkit/gpu-renderer.log
+
   kicad-linux:
     # the same on Linux in KiCad's own image
     name: KiCad renders and video (Linux, KiCad image)

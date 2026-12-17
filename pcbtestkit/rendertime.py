@@ -19,9 +19,10 @@ from typing import Any, Dict, Optional, Tuple
 # KiCad: measured at 1280 x 720 (see visuals.RAYTRACE_PRESETS); built-in: one Python thread, 2x supersampled at best;
 # Blender: Eevee on an integrated GPU, Cycles on the CPU with denoising.
 FIRST_GUESS: Dict[str, Dict[str, float]] = {
-    "kicad": {"basic": 0.46, "standard": 0.84, "best": 1.74, "high": 5.1},
-    "builtin": {"basic": 2.2, "standard": 2.2, "best": 7.5, "high": 7.5},
-    "blender": {"basic": 0.35, "standard": 0.8, "best": 1.4, "high": 9.0},
+    "kicad": {"basic": 0.46, "standard": 0.84, "best": 1.74, "high": 5.1, "ultra": 5.1},
+    "builtin": {"basic": 2.2, "standard": 2.2, "best": 7.5, "high": 7.5, "ultra": 7.5},
+    "blender": {"basic": 0.35, "standard": 0.8, "best": 1.4, "high": 9.0, "ultra": 36.0},
+    "gpu": {"basic": 0.09, "standard": 0.12, "best": 0.16, "high": 1.1, "ultra": 4.0},   # R4, Apple M3
 }
 # pictures in a scene before a board has rendered it once: the sample board's (stills at 1600 x 1000, videos at 24 fps)
 FIRST_FRAMES: Dict[str, int] = {"stills": 16, "explainer": 1950, "placer": 560, "station": 320}

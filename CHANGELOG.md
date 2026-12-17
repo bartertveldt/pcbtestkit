@@ -9,6 +9,48 @@ for each board; multi-material jigs by default. The KiCad windows reorganised in
 jig pair as a real door hinge, and "PCB TestKit" on the closed pair's sides. Pictures and videos drawn from meshes
 exported once, Blender as a render engine, and how long the renders will take. It includes every fix of 1.3.3.
 
+### A native GPU renderer, ray traced at the top (R4)
+- **PCB TestKit's own renderer now draws on the graphics card:** every picture and video frame is drawn through
+  OpenGL (no package, no download: the toolkit talks to the driver itself) from meshes KiCad exports once. Every model
+  is uploaded to the GPU once and stays there for the frames that follow, so a frame costs only drawing it. The camera
+  is KiCad's, so a picture is framed exactly as KiCad frames it. Against KiCad on an Apple M3 (1280 x 720, the same
+  four views of the sample board, a whole picture with the board loaded: the scene read, drawn and written):
+
+  | Quality | PCB TestKit on the GPU | KiCad | Faster |
+  |---|---|---|---|
+  | draft | 0.011 s | 0.56 s | 50x |
+  | standard | 0.017 s | 0.64 s | 37x |
+  | best | 0.025 s | 0.81 s | 33x |
+  | ray traced | 0.29 s | 3.09 s | 10x |
+  | ultra | 1.1 s | - | - |
+
+  The sample board's whole run with its explainer video takes 72 s instead of 12.5 minutes with KiCad drawing.
+- **The qualities, each a step up:** draft (key light, fill light and sky light, 4x multisampling); standard (adds
+  soft shadows from a shadow map and ambient occlusion); best (adds twice the resolution, 16 samples a pixel, softer
+  shadows); ray traced (every pixel sampled 32 times: soft shadows from an area light, ambient occlusion and a bounce
+  of light between the parts traced against the real geometry, glossy reflections on metal, through a two-level
+  bounding volume hierarchy built once per model); and the new **ultra** (ray traced with 128 samples). KiCad draws
+  ultra as its ray traced; Blender as Cycles with 512 samples.
+- **Colours as KiCad's:** KiCad's board colours are sRGB and its STEP models' are linear light; both are worked in
+  linear light and tone-mapped over KiCad's own background. The solder mask is a deep green with the copper under it
+  just visible, as in KiCad's ray tracer, so the traces show under it as they do in KiCad; the laminate's edge is
+  brown; pins and leads are metal, plastics are satin. The lights turn with the camera as KiCad's do (from the upper
+  right, shadows falling to the lower left), so a view from below is lit as one from above. Ray traced pictures cast
+  the board's shadow on the floor under it, as KiCad's ray tracer does.
+- **Safe, on Windows, macOS and Linux:** OpenGL is reached through each system's own way (WGL, CGL, EGL); the
+  renderer runs in processes of its own (about one per core, so a video's frames are drawn side by side); a driver
+  that fails stops only that process and the picture is drawn on the processor instead. A ray traced picture is
+  traced in short GPU jobs on a slow GPU, so Windows never resets the driver for taking too long. Without a graphics
+  driver (a server, a virtual machine, Remote Desktop, `PCBTESTKIT_NO_GPU=1`) or with only a software OpenGL, the
+  processor's renderer draws, as before. Automatic now chooses the GPU renderer where there is one, then KiCad. KiCad
+  still draws the side views. What the renderer's processes and the driver say is in
+  `~/.pcbtestkit/gpu-renderer.log`.
+- **A video's frames share their work:** neighbouring frames are mostly the same, so what one frame shares with the
+  frames before is not made again: a scene board's blocks are parsed once, the models are found, exported and read
+  once, each model is prepared for the GPU once and shared between the renderer's processes, the clay and the jigs
+  being printed are written from what is kept. The titles and captions are drawn by several processes side by side,
+  and the pictures are written in a tenth of the time. The sample board's video frames: 86 a second.
+
 ### Rendering: meshes exported once, Blender, the engine you choose (R2, R2.1, R3, R3.1)
 - **Meshes exported once (R2):** where PCB TestKit's own renderer draws, KiCad exports the board alone once and every
   part's 3D model once, on its own (cached by the file and KiCad's version); every picture and video frame places
@@ -189,6 +231,12 @@ exported once, Blender as a render engine, and how long the renders will take. I
   (`jig.engrave_label`), the pin-1 and polarity marks by the pockets stay, and every engraving is 0.3 mm deep
   (`jig.engrave_mm`). Small "PCB TestKit" lettering all over the bottom can be switched on (`jig.badge`).
 - Labels and lettering use one vector font instead of the 5 x 7 pixel font.
+
+### Fixed
+- **No green plate under the turning jigs.** In the video's "Turn the stack over" a thin green bench plate, meant to
+  stay hidden under the jig on it, showed once the stack was lifted to turn over (with either renderer). That shot
+  now has no plate.
+
 ## 1.3.3 (2026-12-17)
 
 Fixes to the explainer video: the hinged jigs no longer pass through each other, the parts sit where they belong

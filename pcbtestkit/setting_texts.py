@@ -446,7 +446,7 @@ CHOICES = {
     "video.clay": [("auto", "when a part sits loose or touches"), ("on", "always"), ("off", "never")],
     "jig.fit_bands": [("printer", "the printer that prints the jig"), ("fixed", "fixed numbers (snug_bands_mm)")],
     "video.placer_quality": [("basic", "basic (flat light)"), ("standard", "standard (shadows)"),
-                             ("best", "best (anti-aliasing)"), ("high", "KiCad high")],
+                             ("best", "best (anti-aliasing)"), ("high", "ray traced"), ("ultra", "ray traced, ultra")],
     "costs.fab_table": [("pool", "a pooling service's prices"), ("budget", "a budget fab's prices")],
 }
 

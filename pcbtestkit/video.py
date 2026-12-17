@@ -616,8 +616,10 @@ def build_video(design, spec, plan, fixture, jig, visuals, out_dir: str, out_pat
                 shots, anim_info = res["shots"], res["stats"]
                 if anim_info.get("kept"):
                     reused.append("%d animation frames of an interrupted run" % anim_info["kept"])
+                from .visuals import LOG_NOTES
                 for line in res.get("log", []):
-                    design.warnings.append(line)
+                    if not line.startswith(LOG_NOTES):
+                        design.warnings.append(line)
                 if shots:
                     with open(os.path.join(anim_dir, "shots.json"), "w") as fh:
                         json.dump({"fingerprint": fp, "shots": shots, "stats": anim_info}, fh)
@@ -708,7 +710,37 @@ def draw_captions(work: str, py: Optional[str] = None) -> Dict[str, Any]:
     no_display = sys.platform.startswith("linux") and not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"))
     if no_display and shutil.which("xvfb-run"):
         cmd = [shutil.which("xvfb-run") or "xvfb-run", "-a"] + cmd
-    r = subprocess.run(cmd, capture_output=True, env=env, timeout=3600, **QUIET)
+    # several processes side by side, each drawing whole scenes (a frame's caption takes about 30 ms in one)
+    try:
+        with open(os.path.join(work, "storyboard.json"), encoding="utf-8") as fh:
+            n_scenes = len(json.load(fh).get("scenes") or [])
+    except (OSError, ValueError):
+        n_scenes = 1
+    parts = max(1, min(n_scenes, (os.cpu_count() or 2) // 2, 6))
+    if parts == 1:
+        r = subprocess.run(cmd, capture_output=True, env=env, timeout=3600, **QUIET)
+    else:
+        for k in range(parts):
+            pj = os.path.join(work, "frames.part%d.json" % k)
+            if os.path.exists(pj):
+                os.remove(pj)
+        procs = [subprocess.Popen(cmd + ["--part", "%d/%d" % (k, parts)], stdout=subprocess.PIPE,
+                                  stderr=subprocess.PIPE, env=env, **QUIET) for k in range(parts)]
+        outs = [p.communicate(timeout=3600) for p in procs]
+        bad = [(p, o) for p, o in zip(procs, outs) if p.returncode != 0]
+        p0, o0 = bad[0] if bad else (procs[0], outs[0])
+        r = subprocess.CompletedProcess(cmd, p0.returncode, o0[0], o0[1])
+        if not bad:
+            merged: Dict[int, Any] = {}
+            try:
+                for k in range(parts):
+                    with open(os.path.join(work, "frames.part%d.json" % k), encoding="utf-8") as fh:
+                        merged.update({int(i): v for i, v in json.load(fh).items()})
+                    os.remove(os.path.join(work, "frames.part%d.json" % k))
+                with open(fj, "w", encoding="utf-8") as fh:
+                    json.dump([merged.get(i, []) for i in range(n_scenes)], fh)
+            except (OSError, ValueError) as e:
+                r = subprocess.CompletedProcess(cmd, 1, b"", ("joining the caption parts: %s" % e).encode())
     if r.returncode != 0 or not os.path.exists(fj):
         why = _last_line(r.stderr or r.stdout)
         if no_display and not shutil.which("xvfb-run"):

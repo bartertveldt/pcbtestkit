@@ -180,8 +180,9 @@ class TestRendererChoice(unittest.TestCase):
         self.tmp = tempfile.mkdtemp(prefix="pcbtk_rc_")
         self.addCleanup(shutil.rmtree, self.tmp, True)
         self.old = {k: os.environ.get(k) for k in ("PCBTESTKIT_RENDERER", "PCBTESTKIT_TEST_KICAD_DROPS_MESHES",
-                                                     "PCBTESTKIT_HOME")}
+                                                     "PCBTESTKIT_HOME", "PCBTESTKIT_NO_GPU")}
         os.environ["PCBTESTKIT_HOME"] = os.path.join(self.tmp, "home")
+        os.environ["PCBTESTKIT_NO_GPU"] = "1"               # the processor's renderer (the GPU's: test_glrender)
         self.addCleanup(self.restore)
 
     def restore(self):
@@ -206,7 +207,7 @@ class TestRendererChoice(unittest.TestCase):
         with open(os.path.join(out, "render.log")) as fh:
             log = fh.read()
         self.assertIn("renderer: builtin", log)
-        self.assertIn("drawn by PCB TestKit's own renderer: x.png", log)
+        self.assertIn("drawn by PCB TestKit's own renderer on the processor: x.png", log)
 
     @unittest.skipUnless(HAVE_KICAD, "kicad-cli not installed")
     def test_auto_falls_back_when_kicad_loses_the_meshes(self):

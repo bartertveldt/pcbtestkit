@@ -109,9 +109,10 @@ def add_run_options(p) -> None:
                         "(two separate jigs)")
     p.add_argument("--latch", choices=["auto", "briefcase", "snap", "magnet", "screw", "none"],
                    help="what holds the folded pair shut (default auto: a snap under 60 mm, else a briefcase latch)")
-    p.add_argument("--renderer", choices=["auto", "kicad", "builtin"],
-                   help="who draws the pictures and video frames: auto (KiCad; PCB TestKit's own renderer where KiCad "
-                        "does not draw its 3D models), kicad, builtin (no KiCad 3D viewer needed)")
+    p.add_argument("--renderer", choices=["auto", "kicad", "builtin", "blender"],
+                   help="who draws the pictures and video frames: auto (PCB TestKit's own renderer on the graphics "
+                        "card where there is one, else KiCad), kicad, builtin (PCB TestKit's own: the graphics card, "
+                        "else the processor; no KiCad 3D viewer needed), blender")
     p.add_argument("--datasheet-style", metavar="JSON",
                    help="the style of the PDF datasheets (page, fonts, colours, logo, letterhead, header and footer): "
                         "a file from 'pcbtestkit datasheet-style init'")

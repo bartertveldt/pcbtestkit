@@ -171,11 +171,27 @@ def draw_map(fr, m):
         fr.text(pr["label"], ox + pr["x"] * s + r + 3, oy + pr["y"] * s - r - 6, 15, True, c)
 
 
-def render(job):
+def share(job, part, parts):
+    """The scenes process ``part`` of ``parts`` draws: whole scenes, the largest first to whoever has the least."""
+    load = [0] * parts
+    mine = []
+    order = sorted(range(len(job["scenes"])), key=lambda i: -len(job["scenes"][i].get("images") or [1]))
+    for si in order:
+        k = load.index(min(load))
+        load[k] += len(job["scenes"][si].get("images") or [1])
+        if k == part:
+            mine.append(si)
+    return set(mine)
+
+
+def render(job, part=0, parts=1):
     W, H = job["size"]
     out = job["frames_dir"]
     os.makedirs(out, exist_ok=True)
+    mine = share(job, part, parts)
     for si, sc in enumerate(job["scenes"]):
+        if si not in mine:
+            continue
         kind = sc["kind"]
         files = []
 
@@ -277,8 +293,12 @@ def render(job):
                 fr.caption(sc.get("caption", ""), sc.get("sub", ""))
                 finish(fr)
         sc["files"] = files
-    with open(os.path.join(out, "frames.json"), "w", encoding="utf-8") as fh:
-        json.dump([[_rel(f, out) for f in sc.get("files", [])] for sc in job["scenes"]], fh)
+    if parts == 1:
+        with open(os.path.join(out, "frames.json"), "w", encoding="utf-8") as fh:
+            json.dump([[_rel(f, out) for f in sc.get("files", [])] for sc in job["scenes"]], fh)
+    else:                           # this part's scenes: the parent joins the parts into frames.json
+        with open(os.path.join(out, "frames.part%d.json" % part), "w", encoding="utf-8") as fh:
+            json.dump({str(si): [_rel(f, out) for f in job["scenes"][si].get("files", [])] for si in sorted(mine)}, fh)
 
 
 def _rel(path, base):
@@ -306,7 +326,10 @@ def main():
     with open(path, encoding="utf-8") as fh:
         job = resolve(json.load(fh), os.path.dirname(path))
     app = wx.App(False)  # noqa: F841 - needed for fonts/bitmaps
-    render(job)
+    part, parts = 0, 1
+    if len(sys.argv) > 3 and sys.argv[2] == "--part":      # --part K/N: one of N processes side by side
+        part, parts = (int(x) for x in sys.argv[3].split("/"))
+    render(job, part, parts)
     return 0
 
 
