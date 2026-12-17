@@ -560,6 +560,17 @@ def snug_section(jig: Dict[str, Any], paths: Dict[str, str]) -> str:
     pl = sn.get("placement")
     extra = ("<p class='small'>Under the board in the placement jig: %.2f to %.2f mm where it rests (the lead wells "
              "and reliefs are intentional room).</p>" % (pl["min_gap_mm"], pl["max_gap_mm"])) if pl else ""
+    secs = sn.get("sections") or []
+    if secs:                                          # V1.1: true cuts through the closed jigs, with their gaps
+        extra += ("<h4>Cut through the closed jigs</h4><p class='small'>True to scale: the holding jig hatched, the "
+                  "parts dark, the board green, the room above each part in its colour. Under every cut, each "
+                  "part's smallest gap in it: above the part, and beside it on the left and on the right (at any "
+                  "height, to the pocket wall).</p>")
+        for sec in secs:
+            extra += ("<figure>%s<figcaption class='small'>At y = %.2f mm, %s.</figcaption></figure>"
+                      "<table><tr><th>Part</th><th>Above (mm)</th><th>Left (mm)</th><th>Right (mm)</th></tr>%s"
+                      "</table>" % (FM.section_svg(sec, b, _e), sec["y_mm"], _e(sec.get("why") or ""),
+                                    FM.section_rows_html(sec, _e)))
     if tol:
         sb = sn.get("side_bands") or []
         judged = ("<p class='small'>The side play is judged against the printer that prints the jig (%s, in %s): %s. "

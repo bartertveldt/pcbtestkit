@@ -30,6 +30,13 @@ exported once, Blender as a render engine, and how long the renders will take. I
   engine and qualities chosen. Every run measures this computer's speed per engine and quality and every board's
   number of frames (`~/.pcbtestkit/render_times.json`); until then the estimate is a first guess and says so.
 
+### Cuts through the closed jigs (V1.1)
+- **True sections, measured:** the guide's *How snug every part sits* shows up to three cuts through the closed
+  holding jig, the parts and the board, true to scale: through the part with the least room, then across the most
+  parts. Under every cut, each part's smallest gap in it: above the part, and beside it on the left and the right at
+  any height (to the pocket wall, from the part's true outline, not the grid's). The numbers are in `jig-fit.json`
+  (`snug.sections`).
+
 ### The fit judged against your printer (V1.4)
 - **Side play against the printer that prints the jig:** how much room a part has beside it in its pocket is now
   judged against that printer's accuracy for walls in the jig's material: tight (a wall that lands that far in stops

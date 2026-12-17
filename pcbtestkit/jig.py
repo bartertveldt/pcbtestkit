@@ -2332,6 +2332,10 @@ def fit_check(v: Design, g: Dict[str, Dict[str, Any]], jig: Dict[str, Any], moun
                 for r in hold if r in meshes and meshes[r].bbox}
         stats = FM.part_stats(fld, bnd, {r: x for r, x in rfull.items()}, play, low, tol=tol, half=half)
         out["snug"] = {"bands": list(bnd), "holding": stats, "loose": FM.loose_parts(stats)}
+        try:                                                # V1.1: cuts through the closed stack, measured
+            out["snug"]["sections"] = FM.sections(v, g["holding"], meshes, hold, Q, fld, stats)
+        except Exception as e:  # noqa: BLE001 - only a view of the fit
+            out["snug"]["sections_error"] = repr(e)
         if tol:
             out["snug"].update(judged="printer", tolerance=tol, side_bands=list(FM.printer_bands(float(tol["xy_mm"]))),
                                tight=FM.tight_parts(stats))

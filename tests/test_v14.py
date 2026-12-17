@@ -448,10 +448,75 @@ class TestFitAgainstThePrinter(Sample):
         html = G.snug_section(jig, {})
         self.assertIn("Binds", html)
         self.assertIn("judged against the printer", html)
+        secs = sn.get("sections") or []                   # V1.1: the cuts agree with the pockets' clearance
+        self.assertTrue(secs, sn.get("sections_error"))
+        low = float(d.cfg["jig"]["hold_clearance_mm"])
+        sides = [v for sec in secs for gp in sec["gaps"] for v in gp["side_min_mm"] if v is not None]
+        self.assertTrue(sides)
+        self.assertGreaterEqual(min(sides), low - 0.01)
+        self.assertIn("Cut through the closed jigs", html)
+        self.assertIn("<th>Left (mm)</th>", html)
         d2 = self.design(jig={"fit_bands": "fixed"})
         jig2 = J.build_jigs(d2, grids={})
         self.assertNotIn("judged", (jig2.get("fit") or {}).get("snug") or {})
 
+
+
+class TestSectionSweep(unittest.TestCase):
+    """V1.1: true cuts through the closed jigs, measured: a box in a pocket with known gaps."""
+
+    def setUp(self):
+        class B:
+            thickness = 1.6
+
+        class V:
+            board = B()
+
+        class M:
+            pass
+        self.view = V()
+        self.Q = 100
+        nx, ny, res, support = 40, 12, 0.25, 5.0
+        base = 1.6 + support
+        x0, x1, y0, y1, z0, z1 = 3.1, 6.95, 1.1, 1.9, 1.6, 3.0     # the part: a box
+        P = [(x, y, z) for z in (z0, z1) for y in (y0, y1) for x in (x0, x1)]
+        quads = [(0, 1, 3, 2), (4, 5, 7, 6), (0, 1, 5, 4), (2, 3, 7, 6), (0, 2, 6, 4), (1, 3, 7, 5)]
+        tris = []
+        for a, b, c, d in quads:
+            tris += [P[a] + P[b] + P[c], P[a] + P[c] + P[d]]
+        m = M()
+        m.tris = tris
+        self.meshes = {"X1": m}
+        # the jig: a pocket over cells 11..28 (x 2.75 .. 7.25) 0.2 above the box; walls down to the board elsewhere
+        H = [[int(round((base - (3.2 if 11 <= i <= 28 else 1.6)) * self.Q)) for i in range(nx)] for _ in range(ny)]
+        self.g = {"H": H, "nx": nx, "ny": ny, "res": res, "ox": 0.0, "oy": 0.0, "support": support}
+
+    def test_the_gaps_in_the_cut(self):
+        from pcbtestkit import fitmap as FM
+        sec = FM.section(self.view, self.g, self.meshes, ["X1"], self.Q, 5)     # y 1.25 .. 1.5: through the box
+        gp = sec["gaps"][0]
+        self.assertEqual(gp["ref"], "X1")
+        self.assertAlmostEqual(gp["vertical_min_mm"], 0.2, places=3)
+        self.assertAlmostEqual(gp["side_min_mm"][0], 3.1 - 2.75, places=3)     # to the left wall
+        self.assertAlmostEqual(gp["side_min_mm"][1], 7.25 - 6.95, places=3)    # to the right wall
+        self.assertIsNone(FM.section(self.view, self.g, self.meshes, ["X1"], self.Q, 10))   # misses the part
+        svg = FM.section_svg(sec, FM.DEFAULT_BANDS, lambda x: x)
+        self.assertTrue(svg.startswith("<svg") and svg.endswith("</svg>"))
+        self.assertIn(">X1</text>", svg)
+        self.assertNotIn("nan", svg.lower())
+        self.assertIn("<td>0.35</td><td>0.30</td>", FM.section_rows_html(sec, lambda x: x))
+
+    def test_the_rows_worth_cutting(self):
+        from pcbtestkit import fitmap as FM
+        fld = FM.holding_field(self.view, self.g, self.meshes, ["X1"], self.Q)
+        stats = FM.part_stats(fld, FM.DEFAULT_BANDS, {}, {"X1": {"x+": 0.3, "x-": 0.35}})
+        rows = FM.section_rows(fld, stats)
+        self.assertTrue(rows)
+        self.assertIn("X1", rows[0][1])
+        self.assertTrue(4 <= rows[0][0] <= 7)                                   # through the box (y 1.1 .. 1.9)
+        secs = FM.sections(self.view, self.g, self.meshes, ["X1"], self.Q, fld, stats)
+        self.assertEqual(len(secs), 1)                                          # the others are not 2 mm away
+        self.assertTrue(secs[0]["why"].startswith("through X1"))
 
 if __name__ == "__main__":
     unittest.main()

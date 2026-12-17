@@ -178,6 +178,225 @@ def placement_field(view: Any, g: Dict[str, Any], meshes: Dict[str, Any], Q: int
     return {"cells": cells, "intentional": intent, "nx": nx, "ny": ny, "res": res, "frame": "y_up"}
 
 
+# ------------------------------------------------------------------------------------------------------------- #
+# V1.1: the true cut through the closed stack (holding jig, parts, board), measured, and drawn for the guide
+# ------------------------------------------------------------------------------------------------------------- #
+def section_rows(field: Dict[str, Any], stats: Dict[str, Any], k: int = 3, apart: float = 2.0) -> List[Tuple[int, str]]:
+    """The rows worth cutting: through the part with the least side play (else the smallest gap above it), then the
+    rows across the most held parts; at least ``apart`` mm from each other. [(row, why)]."""
+    nx, res = field["nx"], float(field["res"])
+    by_ref: Dict[str, List[int]] = {}
+    per_row: Dict[int, set] = {}
+    for key, (_g, ref) in field["cells"].items():
+        j = key // nx
+        by_ref.setdefault(ref, []).append(j)
+        per_row.setdefault(j, set()).add(ref)
+    judged = {r: x for r, x in stats.items() if x.get("verdict") != "intentional room" and r in by_ref}
+    out: List[Tuple[int, str]] = []
+
+    def far(j):
+        return all(abs(j - o) * res >= apart for o, _w in out)
+    if judged:
+        tight = min(judged, key=lambda r: (judged[r].get("side_play_min_mm") if judged[r].get("side_play_min_mm")
+                                           is not None else 99.0, judged[r]["min_gap_mm"], r))
+        rows = sorted(by_ref[tight])
+        out.append((rows[len(rows) // 2], "through %s, the part with the least room" % tight))
+    for j in sorted(per_row, key=lambda j: (-len(per_row[j]), j)):
+        if len(out) >= k:
+            break
+        if far(j):
+            out.append((j, "across %s" % ", ".join(sorted(per_row[j]))))
+    return out
+
+
+def section(view: Any, g: Dict[str, Any], meshes: Dict[str, Any], hold: List[str], Q: int, row: int,
+            margin: float = 4.0) -> Optional[Dict[str, Any]]:
+    """The cut through the closed holding jig at grid row ``row``: the jig's underside and every held part's column
+    profile along it (grid columns of ``g["res"]`` mm), and per part the smallest gap above it and beside it, left and
+    right, at any height (the distance along the cut to the pocket wall). None when no part is cut."""
+    from . import parts3d as P3
+    t = float(view.board.thickness)
+    H, nx, res, ox, oy = g["H"], g["nx"], float(g["res"]), g["ox"], g["oy"]
+    base = t + g["support"]
+    zj = [base - H[row][i] / float(Q) for i in range(nx)]
+    cols: Dict[str, Dict[int, Tuple[float, float]]] = {}
+    cuts: Dict[str, List[Tuple[float, float, float, float]]] = {}
+    y0 = oy + (row + 0.5) * res
+    for ref in hold:
+        pm = meshes.get(ref)
+        if pm is None:
+            continue
+        tris = [tr for tr in pm.tris if max(tr[2], tr[5], tr[8]) > t + 0.05]
+        env = P3.envelope(tris, ox, oy + row * res, res, nx, 1, 0.0)
+        c = {i: (max(t, lo), hi) for i, (lo, hi) in env.items() if hi > t + 0.05}
+        if c:
+            cols[ref] = c
+            cuts[ref] = _slice_y(tris, y0)
+    if not cols:
+        return None
+    lo_i = max(0, min(min(c) for c in cols.values()) - int(margin / res))
+    hi_i = min(nx - 1, max(max(c) for c in cols.values()) + int(margin / res))
+    occupied = {i for c in cols.values() for i in c}
+    gaps = []
+    for ref, c in sorted(cols.items()):
+        vert = min(((zj[i] - hi, i) for i, (_lo, hi) in c.items()), default=(None, None))
+        sides: List[Optional[float]] = []
+        for step in (-1, 1):
+            best = None
+            top = max(hi for _lo, hi in c.values())
+            z = t + 0.1
+            while z <= top + 1e-9:
+                at = [i for i, (_lo, hi) in c.items() if hi >= z]
+                ext = _extent_at(cuts.get(ref) or [], z)    # the part's true sides at this height, in the cut
+                if at and ext is not None:                  # (nothing of it in the cutting plane: nothing to say)
+                    edge = min(at) if step < 0 else max(at)
+                    k = edge + step
+                    while lo_i <= k <= hi_i and zj[k] > z + 1e-6 and (k not in occupied or k in c):
+                        k += step
+                    if lo_i <= k <= hi_i and zj[k] <= z + 1e-6:
+                        wall = ox + (k + 1) * res if step < 0 else ox + k * res     # the wall column's near edge
+                        d = max(0.0, (ext[0] - wall) if step < 0 else (wall - ext[1]))
+                        best = d if best is None else min(best, d)
+                z += 0.1
+            sides.append(None if best is None else round(best, 3) + 0.0)
+        gaps.append({"ref": ref, "vertical_min_mm": None if vert[0] is None else round(vert[0], 3) + 0.0,
+                     "x_mm": None if vert[1] is None else round(ox + (vert[1] + 0.5) * res, 3), "side_min_mm": sides})
+    return {"row": row, "y_mm": round(oy + (row + 0.5) * res, 3), "res": res, "t": round(t, 3),
+            "x0_mm": round(ox + lo_i * res, 3), "base": round(base, 3),
+            "jig": [round(zj[i], 3) for i in range(lo_i, hi_i + 1)],
+            "parts": {ref: [[i - lo_i, round(lo, 3), round(hi, 3)] for i, (lo, hi) in sorted(c.items())]
+                      for ref, c in cols.items()},
+            "gaps": gaps}
+
+
+def _slice_y(tris: Sequence[Sequence[float]], y0: float) -> List[Tuple[float, float, float, float]]:
+    """The segments (x1, z1, x2, z2) where the plane y = y0 cuts the triangles."""
+    out = []
+    for tr in tris:
+        pts = [(tr[0], tr[1], tr[2]), (tr[3], tr[4], tr[5]), (tr[6], tr[7], tr[8])]
+        hit = []
+        for a in range(3):
+            p, q = pts[a], pts[(a + 1) % 3]
+            if (p[1] - y0) * (q[1] - y0) < 0.0:
+                f = (y0 - p[1]) / (q[1] - p[1])
+                hit.append((p[0] + f * (q[0] - p[0]), p[2] + f * (q[2] - p[2])))
+            elif abs(p[1] - y0) < 1e-9:
+                hit.append((p[0], p[2]))
+        if len(hit) >= 2:
+            out.append((hit[0][0], hit[0][1], hit[1][0], hit[1][1]))
+    return out
+
+
+def _extent_at(segs: Sequence[Tuple[float, float, float, float]], z: float) -> Optional[Tuple[float, float]]:
+    """(lowest x, highest x) of the cut at heights z and above, None when nothing reaches z."""
+    xs: List[float] = []
+    for x1, z1, x2, z2 in segs:
+        if z1 >= z:
+            xs.append(x1)
+        if z2 >= z:
+            xs.append(x2)
+        if (z1 - z) * (z2 - z) < 0.0:
+            xs.append(x1 + (z - z1) / (z2 - z1) * (x2 - x1))
+    return (min(xs), max(xs)) if xs else None
+
+
+def sections(view: Any, g: Dict[str, Any], meshes: Dict[str, Any], hold: List[str], Q: int, field: Dict[str, Any],
+             stats: Dict[str, Any], k: int = 3) -> List[Dict[str, Any]]:
+    """V1.1: up to ``k`` cuts through the closed stack (:func:`section_rows`, :func:`section`)."""
+    out = []
+    for row, why in section_rows(field, stats, k):
+        sec = section(view, g, meshes, hold, Q, row)
+        if sec:
+            sec["why"] = why
+            out.append(sec)
+    return out
+
+
+def section_svg(sec: Dict[str, Any], b: Sequence[float], esc) -> str:
+    """A section (:func:`section`) drawn true to scale: the jig hatched above, the board, every part, the room above
+    each part in its band's colour, every part named (the numbers: :func:`section_rows_html`)."""
+    res, t = float(sec["res"]), float(sec["t"])
+    jig = sec["jig"]
+    w = len(jig) * res
+    ztop = max(max(jig), float(sec["base"])) + 0.8
+    zbot = -0.6
+    fs = max(0.6, min(1.6, w / 40.0))
+    # the names: over the part, on the first of three rows where they do not touch another
+    rows: List[List[Tuple[float, float]]] = [[], [], []]
+    names = []
+    for gp in sorted(sec["gaps"], key=lambda x: x["ref"]):
+        runs = sec["parts"][gp["ref"]]
+        cx = (runs[0][0] + runs[-1][0] + 1) * res / 2.0
+        top = max(r[2] for r in runs)
+        half_w = 0.33 * fs * len(gp["ref"]) + 0.3 * fs
+        tx = min(max(cx, half_w), w - half_w)
+        k = 0
+        while k < 2 and any(not (tx + half_w < x0 or tx - half_w > x1) for x0, x1 in rows[k]):
+            k += 1
+        rows[k].append((tx - half_w, tx + half_w))
+        names.append((gp["ref"], tx, k, cx, top))
+    n_rows = max(1, max(k for _r, _x, k, _c, _t in names) + 1) if names else 1
+    lab_h = n_rows * 1.25 * fs + 0.5 * fs
+    hgt = ztop - zbot + lab_h
+
+    def Y(z):
+        return lab_h + (ztop - z)
+    o = ["<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 %.2f %.2f' width='100%%' role='img' "
+         "aria-label='Cut through the closed jigs' shape-rendering='crispEdges' "
+         "style='max-height:340px;background:#fff'>" % (w, hgt),
+         "<defs><pattern id='hatch' width='0.6' height='0.6' patternUnits='userSpaceOnUse' "
+         "patternTransform='rotate(45)'><line x1='0' y1='0' x2='0' y2='0.6' stroke='#888' stroke-width='0.12'/>"
+         "</pattern></defs>"]
+    o.append("<rect x='0' y='%.3f' width='%.3f' height='%.3f' fill='%s'/>" % (Y(t), w, t, BOARD))
+    i = 0
+    while i < len(jig):                                     # the jig, column runs of one height
+        k = i
+        while k + 1 < len(jig) and abs(jig[k + 1] - jig[i]) < 1e-6:
+            k += 1
+        for fill in ("#d9d9d9", "url(#hatch)"):
+            o.append("<rect x='%.3f' y='%.3f' width='%.3f' height='%.3f' fill='%s'/>" % (
+                i * res, Y(ztop), (k - i + 1) * res, ztop - jig[i], fill))
+        i = k + 1
+    cols = band_colors(b)
+    for ref, runs in sorted(sec["parts"].items()):
+        k0 = 0
+        while k0 < len(runs):                               # the part, column runs of one profile
+            k1 = k0
+            while (k1 + 1 < len(runs) and runs[k1 + 1][0] == runs[k1][0] + 1
+                   and abs(runs[k1 + 1][1] - runs[k0][1]) < 1e-6 and abs(runs[k1 + 1][2] - runs[k0][2]) < 1e-6):
+                k1 += 1
+            o.append("<rect x='%.3f' y='%.3f' width='%.3f' height='%.3f' fill='#3b3b3b'/>" % (
+                runs[k0][0] * res, Y(runs[k0][2]), (runs[k1][0] - runs[k0][0] + 1) * res,
+                max(0.0, runs[k0][2] - runs[k0][1])))
+            k0 = k1 + 1
+        for ci, _lo, hi in runs:
+            gap = jig[ci] - hi
+            if 0.0 < gap < 3.0:
+                k_ = band_of(gap, b)
+                o.append("<rect x='%.3f' y='%.3f' width='%.3f' height='%.3f' fill='%s' fill-opacity='0.85'/>" % (
+                    ci * res, Y(jig[ci]), res, gap, INTERFERENCE if k_ < 0 else cols[k_]))
+            elif gap < -TOL:
+                o.append("<rect x='%.3f' y='%.3f' width='%.3f' height='%.3f' fill='%s'/>" % (
+                    ci * res, Y(hi), res, -gap, INTERFERENCE))
+    for ref, tx, k, cx, top in names:
+        ty = (k + 1) * 1.25 * fs
+        o.append("<line x1='%.3f' y1='%.3f' x2='%.3f' y2='%.3f' stroke='#222' stroke-width='%.3f' "
+                 "shape-rendering='geometricPrecision'/>" % (tx, ty + 0.25 * fs, cx, Y(top), 0.05 * fs))
+        o.append("<text x='%.3f' y='%.3f' font-size='%.3f' font-weight='bold' text-anchor='middle' "
+                 "font-family='sans-serif'>%s</text>" % (tx, ty, fs, esc(ref)))
+    o.append("</svg>")
+    return "".join(o)
+
+
+def section_rows_html(sec: Dict[str, Any], esc) -> str:
+    """The numbers of a section (:func:`section`) as table rows: every part's smallest gap above it and beside it."""
+    def mm(v):
+        return "-" if v is None else "%.2f" % v
+    return "".join("<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (
+        esc(gp["ref"]), mm(gp["vertical_min_mm"]), mm(gp["side_min_mm"][0]), mm(gp["side_min_mm"][1]))
+        for gp in sorted(sec["gaps"], key=lambda x: x["ref"]))
+
+
 def _board_cells_y_up(view: Any, nx: int, ny: int, res: float, ax0: float, ay1: float) -> List[int]:
     from .jig import outline_segments, point_inside
     b = view.board

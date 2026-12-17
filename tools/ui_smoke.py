@@ -164,10 +164,12 @@ def main(argv=None):
         pd._apply()
         pd._refresh()
         wx.SafeYield()
+        for _ in range(3):                                 # as after a click: the page wraps its texts again
+            wx.SafeYield()
         grab(pd, "printers-02-x1c-ams-advanced")
         if pd.right.GetVirtualSize().width > pd.right.GetClientSize().width + 2:
-            fails.append("printers: the window scrolls sideways (%d in %d)" % (pd.right.GetVirtualSize().width,
-                                                                               pd.right.GetClientSize().width))
+            fails.append("printers: the window scrolls sideways (%d in %d); widest: %s" % (
+                pd.right.GetVirtualSize().width, pd.right.GetClientSize().width, widest(pd.right)))
         pd.on_add(None)                                     # a second one: INDX with the HT hotend can't be
         e2 = pd._entry()
         e2["addons"] = ["prusa-indx-4", "prusa-ht-hotend"]
