@@ -549,6 +549,7 @@ def snug_section(jig: Dict[str, Any], paths: Dict[str, str]) -> str:
     labels = FM.band_labels(b, sch)
     rows = []
     chances = bool(tol)
+    near = sn.get("distance") or {}                   # V1.2: the room beside each part, measured in 3D
     for ref, x in sorted(st.items()):
         share = ", ".join("%s %.0f%%" % (labels[k].split(" (")[0], v) for k, v in enumerate(x["share_pct"]) if v > 0)
         odds = ("<td>%s</td><td>%s</td>" % tuple("-" if x.get(k) is None else "%.0f%%" % x[k]
@@ -556,8 +557,10 @@ def snug_section(jig: Dict[str, Any], paths: Dict[str, str]) -> str:
         side = "-" if x.get("side_play_min_mm") is None else "%.2f" % x["side_play_min_mm"]
         if x.get("side_band"):
             side += " (%s)" % x["side_band"]
-        rows.append("<tr><td>%s</td><td>%.2f</td><td>%.2f</td><td>%s</td><td>%s</td>%s<td>%s</td></tr>" % (
-            _e(ref), x["min_gap_mm"], x["max_gap_mm"], _e(side), _e(share), odds, _e(x["verdict"])))
+        nb = (near.get(ref) or {}).get("beside_mm")
+        n3 = ("<td>%s</td>" % ("-" if nb is None else "%.2f" % nb)) if near else ""
+        rows.append("<tr><td>%s</td><td>%.2f</td><td>%.2f</td><td>%s</td>%s<td>%s</td>%s<td>%s</td></tr>" % (
+            _e(ref), x["min_gap_mm"], x["max_gap_mm"], _e(side), n3, _e(share), odds, _e(x["verdict"])))
     pl = sn.get("placement")
     extra = ("<p class='small'>Under the board in the placement jig: %.2f to %.2f mm where it rests (the lead wells "
              "and reliefs are intentional room).</p>" % (pl["min_gap_mm"], pl["max_gap_mm"])) if pl else ""
@@ -594,9 +597,13 @@ def snug_section(jig: Dict[str, Any], paths: Dict[str, str]) -> str:
             "loose. A loose part "
             "can get a flexible liner (part needs). Numbers for agents: <code>%s</code>.</p>%s%s%s"
             "<table class='sortable'><tr><th>Part</th><th>Smallest gap (mm)</th><th>Largest gap (mm)</th>"
-            "<th>Side play (mm)</th><th>Share of its face</th>%s<th>Verdict</th></tr>%s</table>%s" % (
+            "<th>Side play (mm)</th>%s<th>Share of its face</th>%s<th>Verdict</th></tr>%s</table>%s" % (
                 _e(os.path.basename(paths.get("jig_fit", "jig-fit.json"))), judged,
-                "".join(imgs), FM.legend_html(b, _e, sch),
+                "".join(imgs), FM.legend_html(b, _e, sch) + (
+                    "<p class='small'><em>Beside it, 3D</em>: the nearest the holding jig's walls come to the part, at "
+                    "any height, measured on the part's 3D shape (not the pocket's ceiling, which rests on it). The "
+                    "cut viewer below colours every part by this distance.</p>" if near else ""),
+                "<th>Beside it, 3D (mm)</th>" if near else "",
                 "<th>Binds</th><th>Rattles</th>" if chances else "", "".join(rows), extra))
 
 

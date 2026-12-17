@@ -519,6 +519,56 @@ class TestSectionSweep(unittest.TestCase):
         self.assertTrue(secs[0]["why"].startswith("through X1"))
 
 
+class TestDistances(unittest.TestCase):
+    """V1.2: every held part's true 3D distance to the holding jig, above it and beside it."""
+
+    T, Q, RES = 1.6, 100, 0.25
+
+    def field(self, top=2.0):
+        """A jig over a board: 0.5 mm above the board everywhere, a pocket over x, y 1.75 .. 4.25 mm with its ceiling
+        ``top`` mm above the board (a 2 x 2 mm box stands in it at 2 .. 4: 0.25 mm of room at its sides)."""
+        from pcbtestkit import fitdist as FD
+        n, base = 24, self.T + 3.0                          # 6 x 6 mm; the jig's top 3 mm above the board
+        under = [[(self.T + top) if 7 <= i <= 16 and 7 <= j <= 16 else (self.T + 0.5) for i in range(n)]
+                 for j in range(n)]
+        g = {"H": [[int(round((base - z) * self.Q)) for z in row] for row in under], "nx": n, "ny": n,
+             "res": self.RES, "ox": 0.0, "oy": 0.0, "support": 3.0}
+        return FD.JigField(g, self.Q, self.T)
+
+    def box(self, x0, y0, z0, x1, y1, z1):
+        c = [(x, y, z) for z in (z0, z1) for y in (y0, y1) for x in (x0, x1)]
+        out = []
+        for q in ((0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)):
+            out += [c[q[0]] + c[q[1]] + c[q[2]], c[q[0]] + c[q[2]] + c[q[3]]]
+        return out
+
+    def test_a_box_in_its_pocket(self):
+        from pcbtestkit import fitdist as FD
+        t = self.T
+        m = FD.part_distances(self.field(), self.box(2.0, 2.0, t, 4.0, 4.0, t + 2.0), t)
+        self.assertEqual(m["min_mm"], 0.0)                 # the jig rests on it
+        self.assertEqual(m["where"], "above")
+        self.assertAlmostEqual(m["beside_mm"], 0.25, places=3)     # the wall, beside it: not the ceiling's edge
+        self.assertTrue(all(d is not None and d >= 0.0 for d in m["d"]))
+        self.assertTrue(max(max(abs(tr[k] - tr[k + 3]) for k in range(3)) for tr in m["tris"]) <= 1.0 + 1e-9)
+
+    def test_into_the_jig_and_the_leads(self):
+        from pcbtestkit import fitdist as FD
+        t = self.T
+        lead = self.box(2.9, 2.9, t - 3.0, 3.1, 3.1, t + 0.2)        # through the board, under it
+        m = FD.part_distances(self.field(top=1.9), self.box(2.0, 2.0, t, 4.0, 4.0, t + 2.0) + lead, t,
+                              keep_below=True)
+        self.assertAlmostEqual(m["min_mm"], -0.1, places=3)        # 0.1 mm into the jig
+        self.assertEqual(m["where"], "inside")
+        under = [m["d"][3 * n + k] for n, tr in enumerate(m["tris"]) for k in range(3) if tr[3 * k + 2] < t - 0.01]
+        self.assertTrue(under and all(d is None for d in under))   # the lead under the board is never measured
+        up, down = FD.cut_at(lead, t)
+        self.assertTrue(all(min(tr[2], tr[5], tr[8]) >= t - 1e-9 for tr in up))
+        self.assertTrue(all(max(tr[2], tr[5], tr[8]) <= t + 1e-9 for tr in down))
+        self.assertEqual(FD.step_of(-0.005), 0)            # touching, not inside
+        self.assertEqual(FD.step_of(-0.05), -1)
+
+
 class TestCutViewer(Sample):
     """V1.6: the guide's cut viewer: the scene packed, the viewer's core (under Node where it is), the guide."""
 
@@ -542,6 +592,22 @@ class TestCutViewer(Sample):
         xs = sorted({round(p[0], 3) for p in back["X1"]["points"]})
         self.assertEqual(xs, [100.12, 110.0])                                   # in 0.01 mm steps
         self.assertEqual(back["holding jig"]["role"], "holding")
+        # V1.2: a gap per point, measured and unmeasured points (a lead under the board) never welded together
+        sq = box(0, 0, 0, 1, 1, 1)
+        gaps = [0.3, None, -0.2] * len(sq)
+        data = CV.pack([{"name": "X2", "kind": "part", "role": "part", "ref": "X2", "tris": sq, "d": gaps,
+                         "room": True}])
+        x2 = CV.unpack(json.loads(json.dumps(data)))[0]
+        self.assertTrue(x2["room"])
+        self.assertEqual(sorted(set(x2["gaps"]), key=str), sorted({0.3, None, -1.0}, key=str))
+        at = {}
+        for p, gp in zip(x2["points"], x2["gaps"]):
+            at.setdefault(tuple(round(v, 3) for v in p), set()).add(gp is None)
+        self.assertTrue(any(k == {True, False} for k in at.values()))          # the same corner, kept apart
+        self.assertEqual(CV.gap_code(None), 255)
+        self.assertEqual(CV.gap_code(-0.5), 0)
+        self.assertEqual(CV.gap_code(0.0), 1)
+        self.assertEqual(CV.gap_code(9.0), 254)
 
     def test_the_viewers_core(self):
         from pcbtestkit import cutview as CV
@@ -587,6 +653,20 @@ class TestCutViewer(Sample):
         self.assertEqual(data["start"]["axis"], "y")
         self.assertIsNotNone(data["start"]["at"])                              # through the part with least room
         self.assertTrue(os.path.exists(os.path.join(out, "sample_sensor-cut-view.json")))
+        near = data["fit"]["nearest"]                                           # V1.2: coloured by their gap
+        held = {b["ref"] for b in data["bodies"] if "g" in b}
+        self.assertTrue(held)
+        self.assertEqual(set(near), held)
+        low = 0.15                                                              # jig.hold_clearance_mm
+        for ref, n in near.items():
+            self.assertGreaterEqual(n["min_mm"], -0.01, ref)                    # nothing reaches into the jig
+            if n["beside_mm"] is not None:
+                self.assertGreaterEqual(n["beside_mm"], low - 0.02, ref)        # the room beside it, as made
+        self.assertEqual(len(data["fit"]["colors"]), len(data["fit"]["bands"]) + 1)
+        self.assertIn("Beside it, 3D (mm)", html)
+        with open(os.path.join(out, "sample_sensor-jig-fit.json"), encoding="utf-8") as fh:
+            fit = json.load(fh)
+        self.assertEqual(set(fit["jigs"]["hand_top"]["distance"]), held)
         out2 = os.path.join(self.tmp, "cut_out2")
         pipeline.run_pipeline(self.design(outputs={"cut_view": False}), out2, outputs={"visuals": False, "video": False})
         with open(os.path.join(out2, "sample_sensor-guide.html"), encoding="utf-8") as fh:

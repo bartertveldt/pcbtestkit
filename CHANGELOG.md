@@ -46,10 +46,26 @@ exported once, Blender as a render engine, and how long the renders will take. I
   Click a part for its gaps to the holding jig in that cut, above it and on its left and right, drawn as dimensions;
   Shift-drag measures anything. It opens through the part with the least room.
 - **Works offline, in the page:** the meshes are in the guide itself (`outputs.cut_view`, on by default; it makes
-  the guide 0.3 to 3 MB larger) and in `<board>-cut-view.json`. Its script is allowed by its hash, like the table
+  the guide about 0.75 MB larger for a small board, more with more hand-soldered parts) and in
+  `<board>-cut-view.json`. Its script is allowed by its hash, like the table
   script; without WebGL the section still works.
 - **The fit-check STLs now have the smooth walls:** `jig-fit-check/` holds the jigs as they are printed (`jig.smooth`),
   not on the 0.25 mm grid.
+
+### Every part coloured by its true 3D distance to the jig (V1.2)
+- **Above and beside it:** every hand-soldered part's surface is measured against the holding jig in 3D, at every
+  point (its faces split to 1 mm where they are near the jig): the exact distance to the jig's columns, upwards and
+  sideways, so a part that comes close to its pocket wall on one side, at any height, shows there. The clay could
+  only show the gap above.
+- **In the cut viewer:** the parts are coloured in the fit bands (dark blue snug .. red very loose), magenta where
+  a part reaches into the jig, grey stripes for room left on purpose (a heat insert, room you asked for); the
+  leads under the board stay plain. Clicking a part also says where it comes nearest the jig anywhere on it, and
+  the nearest beside it.
+- **In the guide's table and `jig-fit.json`:** a column *Beside it, 3D*, the nearest the jig comes to the part
+  where it is a wall, not the ceiling it rests on; every part's nearest point (`distance`, as x and y in the PCB
+  editor and the height above the board).
+- **A cut fixed (V1.1):** where a pocket's ceiling was level with a part's top, the cuts took its edge for a wall
+  and showed too little room beside flat-topped parts (stand-in boxes, mostly).
 
 ### The fit judged against your printer (V1.4)
 - **Side play against the printer that prints the jig:** how much room a part has beside it in its pocket is now

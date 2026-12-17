@@ -21,6 +21,7 @@ from array import array
 from typing import Any, Dict, List, Optional, Sequence
 
 UNIT = 0.01                     # mm per step of the packed vertices
+GAP_STEP = 0.02                 # mm per step of a vertex's packed gap (V1.2): 0 inside the jig, 255 none, else 1 + gap
 BIG_PART = 30000                # a part with more triangles is welded on a coarser grid (0.05 mm)
 FORMAT = "pcbtestkit-cut-1"
 
@@ -32,10 +33,21 @@ def _b64(a: array) -> str:
     return base64.b64encode(a.tobytes()).decode("ascii")
 
 
+def gap_code(d: Optional[float]) -> int:
+    """A vertex's gap to the jig in one byte: 255 none (not measured), 0 inside the jig, else 1 + the gap in
+    ``GAP_STEP`` steps (up to 5 mm)."""
+    if d is None:
+        return 255
+    if d < -0.01:
+        return 0
+    return 1 + min(253, int(round(max(0.0, d) / GAP_STEP)))
+
+
 def pack(scene: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
     """The bodies of a scene (:func:`pcbtestkit.jig.fit_scene`) as {"unit_mm", "origin", "bodies": [{"name", "kind",
     "role", "ref", "vb", "v", "ib", "i"}]}: vertices welded in ``UNIT`` steps from ``origin`` (U16 or U32), triangles
-    as vertex indices (U16 or U32), both base64 little-endian."""
+    as vertex indices (U16 or U32), both base64 little-endian. A body measured against the jig (V1.2) also has
+    "g": a byte per vertex (:func:`gap_code`), and "room" when its room is on purpose."""
     pts = [p for b in scene for tr in b["tris"] for p in tr]
     if not pts:
         return {"format": FORMAT, "unit_mm": UNIT, "origin": [0.0, 0.0, 0.0], "bodies": []}
@@ -48,22 +60,31 @@ def pack(scene: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
         idx: Dict[tuple, int] = {}
         v = array("H" if vb == "U16" else "I")
         f: List[int] = []
-        for tr in b["tris"]:
+        ds = b.get("d")
+        gc = array("B") if ds is not None else None
+        for t, tr in enumerate(b["tris"]):
             qs = [tuple(int(round((p[k] - origin[k]) / UNIT / step)) * step for k in range(3)) for p in tr]
             if qs[0] == qs[1] or qs[1] == qs[2] or qs[0] == qs[2]:
                 continue                                    # nothing left of it at this grid
-            for q in qs:
-                n = idx.get(q)
+            for c, q in enumerate(qs):
+                # measured and unmeasured (under the board) points stay apart: a lead's colour stops at the face
+                w = q if gc is None else q + (ds[3 * t + c] is None,)
+                n = idx.get(w)
                 if n is None:
-                    n = idx[q] = len(idx)
+                    n = idx[w] = len(idx)
                     v.extend(q)
+                    if gc is not None:
+                        gc.append(gap_code(ds[3 * t + c]))
                 f.append(n)
         if not f:
             continue
         ib = "U16" if len(idx) < 65536 else "U32"
-        out.append({"name": b["name"], "kind": b["kind"], "role": b.get("role", b["kind"]), "ref": b.get("ref", ""),
-                    "vb": vb, "v": _b64(v), "ib": ib, "i": _b64(array("H" if ib == "U16" else "I", f)),
-                    "coarse": step > 1})
+        body = {"name": b["name"], "kind": b["kind"], "role": b.get("role", b["kind"]), "ref": b.get("ref", ""),
+                "vb": vb, "v": _b64(v), "ib": ib, "i": _b64(array("H" if ib == "U16" else "I", f)), "coarse": step > 1}
+        if gc is not None:
+            body["g"] = base64.b64encode(gc.tobytes()).decode("ascii")
+            body["room"] = bool(b.get("room"))
+        out.append(body)
     return {"format": FORMAT, "unit_mm": UNIT, "origin": origin, "bodies": out}
 
 
@@ -81,14 +102,21 @@ def unpack(data: Dict[str, Any]) -> List[Dict[str, Any]]:
             v.byteswap()
             f.byteswap()
         pts = [(o[0] + v[n] * u, o[1] + v[n + 1] * u, o[2] + v[n + 2] * u) for n in range(0, len(v), 3)]
-        out.append({"name": b["name"], "kind": b["kind"], "role": b["role"], "ref": b["ref"], "points": pts,
-                    "tris": [(f[n], f[n + 1], f[n + 2]) for n in range(0, len(f), 3)]})
+        one = {"name": b["name"], "kind": b["kind"], "role": b["role"], "ref": b["ref"], "points": pts,
+               "tris": [(f[n], f[n + 1], f[n + 2]) for n in range(0, len(f), 3)]}
+        if "g" in b:                                        # the gap per point: None, -1 inside, else mm
+            one["gaps"] = [None if c == 255 else (-1.0 if c == 0 else round((c - 1) * GAP_STEP, 3))
+                           for c in base64.b64decode(b["g"])]
+            one["room"] = bool(b.get("room"))
+        out.append(one)
     return out
 
 
-def write(path: str, scene: Sequence[Dict[str, Any]], view: Any, side: str, focus: str = "") -> Dict[str, Any]:
+def write(path: str, scene: Sequence[Dict[str, Any]], view: Any, side: str, focus: str = "",
+          fit: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Pack the scene to ``path`` (JSON) with where it opens: a cut across Y through ``focus`` (a part's reference;
-    else the middle of the board). Returns the data."""
+    else the middle of the board). ``fit``: the jig's ``fit.snug`` (its bands, and every held part's nearest point
+    to the jig, V1.2). Returns the data."""
     from . import parts3d as P3
     base = getattr(view, "_d", view)
     t = float(base.board.thickness)
@@ -101,6 +129,12 @@ def write(path: str, scene: Sequence[Dict[str, Any]], view: Any, side: str, focu
             start = {"axis": "y", "at": round((min(ys) + max(ys)) / 2.0, 3)}
     data.update(board=str(base.board.name), side=side, face_z=round(face, 4), out=1 if side == "top" else -1,
                 start=start or {"axis": "y", "at": None})
+    if fit and any("g" in b for b in data["bodies"]):       # V1.2: the parts coloured by their gap
+        from . import fitmap as FM
+        bands = [float(x) for x in (fit.get("bands") or FM.DEFAULT_BANDS)]
+        data["fit"] = {"bands": bands, "labels": FM.band_labels(bands),
+                       "colors": FM.band_colors(bands), "inside": FM.INTERFERENCE, "room": FM.INTENTIONAL,
+                       "nearest": fit.get("distance") or {}}
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(data, fh, separators=(",", ":"))
     return data
@@ -125,9 +159,11 @@ def block(data_text: str, esc) -> str:
             "<label><input type='checkbox' data-cv='part' checked> parts</label>"
             "<label><input type='checkbox' id='cv-glass' checked> see-through jigs (3D)</label>"
             "<label><input type='checkbox' id='cv-cut3' checked> cut the 3D view</label>"
+            "<label hidden><input type='checkbox' id='cv-gap' checked> parts coloured by their gap (3D)</label>"
             "<button type='button' id='cv-reset'>Reset the views</button></div>"
             "<div class='cv-panes'><div class='cv-pane'><canvas id='cv-3d' aria-label='The board, its parts and the jigs "
-            "in 3D, cut'></canvas><p class='small muted'>Drag to turn, wheel to zoom.</p></div>"
+            "in 3D, cut'></canvas><p class='small muted'>Drag to turn, wheel to zoom.</p>"
+            "<div class='legend small' id='cv-legend' hidden></div></div>"
             "<div class='cv-pane'><canvas id='cv-2d' aria-label='The cut, true to scale'></canvas>"
             "<p class='small muted'>Drag to move, wheel to zoom. Click a part: its gaps to the jigs in this cut "
             "(above it, left and right of it: the shortest distance in the cut, any direction). "
@@ -168,9 +204,13 @@ function unpack(D) {
         if (x > box[a + 3]) box[a + 3] = x;
       }
     }
-    return {name: b.name, kind: b.kind, role: b.role, ref: b.ref, P: P, I: bytes(b.i, b.ib), box: box};
+    var G = null;
+    if (b.g) { var bin = atob(b.g); G = new Uint8Array(bin.length); for (var n = 0; n < bin.length; n++) G[n] = bin.charCodeAt(n); }
+    return {name: b.name, kind: b.kind, role: b.role, ref: b.ref, P: P, I: bytes(b.i, b.ib), box: box, G: G, room: !!b.room};
   });
 }
+// A vertex's packed gap (cutview.gap_code): -9 not measured, -1 inside the jig, else mm.
+function gap(c) { return c === 255 ? -9 : (c === 0 ? -1 : (c - 1) * 0.02); }
 function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
 function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
 function norm(a) { var l = Math.sqrt(dot(a, a)) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
@@ -332,7 +372,7 @@ var COL = {holding: [0.30, 0.42, 0.62], placement: [0.72, 0.55, 0.30], nest: [0.
            board: [0.18, 0.42, 0.26], part: [0.24, 0.24, 0.26]};
 var FILL = {holding: [201, 205, 211], placement: [222, 210, 186], nest: [222, 210, 186], board: [47, 94, 61], part: [59, 59, 59]};
 var show = {holding: true, placement: true, nest: true, board: true, part: true};
-var st = {axis: "y", c: 0, flip: false, glass: true, cut3: true};
+var st = {axis: "y", c: 0, flip: false, glass: true, cut3: true, gap: true};
 function key(b) { return b.kind === "part" ? "part" : b.role; }
 function visible(b) { return show[key(b)] !== false; }
 var $ = function (id) { return document.getElementById(id); };
@@ -472,13 +512,26 @@ function pick(h, v) {
   });
   if (holding.length) jigs = holding;
   var G = gaps(hit.segs, jigs, st.axis !== "z");
-  if (!G.length) { meas = null; info.textContent = hit.b.ref + ": no jig in this cut."; draw2(); return; }
+  if (!G.length) { meas = null; info.textContent = hit.b.ref + ": no jig in this cut." + nearestText(hit.b.ref); draw2(); return; }
   meas = G;
   info.textContent = hit.b.ref + " in this cut: " + G.map(function (g) {
     var d = g.d[0], v = d <= 0.0005 ? (g.what === "above" ? "the " + g.jig + " rests on it" : "touching the " + g.jig) : d.toFixed(3) + " mm to the " + g.jig;
     return (g.what === "smallest" ? "" : g.what + ": ") + v + " (at " + where(g.d[1], g.d[2]) + ")";
-  }).join("; ") + ".";
+  }).join("; ") + "." + nearestText(hit.b.ref);
   draw2();
+}
+// V1.2: where a part comes nearest the holding jig anywhere on it (measured in 3D, not only in this cut)
+function nearestText(ref) {
+  var n = D.fit && D.fit.nearest && D.fit.nearest[ref];
+  if (!n) return "";
+  function at(p) { return " (at x " + p[0].toFixed(2) + ", y " + p[1].toFixed(2) + " mm, " + p[2].toFixed(2) + " mm from the board)"; }
+  var out = " Anywhere on it: ";
+  if (n.where === "inside") out += "it reaches " + (-n.min_mm).toFixed(3) + " mm into the holding jig" + at(n.at);
+  else if (n.min_mm <= 0.0005) out += "the holding jig touches it " + (n.where === "above" ? "from above" : "at its side") + at(n.at);
+  else out += "nearest the holding jig " + (n.where === "above" ? "above it" : "beside it") + ", " + n.min_mm.toFixed(3) + " mm" + at(n.at);
+  if (n.beside_mm !== null && n.beside_mm !== undefined && n.where !== "beside")
+    out += "; nearest beside it " + n.beside_mm.toFixed(3) + " mm" + at(n.beside_at);
+  return out + ".";
 }
 var drag = null;
 c2.addEventListener("pointerdown", function (e) {
@@ -510,27 +563,35 @@ var c3 = $("cv-3d"), gl = null, prog = null, loc = {}, cam = {yaw: -Math.PI / 2,
 try { gl = c3.getContext("webgl", {antialias: true}) || c3.getContext("experimental-webgl"); } catch (e) { gl = null; }
 function shader(type, text) { var s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); return s; }
 if (gl) {
-  var vs = "attribute vec3 aP;attribute vec3 aN;uniform mat4 uM;uniform vec4 uC;varying vec3 vN;varying float vS;" +
-    "void main(){vN=aN;vS=dot(uC.xyz,aP)-uC.w;gl_Position=uM*vec4(aP,1.0);}";
+  var vs = "attribute vec3 aP;attribute vec3 aN;attribute float aG;uniform mat4 uM;uniform vec4 uC;" +
+    "varying vec3 vN;varying float vS;varying float vG;varying vec3 vW;" +
+    "void main(){vN=aN;vG=aG;vW=aP;vS=dot(uC.xyz,aP)-uC.w;gl_Position=uM*vec4(aP,1.0);}";
+  // the gap's colour per pixel (V1.2): the bands' colours, magenta inside the jig, grey stripes for room on purpose
   var fs = "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n" +
-    "uniform vec3 uK;uniform float uA;uniform vec3 uL;varying vec3 vN;varying float vS;" +
-    "void main(){if(vS<0.0)discard;float d=abs(dot(normalize(vN),uL));gl_FragColor=vec4(uK*(0.34+0.66*d),uA);}";
+    "uniform vec3 uK;uniform float uA;uniform vec3 uL;uniform float uMode;uniform float uRoom;uniform int uBn;" +
+    "uniform float uB[6];uniform vec3 uBc[7];uniform vec3 uIn;varying vec3 vN;varying float vS;varying float vG;varying vec3 vW;" +
+    "vec3 band(float g){vec3 c=uBc[0];for(int i=0;i<6;i++){if(i<uBn&&g>uB[i])c=uBc[i+1];}return c;}" +
+    "void main(){if(vS<0.0)discard;float d=abs(dot(normalize(vN),uL));vec3 k=uK;" +
+    "if(uMode>0.5&&vG>-5.0){if(uRoom>0.5)k=mod(floor((vW.x+vW.y+vW.z)*1.5),2.0)<1.0?vec3(0.55):vec3(0.8);" +
+    "else if(vG<0.0)k=uIn;else k=band(vG);}" +
+    "gl_FragColor=vec4(k*(0.34+0.66*d),uA);}";
   prog = gl.createProgram();
   gl.attachShader(prog, shader(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, fs));
   gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) gl = null;
 }
 if (gl) {
-  ["aP", "aN"].forEach(function (n) { loc[n] = gl.getAttribLocation(prog, n); });
-  ["uM", "uC", "uK", "uA", "uL"].forEach(function (n) { loc[n] = gl.getUniformLocation(prog, n); });
+  ["aP", "aN", "aG"].forEach(function (n) { loc[n] = gl.getAttribLocation(prog, n); });
+  ["uM", "uC", "uK", "uA", "uL", "uMode", "uRoom", "uBn", "uB", "uBc", "uIn"].forEach(function (n) { loc[n] = gl.getUniformLocation(prog, n); });
   bodies.forEach(function (b) {
-    var P = b.P, I = b.I, out = new Float32Array(I.length * 6), o = 0;
+    var P = b.P, I = b.I, G = b.G, out = new Float32Array(I.length * 7), o = 0;
     for (var t = 0; t < I.length; t += 3) {
       var a = I[t] * 3, q = I[t + 1] * 3, d = I[t + 2] * 3;
       var n = norm(cross([P[q] - P[a], P[q + 1] - P[a + 1], P[q + 2] - P[a + 2]], [P[d] - P[a], P[d + 1] - P[a + 1], P[d + 2] - P[a + 2]]));
       [a, q, d].forEach(function (v) {
         out[o++] = P[v] - CEN[0]; out[o++] = P[v + 1] - CEN[1]; out[o++] = P[v + 2] - CEN[2];
         out[o++] = n[0]; out[o++] = n[1]; out[o++] = n[2];
+        out[o++] = G ? gap(G[v / 3]) : -9;
       });
     }
     b.buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b.buf); gl.bufferData(gl.ARRAY_BUFFER, out, gl.STATIC_DRAW);
@@ -544,6 +605,16 @@ function mul(a, b) {
   var o = new Array(16);
   for (var i = 0; i < 4; i++) for (var j = 0; j < 4; j++) { var s = 0; for (var k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; }
   return o;
+}
+function hex(h) { return [parseInt(h.substr(1, 2), 16) / 255, parseInt(h.substr(3, 2), 16) / 255, parseInt(h.substr(5, 2), 16) / 255]; }
+function bandUniforms() {
+  var F = D.fit; if (!F) return;
+  var B = F.bands.slice(0, 6), Bc = [];
+  F.colors.slice(0, 7).forEach(function (h) { Bc.push.apply(Bc, hex(h)); });
+  while (B.length < 6) B.push(1e9);
+  while (Bc.length < 21) Bc.push(0, 0, 0);
+  gl.uniform1i(loc.uBn, Math.min(6, F.bands.length)); gl.uniform1fv(loc.uB, new Float32Array(B));
+  gl.uniform3fv(loc.uBc, new Float32Array(Bc)); gl.uniform3fv(loc.uIn, hex(F.inside));
 }
 function draw3() {
   if (!gl) return;
@@ -561,11 +632,14 @@ function draw3() {
   gl.uniform3fv(loc.uL, L);
   var fr = frame(st.axis, st.flip), cw = fr.s * (st.c - CEN[fr.ax]);
   var C = st.cut3 ? [fr.f[0], fr.f[1], fr.f[2], cw] : [0, 0, 0, -1];
-  gl.enableVertexAttribArray(loc.aP); gl.enableVertexAttribArray(loc.aN);
+  gl.enableVertexAttribArray(loc.aP); gl.enableVertexAttribArray(loc.aN); gl.enableVertexAttribArray(loc.aG);
+  bandUniforms();
   function body(b, alpha) {
     gl.bindBuffer(gl.ARRAY_BUFFER, b.buf);
-    gl.vertexAttribPointer(loc.aP, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(loc.aN, 3, gl.FLOAT, false, 24, 12);
+    gl.vertexAttribPointer(loc.aP, 3, gl.FLOAT, false, 28, 0); gl.vertexAttribPointer(loc.aN, 3, gl.FLOAT, false, 28, 12);
+    gl.vertexAttribPointer(loc.aG, 1, gl.FLOAT, false, 28, 24);
     gl.uniform3fv(loc.uK, COL[key(b)]); gl.uniform1f(loc.uA, alpha); gl.uniform4fv(loc.uC, C);
+    gl.uniform1f(loc.uMode, st.gap && b.G ? 1 : 0); gl.uniform1f(loc.uRoom, b.room ? 1 : 0);
     gl.drawArrays(gl.TRIANGLES, 0, b.count);
   }
   gl.disable(gl.BLEND); gl.depthMask(true);
@@ -582,8 +656,10 @@ function draw3() {
     q.push(p[0], p[1], p[2], fr.f[0], fr.f[1], fr.f[2]);
   });
   gl.bindBuffer(gl.ARRAY_BUFFER, planeBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(q), gl.DYNAMIC_DRAW);
+  gl.disableVertexAttribArray(loc.aG); gl.vertexAttrib1f(loc.aG, -9);
   gl.vertexAttribPointer(loc.aP, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(loc.aN, 3, gl.FLOAT, false, 24, 12);
   gl.uniform3fv(loc.uK, [0.95, 0.55, 0.15]); gl.uniform1f(loc.uA, 0.14); gl.uniform4fv(loc.uC, [0, 0, 0, -1]);
+  gl.uniform1f(loc.uMode, 0);
   gl.drawArrays(gl.TRIANGLES, 0, 6);
   gl.uniform1f(loc.uA, 0.9); gl.drawArrays(gl.LINE_LOOP, 6, 4);            // and its edge
   gl.depthMask(true);
@@ -611,6 +687,19 @@ mm.addEventListener("change", function () { var v = Number(mm.value); if (isFini
 $("cv-flip").addEventListener("change", function (e) { st.flip = e.target.checked; sliced = null; xf = null; meas = null; ruler = null; info.textContent = ""; draw2(); draw3(); });
 $("cv-glass").addEventListener("change", function (e) { st.glass = e.target.checked; draw3(); });
 $("cv-cut3").addEventListener("change", function (e) { st.cut3 = e.target.checked; draw3(); });
+if (D.fit && gl && bodies.some(function (b) { return b.G; })) {          // V1.2: the parts coloured by their gap
+  var lg = $("cv-legend");
+  $("cv-gap").parentNode.hidden = false;
+  $("cv-gap").addEventListener("change", function (e) { st.gap = e.target.checked; lg.hidden = !st.gap; draw3(); });
+  var sw = function (color, text, hatch) {
+    var s = document.createElement("span"); s.style.background = color; if (hatch) s.className = "hatch";
+    lg.appendChild(s); lg.appendChild(document.createTextNode(text));
+  };
+  lg.appendChild(document.createTextNode("Gap to the holding jig, anywhere on the part:"));
+  D.fit.labels.forEach(function (t, k) { sw(D.fit.colors[k], t); });
+  sw(D.fit.inside, "into the jig"); sw(D.fit.room, "room on purpose", true);
+  lg.hidden = false;
+}
 Array.prototype.forEach.call(root.querySelectorAll("input[data-cv]"), function (cb) {
   cb.addEventListener("change", function () {
     var k = cb.getAttribute("data-cv"); show[k] = cb.checked; if (k === "placement") show.nest = cb.checked;

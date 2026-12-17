@@ -2130,10 +2130,12 @@ def build_jigs(design: Design, stl_path: Optional[str] = None, scad_path: Option
             jig["notes"] = [n for n in jig["notes"] if not n.startswith("Place parts in the 'hold' pockets")] + [
                 "Two-jig workflow: put the PCB %s side up in the placement jig, fit the parts, put this holding jig "
                 "on top (pockets down), turn the stack over, lift off the placement jig and solder from above." % side]
+        dist = None                                         # V1.2: the held parts measured, for the cut viewer
         if check:
             jig["fit"] = fit_check(v, g, jig, mounted)
             jig["notes"].append(jig["fit"]["summary"])
             fields = jig["fit"].pop("_fields", {})
+            dist = jig["fit"].pop("_dist", None)
             sn = jig["fit"].get("snug") or {}
             for which, fld in fields.items():
                 path = name("jig-fit-%s%s" % (side, "" if which == "holding" else "-placement"), "png")
@@ -2147,9 +2149,10 @@ def build_jigs(design: Design, stl_path: Optional[str] = None, scad_path: Option
         if files.get("cut"):                                # 1.4.0: the guide's cut viewer (V1.6)
             try:
                 from . import cutview as CV
-                secs = ((jig.get("fit") or {}).get("snug") or {}).get("sections") or [{}]
-                CV.write(files["cut"], fit_scene(v, g, mounted, log=log, light=True), v, side,
-                         focus=str(secs[0].get("focus") or ""))
+                sn = (jig.get("fit") or {}).get("snug") or {}
+                secs = sn.get("sections") or [{}]
+                CV.write(files["cut"], fit_scene(v, g, mounted, log=log, light=True, dist=dist), v, side,
+                         focus=str(secs[0].get("focus") or ""), fit=sn)
                 jig["cut_view"] = os.path.basename(files["cut"])
             except Exception as e:  # noqa: BLE001 - only a view of the jigs
                 log.append("cut view not written: %r" % e)
@@ -2245,6 +2248,36 @@ def build_jigs(design: Design, stl_path: Optional[str] = None, scad_path: Option
                             "the parts already soldered." % " then ".join("%s side (pass %d)" % (p["side"], p["pass"])
                                                                           for p in hand))
     return jig
+
+
+def _distances(v: Design, hg: Dict[str, Any], meshes: Dict[str, Any], hold: List[str],
+               room: Dict[str, Any]) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    """V1.2: every held part's surface against the holding jig (:mod:`pcbtestkit.fitdist`): ({ref: {"min_mm",
+    "where": above / beside / inside, "at": [x, y as in the PCB editor, height above the face it sits on],
+    "beside_mm", "beside_at": the nearest point where the jig is a wall beside it, not the ceiling it rests on}}, and
+    for the cut viewer {"parts": {ref: (its surface split, a distance per vertex)}, "room": the parts given room on
+    purpose})."""
+    from . import fitdist as FD
+    t = float(v.board.thickness)
+    turned = getattr(v, "up_side", "top") == "bottom"
+    field = FD.JigField(hg, Q, t)
+    summary: Dict[str, Any] = {}
+    parts: Dict[str, Any] = {}
+
+    def pcb(p):                                         # as in the PCB editor, the height above the face
+        return [round(p[0], 2), round(-p[1] if turned else p[1], 2), round(p[2] - t, 2)]
+    for r in hold:
+        if r not in meshes:
+            continue
+        m = FD.part_distances(field, meshes[r].tris, t, keep_below=True)
+        if m["min_mm"] is None:
+            continue
+        summary[r] = {"min_mm": m["min_mm"], "where": m["where"], "at": pcb(m["at"]), "beside_mm": m["beside_mm"],
+                      "beside_at": pcb(m["beside_at"]) if m["beside_at"] else None}
+        parts[r] = (m["tris"], m["d"])
+    purpose = sorted(r for r, x in (room or {}).items()
+                     if max(float(x.get(k, 0) or 0) for k in ("x_mm", "y_mm", "z_mm")) > 0)
+    return summary, {"parts": parts, "room": purpose}
 
 
 def fit_check(v: Design, g: Dict[str, Dict[str, Any]], jig: Dict[str, Any], mounted: Optional[set],
@@ -2347,6 +2380,10 @@ def fit_check(v: Design, g: Dict[str, Dict[str, Any]], jig: Dict[str, Any], moun
             out["snug"]["sections"] = FM.sections(v, g["holding"], meshes, hold, Q, fld, stats)
         except Exception as e:  # noqa: BLE001 - only a view of the fit
             out["snug"]["sections_error"] = repr(e)
+        try:                                                # V1.2: every held part's true 3D distance to the jig
+            out["snug"]["distance"], out["_dist"] = _distances(v, g["holding"], meshes, hold, rfull)
+        except Exception as e:  # noqa: BLE001 - only a view of the fit
+            out["snug"]["distance_error"] = repr(e)
         if tol:
             out["snug"].update(judged="printer", tolerance=tol, side_bands=list(FM.printer_bands(float(tol["xy_mm"]))),
                                tight=FM.tight_parts(stats))
@@ -2429,11 +2466,14 @@ the jigs are placed on those faces too. Print the jig STLs next to this folder, 
 
 
 def fit_scene(v: Design, g: Dict[str, Dict[str, Any]], mounted: Optional[set], nest: bool = False,
-              log: Optional[List[str]] = None, light: bool = False) -> List[Dict[str, Any]]:
+              log: Optional[List[str]] = None, light: bool = False,
+              dist: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
     """The board, every part on it during one pass and that pass's jigs in their working position, in KiCad's 3D
     coordinates (X, Y up, Z): [{"name", "kind": "board" / "part" / "jig", "role", "ref", "tris"}]. The jigs as printed
     (their smooth walls too); ``light``: the jigs as :func:`render_mesh` (the same surface in far fewer triangles,
-    not watertight: for viewing, not printing)."""
+    not watertight: for viewing, not printing). ``dist`` (V1.2, from :func:`_distances`): the held parts as measured,
+    each with "d", its distance to the holding jig per vertex (None under the board), and "room" when it has room on
+    purpose."""
     base = getattr(v, "_d", v)
     t = float(v.board.thickness)
     turned = getattr(v, "up_side", "top") == "bottom"
@@ -2465,6 +2505,13 @@ def fit_scene(v: Design, g: Dict[str, Dict[str, Any]], mounted: Optional[set], n
         if pm is None:
             continue
         side = getattr(fp, "_orig", fp).side
+        got = ((dist or {}).get("parts") or {}).get(fp.ref)
+        if got:                                         # held: on the side facing up, as the view sees it
+            out.append({"name": fp.ref, "kind": "part", "role": "part", "ref": fp.ref, "d": got[1],
+                        "room": fp.ref in ((dist or {}).get("room") or ()),
+                        "tris": [(k(a[0], a[1], a[2], up), k(a[3], a[4], a[5], up), k(a[6], a[7], a[8], up))
+                                 for a in got[0]]})
+            continue
         out.append({"name": fp.ref, "kind": "part", "role": "part", "ref": fp.ref, "tris": [
             (P3.to_kicad(base, side, a[0], a[1], a[2]), P3.to_kicad(base, side, a[3], a[4], a[5]),
              P3.to_kicad(base, side, a[6], a[7], a[8])) for a in pm.tris]})

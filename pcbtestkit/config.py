@@ -342,7 +342,7 @@ DEFAULTS: Dict[str, Any] = {
                 "datasheets": True,
                 "jig_fit_check": True,      # jig-fit-check/: the jigs in place on the board, in KiCad's 3D coordinates
                 # the guide's cut viewer (<board>-cut-view.json, in the guide): the board, its parts and the jigs to
-                # turn and cut along X, Y or Z, the gaps measured (about 0.3 to 3 MB more guide)
+                # turn and cut along X, Y or Z, the parts coloured by their gap (about 0.75 MB more guide for a small board)
                 "cut_view": True},
     # the datasheets as PDF (datasheets/<file>.pdf, and all of them in one book <board>-datasheets.pdf), in a style
     # you give: page, fonts (.ttf), colours, logo, letterhead (your PDF), header and footer, sections

@@ -253,9 +253,11 @@ def section(view: Any, g: Dict[str, Any], meshes: Dict[str, Any], hold: List[str
                 if at and ext is not None:                  # (nothing of it in the cutting plane: nothing to say)
                     edge = min(at) if step < 0 else max(at)
                     k = edge + step
-                    while lo_i <= k <= hi_i and zj[k] > z + 1e-6 and (k not in occupied or k in c):
+                    # a wall is jig below this height: where the pocket's ceiling is only level with it (the part's
+                    # top grown by the clearance, at the part's top), the wall is further out
+                    while lo_i <= k <= hi_i and zj[k] > z - 1e-6 and (k not in occupied or k in c):
                         k += step
-                    if lo_i <= k <= hi_i and zj[k] <= z + 1e-6:
+                    if lo_i <= k <= hi_i and zj[k] <= z - 1e-6:
                         wall = ox + (k + 1) * res if step < 0 else ox + k * res     # the wall column's near edge
                         d = max(0.0, (ext[0] - wall) if step < 0 else (wall - ext[1]))
                         best = d if best is None else min(best, d)
