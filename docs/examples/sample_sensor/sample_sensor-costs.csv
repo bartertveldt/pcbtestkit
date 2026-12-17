@@ -1,6 +1,6 @@
 group,item,qty,unit_low,unit_typical,unit_high,total_typical,currency,how
-printed,Top side holding jig,1,10.02,26.13,96.7,26.13,EUR,"524 cm3, PLA, about 325 g and 13.1 h to print"
-printed,Top side placement jig,1,5.61,14.68,54.34,14.68,EUR,"292 cm3, PLA, about 181 g and 7.4 h to print"
+printed,Top side holding jig,1,10.41,27.15,100.44,27.15,EUR,"545 cm3, PLA, about 338 g and 13.6 h to print"
+printed,Top side placement jig,1,5.92,15.48,57.32,15.48,EUR,"309 cm3, PLA, about 191 g and 7.8 h to print"
 printed,"Paste-print nest, bottom side",1,1.99,5.29,19.64,5.29,EUR,"103 cm3, PLA, about 64 g and 2.7 h to print"
 printed,"Paste-print nest, top side",1,2.14,5.66,21.01,5.66,EUR,"110 cm3, PLA, about 68 g and 2.9 h to print"
 bought,Heat-resistant inserts (U1),1,0.5,2.0,5.0,2.0,EUR,"silicone, PTFE or FR-4 sheet cut to the pocket"

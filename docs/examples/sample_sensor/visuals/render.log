@@ -1,3 +1,8 @@
 PCB TestKit render log
 kicad-cli: /Volumes/KiCad/KiCad/KiCad.app/Contents/MacOS/kicad-cli
+renderer: auto (KiCad drew the board: yes, the toolkit's 3D models: yes)
 
+reused dut_iso.png (its scene did not change)
+reused fixture_iso.png (its scene did not change)
+reused dut_top.png (its scene did not change)
+reused dut_bottom.png (its scene did not change)

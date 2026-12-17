@@ -1,0 +1,113 @@
+{
+ "board": "sample_sensor",
+ "facts": {
+  "layer_mm": 0.2,
+  "material": "pla",
+  "size_mm": [
+   151.5,
+   2.8,
+   2.8
+  ],
+  "volume_mm3": 909.0
+ },
+ "file": "sample_sensor-jig-pin.stl",
+ "files": [
+  "sample_sensor-jig-pin.stl"
+ ],
+ "generator": "PCB TestKit 1.3.3",
+ "id": "sample_sensor-jig-pin.stl",
+ "image": null,
+ "kind": "printed",
+ "pdf": "sample_sensor-jig-pin.stl.pdf",
+ "rev": 2,
+ "revision": "",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Used for",
+     "Hand-soldering"
+    ],
+    [
+     "File",
+     "sample_sensor-jig-pin.stl"
+    ]
+   ],
+   "text": "The pin that joins the two jigs on their hinge when they are printed apart (or use a steel rod of the same diameter).",
+   "title": "What it is"
+  },
+  {
+   "rows": [
+    [
+     "Size (X x Y x Z, as printed)",
+     "151.5 x 2.8 x 2.8 mm"
+    ],
+    [
+     "Volume",
+     "0.9 cm3"
+    ],
+    [
+     "Triangles",
+     "64"
+    ]
+   ],
+   "title": "Dimensions"
+  },
+  {
+   "rows": [
+    [
+     "Material",
+     "PLA (or any rigid filament that holds 50 C)"
+    ],
+    [
+     "Mass",
+     "1 g (0 to 1 g with the walls and infill a slicer chooses)"
+    ],
+    [
+     "Print time",
+     "about 0.2 h (0.1 to 0.3 h)"
+    ],
+    [
+     "Cost",
+     "\u20ac0.27 (0.06 to 1.07)"
+    ],
+    [
+     "Layer height",
+     "0.20 mm"
+    ],
+    [
+     "Walls / infill",
+     "4 walls, 40 % infill"
+    ],
+    [
+     "Orientation",
+     "as in the file: its flat face on the bed"
+    ],
+    [
+     "Nozzle / bed",
+     "210 C / 60 C"
+    ],
+    [
+     "Supports",
+     "none needed"
+    ]
+   ],
+   "title": "Material and printing"
+  },
+  {
+   "rows": [
+    [
+     "Rated life",
+     "about 3000 cycles in PLA (wear counter in the runner)"
+    ],
+    [
+     "Care",
+     "keep it below 50 C; clean flux and paste off with isopropyl alcohol"
+    ]
+   ],
+   "title": "Life and care"
+  }
+ ],
+ "summary": "The pin that joins the two jigs on their hinge when they are printed apart (or use a steel rod of the same diameter).",
+ "title": "Hinge pin"
+}

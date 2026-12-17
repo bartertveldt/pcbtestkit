@@ -1809,7 +1809,7 @@ class Stage:
     def fold_motion(self, t: float) -> Xf:
         """The holding jig's extra world motion at time t (0..1) of the fold: the pin is the placement jig's, so the
         holding jig turns about it, slid out along its slot while it stands up, and comes straight down the slot at
-        the end (1.3.5: it turned about a point above the pin before and went into the placement jig)."""
+        the end (1.3.3: it turned about a point above the pin before and went into the placement jig)."""
         from .hinge import fold_slide
         slot = float(self.jig["hinge"].get("slot_mm") or 0.0)
         a = math.radians(175.0) * (1.0 - smooth(phase(t, 0.0, 0.7 if slot else 0.9)))
@@ -1818,7 +1818,7 @@ class Stage:
 
     def swing_motion(self, t: float) -> Xf:
         """The placement jig's extra world motion at time t (0..1) after the flip: up its slot (when it has one),
-        then it swings up and away about the pin it carries (1.3.5: it swung down through the holding jig before)."""
+        then it swings up and away about the pin it carries (1.3.3: it swung down through the holding jig before)."""
         hp = self.jig["hinge"]
         lift = float((hp.get("swing") or {}).get("lift_mm") or 0.0) if hp.get("slot_mm") else 0.0
         up_ = lift * smooth(phase(t, 0.0, 0.3))

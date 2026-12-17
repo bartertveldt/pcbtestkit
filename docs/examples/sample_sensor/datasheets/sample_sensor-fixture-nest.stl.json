@@ -15,7 +15,7 @@
   "sample_sensor-fixture-nest.stl",
   "sample_sensor-fixture-nest.png"
  ],
- "generator": "PCB TestKit 1.3.0",
+ "generator": "PCB TestKit 1.3.3",
  "id": "sample_sensor-fixture-nest.stl",
  "image": "../sample_sensor-fixture-nest.png",
  "kind": "printed",

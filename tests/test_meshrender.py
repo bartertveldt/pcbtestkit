@@ -78,7 +78,7 @@ class TestMeshes(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.tmp, True)
 
     def test_vrml_scene_graph_transforms_and_reuse(self):
-        """1.3.5: KiCad's board export places every part's model in nested Transforms and uses a shape again by
+        """1.3.3: KiCad's board export places every part's model in nested Transforms and uses a shape again by
         name (DEF / USE); every placed copy is read where KiCad puts it."""
         text = """#VRML V2.0 utf8
 Transform { translation 10 0 0 children [

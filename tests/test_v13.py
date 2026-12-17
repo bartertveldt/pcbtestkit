@@ -662,7 +662,7 @@ class TestRenders(unittest.TestCase):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def test_stencil_sheet_has_an_opening_for_every_pad(self):
-        """1.3.5: the paste shot's stencil is a steel sheet with an opening over every pad; its top is the sheet less
+        """1.3.3: the paste shot's stencil is a steel sheet with an opening over every pad; its top is the sheet less
         the openings, and every opening has its four walls."""
         from pcbtestkit import animate as A
         holes = [(-5.0, -1.0, -3.0, 1.0), (2.0, 2.0, 3.0, 4.0), (2.5, -4.0, 4.0, -3.0)]
@@ -1031,7 +1031,7 @@ class TestHingedPair(Sample):
         self.assertTrue(any("living hinge refused" in n for n in r2["notes"]))
 
     def test_the_video_never_moves_one_jig_through_the_other(self):
-        """1.3.5: in the video the holding jig folds about the placement jig's pin (its slot turning with it) and,
+        """1.3.3: in the video the holding jig folds about the placement jig's pin (its slot turning with it) and,
         after the flip, the placement jig swings up and away: neither goes into the other jig on the way."""
         import math
         from pcbtestkit import animate as A

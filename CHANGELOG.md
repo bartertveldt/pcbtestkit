@@ -2,7 +2,7 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org).
 
-## 1.3.5 (2026-12-17)
+## 1.3.3 (2026-12-17)
 
 Fixes to the explainer video: the hinged jigs no longer pass through each other, the parts sit where they belong
 in every picture, the paste print is shown the way it is done and the fit is shown with clay again.

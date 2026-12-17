@@ -61,7 +61,7 @@ def main() -> int:
         d.slide_ctl["gate"].SetSelection(d.slide_opts["gate"].index("sequential"))
         d.printer_ch.SetSelection(1 + d.pr_ids.index("generic-idex"))
         d._on_printer()
-        d.clay_color.SetColour(wx.Colour(255, 0, 0))              # 1.3.5: the clay's colour and see-through
+        d.clay_color.SetColour(wx.Colour(255, 0, 0))              # 1.3.3: the clay's colour and see-through
         d.clay_see.SetValue(70)
         u2 = d.collect()
         out.update(printer=u2.get("printer"), multi_material=u2["jig"].get("multi_material"), slide=u2.get("slide"),
