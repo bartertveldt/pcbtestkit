@@ -536,6 +536,8 @@ def snug_section(jig: Dict[str, Any], paths: Dict[str, str]) -> str:
     if not st:
         return ""
     b = sn.get("bands") or list(FM.DEFAULT_BANDS)
+    sch = "fixed"                                     # the colours: the gap above the parts (fitmap's bands)
+    tol = sn.get("tolerance") or {}
     key = jig.get("key") or "hand_top"
     imgs = []
     for which, cap in (("holding", "Holding jig: the gap above every held part"),
@@ -543,25 +545,40 @@ def snug_section(jig: Dict[str, Any], paths: Dict[str, str]) -> str:
         p = paths.get("jig_fit_%s_%s_png" % (key, which))
         if p:
             imgs.append(_png(p, cap))
-    labels = FM.band_labels(b)
+    labels = FM.band_labels(b, sch)
     rows = []
+    chances = bool(tol)
     for ref, x in sorted(st.items()):
         share = ", ".join("%s %.0f%%" % (labels[k].split(" (")[0], v) for k, v in enumerate(x["share_pct"]) if v > 0)
-        rows.append("<tr><td>%s</td><td>%.2f</td><td>%.2f</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (
-            _e(ref), x["min_gap_mm"], x["max_gap_mm"],
-            "-" if x.get("side_play_min_mm") is None else "%.2f" % x["side_play_min_mm"], _e(share), _e(x["verdict"])))
+        odds = ("<td>%s</td><td>%s</td>" % tuple("-" if x.get(k) is None else "%.0f%%" % x[k]
+                                                   for k in ("bind_pct", "rattle_pct"))) if chances else ""
+        side = "-" if x.get("side_play_min_mm") is None else "%.2f" % x["side_play_min_mm"]
+        if x.get("side_band"):
+            side += " (%s)" % x["side_band"]
+        rows.append("<tr><td>%s</td><td>%.2f</td><td>%.2f</td><td>%s</td><td>%s</td>%s<td>%s</td></tr>" % (
+            _e(ref), x["min_gap_mm"], x["max_gap_mm"], _e(side), _e(share), odds, _e(x["verdict"])))
     pl = sn.get("placement")
     extra = ("<p class='small'>Under the board in the placement jig: %.2f to %.2f mm where it rests (the lead wells "
              "and reliefs are intentional room).</p>" % (pl["min_gap_mm"], pl["max_gap_mm"])) if pl else ""
+    if tol:
+        sb = sn.get("side_bands") or []
+        judged = ("<p class='small'>The side play is judged against the printer that prints the jig (%s, in %s): %s. "
+                  "Tight (up to %.2f mm) may bind on this printer, snug to %.2f, close to %.2f, loose beyond; the "
+                  "chances come from 200 prints with the printer's errors. <code>jig.fit_bands</code> \"fixed\" "
+                  "judges by fixed numbers instead.</p>" % (
+                      _e(tol.get("printer") or "?"), _e(tol.get("material") or "?"), _e("; ".join(tol.get("why") or [])),
+                      *(list(sb) + [0.0, 0.0, 0.0])[:3]))
+    else:
+        judged = ""
     return ("<h3>How snug every part sits</h3><p class='small'>The gap between each part and its jig, as if clear "
             "clay had been squeezed between them: dark blue where the fit is snug, orange to red where it is "
             "loose. A loose part "
-            "can get a flexible liner (part needs). Numbers for agents: <code>%s</code>.</p>%s%s"
+            "can get a flexible liner (part needs). Numbers for agents: <code>%s</code>.</p>%s%s%s"
             "<table class='sortable'><tr><th>Part</th><th>Smallest gap (mm)</th><th>Largest gap (mm)</th>"
-            "<th>Side play (mm)</th><th>Share of its face</th><th>Verdict</th></tr>%s</table>%s" % (
-                _e(os.path.basename(paths.get("jig_fit", "jig-fit.json"))),
-                "".join(imgs), FM.legend_html(b, _e), "".join(rows),
-                extra))
+            "<th>Side play (mm)</th><th>Share of its face</th>%s<th>Verdict</th></tr>%s</table>%s" % (
+                _e(os.path.basename(paths.get("jig_fit", "jig-fit.json"))), judged,
+                "".join(imgs), FM.legend_html(b, _e, sch),
+                "<th>Binds</th><th>Rattles</th>" if chances else "", "".join(rows), extra))
 
 
 def needs_table(jig: Dict[str, Any]) -> str:

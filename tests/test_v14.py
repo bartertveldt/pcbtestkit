@@ -384,5 +384,74 @@ class TestPrintersWindow(unittest.TestCase):
             self.assertIn("printers_window", fh.read())
 
 
+class TestFitAgainstThePrinter(Sample):
+    """V1.4: the fit judged against the printer that prints the jig: its accuracy, the material's shrink, the chances
+    to bind and to rattle."""
+
+    def test_the_printers_accuracy(self):
+        from pcbtestkit import material as M
+        p, err = PR.compose("prusa-core-one-plus")
+        self.assertFalse(err)
+        t = PR.tolerance(p, M.get("petg"))
+        self.assertEqual((t["xy_mm"], t["z_mm"], t["shrink_pct"]), (0.1, 0.1, 0.4))        # CoreXY, half a 0.2 layer
+        p2, _ = PR.compose("prusa-core-one-plus", over={"accuracy": {"xy_mm": 0.3, "layer_mm": 0.3},
+                                                         "heads": [{"nozzle_mm": 0.6}]})
+        t2 = PR.tolerance(p2, M.get("abs"))
+        self.assertEqual((t2["xy_mm"], t2["z_mm"], t2["shrink_pct"]), (0.3, 0.15, 0.7))
+        p3, _ = PR.compose("prusa-core-one-plus", over={"motion": {"kinematics": "bedslinger"},
+                                                         "heads": [{"nozzle_mm": 0.6}]})
+        self.assertAlmostEqual(PR.tolerance(p3)["xy_mm"], 0.15 + 0.05)                     # a wider nozzle too
+        self.assertEqual(PR.tolerance(p3, {"id": "x", "family": "pla", "shrink_pct": 1.5})["shrink_pct"], 1.5)
+        self.assertEqual(PR.parse_value("accuracy.xy_mm", "0.12"), 0.12)
+        with self.assertRaises(ValueError):
+            PR.parse_value("accuracy.xy_mm", "5")
+        self.assertTrue(PR.fit_tolerance(self.design())["xy_mm"] > 0)
+
+    def test_the_bands_and_verdicts_move_with_the_printer(self):
+        """A part with 0.25 mm of side play: snug on a printer accurate to 0.1 mm, tight (may bind) on one accurate to
+        0.3 mm. The jig rests on the part's top (0.1 mm above it: snug either way). The chances are seeded."""
+        from pcbtestkit import fitmap as FM
+        self.assertEqual(FM.printer_bands(0.1), (0.1, 0.3, 0.6))
+        field = {"nx": 10, "ny": 10, "res": 0.5, "cells": {j * 10 + i: (0.1, "U1") for j in range(10) for i in range(10)},
+                 "intentional": {}}
+        play = {"U1": {"x+": 0.25, "x-": 0.3, "y+": 0.4, "y-": 0.35}}
+        good = {"xy_mm": 0.1, "z_mm": 0.1, "shrink_pct": 0.4}
+        bad = {"xy_mm": 0.3, "z_mm": 0.15, "shrink_pct": 0.4}
+        b = FM.DEFAULT_BANDS
+        a = FM.part_stats(field, b, {}, play, 0.15, tol=good, half={"U1": 2.0})["U1"]
+        c = FM.part_stats(field, b, {}, play, 0.15, tol=bad, half={"U1": 2.0})["U1"]
+        self.assertEqual((a["verdict"], a["side_band"]), ("snug", "snug"))
+        self.assertTrue(c["verdict"].startswith("tight"))
+        self.assertEqual(a["bind_pct"], 0.0)
+        self.assertGreater(c["bind_pct"], 0.0)
+        self.assertEqual(FM.part_stats(field, b, {}, play, 0.15, tol=bad, half={"U1": 2.0})["U1"], c)
+        self.assertEqual(FM.fit_chances(0.6, 0.5, 2.0, good, "J1"), FM.fit_chances(0.6, 0.5, 2.0, good, "J1"))
+        self.assertEqual(FM.fit_chances(0.6, 0.5, 2.0, good, "J1")[1], 100.0)               # always rattles
+        self.assertEqual(FM.fit_chances(0.0, 0.5, 2.0, good, "J1")[0], 0.0)     # resting on its top never binds
+        fixed = FM.part_stats(field, b, {}, play, 0.15)["U1"]
+        self.assertEqual(fixed["verdict"], "snug")                                      # as in 1.3
+        self.assertNotIn("bind_pct", fixed)
+        self.assertEqual(FM.band_colors(FM.printer_bands(0.1), "printer")[0], "#F0E442")
+        self.assertTrue(FM.band_labels(FM.printer_bands(0.1), "printer")[0].startswith("tight"))
+
+    @slow
+    def test_the_jig_and_the_guide(self):
+        from pcbtestkit import jig as J
+        from pcbtestkit import guide as G
+        d = self.design()
+        jig = J.build_jigs(d, grids={})
+        sn = (jig.get("fit") or {}).get("snug") or {}
+        self.assertEqual(sn.get("judged"), "printer")
+        self.assertEqual(len(sn["side_bands"]), 3)
+        self.assertTrue(sn["tolerance"]["why"])
+        self.assertTrue(all("bind_pct" in x for x in sn["holding"].values() if x["verdict"] != "intentional room"))
+        html = G.snug_section(jig, {})
+        self.assertIn("Binds", html)
+        self.assertIn("judged against the printer", html)
+        d2 = self.design(jig={"fit_bands": "fixed"})
+        jig2 = J.build_jigs(d2, grids={})
+        self.assertNotIn("judged", (jig2.get("fit") or {}).get("snug") or {})
+
+
 if __name__ == "__main__":
     unittest.main()

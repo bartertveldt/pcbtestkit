@@ -101,6 +101,11 @@ PARAMS: List[Tuple[str, str, str, Any, str]] = [
     ("motion.kinematics", "str", "", KINEMATICS, "bedslinger, cartesian, corexy, corexz, delta, belt or other."),
     ("motion.max_speed_mm_s", "num|null", "mm/s", (1, 2000), "Fastest travel."),
     ("motion.accel_mm_s2", "num|null", "mm/s2", (100, 100000), "Highest acceleration."),
+    ("accuracy.xy_mm", "num|null", "mm", (0.01, 1.0), "How far a printed wall may land from where it should, either "
+                                                     "way (null: from the motion system, 0.1 for CoreXY)."),
+    ("accuracy.z_mm", "num|null", "mm", (0.01, 1.0), "How far a printed floor may land from its height, either way "
+                                                    "(null: half a layer)."),
+    ("accuracy.layer_mm", "num", "mm", (0.05, 0.6), "The layer height the jigs are printed with."),
     ("supports.breakaway", "bool", "", None, "Prints supports that break away (every FDM printer)."),
     ("supports.soluble", "bool", "", None, "Can print soluble supports (PVA, BVOH) with another head or slot."),
     ("costs.price", "num|null", "", (0, 1000000), "What the printer cost (for the cost of an hour)."),
@@ -121,7 +126,7 @@ SCHEMA: DL.Schema = {
     "purge_mm3": ("num", False, (0, 10000)), "inventory": ("list", False, None), "calibration": ("dict", False, None),
     "heads": ("list", False, None), "head_change": ("str", False, HEAD_CHANGES), "bed": ("dict", False, None),
     "chamber": ("dict", False, None), "change_s": ("dict", False, None), "purge": ("dict", False, None),
-    "max_materials": ("int|null", False, (1, 64)), "motion": ("dict", False, None), "supports": ("dict", False, None),
+    "max_materials": ("int|null", False, (1, 64)), "motion": ("dict", False, None), "accuracy": ("dict", False, None), "supports": ("dict", False, None),
     "costs": ("dict", False, None), "fits": ("list", False, None), "excludes": ("list", False, None),
     "requires": ("list", False, None), "set": ("dict", False, None), "each_head": ("dict", False, None),
     "kind": ("str", False, None), "note": ("str", False, None), "source": ("str", False, None),
@@ -265,6 +270,7 @@ def expand(rec: Dict[str, Any]) -> Dict[str, Any]:
     p["change_s"] = _merge({"head": 0, "slot": 0}, p.get("change_s") or {})
     p["purge"] = _merge({"head_mm3": 0, "slot_mm3": 0, "tower": False, "wipe": False}, p.get("purge") or {})
     p["motion"] = _merge({"kinematics": "other", "max_speed_mm_s": None, "accel_mm_s2": None}, p.get("motion") or {})
+    p["accuracy"] = _merge({"xy_mm": None, "z_mm": None, "layer_mm": 0.2}, p.get("accuracy") or {})
     p["supports"] = _merge({"breakaway": True, "soluble": False}, p.get("supports") or {})
     p["costs"] = _merge({"price": None, "currency": "EUR", "power_w": None, "hour_rate": None}, p.get("costs") or {})
     p.setdefault("calibration", {})
@@ -385,6 +391,64 @@ def can_print(prof: Dict[str, Any], mat: Dict[str, Any]) -> Tuple[bool, str]:
     if any(not w for w in whys):
         return True, ""
     return False, whys[0] if whys else "the printer has no heads"
+
+
+# V1.4: how far a wall lands from where it should on a printer whose accuracy is not given, by its motion system
+XY_BY_KINEMATICS = {"corexy": 0.1, "cartesian": 0.1, "corexz": 0.12, "bedslinger": 0.15, "delta": 0.2, "belt": 0.2,
+                    "other": 0.15}
+# how much a printed part shrinks as it cools (%), by material family, where the material does not say (shrink_pct)
+SHRINK_BY_FAMILY = {"pla": 0.3, "petg": 0.4, "abs": 0.7, "asa": 0.6, "pc": 0.7, "pa": 1.0, "pei": 0.6, "tpu": 0.5,
+                    "tpe": 0.5, "peba": 0.5}
+
+
+def tolerance(prof: Dict[str, Any], material: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """V1.4: how accurately this printer prints a jig in ``material``: {"xy_mm" (walls, either way), "z_mm" (floors),
+    "layer_mm", "shrink_pct", "why"}. From the printer's ``accuracy`` where given, else its motion system, its nozzle
+    and half a layer; the material's shrink (``shrink_pct``, else its family's)."""
+    acc = prof.get("accuracy") or {}
+    why = []
+    layer = float(acc.get("layer_mm") or 0.2)
+    if acc.get("xy_mm"):
+        xy = float(acc["xy_mm"])
+        why.append("walls +-%.2f mm (the printer's accuracy)" % xy)
+    else:
+        kin = str((prof.get("motion") or {}).get("kinematics") or "other")
+        xy = XY_BY_KINEMATICS.get(kin, 0.15)
+        noz = float(prof.get("nozzle_mm") or 0.4)
+        if noz > 0.4:
+            xy += 0.25 * (noz - 0.4)                  # a wider nozzle rounds corners more
+        why.append("walls +-%.2f mm (%s%s)" % (xy, kin, ", %.1f mm nozzle" % noz if noz > 0.4 else ""))
+    if acc.get("z_mm"):
+        z = float(acc["z_mm"])
+        why.append("floors +-%.2f mm (the printer's accuracy)" % z)
+    else:
+        z = layer / 2.0
+        why.append("floors +-%.2f mm (half a %.2f mm layer)" % (z, layer))
+    shrink = 0.0
+    if material:
+        if material.get("shrink_pct") is not None:
+            shrink = float(material["shrink_pct"])
+        else:
+            shrink = SHRINK_BY_FAMILY.get(str(material.get("family") or "").lower(), 0.4)
+        why.append("%s shrinks up to %.1f %%" % (material.get("name") or material.get("id"), shrink))
+    return {"xy_mm": round(xy, 3), "z_mm": round(z, 3), "layer_mm": layer, "shrink_pct": shrink,
+            "material": (material or {}).get("id"), "printer": prof.get("id"), "why": why}
+
+
+def fit_tolerance(design) -> Optional[Dict[str, Any]]:
+    """:func:`tolerance` of the printer this board's jigs are made for, in their rigid material (as the multi-material
+    planner picks it). None when it cannot be worked out."""
+    try:
+        from . import material as M
+        prof = for_design(design)
+        pdir = getattr(design, "project_dir", "") or ""
+        lib = M.library(design.cfg, pdir)
+        want = ((design.cfg.get("jig") or {}).get("materials") or {}).get("rigid")
+        rigid = lib.get(str(want or "").lower()) or next(
+            (m for m in on_hand(prof, design.cfg, pdir) if m.get("kind") == "rigid"), None) or lib.get("pla")
+        return tolerance(prof, rigid)
+    except Exception:  # noqa: BLE001 - the fixed bands then
+        return None
 
 
 def on_hand(prof: Dict[str, Any], cfg: Optional[Dict[str, Any]] = None, project_dir: str = "") -> List[Dict[str, Any]]:

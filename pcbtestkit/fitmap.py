@@ -11,8 +11,15 @@ The gap field, on the jig grid, with the jig closed in its working position:
 ``G < 0`` is interference (a passing fit check has none). Lead wells, heat-insert room, ``jig.room``, relief pockets
 and soft liners are *intentional room*: drawn hatched in grey with a legend, never judged as a bad fit.
 
-Bands (``jig.snug_bands_mm``, default [0.2, 0.5, 1.0]) give four colours plus interference, from a colour-blind safe
-palette (Okabe and Ito), the same in pages and the video.
+Bands give four colours plus interference, from a colour-blind safe palette (Okabe and Ito), the same in pages and
+the video: ``jig.snug_bands_mm`` (default [0.2, 0.5, 1.0]), snug .. very loose. The holding jig is meant to rest on
+the parts' tops (that is how it holds them), so the gap above a part is judged by these bands alone.
+
+``jig.fit_bands`` "printer" (1.4.0, V1.4, the default) judges the side play, the room between a part and its pocket
+walls, against the printer that prints the jig: tight (0 .. T: a wall that lands T too far in stops the part going
+in), snug (to T + 0.2), close (to T + 0.5), loose, with T the printer's accuracy for walls in the jig's material
+(:func:`printer.tolerance`); every part gets its chances to bind and to rattle from the printer's errors
+(:func:`fit_chances`). "fixed": the side play is judged by the bands above too, as in 1.3.
 """
 from __future__ import annotations
 
@@ -29,6 +36,50 @@ INTENTIONAL = "#999999"
 BOARD = "#2E5E3E"
 BAND_NAMES = ["snug", "close", "loose", "very loose"]
 TOL = 1e-3
+# V1.4: the bands relative to the printer (Okabe-Ito yellow for tight)
+SCHEMES = {"fixed": {"names": BAND_NAMES, "colors": COLORS},
+           "printer": {"names": ["tight, may bind", "snug", "close", "loose"],
+                       "colors": ["#F0E442", "#0072B2", "#56B4E9", "#E69F00"]}}
+RATTLE_MM = 0.5             # a part that can move more than this in its pocket rattles
+
+
+def printer_bands(t: float) -> Tuple[float, float, float]:
+    """The band limits for a printer accurate to +-t mm: tight, snug, close, loose."""
+    return round(t, 3), round(t + 0.2, 3), round(t + 0.5, 3)
+
+
+def scheme(cfg: Dict[str, Any]) -> str:
+    return "fixed" if str((cfg.get("jig") or {}).get("fit_bands") or "printer").lower() == "fixed" else "printer"
+
+
+def of_jig(jig: Optional[Dict[str, Any]], cfg: Dict[str, Any]) -> Tuple[Tuple[float, ...], str]:
+    """(bands, scheme) a jig's fit was judged with (its ``fit.snug``), else the settings' fixed bands."""
+    sn = ((jig or {}).get("fit") or {}).get("snug") or {}
+    if sn.get("bands"):
+        return tuple(float(x) for x in sn["bands"]), str(sn.get("scheme") or "fixed")
+    return bands(cfg), "fixed"
+
+
+def fit_chances(gap_min: Optional[float], side_min: Optional[float], half_mm: float, tol: Dict[str, Any], key: str,
+                n: int = 200) -> Tuple[float, float]:
+    """V1.4: (% of prints in which the part binds, % in which it rattles) from the printer's errors: walls uniform in
+    +-xy, floors in +-z, a shrink up to shrink_pct over the pocket's half width (``half_mm``). It binds when a wall
+    lands inside it (no side play left); it rattles when it can move more than RATTLE_MM sideways (twice its side
+    play) or up. Seeded by ``key``: the same numbers every run."""
+    import random
+    rnd = random.Random(zlib.crc32(key.encode("utf-8")))
+    xy, z = float(tol.get("xy_mm") or 0.0), float(tol.get("z_mm") or 0.0)
+    sh = float(tol.get("shrink_pct") or 0.0) / 100.0
+    bind = rattle = 0
+    for _ in range(n):
+        ez, exy, sf = rnd.uniform(-z, z), rnd.uniform(-xy, xy), rnd.uniform(0.0, sh)
+        g = None if gap_min is None else gap_min + ez
+        sd = None if side_min is None else side_min + exy - sf * (half_mm + side_min)
+        if sd is not None and sd < 0.0:
+            bind += 1
+        elif (sd is not None and 2.0 * sd > RATTLE_MM) or (g is not None and g > RATTLE_MM):
+            rattle += 1
+    return round(100.0 * bind / n, 1), round(100.0 * rattle / n, 1)
 
 
 def bands(cfg: Dict[str, Any]) -> Tuple[float, ...]:
@@ -50,22 +101,24 @@ def band_of(gap: float, b: Sequence[float]) -> int:
     return len(b)
 
 
-def band_labels(b: Sequence[float]) -> List[str]:
+def band_labels(b: Sequence[float], scheme: str = "fixed") -> List[str]:
+    names = SCHEMES.get(scheme, SCHEMES["fixed"])["names"]
     out = []
     lo = 0.0
     for k, lim in enumerate(b):
-        out.append("%s (up to %.2g mm)" % (BAND_NAMES[min(k, len(BAND_NAMES) - 1)], lim) if k == 0 else
-                   "%s (%.2g to %.2g mm)" % (BAND_NAMES[min(k, len(BAND_NAMES) - 1)], lo, lim))
+        out.append("%s (up to %.2g mm)" % (names[min(k, len(names) - 1)], lim) if k == 0 else
+                   "%s (%.2g to %.2g mm)" % (names[min(k, len(names) - 1)], lo, lim))
         lo = lim
-    out.append("%s (more than %.2g mm)" % (BAND_NAMES[-1], lo))
+    out.append("%s (more than %.2g mm)" % (names[-1], lo))
     return out
 
 
-def band_colors(b: Sequence[float]) -> List[str]:
+def band_colors(b: Sequence[float], scheme: str = "fixed") -> List[str]:
+    cols = SCHEMES.get(scheme, SCHEMES["fixed"])["colors"]
     n = len(b) + 1
-    if n == len(COLORS):
-        return list(COLORS)
-    return [COLORS[min(len(COLORS) - 1, int(round(k * (len(COLORS) - 1) / max(1, n - 1))))] for k in range(n)]
+    if n == len(cols):
+        return list(cols)
+    return [cols[min(len(cols) - 1, int(round(k * (len(cols) - 1) / max(1, n - 1))))] for k in range(n)]
 
 
 # ------------------------------------------------------------------------------------------------------------- #
@@ -143,8 +196,13 @@ def _board_cells_y_up(view: Any, nx: int, ny: int, res: float, ax0: float, ay1: 
 
 
 def part_stats(field: Dict[str, Any], b: Sequence[float], room: Optional[Dict[str, Any]] = None,
-               side_play: Optional[Dict[str, Dict[str, float]]] = None, hold_clr: float = 0.15) -> Dict[str, Any]:
-    """Per part: smallest and largest gap, share of its face in each band, and a verdict."""
+               side_play: Optional[Dict[str, Dict[str, float]]] = None, hold_clr: float = 0.15,
+               tol: Optional[Dict[str, Any]] = None, half: Optional[Dict[str, float]] = None) -> Dict[str, Any]:
+    """Per part: smallest and largest gap, share of its face in each band, and a verdict. ``tol`` (V1.4, the printer's
+    :func:`printer.tolerance`): the side play is judged against the printer's walls (:func:`printer_bands`), a part
+    that may bind on this printer is "tight", and every part gets its chances to bind and to rattle (``half``: half
+    the part's width, mm, for the shrink)."""
+    side_b = printer_bands(float(tol["xy_mm"])) if tol else None
     room = room or {}
     nx = field["nx"]
     keys: Dict[str, set] = {}
@@ -177,6 +235,13 @@ def part_stats(field: Dict[str, Any], b: Sequence[float], room: Optional[Dict[st
             verdict = "interference"
         elif rm:
             verdict = "intentional room"
+        elif side_b is not None:                              # V1.4: the side play against the printer
+            if lat is not None and lat <= side_b[0] + 1e-9:
+                verdict = "tight: may bind on this printer"
+            elif (lat is not None and lat > side_b[1]) or min(gaps) > b[0]:
+                verdict = "loose: consider a flexible liner"
+            else:
+                verdict = "snug"
         elif lat is not None and lat > b[min(1, len(b) - 1)]:
             verdict = "loose: consider a flexible liner"
         elif min(gaps) > b[0]:
@@ -186,11 +251,21 @@ def part_stats(field: Dict[str, Any], b: Sequence[float], room: Optional[Dict[st
         out[ref] = {"min_gap_mm": round(min(gaps), 3), "max_gap_mm": round(max(gaps), 3), "cells": len(gaps),
                     "share_pct": share, "interference_pct": round(100.0 * cnt[-1] / n, 1),
                     "side_play_min_mm": lat, "verdict": verdict}
+        if side_b is not None and lat is not None:
+            out[ref]["side_band"] = SCHEMES["printer"]["names"][band_of(max(0.0, lat), side_b)]
+        if tol and not rm:
+            out[ref]["bind_pct"], out[ref]["rattle_pct"] = fit_chances(
+                min(gaps), lat, float((half or {}).get(ref, 2.0)), tol, ref)
     return out
 
 
 def loose_parts(stats: Dict[str, Any]) -> List[str]:
     return sorted(r for r, s in stats.items() if s["verdict"].startswith("loose"))
+
+
+def tight_parts(stats: Dict[str, Any]) -> List[str]:
+    """V1.4: the parts that may bind on the printer that prints the jig."""
+    return sorted(r for r, s in stats.items() if s["verdict"].startswith("tight"))
 
 
 # ------------------------------------------------------------------------------------------------------------- #
@@ -202,12 +277,12 @@ def _rgb(hexc: str) -> Tuple[int, int, int]:
 
 
 def write_png(path: str, field: Dict[str, Any], b: Sequence[float], H: Optional[List[List[int]]] = None,
-              scale: int = 3, max_px: int = 1200) -> None:
+              scale: int = 3, max_px: int = 1200, scheme: str = "fixed") -> None:
     """The gap field as a top view: band colours over the held parts, hatched grey where the room is intentional,
     the jig's own surface shaded faintly around them. Image row 0 is the top (max Y); a y_up grid is drawn as is."""
     nx, ny = field["nx"], field["ny"]
     s = max(1, min(scale, int(max_px / float(max(nx, ny))) or 1))
-    cols = [_rgb(c) for c in band_colors(b)]
+    cols = [_rgb(c) for c in band_colors(b, scheme)]
     inter, intent = _rgb(INTERFERENCE), _rgb(INTENTIONAL)
     zmax = max(max(r) for r in H) if H else 1
     rows = []
@@ -239,9 +314,9 @@ def write_png(path: str, field: Dict[str, Any], b: Sequence[float], H: Optional[
         fh.write(png)
 
 
-def legend_html(b: Sequence[float], esc) -> str:
+def legend_html(b: Sequence[float], esc, scheme: str = "fixed") -> str:
     items = ["<span class='sw' style='background:%s'></span>%s" % (c, esc(lab))
-             for c, lab in zip(band_colors(b), band_labels(b))]
+             for c, lab in zip(band_colors(b, scheme), band_labels(b, scheme))]
     items.append("<span class='sw' style='background:%s'></span>%s" % (INTERFERENCE, esc("interference")))
     items.append("<span class='sw hatch' style='background:%s'></span>%s" % (
         INTENTIONAL, esc("intentional room (leads, inserts, room you asked for)")))

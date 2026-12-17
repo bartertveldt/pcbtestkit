@@ -2138,7 +2138,7 @@ def build_jigs(design: Design, stl_path: Optional[str] = None, scad_path: Option
                 if path:
                     from .fitmap import write_png
                     write_png(path, fld, sn.get("bands") or (0.2, 0.5, 1.0),
-                              g.get(which, {}).get("H"))
+                              g.get(which, {}).get("H"), scheme=str(sn.get("scheme") or "fixed"))
                     sn.setdefault("png", {})[which] = os.path.basename(path)
         if fit_dir:
             jig["fit_files"] = _fit_files(v, g, mounted, "%s-%s" % (design.board.name, side))
@@ -2318,14 +2318,23 @@ def fit_check(v: Design, g: Dict[str, Dict[str, Any]], jig: Dict[str, Any], moun
             problems.append("parts not held sideways (they slide %.2f mm or more): %s" % (high, ", ".join(free[:10])))
         # how snug every part sits (A7, E3): the gap field over the held parts' faces, per part in bands
         from . import fitmap as FM
+        tol = None
+        if FM.scheme(v.cfg) == "printer":                   # V1.4: judged against the printer that prints the jig
+            from . import printer as PR_
+            tol = PR_.fit_tolerance(v)
         bnd = FM.bands(v.cfg)
         intent = {}
         fld = FM.holding_field(v, g["holding"], meshes, hold, Q, intent)
         for key, (_gp, ref) in fld["cells"].items():
             if ref in rfull:
                 fld["intentional"][key] = "room you asked for" if rfull[ref]["why"] == "jig.room" else "room for heat"
-        stats = FM.part_stats(fld, bnd, {r: x for r, x in rfull.items()}, play, low)
+        half = {r: 0.5 * min(meshes[r].bbox[3] - meshes[r].bbox[0], meshes[r].bbox[4] - meshes[r].bbox[1])
+                for r in hold if r in meshes and meshes[r].bbox}
+        stats = FM.part_stats(fld, bnd, {r: x for r, x in rfull.items()}, play, low, tol=tol, half=half)
         out["snug"] = {"bands": list(bnd), "holding": stats, "loose": FM.loose_parts(stats)}
+        if tol:
+            out["snug"].update(judged="printer", tolerance=tol, side_bands=list(FM.printer_bands(float(tol["xy_mm"]))),
+                               tight=FM.tight_parts(stats))
         out["_fields"] = {"holding": fld}
     pg = g.get("placement") or {}
     if pg and not nest:

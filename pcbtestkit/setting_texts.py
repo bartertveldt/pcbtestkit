@@ -277,6 +277,9 @@ _ROWS = [
     ("jig.latch_force_n", "jig_pair", "Latch", "Snap latch force (N)", "How hard the snap latch holds."),
     ("jig.magnet", "jig_pair", "Latch", "Magnet size",
      "Disc magnets for the magnet latch: diameter x height in mm, e.g. 6x3."),
+    ("jig.fit_bands", "jig_pair", "How the two jigs fit", "Judge the fit against",
+     "The printer that prints the jig (its accuracy, the material's shrink): tight parts may bind, and every part "
+     "gets its chance to bind and to rattle. Or fixed numbers (snug_bands_mm), as in 1.3."),
     ("jig.pair", "jig_pair", "How the two jigs fit", "Jig outlines", "One outline for both jigs, or each its own."),
     ("jig.registration", "jig_pair", "How the two jigs fit", "How they line up",
      "A lip that slides over the other jig's frame, tapered pins, or both."),
@@ -438,6 +441,7 @@ CHOICES = {
     "assembly.reflow.flux": [("no_clean", "no-clean"), ("water_soluble", "water-soluble (wash it off)"),
                              ("rosin", "rosin")],
     "video.clay": [("auto", "when a part sits loose or touches"), ("on", "always"), ("off", "never")],
+    "jig.fit_bands": [("printer", "the printer that prints the jig"), ("fixed", "fixed numbers (snug_bands_mm)")],
     "video.placer_quality": [("basic", "basic (flat light)"), ("standard", "standard (shadows)"),
                              ("best", "best (anti-aliasing)"), ("high", "KiCad high")],
     "costs.fab_table": [("pool", "a pooling service's prices"), ("budget", "a budget fab's prices")],

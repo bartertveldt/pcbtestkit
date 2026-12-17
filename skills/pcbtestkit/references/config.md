@@ -444,6 +444,7 @@ Solder-jig parts (auto = all THT), pocket clearances and depths, part heights by
     "needs": {},
     "needs_auto": "suggest",
     "needs_esd": "off",
+    "fit_bands": "printer",
     "materials": {},
     "multi_material": {
       "allow": true,

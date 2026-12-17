@@ -245,6 +245,10 @@ DEFAULTS: Dict[str, Any] = {
         "needs": {},
         "needs_auto": "suggest",    # suggest (shown, unused until accepted) | apply | off
         "needs_esd": "off",         # auto: suggest ESD-safe contact for static-sensitive parts
+        # how snug every part sits is judged against: printer (the printer that prints the jig, its accuracy and the
+        # material's shrink: tight / snug / close / loose, with each part's chance to bind and to rattle) | fixed
+        # (snug_bands_mm, default [0.2, 0.5, 1.0])
+        "fit_bands": "printer",
         "materials": {},            # {"rigid": "petg", "flexible": "tpu-95a", "heat": "pa-cf", "esd": "esd-petg"}
         # several materials in one jig (E5): allow, then strategy auto | multi_tool | inserts | cast | cut | single;
         # interlock: woodpile beams where materials meet (beam_width_mm auto = 2 x nozzle, beam_layers, layer_mm,

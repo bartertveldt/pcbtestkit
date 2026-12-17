@@ -30,6 +30,16 @@ exported once, Blender as a render engine, and how long the renders will take. I
   engine and qualities chosen. Every run measures this computer's speed per engine and quality and every board's
   number of frames (`~/.pcbtestkit/render_times.json`); until then the estimate is a first guess and says so.
 
+### The fit judged against your printer (V1.4)
+- **Side play against the printer that prints the jig:** how much room a part has beside it in its pocket is now
+  judged against that printer's accuracy for walls in the jig's material: tight (a wall that lands that far in stops
+  the part going in: "may bind on this printer"), snug, close, loose. The accuracy is the printer's own
+  (`accuracy.xy_mm`, `accuracy.z_mm`, `accuracy.layer_mm`, new printer parameters) or worked out from its motion
+  system and nozzle; the material's shrink comes from the material (`shrink_pct`) or its family.
+- **The chance to bind and to rattle:** every part gets both, from 200 prints with the printer's errors (seeded: the
+  same numbers every run), in the guide's table and in `jig-fit.json`. The gap above the parts keeps the 1.3 bands:
+  the holding jig is meant to rest on them. `jig.fit_bands` "fixed" judges as in 1.3.
+
 ### Printers (P1-P7)
 - **A printer described by its parameters (P1):** the build volume; the heads (how many, nozzle size and kind:
   brass, stainless, hardened, ruby, tungsten carbide, high-flow, high-temperature; how hot; direct or bowden; how many
