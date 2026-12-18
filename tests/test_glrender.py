@@ -272,65 +272,94 @@ class TestGPU(unittest.TestCase):
             r, g, b = rows[int(ys[0])][int(xs[0])]
             self.assertTrue(g > r and g > b, (q, (r, g, b)))
 
-    def test_shadows_from_standard_up(self):
-        """The board just beside the block, away from the light, is darker with shadows than without."""
-        lum = {}
-        for q in ("basic", "standard", "high"):
-            rows, cam = self.picture(q, rot=None, w=400, h=260)
-            k = self.engine._key()                                  # the light turns with the camera
-            p = [125.0 - 6.0 * k[0] / abs(k[0]), -120.0 - 6.0 * k[1] / abs(k[1]), 1.6]
-            xs, ys, _n, _v = cam.project(p)
-            px = rows[int(ys[0])][int(xs[0])]
-            lum[q] = sum(px)
-        self.assertLess(lum["standard"], lum["basic"] * 0.85)
-        self.assertLess(lum["high"], lum["basic"] * 0.85)
+    def lit_and_shadowed(self, q, n=0):
+        """The far board and the board just past the block's corner away from corner light ``n`` (in its shadow
+        alone), seen from above: their pixels."""
+        rows, cam = self.picture(q, rot=None, w=400, h=260)
+        k = self.engine._corner(n)
+        h = math.hypot(k[0], k[1])
+        d = 4.0 * math.sqrt(2.0) + 1.2                              # 1.2 mm past the block's corner
+        xs, ys, _n, _v = cam.project([125.0 - d * k[0] / h, -120.0 - d * k[1] / h, 1.6])
+        shade = rows[int(ys[0])][int(xs[0])]
+        xs, ys, _n, _v = cam.project([150.0, -105.0, 1.6])
+        return rows[int(ys[0])][int(xs[0])], shade
 
-    def test_the_light_turns_with_the_camera_and_stays_above(self):
+    def test_shadows_as_deep_as_kicads(self):
+        """KiCad's four corner lights each take about 0.15 of the board's shown colour where a part shades it (its
+        pictures: 58 against 68); so here, from standard up. Draft has no shadows."""
+        for q in ("basic", "standard", "best", "high"):
+            lit, shade = self.lit_and_shadowed(q)
+            r = shade[1] / float(lit[1])
+            if q == "basic":
+                self.assertGreater(r, 0.97, (q, lit, shade))
+            else:
+                self.assertTrue(0.78 < r < 0.92, (q, lit, shade, r))
+
+    def test_ray_traced_and_rasterised_light_the_open_board_alike(self):
+        """The shadow maps' soft edges are taken on the surface's own plane: a board tilted to a light never shadows
+        itself (it did in the traced presets: the open board a sixth darker)."""
+        far = {q: self.lit_and_shadowed(q)[0] for q in ("standard", "best", "high")}
+        for q in ("best", "high"):
+            self.assertLess(abs(sum(far[q]) - sum(far["standard"])), 0.04 * sum(far["standard"]), far)
+
+    def test_the_corner_lights_are_kicads(self):
+        """Four equal lights CORNER_UP high over the board's corners, fixed to the board whatever the camera (as
+        KiCad's), under it seen from below."""
+        first = None
         for rot in (None, "-45,0,30", "-30,0,140", "-80,0,0"):
             self.picture("basic", rot=rot, w=64, h=40)
             k = self.engine._key()
+            self.assertEqual(k, first or k)
+            first = k
             self.assertAlmostEqual(sum(c * c for c in k), 1.0, places=6)
-            self.assertGreaterEqual(k[2], GR.KEY_MIN_UP - 1e-9)
-        self.picture("basic", "bottom", "-40,0,155", w=64, h=40)
-        self.assertLess(self.engine._key()[2], 0.0)                 # seen from below: the light below
-
-    def test_the_top_lights_are_round_the_key_high_over_the_board(self):
-        for side, rot in (("top", None), ("top", "-45,0,30"), ("top", "-30,0,140"), ("bottom", "-40,0,155")):
-            self.picture("basic", side, rot, w=64, h=40)
-            k = self.engine._key()
+            self.assertAlmostEqual(k[2], GR.CORNER_UP, places=6)
+            self.assertAlmostEqual(math.degrees(math.atan2(k[1], k[0])), GR.CORNER_AZ, places=6)
             ka = math.atan2(k[1], k[0])
             tops = self.engine._tops()
             self.assertEqual(len(tops), 3)
             for n, t in enumerate(tops, 1):
-                self.assertAlmostEqual(sum(c * c for c in t), 1.0, places=6)
-                self.assertAlmostEqual(t[2], GR.TOP_UP * self.engine.up, places=6)
+                self.assertAlmostEqual(t[2], k[2], places=6)
                 turn = (math.atan2(t[1], t[0]) - ka) % (2 * math.pi)
                 self.assertAlmostEqual(turn, n * math.pi / 2, places=6)
+        self.picture("basic", "bottom", "-40,0,155", w=64, h=40)
+        self.assertAlmostEqual(self.engine._key()[2], -GR.CORNER_UP, places=6)   # seen from below: lit from below
 
     def test_every_side_of_a_part_casts_a_shadow(self):
-        """KiCad lights a board from four corners, so some of every part's shadow faces the camera: the top lights
-        alone shade the board beside the block on the three sides away from them."""
+        """KiCad lights a board from four corners, so some of every part's shadow faces the camera: each corner light
+        alone shades the board past the block's corner away from it."""
         old = dict(GR.LIGHTS)
-        GR.LIGHTS.update(key=(0.0, 0.0, 0.0), sky=(0.0, 0.0, 0.0), ground=(0.0, 0.0, 0.0), fill=0.0, top=(1.0, 1.0, 1.0))
+        GR.LIGHTS.update(sky=(0.0, 0.0, 0.0), ground=(0.0, 0.0, 0.0), fill=0.0)
         try:
             for q in ("standard", "high"):
-                rows, cam = self.picture(q, rot=None, w=400, h=260)
-                xs, ys, _n, _v = cam.project([150.0, -105.0, 1.6])
-                far = sum(rows[int(ys[0])][int(xs[0])])
-                for t in self.engine._tops():
-                    h = math.hypot(t[0], t[1])
-                    p = [125.0 - 5.5 * t[0] / h, -120.0 - 5.5 * t[1] / h, 1.6]          # beside the block, away
-                    xs, ys, _n, _v = cam.project(p)
-                    self.assertLess(sum(rows[int(ys[0])][int(xs[0])]), far * 0.93, (q, t))
+                for n in range(4):
+                    lit, shade = self.lit_and_shadowed(q, n)
+                    self.assertLess(sum(shade), sum(lit) * 0.93, (q, n, lit, shade))
         finally:
             GR.LIGHTS.clear()
             GR.LIGHTS.update(old)
+
+    def test_no_grain_on_rough_metal(self):
+        """Ray traced, a plated block's sides (facing the dark board below and the bright studio above) are smooth and
+        light grey, as KiCad draws plated tabs: rough metal reflects the studio, not a few random rays a pixel (each
+        the board or the studio: grain, and the board's green)."""
+        parts, box, t = slab_scene()
+        parts[1] = ("block-metal", [box_mesh(-4, -4, 0, 4, 4, 6, (0.65, 0.64, 0.57), linear=True)], parts[1][2])
+        w, h = 400, 260
+        cam = MR.Camera(w, h, box, t, "top", "-60,0,-20")
+        img = self.engine.render(parts, cam, "high")
+        for p in ([125.0, -124.0, 4.6], [129.0, -120.0, 4.6]):              # the two sides seen
+            xs, ys, _n, _v = cam.project(p)
+            x0, y0 = int(xs[0]), int(ys[0])
+            g = [img[((y0 + dy) * w + x0 + dx) * 3 + 1] for dy in range(-2, 3) for dx in range(-2, 3)]
+            c = img[(y0 * w + x0) * 3:(y0 * w + x0) * 3 + 3]
+            self.assertLess(max(g) - min(g), 12, (p, g))
+            self.assertTrue(c[0] > 100 and abs(c[1] - c[0]) < 12, (p, tuple(c)))
 
     def test_metal_reflects_a_bright_studio_and_plastic_does_not_wash_out(self):
         """Only the studio lit: a plated (grey, matte) block's top shows it brightly, the red plastic's top barely
         (KiCad draws plated tabs bright grey and plastics in their own colours)."""
         old = dict(GR.LIGHTS)
-        GR.LIGHTS.update(key=(0.0, 0.0, 0.0), top=(0.0, 0.0, 0.0), sky=(0.0, 0.0, 0.0), ground=(0.0, 0.0, 0.0),
+        GR.LIGHTS.update(corner=(0.0, 0.0, 0.0), sky=(0.0, 0.0, 0.0), ground=(0.0, 0.0, 0.0),
                          fill=0.0, env_sky=(0.8, 0.82, 0.88), env_ground=(0.28, 0.28, 0.29))
         try:
             lum = {}

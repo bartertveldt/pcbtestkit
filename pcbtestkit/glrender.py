@@ -41,19 +41,22 @@ PRESETS: Dict[str, Dict[str, Any]] = {
     "ultra": {"rt": True, "spp": 128},
 }
 QUALITIES = tuple(PRESETS)
-ENGINE_REV = 2
+ENGINE_REV = 3
 BG_TOP, BG_BOTTOM = (204, 204, 229), (102, 102, 127)          # KiCad's default 3D background (sRGB)
-KEY_DIR = (0.5, 0.6, 0.62)       # toward the key light, seen from the camera (right, up, toward you), as KiCad's
-KEY_MIN_UP = 0.5                  # but never lower over the board than this (the sine of its height)
 SHADOW_PX = 4096
-# KiCad lights a board with four lights high over it, one from each corner, so whichever side a part is seen from, some
-# of its shadow falls toward the camera and grounds it. Ours: the key light (its shadow the clearest) and three top
-# lights, TOP_UP high, from the key's other three corners (turning with it), each with a soft shadow of its own.
-TOP_UP = 0.82                     # the sine of the top lights' height over the board (about 55 degrees)
-# The balance measured against KiCad's pictures of the same board: the board's green, the shadows under the parts
-# (about 0.6 of the lit board), white capacitor tops and the parts' own colours as KiCad shows them.
-LIGHTS = {"dir": KEY_DIR, "key": (0.95, 0.94, 0.90), "top": (0.38, 0.38, 0.39), "sky": (0.12, 0.12, 0.14),
-          "ground": (0.04, 0.04, 0.05), "fill": 0.08, "exposure": 1.04,
+# KiCad's lights: four equal lights 61 degrees high over the board's corners (azimuths 45, 135, 225 and 315 degrees,
+# fixed to the board; under it in a view from below), a top light, and a light from the camera. Each corner light
+# casts its own shadow, so every part casts four, in an X, whichever side it is seen from. Ours the same: the "key"
+# (the corner at 45 degrees, its shadow map the sharpest; traced in the ray traced presets) and three "tops" (the
+# other corners, one shadow-map atlas), the sky for the top light, the head light ("fill") for the camera's.
+CORNER_UP = 0.8746                # the sine of the corner lights' height (61 degrees, measured on KiCad's shadows)
+CORNER_AZ = 45.0                  # the key light's azimuth (degrees, the board's frame): from the upper right
+# The balance measured against KiCad's pictures (the sample board and a test block): the lit board's green, the
+# corner lights' shares (each about 0.15 of the board's colour), white capacitor tops, the parts' own colours.
+# KiCad adds its lights' colours as they are shown, so a shadow takes its light's share of the shown colour, not of
+# the light: "shadow_gamma" applies the shadows the same way (2.2: in display space; 1.0: physically, in light).
+LIGHTS = {"corner": (0.31, 0.31, 0.30), "sky": (0.45, 0.45, 0.47), "ground": (0.09, 0.09, 0.10), "fill": 0.37,
+          "exposure": 0.88, "shadow_gamma": 2.2,
           "env_sky": (0.80, 0.82, 0.88), "env_ground": (0.28, 0.28, 0.29)}   # what metal and gloss reflect
 if os.environ.get("PCBTESTKIT_GL_LIGHTS"):                     # tuning: a JSON of the above
     LIGHTS.update(json.loads(os.environ["PCBTESTKIT_GL_LIGHTS"]))
@@ -94,7 +97,8 @@ void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); vUV = p; g
 LIGHT = """
 const float PI = 3.14159265;
 uniform vec3 uKey; uniform vec3 uKeyRGB; uniform vec3 uSky; uniform vec3 uGround; uniform float uFill; uniform float uUp;
-uniform vec3 uTop[3]; uniform vec3 uTopRGB; uniform vec3 uEnvSky; uniform vec3 uEnvGround;
+uniform vec3 uTop[3]; uniform vec3 uTopRGB; uniform vec3 uEnvSky; uniform vec3 uEnvGround; uniform float uShadowG;
+float lum(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 // what metal reflects: a bright studio (its own, brighter than the sky light that fills the shadows; plastics'
 // gloss keeps the dim sky, or they wash out)
 vec3 env(vec3 d, float rough) {
@@ -115,23 +119,31 @@ vec3 direct(vec3 N, vec3 V, vec3 L, vec3 alb, float metal, float rough, float a,
     vec3 kd = (1.0 - F) * (1.0 - metal);
     return (kd * alb + spec * PI * mix(0.6 * (1.0 - rough) * (1.0 - rough), 1.0, metal)) * nl;
 }
-// direct light from the key and the top lights (each with its shadow: sh, shT) and the head light; ambient from the
-// sky (ao) and its reflection
+// direct light from the four corner lights (each with its shadow: sh, shT) and the head light; ambient from the sky
+// (ao) and its reflection. The shadows are taken off last, each its light's share of the colour, as KiCad does.
 vec3 shade(vec3 N, vec3 V, vec3 alb, float metal, float rough, float sh, vec3 shT, float ao, vec3 ambSpec, bool traced) {
     rough = clamp(rough, 0.08, 1.0);
     float a = max(0.02, rough * rough);
     vec3 f0 = mix(vec3(0.04), alb, metal);
     float nv = max(dot(N, V), 1e-3);
-    vec3 c = direct(N, V, uKey, alb, metal, rough, a, f0, nv) * uKeyRGB * sh;
-    for (int i = 0; i < 3; ++i) if (shT[i] > 0.0) c += direct(N, V, uTop[i], alb, metal, rough, a, f0, nv) * uTopRGB * shT[i];
-    c += alb * (1.0 - metal) * uFill * nv * ao;                              // the head light
+    vec3 dk = direct(N, V, uKey, alb, metal, rough, a, f0, nv) * uKeyRGB;
+    vec3 c = dk;
+    float lost = lum(dk) * (1.0 - sh);
+    for (int i = 0; i < 3; ++i) {
+        vec3 dt = direct(N, V, uTop[i], alb, metal, rough, a, f0, nv) * uTopRGB;
+        c += dt; lost += lum(dt) * (1.0 - shT[i]);
+    }
     vec3 Fa = fresnel(nv, f0);
     vec3 amb = mix(uGround, uSky, clamp(N.z * uUp * 0.5 + 0.5, 0.0, 1.0));
-    c += (1.0 - Fa) * (1.0 - metal) * alb * amb * ao;
     vec3 R = reflect(-V, N);
     vec3 sky = mix(uGround, uSky, clamp(R.z * uUp * 0.5 + 0.5, 0.0, 1.0));
-    c += Fa * (traced ? mix(sky * 0.35, ambSpec, metal) : mix(sky * 0.35, env(R, rough), metal) * ao);
-    return c;
+    // the head light, the sky and its reflection: what ambient occlusion (ao) takes away, as the shadows (a traced
+    // reflection is occluded by its own ray)
+    vec3 open = alb * (1.0 - metal) * uFill * nv + (1.0 - Fa) * (1.0 - metal) * alb * amb;
+    vec3 spec = Fa * (traced ? mix(sky * 0.35, ambSpec, metal) : mix(sky * 0.35, env(R, rough), metal));
+    if (!traced) open += spec; else c += spec;
+    c += open; lost += lum(open) * (1.0 - ao);
+    return c * pow(clamp(1.0 - lost / max(lum(c), 1e-5), 0.0, 1.0), uShadowG);
 }
 """
 
@@ -139,24 +151,33 @@ vec3 shade(vec3 N, vec3 V, vec3 alb, float metal, float rough, float sh, vec3 sh
 # secondary shadows, the same from a map as traced, for a few milliseconds a picture instead of a ray a sample)
 SHADOW_TOP = """
 uniform sampler2DShadow uShadowT; uniform mat4 uShadowTVP[3]; uniform float uSoftT; uniform float uSpinT; uniform int uTapsT;
-float shadowTop(vec3 P, vec3 N, int i) {
-    // the top light i's shadow: tile i of the atlas (2 x 2 tiles, the fourth unused), uTapsT taps uSoftT wide
-    vec4 s = uShadowTVP[i] * vec4(P + N * 0.06, 1.0);
-    vec3 q = s.xyz / s.w * 0.5 + 0.5;
-    if (q.x < 0.0 || q.x > 1.0 || q.y < 0.0 || q.y > 1.0) return 1.0;
-    vec2 t0 = vec2(float(i % 2), float(i / 2)) * 0.5; float m = 2.0 / 4096.0;
-    const vec2 D[8] = vec2[](vec2(-0.94, -0.40), vec2(0.95, -0.77), vec2(-0.09, -0.93), vec2(0.34, 0.29),
-        vec2(-0.92, 0.46), vec2(-0.25, 0.99), vec2(0.70, 0.75), vec2(0.46, -0.24));
-    float an = (fract(sin(dot(gl_FragCoord.xy, vec2(39.3468, 11.135))) * 43758.5453) + uSpinT) * 6.2831853;
-    mat2 R = mat2(cos(an), sin(an), -sin(an), cos(an)); float sum = 0.0;
-    int n = max(1, min(8, uTapsT));
-    for (int k = 0; k < 8; ++k) {
+const vec2 POISSON[16] = vec2[](vec2(-0.94, -0.40), vec2(0.95, -0.77), vec2(-0.09, -0.93), vec2(0.34, 0.29),
+    vec2(-0.92, 0.46), vec2(-0.25, 0.99), vec2(0.70, 0.75), vec2(0.46, -0.24), vec2(-0.56, -0.71),
+    vec2(0.02, 0.19), vec2(0.99, 0.05), vec2(-0.45, 0.10), vec2(0.20, -0.55), vec2(-0.70, 0.86),
+    vec2(0.55, 0.97), vec2(-0.20, 0.55));
+// a soft shadow from a shadow map: n taps over a disc ``soft`` mm wide on the surface's own plane, turned per pixel
+// (and by ``spin``). Each tap's depth seen from the light is the surface's, so a surface tilted to the light never
+// shadows itself, however soft the shadow. ``t0`` and ``sc``: the tile of an atlas the map is in.
+float pcf(sampler2DShadow S, mat4 VP, vec3 P, vec3 N, float soft, int n, vec2 t0, float sc, float spin, float lift) {
+    vec3 T = normalize(abs(N.z) < 0.9 ? cross(N, vec3(0.0, 0.0, 1.0)) : cross(N, vec3(1.0, 0.0, 0.0)));
+    vec3 B = cross(N, T);
+    float an = (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) + spin) * 6.2831853;
+    float ca = cos(an); float sa = sin(an); float sum = 0.0; float m = 2.0 / 4096.0;
+    n = max(1, min(16, n));
+    for (int k = 0; k < 16; ++k) {
         if (k >= n) break;
-        vec2 uv = clamp(q.xy + R * D[k] * uSoftT, 0.0, 1.0) * 0.5 + t0;
-        uv = clamp(uv, t0 + m, t0 + 0.5 - m);
-        sum += texture(uShadowT, vec3(uv, q.z - 0.002));
+        vec2 d = vec2(ca * POISSON[k].x - sa * POISSON[k].y, sa * POISSON[k].x + ca * POISSON[k].y) * soft;
+        vec4 s = VP * vec4(P + N * lift + T * d.x + B * d.y, 1.0);
+        vec3 q = s.xyz / s.w * 0.5 + 0.5;
+        if (q.x < 0.0 || q.x > 1.0 || q.y < 0.0 || q.y > 1.0) { sum += 1.0; continue; }
+        vec2 uv = clamp(q.xy * sc + t0, t0 + m, t0 + sc - m);
+        sum += texture(S, vec3(uv, q.z - 0.0015));
     }
     return sum / float(n);
+}
+// the top light i's shadow: tile i of the atlas (2 x 2 tiles, the fourth unused)
+float shadowTop(vec3 P, vec3 N, int i) {
+    return pcf(uShadowT, uShadowTVP[i], P, N, uSoftT, uTapsT, vec2(float(i % 2), float(i / 2)) * 0.5, 0.5, uSpinT, 0.06);
 }
 """
 
@@ -169,19 +190,7 @@ out vec4 o;
 """ + LIGHT + SHADOW_TOP + """
 float shadowAt(vec3 P, vec3 N) {
     if (uShadows == 0) return 1.0;
-    vec4 s = uShadowVP * vec4(P + N * 0.04, 1.0);
-    vec3 q = s.xyz / s.w * 0.5 + 0.5;
-    if (q.x < 0.0 || q.x > 1.0 || q.y < 0.0 || q.y > 1.0) return 1.0;
-    // a Poisson disc of taps uSoft wide (shadow-map units), turned per pixel: a soft edge, no banding
-    const vec2 D[16] = vec2[](vec2(-0.94, -0.40), vec2(0.95, -0.77), vec2(-0.09, -0.93), vec2(0.34, 0.29),
-        vec2(-0.92, 0.46), vec2(-0.25, 0.99), vec2(0.70, 0.75), vec2(0.46, -0.24), vec2(-0.56, -0.71),
-        vec2(0.02, 0.19), vec2(0.99, 0.05), vec2(-0.45, 0.10), vec2(0.20, -0.55), vec2(-0.70, 0.86),
-        vec2(0.55, 0.97), vec2(-0.20, 0.55));
-    float an = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) * 6.2831853;
-    mat2 R = mat2(cos(an), sin(an), -sin(an), cos(an));
-    int n = uShadows == 2 ? 16 : 8; float sum = 0.0;
-    for (int i = 0; i < 16; ++i) { if (i >= n) break; sum += texture(uShadow, vec3(q.xy + R * D[i] * uSoft, q.z - 0.0015)); }
-    return sum / float(n);
+    return pcf(uShadow, uShadowVP, P, N, uSoft, uShadows == 2 ? 16 : 8, vec2(0.0), 1.0, 0.0, 0.04);
 }
 void main() {
     vec3 N = normalize(vN);
@@ -388,7 +397,9 @@ void main() {
     R = normalize(mix(R, cosdir(N), rough * rough));
     vec3 ambSpec;
     float tr = 1e9;
-    bool glossy = metal > 0.15 || rough < 0.35;
+    // traced reflections only where they are sharp: a rough surface's (plated tabs, pins, pads) would be a few random
+    // rays a pixel, each the dark board or the bright studio (grain); it reflects the studio, as KiCad draws it
+    bool glossy = rough < 0.35;
     if (glossy && dot(R, N) > 0.0 && trace(ro, R, false, tr, hi, ki)) {
         vec3 hn; vec3 ha; float hm; float hr; hitInfo(hi, ki, R, hn, ha, hm, hr);
         ambSpec = ha * (uKeyRGB * max(dot(hn, uKey), 0.0) * 0.8 + mix(uGround, uSky, clamp(hn.z * uUp * 0.5 + 0.5, 0.0, 1.0)) * 0.6);
@@ -781,7 +792,7 @@ class Engine:
         self.targets: Dict[Tuple[Any, ...], Any] = {}
         self.textures: List[int] = []
         self.up = 1.0
-        self.cam_r = (1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0)  # the camera's axes (world): the lights turn with it
+        self.cam_r = (1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0)  # the camera's axes (world)
 
     # -- GL helpers ------------------------------------------------------------------------------------------- #
     def _shader(self, kind: int, src: str) -> int:
@@ -1062,32 +1073,20 @@ class Engine:
             gl.glBindVertexArray(g.vao)
             gl.glDrawArrays(G.GL_TRIANGLES, first, n)
 
+    def _corner(self, n: int) -> Tuple[float, float, float]:
+        """Toward corner light ``n`` (0 to 3): CORNER_UP high, at CORNER_AZ + n x 90 degrees, fixed to the board as
+        KiCad's lights are; above it, below it in a view from the bottom."""
+        a = math.radians(CORNER_AZ + 90.0 * n)
+        r = math.sqrt(1.0 - CORNER_UP * CORNER_UP)
+        return math.cos(a) * r, math.sin(a) * r, CORNER_UP * self.up
+
     def _key(self) -> Tuple[float, float, float]:
-        """Toward the key light: it turns with the camera, as KiCad's lights do (from the upper right of the view, so
-        shadows fall to the lower left), and stays above the board (below it in a view from the bottom)."""
-        k = LIGHTS["dir"]
-        r = self.cam_r
-        w = [k[0] * r[i] + k[1] * r[3 + i] + k[2] * r[6 + i] for i in range(3)]
-        ln = math.sqrt(sum(c * c for c in w)) or 1.0
-        w = [c / ln for c in w]
-        if w[2] * self.up < KEY_MIN_UP:                     # a low camera: the light raised to KEY_MIN_UP
-            h = math.sqrt(w[0] * w[0] + w[1] * w[1]) or 1.0
-            f = math.sqrt(1.0 - KEY_MIN_UP * KEY_MIN_UP) / h
-            w = [w[0] * f, w[1] * f, KEY_MIN_UP * self.up]
-        return w[0], w[1], w[2]
+        """Toward the key light: the corner light at the upper right (shadows fall to the lower left in a top view)."""
+        return self._corner(0)
 
     def _tops(self) -> List[Tuple[float, float, float]]:
-        """Toward the three top lights: TOP_UP high, from the key light's other three corners (90, 180 and 270 degrees
-        round from it), above the board (below it in a view from the bottom)."""
-        k = self._key()
-        h = math.sqrt(k[0] * k[0] + k[1] * k[1]) or 1.0
-        c, s = k[0] / h, k[1] / h
-        r = math.sqrt(1.0 - TOP_UP * TOP_UP)
-        out = []
-        for a in (1, 2, 3):
-            ca, sa = math.cos(a * math.pi / 2.0), math.sin(a * math.pi / 2.0)
-            out.append(((c * ca - s * sa) * r, (s * ca + c * sa) * r, TOP_UP * self.up))
-        return out
+        """Toward the three other corner lights (90, 180 and 270 degrees round from the key)."""
+        return [self._corner(n) for n in (1, 2, 3)]
 
     def _lights(self, prog) -> None:
         gl = self.gl
@@ -1095,10 +1094,11 @@ class Engine:
         gl.glUniform3f(self._u(prog, "uKey"), *k)
         tops = self._tops()
         gl.glUniform3fv(self._u(prog, "uTop"), 3, (ctypes.c_float * 9)(*[v for t in tops for v in t]))
-        gl.glUniform3f(self._u(prog, "uTopRGB"), *LIGHTS["top"])
+        gl.glUniform3f(self._u(prog, "uTopRGB"), *LIGHTS["corner"])
         gl.glUniform1f(self._u(prog, "uUp"), self.up)
         L = LIGHTS
-        gl.glUniform3f(self._u(prog, "uKeyRGB"), *L["key"])
+        gl.glUniform3f(self._u(prog, "uKeyRGB"), *L["corner"])
+        gl.glUniform1f(self._u(prog, "uShadowG"), float(L.get("shadow_gamma", 2.2)))
         gl.glUniform3f(self._u(prog, "uSky"), *L["sky"])
         gl.glUniform3f(self._u(prog, "uGround"), *L["ground"])
         gl.glUniform3f(self._u(prog, "uEnvSky"), *L["env_sky"])
@@ -1154,13 +1154,13 @@ class Engine:
 
     def _top_shadows(self, prog, tops: Sequence[Tuple[int, List[float], float]], soft_mm: float, spin: float,
                      taps: int = 8) -> None:
-        """The top lights' shadow maps (one atlas) for ``prog``: their penumbra a little wider than the key's, ``taps``
+        """The top lights' shadow maps (one atlas) for ``prog``: their penumbra ``soft_mm`` (as the key's), ``taps``
         a pixel (a traced picture: few, turned every sample, its samples averaging them)."""
         gl = self.gl
         self._bind(10, tops[0][0], prog, "uShadowT")
         gl.glUniformMatrix4fv(self._u(prog, "uShadowTVP"), 3, 0,
                               (ctypes.c_float * 48)(*[v for t in tops for v in _mat(t[1])]))
-        gl.glUniform1f(self._u(prog, "uSoftT"), 1.3 * soft_mm / max(1.0, tops[0][2]))
+        gl.glUniform1f(self._u(prog, "uSoftT"), soft_mm)
         gl.glUniform1f(self._u(prog, "uSpinT"), spin)
         gl.glUniform1i(self._u(prog, "uTapsT"), taps)
 
@@ -1249,8 +1249,8 @@ class Engine:
             self._bind(7, shadow[0], p, "uShadow")
             gl.glUniformMatrix4fv(self._u(p, "uShadowVP"), 1, 0, _mat(shadow[1]))
             gl.glUniform1f(self._u(p, "uShadowTexel"), 1.0 / SHADOW_PX)
-            soft_mm = 0.35 if pre.get("shadows") == 1 else 0.8           # the penumbra's half width
-            gl.glUniform1f(self._u(p, "uSoft"), soft_mm / max(1.0, shadow[2]))
+            soft_mm = 0.3 if pre.get("shadows") == 1 else 0.45           # the penumbra's half width (KiCad's: crisp)
+            gl.glUniform1f(self._u(p, "uSoft"), soft_mm)
             self._top_shadows(p, tops, soft_mm, 0.0)
         gl.glUniform1i(self._u(p, "uShadows"), int(pre.get("shadows") or 0))
         if ao_tex:
@@ -1419,7 +1419,7 @@ class Engine:
             gl.glUniform1f(self._u(p, "uGroundZ"), ground)
             gl.glUniform1f(self._u(p, "uGroundK"), GROUND_SHADOW)
             self._lights(p)
-            self._top_shadows(p, tops, 0.8, s * 0.618034, 2)
+            self._top_shadows(p, tops, 0.45, s * 0.618034, 2)
             # no single GPU job may run long: Windows resets a driver whose job takes over 2 seconds (TDR), and a
             # slow integrated GPU with a large picture comes near it. The first sample is traced in bands of rows,
             # each sent on its own, and timed; the others in one go where that was quick, else in bands of ~0.1 s

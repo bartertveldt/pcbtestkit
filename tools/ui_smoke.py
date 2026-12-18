@@ -2,7 +2,8 @@
 """Open the plugin's windows with KiCad's Python, visit every page, picture each and check what they save (U2).
 
     <KiCad's python> tools/ui_smoke.py BOARD.kicad_pcb [--shots DIR] [--baseline settings.json] [--second BOARD2]
-                                       [--size WxH] [--generate]
+                                       [--size WxH] [--generate | --generate-all] [--plugin-dir DIR]
+                                       [--wait-video SECONDS] [--home DIR]
 
 The one-board window: every page of its tree of menus is shown and pictured (DIR/board-NN-<page>.png), the summary
 refreshed, the settings collected; with --baseline they are compared with a pcbtestkit.json the earlier dialog saved
@@ -12,6 +13,11 @@ nothing saved when nothing changed. The Printers window (in a settings folder of
 a preset with an add-on and a changed parameter, a clash of add-ons refused, saved, offered on the Printer page
 (DIR/printers-NN-*.png). Every page, its Advanced settings open too, must fit the window's width (no
 sideways scrolling; --size 984x728 tries a 1024 x 768 screen). Exits 1 on any failure. Needs wx (KiCad's Python) and a desktop session.
+
+--plugin-dir tests an installed package instead of this checkout: the folder KiCad's Plugin and Content Manager made
+(tools/pcm_install.py), imported as KiCad imports it (its folder's name as the package, its __init__ registering the
+toolbar buttons). --generate-all presses Generate with the pictures and the video as a person leaves them on (the video
+a background job in KiCad's Python); --wait-video waits for that job and checks the MP4.
 """
 import argparse
 import json
@@ -21,16 +27,56 @@ import traceback
 import types
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PKG = "pcbtk_ui"
 
 
-def load_plugin():
+def load_plugin(plugin_dir=""):
     """The plugin's modules under a package of their own, without the package's __init__ (that registers the action
-    plugins with a running KiCad)."""
-    pkg = types.ModuleType("pcbtk_ui")
-    pkg.__path__ = [ROOT]
-    sys.modules["pcbtk_ui"] = pkg
+    plugins with a running KiCad). With ``plugin_dir`` (an installed package): imported as KiCad imports it, its
+    folder's name the package, its __init__ run; a failure it logs instead of raising (it never breaks KiCad's loading)
+    is raised here."""
+    global PKG
     import importlib
-    return (importlib.import_module("pcbtk_ui.plugin.dialog"), importlib.import_module("pcbtk_ui.plugin.environment_dialog"))
+    if plugin_dir:
+        import logging
+        plugin_dir = os.path.abspath(plugin_dir)
+        PKG = os.path.basename(plugin_dir)
+        if ROOT in [os.path.abspath(p or ".") for p in sys.path]:
+            sys.path = [p for p in sys.path if os.path.abspath(p or ".") != ROOT]
+        sys.path.insert(0, os.path.dirname(plugin_dir))
+        errors = []
+        h = logging.Handler(logging.ERROR)
+        h.emit = lambda rec: errors.append(rec.getMessage())
+        logging.getLogger("pcbtestkit").addHandler(h)
+        registered = []
+        try:
+            import pcbnew                   # outside a running KiCad its register() aborts: the buttons are recorded
+            pcbnew.ActionPlugin.register = lambda self: registered.append(self)
+        except ImportError:
+            pcbnew = None
+        mod = importlib.import_module(PKG)
+        logging.getLogger("pcbtestkit").removeHandler(h)
+        if errors:
+            raise RuntimeError("the installed plugin did not load:\n" + "\n".join(errors))
+        if os.path.dirname(os.path.abspath(mod.__file__)) != plugin_dir:
+            raise RuntimeError("imported %s, not the installed %s" % (mod.__file__, plugin_dir))
+        if pcbnew is not None:
+            if len(registered) != 2:
+                raise RuntimeError("the plugin registered %d toolbar button(s), not 2" % len(registered))
+            for ap in registered:
+                icon = getattr(ap, "icon_file_name", "")
+                if not ap.name or not callable(getattr(ap, "Run", None)) or not os.path.isfile(icon) or \
+                        not os.path.abspath(icon).startswith(plugin_dir):
+                    raise RuntimeError("toolbar button %r: no Run, or its icon %r is not in the plugin" % (ap.name, icon))
+                print("toolbar button: %s (icon %s)" % (ap.name, os.path.relpath(icon, plugin_dir)))
+            print("KiCad's pcbnew %s" % pcbnew.GetBuildVersion())
+        else:
+            print("no pcbnew in this Python: the plugin's __init__ registered nothing")
+    else:
+        pkg = types.ModuleType(PKG)
+        pkg.__path__ = [ROOT]
+        sys.modules[PKG] = pkg
+    return (importlib.import_module(PKG + ".plugin.dialog"), importlib.import_module(PKG + ".plugin.environment_dialog"))
 
 
 def slug(text):
@@ -47,11 +93,19 @@ def main(argv=None):
                     help="WxH: open both windows this size (e.g. 984x728, a 1024 x 768 screen) instead of their own")
     ap.add_argument("--generate", action="store_true",
                     help="also press Generate (no pictures, no video) and check the guide is written")
+    ap.add_argument("--generate-all", action="store_true",
+                    help="press Generate with the pictures and the video on (the video a background job)")
+    ap.add_argument("--plugin-dir", default="", help="test this installed package (see tools/pcm_install.py)")
+    ap.add_argument("--wait-video", type=float, default=0.0,
+                    help="after the windows: wait up to this many seconds for the video job, check the MP4")
+    ap.add_argument("--home", default="", help="PCB TestKit's settings folder for the run (default: a new temporary one)")
     a = ap.parse_args(argv)
+    a.generate = a.generate or a.generate_all
     import wx
-    dialog, envd = load_plugin()
+    dialog, envd = load_plugin(a.plugin_dir)
     app = wx.App(False)
     fails = []
+    state = {}
     shots = []
     if a.shots:
         os.makedirs(a.shots, exist_ok=True)
@@ -132,8 +186,9 @@ def main(argv=None):
         """1.4.0: the Printers window (your catalog, in a settings folder of this run's own): the default setup,
         a printer added from a preset with an add-on and a changed parameter, a clash refused, saved; the board's
         Printer page offers them."""
-        from pcbtk_ui.pcbtestkit import printer as PR
-        from pcbtk_ui.plugin.printers_dialog import PrintersDialog
+        import importlib
+        PR = importlib.import_module(PKG + ".pcbtestkit.printer")
+        PrintersDialog = importlib.import_module(PKG + ".plugin.printers_dialog").PrintersDialog
         pd = PrintersDialog(dlg, os.path.dirname(os.path.abspath(a.board)))
         pd.Show()
         if a.size:
@@ -279,7 +334,7 @@ def main(argv=None):
             ctl.SetValue("0.25")
             if "resolution_mm" in (dlg.collect().get("jig") or {}):
                 fails.append("board window: the default written back into pcbtestkit.json")
-            unnamed = [k for k in bs.raw_ctl if k not in __import__("pcbtk_ui.pcbtestkit.setting_texts",
+            unnamed = [k for k in bs.raw_ctl if k not in __import__(PKG + ".pcbtestkit.setting_texts",
                                                                       fromlist=["TEXTS"]).TEXTS]
             if unnamed:
                 fails.append("board window: advanced settings without a plain name: %s" % unnamed[:6])
@@ -288,7 +343,7 @@ def main(argv=None):
             if a.generate:
                 # Generate as a person would: the settings saved, the pipeline run, the "done" window answered
                 for k in ("visuals", "video"):
-                    bs.outs[k].SetValue(False)
+                    bs.outs[k].SetValue(a.generate_all)
                 out = os.path.join(os.path.dirname(os.path.abspath(a.board)), "ui_smoke_out")
                 dlg.out_dir.SetPath(out)
                 answered = []
@@ -300,6 +355,9 @@ def main(argv=None):
                     fails.append("board window: Generate wrote no guide (%s)" % (answered[-1][:300] if answered else "-"))
                 else:
                     print("Generate: %s" % (answered[-1].splitlines()[0] if answered else "done"))
+                    if a.generate_all:
+                        print("\n".join(answered[-1:]))
+                        state["out"] = out
                 if not os.path.exists(bs.design.config_path):
                     fails.append("board window: Generate did not save pcbtestkit.json")
             dlg.Destroy()
@@ -355,12 +413,49 @@ def main(argv=None):
             wx.CallAfter(app.ExitMainLoop)
     # your printers (1.4.0) go to a settings folder of this run's own: the real catalog is never touched
     import tempfile
-    os.environ["PCBTESTKIT_HOME"] = tempfile.mkdtemp(prefix="pcbtk_ui_home_")
+    if a.home and os.path.isdir(a.home) and os.listdir(a.home):
+        print("--home must be a new or empty folder: %s" % a.home)
+        return 2
+    os.environ["PCBTESTKIT_HOME"] = a.home or tempfile.mkdtemp(prefix="pcbtk_ui_home_")
+    os.makedirs(os.environ["PCBTESTKIT_HOME"], exist_ok=True)
     # a real main loop, as in KiCad (Generate's modal progress window needs one); a hidden window keeps it running
     keep = wx.Frame(None)
     wx.CallLater(200, run)
     app.MainLoop()
+    late = []
+    if a.wait_video and state.get("out"):
+        late += wait_video(state["out"], a.wait_video, PKG)
+    if a.plugin_dir:                    # the installed package ran, nothing of this checkout (but this script)
+        tools = os.path.join(ROOT, "tools") + os.sep
+        mine = [n for n, m in list(sys.modules.items()) if (getattr(m, "__file__", None) or "").startswith(ROOT + os.sep)
+                and not m.__file__.startswith(tools)]
+        if mine:
+            late.append("modules of the checkout were imported, not the installed package's: %s" % sorted(mine)[:8])
+    for f in late:
+        print("FAIL", f)
+    fails.extend(late)
     return 1 if fails else 0
+
+
+def wait_video(out, seconds, pkg):
+    """Wait for Generate's background video job (another process, KiCad's Python) and check what it made."""
+    import importlib
+    import time
+    vj = importlib.import_module(pkg + ".pcbtestkit.video_job")
+    t0 = time.time()
+    while vj.running(out) and time.time() - t0 < seconds:
+        time.sleep(5)
+    st = vj.status(out) or {}
+    print("video job after %.0f s: %s" % (time.time() - t0, vj.describe(st) if st else "no status"))
+    mp4 = [f for f in os.listdir(out) if f.endswith("-explainer.mp4")]
+    if vj.running(out):
+        return ["the video job is still running after %.0f s" % seconds]
+    if not mp4 or os.path.getsize(os.path.join(out, mp4[0])) < 100000:
+        log = os.path.join(out, "visuals", vj.LOG)
+        tail = open(log, encoding="utf-8", errors="replace").read()[-1500:] if os.path.exists(log) else "no log"
+        return ["the video job made no explainer video: %s\n%s" % (vj.describe(st) if st else "-", tail)]
+    print("video: %s, %d bytes" % (mp4[0], os.path.getsize(os.path.join(out, mp4[0]))))
+    return []
 
 
 if __name__ == "__main__":

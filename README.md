@@ -676,7 +676,7 @@ stays there, so a video frame costs only drawing it, in KiCad's own camera and c
 `visuals.quality` pick how much: `basic` (key, fill and sky light), `standard` (default for the video: soft
 shadows and ambient occlusion), `best` (default for pictures: smoother edges and shadows), `high` (ray traced on the
 GPU: soft shadows, light bouncing between the parts, reflections on metal) and `ultra` (ray traced with four times
-the samples). On an Apple M3 a 1280 x 720 picture takes 0.021 s at standard and 0.34 s ray traced, against 0.64 s and
+the samples). On an Apple M3 a 1280 x 720 picture takes 0.020 s at standard and 0.32 s ray traced, against 0.64 s and
 3.1 s with KiCad drawing (CHANGELOG has the whole table). Where there is no graphics driver (a server, a virtual
 machine) the processor draws instead;
 `visuals.renderer` `kicad` makes KiCad draw (kicad-cli, about 0.5 s of every frame spent starting and loading the

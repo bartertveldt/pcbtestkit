@@ -7,7 +7,7 @@ All notable changes. Versions follow [Semantic Versioning](https://semver.org).
 Your printers, described by every parameter that matters, with presets by brand and model; the best of them chosen
 for each board; multi-material jigs by default. The KiCad windows reorganised into menus and sub-menus, the one-piece
 jig pair as a real door hinge, and "PCB TestKit" on the closed pair's sides. Pictures and videos drawn on the
-graphics card by PCB TestKit's own renderer, 9 to 40 times faster than KiCad, and how long the renders will take. It
+graphics card by PCB TestKit's own renderer, 10 to 40 times faster than KiCad, and how long the renders will take. It
 includes every fix of 1.3.3.
 
 ### A native GPU renderer, ray traced at the top (R4)
@@ -20,31 +20,35 @@ includes every fix of 1.3.3.
   | Quality | PCB TestKit on the GPU | KiCad | Faster |
   |---|---|---|---|
   | draft | 0.013 s | 0.56 s | 43x |
-  | standard | 0.021 s | 0.64 s | 30x |
-  | best | 0.033 s | 0.79 s | 24x |
-  | ray traced | 0.34 s | 3.14 s | 9x |
-  | ultra | 1.3 s | - | - |
+  | standard | 0.020 s | 0.64 s | 32x |
+  | best | 0.027 s | 0.79 s | 29x |
+  | ray traced | 0.32 s | 3.14 s | 10x |
+  | ultra | 1.2 s | - | - |
 
   The sample board's whole run with its explainer video takes 76 s instead of 12.5 minutes with KiCad drawing.
-- **The qualities, each a step up:** draft (key light, fill light and sky light, 4x multisampling); standard (adds
-  soft shadows from a shadow map and ambient occlusion); best (adds twice the resolution, 16 samples a pixel, softer
-  shadows); ray traced (every pixel sampled 32 times: soft shadows from an area light, ambient occlusion and a bounce
-  of light between the parts traced against the real geometry, glossy reflections on metal, through a two-level
-  bounding volume hierarchy built once per model); and the new **ultra** (ray traced with 128 samples). KiCad draws
-  ultra as its ray traced.
+- **The qualities, each a step up:** draft (KiCad's lights, no shadows, 4x multisampling); standard (adds shadows
+  from shadow maps and ambient occlusion); best (adds twice the resolution, 16 samples a pixel); ray traced (every
+  pixel sampled 32 times: the key light's shadow, ambient occlusion and a bounce of light between the parts traced
+  against the real geometry, sharp reflections on glossy surfaces, through a two-level bounding volume hierarchy
+  built once per model); and the new **ultra** (ray traced with 128 samples). KiCad draws ultra as its ray traced.
 - **Colours as KiCad's:** KiCad's board colours are sRGB and its STEP models' are linear light; both are worked in
   linear light and tone-mapped over KiCad's own background. The solder mask is a deep green with the copper under it
   just visible, as in KiCad's ray tracer, so the traces show under it as they do in KiCad; the laminate's edge is
-  brown; pins and leads are metal, plastics are satin. The lights turn with the camera as KiCad's do (from the upper
-  right, shadows falling to the lower left), so a view from below is lit as one from above. Ray traced pictures cast
-  the board's shadow on the floor under it, as KiCad's ray tracer does.
-- **Lit from four sides, as KiCad lights a board:** the key light and three top lights from its other three corners,
-  each with a soft shadow of its own, so some of every part's shadow falls toward the camera and the part sits on the
-  board, whichever side it is seen from (ray traced too). The balance is measured against KiCad's pictures of the
-  same board: the shadows under the parts as deep as KiCad's, white capacitor tops, the parts' own colours; plated
-  metal is matte and bright, reflecting a bright studio, while plastics keep their own colour. The solder
-  paste is drawn on every pad that has it (light grey, its paste margin as set), as KiCad's 3D view does; KiCad's 3D
-  export leaves it out.
+  brown; pins and leads are metal, plastics are satin. Ray traced pictures cast the board's shadow on the floor under
+  it, as KiCad's ray tracer does.
+- **Lit as KiCad lights a board, shadows as deep as KiCad's:** four equal lights 61 degrees high over the board's
+  corners, fixed to the board (under it for a view from below), a top light and a light from the camera, as KiCad's
+  3D viewer has them. Each corner light casts its own crisp shadow, so every part casts four, in an X, and some of it
+  always falls toward the camera, whichever side the part is seen from. Like KiCad, a shadow takes its light's share
+  of the colour as it is shown: about 0.15 of the board's for one light, as measured on KiCad's pictures of the same
+  board and of a test block (the shadows as long, the board's green the same). White capacitor tops, the parts' own
+  colours; plated metal is matte and bright, reflecting a bright studio, while plastics keep their own colour. The
+  solder paste is drawn on every pad that has it (light grey, its paste margin as set), as KiCad's 3D view does;
+  KiCad's 3D export leaves it out.
+- **No grain:** ray traced plated tabs, pins and pads are smooth and light grey, as KiCad draws them (each pixel once
+  reflected a few random rays, each the dark board or the bright studio). The soft edges of the shadow-map shadows
+  are taken on the surface itself, so a board tilted to a light never shades itself (it darkened the open board in
+  the ray traced presets by a sixth).
 - **Safe, on Windows, macOS and Linux:** OpenGL is reached through each system's own way (WGL, CGL, EGL); the
   renderer runs in processes of its own (about one per core, so a video's frames are drawn side by side); a driver
   that fails stops only that process and the picture is drawn on the processor instead. A ray traced picture is
@@ -58,6 +62,12 @@ includes every fix of 1.3.3.
   once, each model is prepared for the GPU once and shared between the renderer's processes, the clay and the jigs
   being printed are written from what is kept. The titles and captions are drawn by several processes side by side,
   and the pictures are written in a tenth of the time. The sample board's video frames: 77 a second.
+- **The KiCad package tested as a Windows user installs it:** on every change, CI builds the package, installs it where
+  KiCad's Plugin and Content Manager puts it and runs it with KiCad 10's own Python from there, nothing of the
+  source on its path: both toolbar buttons register with their icons, every page of both windows opens, and
+  Generate makes the pictures on the GPU (KiCad's Python starting the renderer's processes) and the explainer video
+  in its background job. `tools/pcm_install.py` installs a package zip as KiCad does; `tools/ui_smoke.py
+  --plugin-dir` tests an installed copy.
 
 ### Rendering: meshes exported once, the engine you choose (R2, R3, R3.1)
 - **Meshes exported once (R2):** where PCB TestKit's own renderer draws, KiCad exports the board alone once and every
