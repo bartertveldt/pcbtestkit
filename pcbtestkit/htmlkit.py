@@ -3,7 +3,8 @@ catalog. One stylesheet (light and dark, print-friendly, keyboard-friendly), a h
 tables, and safe defaults:
 
 * every page carries a strict Content-Security-Policy: nothing is loaded from the network, no frames, no forms;
-  the only script is :data:`TABLE_JS` (sorting and filtering tables), allowed by its SHA-256 hash;
+  the only scripts are the toolkit's own, each allowed by its SHA-256 hash: :data:`TABLE_JS` (sorting and
+  filtering tables) and, in the guide, ``cutview.CUT_JS`` (the cut viewer);
 * every text that comes from a board, a schematic or a setting goes through :func:`esc`;
 * links to other sites open without a referrer.
 
@@ -21,7 +22,7 @@ import re
 from typing import Any, Iterable, List, Optional, Sequence, Tuple
 
 CTX_OPEN, CTX_CLOSE = "<!--pcbtk:context-->", "<!--/pcbtk:context-->"
-PAGE_REV = 7          # bumped when the pages change: a station or environment build then makes them again
+PAGE_REV = 9          # bumped when the pages change: a station or environment build then makes them again
 
 
 def esc(s: Any) -> str:
@@ -63,11 +64,14 @@ def _sha(js: str) -> str:
     return "'sha256-%s'" % base64.b64encode(hashlib.sha256(js.encode("utf-8")).digest()).decode()
 
 
-def csp(script: bool = False) -> str:
+def csp(script: bool = False, scripts: Sequence[str] = ()) -> str:
     """The page's Content-Security-Policy: images and videos from the page's own folder (or embedded), styles inline,
-    no network, no frames, no forms; :data:`TABLE_JS` only when ``script``."""
+    no network, no frames, no forms; :data:`TABLE_JS` only when ``script``, and the fixed ``scripts`` (the guide's
+    cut viewer, :data:`pcbtestkit.cutview.CUT_JS`), each by its hash."""
+    js = ([TABLE_JS] if script else []) + list(scripts)
     return ("default-src 'none'; img-src 'self' data: file:; media-src 'self' file:; style-src 'unsafe-inline'; "
-            "script-src %s; base-uri 'none'; form-action 'none'; object-src 'none'" % (_sha(TABLE_JS) if script else "'none'"))
+            "script-src %s; base-uri 'none'; form-action 'none'; object-src 'none'" % (
+                " ".join(_sha(j) for j in js) if js else "'none'"))
 
 
 # --------------------------------------------------------------------------- #
@@ -239,7 +243,7 @@ _FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBo
 # --------------------------------------------------------------------------- #
 # Building blocks
 # --------------------------------------------------------------------------- #
-def head(title: str, description: str = "", css: str = "", script: bool = False) -> str:
+def head(title: str, description: str = "", css: str = "", script: bool = False, scripts: Sequence[str] = ()) -> str:
     """Everything up to and including <body> and the skip link."""
     return ("<!doctype html><html lang='en'><head><meta charset='utf-8'>"
             "<meta name='viewport' content='width=device-width,initial-scale=1'>"
@@ -248,7 +252,7 @@ def head(title: str, description: str = "", css: str = "", script: bool = False)
             "<meta name='generator' content='PCB TestKit'>%s"
             "<title>%s</title><link rel='icon' href=\"%s\"><style>%s%s</style></head><body>"
             "<a class='skip' href='#content'>Skip to the content</a>" % (
-                csp(script), ("<meta name='description' content='%s'>" % esc(description)) if description else "",
+                csp(script, scripts), ("<meta name='description' content='%s'>" % esc(description)) if description else "",
                 esc(title), _FAVICON, CSS, css))
 
 

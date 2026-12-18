@@ -62,7 +62,7 @@ placement jig swings up and away and every lead is soldered from above. The whol
 | **`<board>-fixture.kicad_pcb`** | A bed-of-nails fixture PCB: pogo pins at the probe points, a header for the Pi/MCU, dividers, a power terminal, guide-pin holes from the board's mounting holes, cut-outs for tall parts and stacked boards, routed on two layers by the built-in router. One site per board for a batch, all on one connector in the middle; two plates (`-fixture-top` / `-fixture-bottom`) when probing both sides. |
 | **`<board>-jig-placement.stl`, `<board>-jig.stl` / `.scad`** | Two 3D-printable solder jigs that work as a pair: fit the hand-soldered parts with the PCB top side up in the placement jig, close the holding jig over them, turn the stack over, lift off the placement jig and solder. Every part stays flush and square. Parts on both sides: a jig set per side (`-jig-bottom*.stl`) and a paste-print nest for the second SMD side. For a batch every jig holds several boards (as many as fit your printer bed). |
 | **`runner/`** | A Raspberry Pi / microcontroller test runner that executes the plan board by board through a batch, programs each board through the fixture, with MicroPython firmware for RP2040/ESP32 front-ends. Testing with your own tester instead? Describe it as a [test facility](docs/FACILITIES.md): its fixed connector, plate, buses (CAN, USB, Ethernet, ...) and runner driver. |
-| **`<board>-guide.html`** | Start here: a step-by-step visual guide with KiCad 3D renders and the explainer video. It covers what to fix, how to build the fixture, how to test and how to use the jigs. |
+| **`<board>-guide.html`** | Start here: a step-by-step visual guide with 3D renders and the explainer video. It covers what to fix, how to build the fixture, how to test and how to use the jigs. |
 | **`<board>-report.html`** | Everything above on one page, with a board map. |
 | **`<board>-explainer.mp4`** | Optional video with real 3D animation: the paste print, assembly, the hinged jigs folding and swinging, the clay that shows how snug every part sits, soldering, the fixture and the test. |
 | **`datasheets/`, `MANIFEST.json`** | A datasheet for every output: every printed part (size, mass, material, print settings, fits, checks, life, cost), stencil and printer bed, and the fixture board in depth (stack-up, fab class and which fabs make it, drills, holes, every pogo pin, the connector pinout, channels, bill of materials, ordering, assembly). As pages, JSON and **PDF in your own style** (page, fonts, colours, logo, letterhead, header and footer; see [docs/DATASHEETS.md](docs/DATASHEETS.md)), and all of them in one PDF book; the manifest lists every file with its size and SHA-256. |
@@ -141,15 +141,15 @@ server (chat apps). See [AI assistants and automation](#ai-assistants-and-automa
 
 ## Using it in KiCad
 
-1. Save the board, then click the toolbar button.
-2. **Outputs:** output folder, fab profile, class system and class to order (it shows the class the board needs), extra checks such as IPC, and which files to generate (including the video).
-3. **Test & fixture:** whether you want a fixture (generate a pogo-pin fixture board / I design my own, from a probe-point list / no fixture, manual test), probe side (auto, bottom, top or both), pogo family (P50/P75/P100) and mounting, signal policy, ADC range, supply voltage and current limits, fixture outline, boards per batch, routing, and the programming connector and command (it lists the programming headers it found).
-4. **Rails:** the expected voltage and tolerance (or min/max range) of every power rail, and which rails to test. Rails whose voltage is not in the net name show a suggestion from the regulator part number.
-5. **Stacked boards:** boards that sit on this one (daughter board, shield, display). Pin sockets and board-to-board connectors are listed as candidates; tick one and give its outline, height and whether it is fitted during the test.
-6. **Solder jig:** tick the parts you hand-solder on either side (all THT parts by default), correct a part's height where its 3D model is generic, and choose the side order and the paste-print nest.
-7. **Weak points:** check the board, then fix the listed problems in KiCad or tick the ones you accept, with a reason.
-8. **AI assistant (optional):** ready-to-copy commands to connect an AI model to this project.
-9. **Generate.**
+1. Save the board, then click the toolbar button. The window has a tree of menus on the left; every page says what it is for and shows the few choices most people make, each with a line on what it does. Everything else is folded away under the page's **Advanced settings**, in sections, every setting with a plain name, what it does and its default.
+2. **Overview:** the output folder, what is made (guide, report, spec, test scheme, fixture board, jigs, runner, 3D pictures, the video), and one line per area with every choice you made, each with *Change...* to go there.
+3. **Board checks:** fab profile, class system and class to order (it shows the class the board needs), extra checks such as IPC, KiCad's DRC/ERC. **Weak points:** check the board, then fix the problems in KiCad or accept them, with a reason.
+4. **Test plan:** probe side, signal nets, ADC channels and range. **Power and rails:** the supply, current limits and the expected voltage of every rail (suggestions from the regulator part numbers). **Programming:** the connector per board and the command. **Stacked boards:** boards that sit on this one.
+5. **Fixture:** generate a pogo-pin fixture board / design your own from a probe-point list / no fixture; pogo family and mounting, outline, routing, the nest and clamp, the test facility, boards per batch.
+6. **Test environment:** stations made earlier for many boards that this board's fixture plugs into (best match, a folder, a station board), and the way to the catalog of boards.
+7. **Solder jigs:** tick the parts you hand-solder, set a part's height, room, heat or needs. **Jig pair and hinge**, **Materials and heat**, **Drop-in placer** under it.
+8. **Printer:** the printer this board's jigs are made for (auto: the best of your printers) and why; **Printers...** opens your printers, for every project: add yours from presets by brand, model and add-ons (an INDX tool changer, an AMS, a hotend), change any parameter, import and export. **Assembly (SMD)**, **Pictures and video** (the render engine: KiCad or PCB TestKit's own, saved as your default; the quality of pictures and video; how long the renders will take on this computer), **Datasheets** (PDF in your style), **Costs and timing** (how many you make, the currency, prices and times), **AI assistant** (optional).
+9. **Generate.** *Catalog of boards...* opens the window for many boards.
 
 Settings are stored in `pcbtestkit.json` next to the project. Commit it with the design.
 
@@ -280,8 +280,8 @@ boards are handled together:
   square as possible) or set with `batch.cols`; `batch.spacing_mm` is the gap between sites.
 - **Jigs:** the placement jig, holding jig and paste-print nest each hold the batch side by side, as close as the
   jigs allow; the placement and holding jigs share one board pitch so they still close over every board. When a jig
-  for the whole batch does not fit the printer bed (`batch.bed_mm`, default 220 x 220 mm), each jig holds fewer
-  boards and the guide says how many sets to print.
+  for the whole batch does not fit the printer bed (your printer's, see [Printers](#printers); `batch.bed_mm` sets
+  another), each jig holds fewer boards and the guide says how many sets to print.
 - **Runner:** every board is checked unpowered and powered up, then **all boards are programmed at the same time**
   while the checks that need no firmware are measured, then the checks that need the firmware run; each board has its
   own serial number, ADC inputs and power switch (`hardware.json` gets one power entry per site) and a verdict
@@ -355,13 +355,16 @@ PCB TestKit makes **two jigs that work as a pair**:
 4. Turn the stack over and lift off the placement jig: every lead points up and every part is held flush.
 5. Solder from above, clip the leads, lift the board out with the finger notches.
 
-**One hinged piece by default.** The two jigs are joined on a hinge along one edge and printed as one part,
-`<board>-jig-hinged.stl`, lying unfolded: the knuckles come off the printer already around the pin printed with
-them, so the hinge works at once and cannot come apart. Fold the holding jig over, close the latch, turn the stack
-over, unlatch and swing the placement jig open (where the soldered leads stand into it, it lifts straight up a closed
-slot first). When the unfolded pair does not fit your printer bed, the jigs are printed apart and joined by a pin;
-`jig.hinge: none` gives two separate jigs. Each jig carries "PCB TestKit" in raised letters on its outer walls
-(`jig.badge`).
+**One hinged piece by default.** The two jigs are joined on a door hinge along one edge and printed as one part,
+`<board>-jig-hinged.stl`, lying unfolded: the knuckles come off the printer already on the pin printed with them,
+0.3 mm apart, so the hinge works at once and cannot come apart. The holding jig hangs on the hinge leaf by a closed
+dovetail slide, so it can come straight down over tall parts. Fold the holding jig over, close the latch, turn the
+stack over, unlatch and swing the placement jig open (where the soldered leads stand into it, it lifts straight up the
+slide first). With a heat-resistant zone or a liner in another material, the pair is still one print on a printer
+with a tool for every material (`<board>-jig-hinged.3mf`, a body per material). When the unfolded pair does not fit
+your printer bed, or its materials are printed apart, the jigs are printed apart and joined by a pin;
+`jig.hinge: none` gives two separate jigs. Closed, the pair reads "PCB TestKit" along its sides, split between the
+two jigs (`jig.badge_sides`).
 
 **An exact fit.** The jigs are cut to every part's real 3D shape, as KiCad's own 3D export draws it (`kicad-cli`,
 KiCad 8 or later; STEP and VRML models alike, with each model's offset and rotation). A hold pocket's floor is its
@@ -374,7 +377,10 @@ at least the clearance and less than the clearance plus one cell of the jig's gr
 than a jig wall needs, each holds the other on that side (the check names them). Every export checks all of this against
 the 3D shapes with its own exact method, including how far each part slides each way (`fit` in `*-jig.json`, and
 the guide), and says which parts it could only estimate (no 3D model: a box from the courtyard and height). `jig-fit-check/` has the board and each jig in its working position, in
-KiCad's 3D coordinates, to open together in any STL viewer.
+KiCad's 3D coordinates, to open together in any STL viewer. The guide's **cut viewer** shows the same meshes:
+turn the closed jigs in 3D, cut them across X, Y or Z anywhere, and click a part in the section for its gaps above
+it and on either side (`outputs.cut_view`). Every hand-soldered part is coloured there by its true 3D distance to the
+holding jig, beside it as well as above it.
 
 Details:
 
@@ -399,6 +405,10 @@ Details:
   `jig.pocket_floor: "flat"` makes every pocket one depth (its part's highest point) instead of its shape.
 - Prefer the old single-jig method (parts dropped into the holding jig, PCB lowered onto them)? Set `"jig": {"workflow": "single"}`.
 
+**Smooth walls.** Pockets for round and turned parts and a curved outline follow smooth lines rather than the
+0.25 mm grid's steps (`jig.smooth`, on by default): the corners only move into the jig's material, so every part still
+fits and touches its pocket exactly as the fit check says.
+
 ### Part needs and multi-material jigs
 
 Some parts ask more of a jig than a rigid pocket: an electrolytic whose diameter varies between makers, a connector
@@ -407,12 +417,43 @@ liner, a cushion, a heat zone, an ESD-safe skin, a keep-out, a polarity notch an
 that are data) and shows the suggestions in the report, the guide and the KiCad dialog; nothing changes until you
 accept one (`pcbtestkit jig needs BOARD --accept-all`, "Accept all suggestions" in the dialog, or `set_jig_needs`).
 
-Accepted needs are built into the jig. With **`jig.multi_material.allow`** and a printer that prints several
-materials (`printer`: a profile such as `generic-idex`, with the materials on hand), a liner is a flexible body inside
+Accepted needs are built into the jig. Hot parts are found and get their heat need on their own. **Multi-material
+jigs are the default** (`jig.multi_material.allow`, from 1.4.0): on a printer with a tool for each material (the
+default setup has four), a hot part's pocket is a heat-resistant zone (PA-CF under a soldering iron's heat) woven into
+the jig, and a liner is a flexible body inside
 the pocket, pressing the part by 0.15 mm, woven into the rigid body with **woodpile beams** that every build verifies,
 and you get a **3MF** with every body in place. A one-tool printer gets the liners as separate prints, cast silicone
 with a printed core, or sheet pads cut from 1:1 templates; with one material the pocket simply fits the largest part.
 The guide's **Materials** section lists the bodies, grams, the print steps and why it holds together.
+
+### Printers
+
+The jigs, nests and placers are made for a printer, and a printer is described by its **parameters**, enough for
+virtually any FDM printer: the build volume; the heads (how many, nozzle size and kind: brass, hardened, high-flow,
+high-temperature; how hot; direct drive or bowden; how many filaments feed each one and whether they take TPU) and
+how they take turns (one head, a tool changer such as INDX, IDEX, nozzles side by side); the bed, the chamber and the
+enclosure; speeds; purge and wipe; supports; calibration; costs; and the materials you have for it.
+`pcbtestkit printers params` lists them all.
+
+- **Presets by brand and model** (Prusa, Bambu Lab, Creality, Elegoo, Anycubic, QIDI, Voron, Sovol, Snapmaker,
+  Raise3D, UltiMaker, BCN3D, FlashForge and generic ones), each with the **add-ons** that fit it: the CORE One+ takes
+  INDX with 4 or 8 tools, hardened INDX nozzles, the HT hotend or the MMU3; an X1 Carbon an AMS. Add-ons that can't
+  go together are refused (INDX and the 400 C HT hotend). Values come from the makers' published specifications:
+  check them against your printer.
+- **Your printers**, saved once for every project (`~/.pcbtestkit/printer_catalog.json`): in KiCad *Printer >
+  Printers...*, on the command line (`pcbtestkit printers add --preset bambu-x1c --addons bambu-ams --id lab-x1c`),
+  imported from a file or written by an AI agent (the MCP tools `list_printers`, `get_printer_parameters`,
+  `check_printer`, `add_printer`: the agent asks which printer you have, looks it up and fills in the rest).
+  `pcbtestkit printers export FILE` writes them with every parameter, to share.
+- **The best printer for each board** (`printer: "auto"`, the default): the toolkit rates each of your printers on
+  the board's needs (does the hinged pair fit the bed in one piece, can it weave a heat-resistant zone around the hot
+  parts, print flexible liners in the same job, ESD-safe zones) and picks the one that does the most, the simplest
+  of equals. The guide, the jig's JSON and `pcbtestkit printers choose BOARD` say which printer, which tool prints
+  which material, and why.
+- **The default setup**, until you add yours: a **Prusa CORE One+ with the INDX tool changer (4 tools) and hardened
+  nozzles**, with PETG, PA-CF, TPU 95A, ESD-safe PETG and PC on hand. It prints multi-material jigs without costly
+  machines: PA-CF zones for hot parts, TPU liners, all in one job. Prusa's 400 C HT hotend does not fit with INDX, so
+  the default reaches 300 C (PEI is out; PC, PA12 and PA-CF are in).
 
 ### Drop-in placer
 
@@ -562,9 +603,10 @@ again with `--environment <out>` (its stations are kept, new ones are only desig
 give a station of your own with `--station`. **New boards for the environment you have:** `pcbtestkit environment use
 <out>` remembers it, and from then on every `pcbtestkit run` (and the KiCad dialog) makes the board's fixture and
 jigs for the station that takes most of them, with the largest batch it allows safely (or a batch you set), so
-nothing new is ordered for the tester. In KiCad: *Tools > External Plugins > PCB TestKit - test environment for
-many boards* (or *Many boards...* in the PCB TestKit dialog) does all of it without the command line, in the
-background. How it decides, every setting and the reasons a board does not fit: [docs/ENVIRONMENTS.md](docs/ENVIRONMENTS.md).
+nothing new is ordered for the tester. In KiCad: *Tools > External Plugins > PCB TestKit - catalog of boards* (or
+*Catalog of boards...* in the PCB TestKit window) does all of it without the command line, in the background: every
+board in its tree with every setting of its own (as in the one-board window), the test environment in a menu of its
+own. How it decides, every setting and the reasons a board does not fit: [docs/ENVIRONMENTS.md](docs/ENVIRONMENTS.md).
 `examples/make_collection.py` generates a collection of 100+ varied boards to try it on.
 
 ---
@@ -593,8 +635,8 @@ from a board is escaped (see [Security and privacy](#security-and-privacy)).
 the fixture and pins, the board lowering onto them, the printed jig and the parts in their pockets.
 
 `--video` (or the dialog checkbox) adds an MP4 whose motion shots are real 3D animation, rendered frame by frame
-by KiCad's own renderer, or by PCB TestKit's built-in renderer from KiCad's 3D export where KiCad cannot draw (a
-locked or sleeping computer, `visuals.renderer`). Only the shots a board needs are made:
+by PCB TestKit's own renderer on the graphics card (see *The renderer* below) or by KiCad's own renderer
+(`visuals.renderer`). Only the shots a board needs are made:
 
 | Shot | What moves |
 |---|---|
@@ -628,12 +670,19 @@ above. `video.clay`: `on` (default), `auto` (only when a part sits loose or touc
 `video.clay_color` and `video.clay_transparency` set the clay's own colour and how see-through it is (also in the
 KiCad dialog); `video.clay_mm` how thick it is laid on.
 
-**Ray tracing and speed.** kicad-cli always ray-traces; `video.quality` picks how much: `basic` (flat, 0.4 s per
-frame on an 8-core laptop), `standard` (default: shadows and ambient occlusion, 0.8 s), `best` (adds anti-aliasing
-and textures, 1.6 s) and `high` (KiCad's own: soft shadows and reflections, 4.7 s). About 0.5 s of every frame is
-kicad-cli starting and loading the scene, and KiCad renders one frame per call, so PCB TestKit renders as many
-frames at once as the computer has cores. `--video-fps 15` cuts the frames, `--video-stills` makes a stills-only
-video in under a minute. Settings: the `video` section of `pcbtestkit.json`.
+**The renderer.** PCB TestKit draws the pictures and the video on the graphics card itself (OpenGL through the
+driver, nothing to install). KiCad exports the board and every 3D model once; each model goes to the GPU once and
+stays there, so a video frame costs only drawing it, in KiCad's own camera and colours. `video.quality` and
+`visuals.quality` pick how much: `basic` (key, fill and sky light), `standard` (default for the video: soft
+shadows and ambient occlusion), `best` (default for pictures: smoother edges and shadows), `high` (ray traced on the
+GPU: soft shadows, light bouncing between the parts, reflections on metal) and `ultra` (ray traced with four times
+the samples). On an Apple M3 a 1280 x 720 picture takes 0.020 s at standard and 0.32 s ray traced, against 0.64 s and
+3.1 s with KiCad drawing (CHANGELOG has the whole table). Where there is no graphics driver (a server, a virtual
+machine) the processor draws instead;
+`visuals.renderer` `kicad` makes KiCad draw (kicad-cli, about 0.5 s of every frame spent starting and loading the
+scene, so as many frames at once as the computer has cores). `--video-fps 15` cuts the frames, `--video-stills` makes
+a stills-only video in under a minute. Settings: the `video` section of `pcbtestkit.json`. `pcbtestkit doctor
+renders` checks the GPU renderer too; what its driver says is in `~/.pcbtestkit/gpu-renderer.log`.
 
 **In the background.** From the KiCad dialog the video renders in a background job after the other outputs: one
 process (no window per frame), one small progress window with frames done, speed, time left and Cancel, and KiCad
@@ -771,8 +820,9 @@ Checked against KiCad 10.0.8 and the 19 demo projects that ship with it (19,069 
   that is fitted on the probed side covers its own pads: leave it unfitted in production or probe from the other side.
 - A stacked board is modelled as a box (its outline and height); the fixture plate is flat, so test points on top of
   a stacked board are not probed (test that board with its own fixture).
-- The video renders every frame with KiCad, so it takes minutes, not seconds. Windows is supported but has had less
-  testing than macOS and Linux.
+- The video takes minutes where the GPU renderer cannot run and KiCad draws every frame. The GPU renderer is tested
+  on macOS (Apple silicon); on Windows and Linux it falls back to the processor if the driver does not give it
+  OpenGL 3.3. Windows is supported but has had less testing than macOS and Linux.
 
 ---
 

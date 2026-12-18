@@ -1,5 +1,8 @@
 {
   "id": "generic-single",
+  "type": "printer",
+  "brand": "Generic",
+  "model": "One nozzle, one material (most printers)",
   "name": "One nozzle, one material (most printers)",
   "tool_type": "single",
   "tools": 1,

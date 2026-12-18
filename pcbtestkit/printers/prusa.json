@@ -1,0 +1,809 @@
+{
+ "records": [
+  {
+   "id": "prusa-mini-plus",
+   "type": "printer",
+   "brand": "Prusa Research",
+   "model": "MINI+",
+   "name": "Prusa MINI+",
+   "bed_mm": [
+    180,
+    180,
+    180
+   ],
+   "heads": [
+    {
+     "count": 1,
+     "nozzle_mm": 0.4,
+     "nozzle_options_mm": [
+      0.25,
+      0.4,
+      0.6,
+      0.8
+     ],
+     "nozzle": [
+      "brass"
+     ],
+     "max_nozzle_c": 280,
+     "drive": "bowden",
+     "slots": 1,
+     "flexible_slots": 1,
+     "max_flow_mm3_s": 15
+    }
+   ],
+   "head_change": "none",
+   "bed": {
+    "max_c": 100,
+    "surfaces": [
+     "textured PEI"
+    ]
+   },
+   "chamber": {
+    "enclosed": false,
+    "max_c": 0,
+    "heated": "none",
+    "filtration": false
+   },
+   "change_s": {
+    "head": 0,
+    "slot": 0
+   },
+   "purge": {
+    "head_mm3": 0,
+    "slot_mm3": 0,
+    "tower": false,
+    "wipe": false
+   },
+   "motion": {
+    "kinematics": "bedslinger",
+    "max_speed_mm_s": null,
+    "accel_mm_s2": null
+   },
+   "supports": {
+    "breakaway": true,
+    "soluble": false
+   },
+   "costs": {
+    "price": null,
+    "currency": "EUR",
+    "power_w": null,
+    "hour_rate": null
+   },
+   "inventory": [
+    "pla",
+    "petg",
+    "tpu-95a"
+   ],
+   "calibration": {},
+   "source": "the maker's published specifications (December 2026); check your own printer",
+   "verified": null
+  },
+  {
+   "id": "prusa-mk4s",
+   "type": "printer",
+   "brand": "Prusa Research",
+   "model": "MK4S",
+   "name": "Prusa MK4S",
+   "bed_mm": [
+    250,
+    210,
+    220
+   ],
+   "heads": [
+    {
+     "count": 1,
+     "nozzle_mm": 0.4,
+     "nozzle_options_mm": [
+      0.25,
+      0.4,
+      0.6,
+      0.8
+     ],
+     "nozzle": [
+      "brass",
+      "high_flow"
+     ],
+     "max_nozzle_c": 290,
+     "drive": "direct",
+     "slots": 1,
+     "flexible_slots": 1,
+     "max_flow_mm3_s": 25
+    }
+   ],
+   "head_change": "none",
+   "bed": {
+    "max_c": 120,
+    "surfaces": [
+     "smooth PEI",
+     "textured PEI",
+     "satin"
+    ]
+   },
+   "chamber": {
+    "enclosed": false,
+    "max_c": 0,
+    "heated": "none",
+    "filtration": false
+   },
+   "change_s": {
+    "head": 0,
+    "slot": 0
+   },
+   "purge": {
+    "head_mm3": 0,
+    "slot_mm3": 0,
+    "tower": false,
+    "wipe": false
+   },
+   "motion": {
+    "kinematics": "bedslinger",
+    "max_speed_mm_s": null,
+    "accel_mm_s2": null
+   },
+   "supports": {
+    "breakaway": true,
+    "soluble": false
+   },
+   "costs": {
+    "price": null,
+    "currency": "EUR",
+    "power_w": null,
+    "hour_rate": null
+   },
+   "inventory": [
+    "pla",
+    "petg",
+    "tpu-95a"
+   ],
+   "calibration": {},
+   "source": "the maker's published specifications (December 2026); check your own printer",
+   "verified": null
+  },
+  {
+   "id": "prusa-core-one",
+   "type": "printer",
+   "brand": "Prusa Research",
+   "model": "CORE One",
+   "name": "Prusa CORE One",
+   "bed_mm": [
+    250,
+    220,
+    270
+   ],
+   "heads": [
+    {
+     "count": 1,
+     "nozzle_mm": 0.4,
+     "nozzle_options_mm": [
+      0.25,
+      0.4,
+      0.6,
+      0.8
+     ],
+     "nozzle": [
+      "brass",
+      "high_flow"
+     ],
+     "max_nozzle_c": 290,
+     "drive": "direct",
+     "slots": 1,
+     "flexible_slots": 1,
+     "max_flow_mm3_s": 25
+    }
+   ],
+   "head_change": "none",
+   "bed": {
+    "max_c": 120,
+    "surfaces": [
+     "smooth PEI",
+     "textured PEI",
+     "satin"
+    ]
+   },
+   "chamber": {
+    "enclosed": true,
+    "max_c": 55,
+    "heated": "passive",
+    "filtration": false
+   },
+   "change_s": {
+    "head": 0,
+    "slot": 0
+   },
+   "purge": {
+    "head_mm3": 0,
+    "slot_mm3": 0,
+    "tower": false,
+    "wipe": false
+   },
+   "motion": {
+    "kinematics": "corexy",
+    "max_speed_mm_s": null,
+    "accel_mm_s2": null
+   },
+   "supports": {
+    "breakaway": true,
+    "soluble": false
+   },
+   "costs": {
+    "price": null,
+    "currency": "EUR",
+    "power_w": null,
+    "hour_rate": null
+   },
+   "inventory": [
+    "petg",
+    "asa",
+    "tpu-95a"
+   ],
+   "calibration": {},
+   "source": "the maker's published specifications (December 2026); check your own printer",
+   "verified": null
+  },
+  {
+   "id": "prusa-core-one-plus",
+   "type": "printer",
+   "brand": "Prusa Research",
+   "model": "CORE One+",
+   "name": "Prusa CORE One+",
+   "bed_mm": [
+    250,
+    220,
+    270
+   ],
+   "heads": [
+    {
+     "count": 1,
+     "nozzle_mm": 0.4,
+     "nozzle_options_mm": [
+      0.25,
+      0.4,
+      0.6,
+      0.8
+     ],
+     "nozzle": [
+      "brass",
+      "high_flow"
+     ],
+     "max_nozzle_c": 290,
+     "drive": "direct",
+     "slots": 1,
+     "flexible_slots": 1,
+     "max_flow_mm3_s": 25
+    }
+   ],
+   "head_change": "none",
+   "bed": {
+    "max_c": 120,
+    "surfaces": [
+     "smooth PEI",
+     "textured PEI",
+     "satin"
+    ]
+   },
+   "chamber": {
+    "enclosed": true,
+    "max_c": 55,
+    "heated": "passive",
+    "filtration": false
+   },
+   "change_s": {
+    "head": 0,
+    "slot": 0
+   },
+   "purge": {
+    "head_mm3": 0,
+    "slot_mm3": 0,
+    "tower": false,
+    "wipe": false
+   },
+   "motion": {
+    "kinematics": "corexy",
+    "max_speed_mm_s": null,
+    "accel_mm_s2": null
+   },
+   "supports": {
+    "breakaway": true,
+    "soluble": false
+   },
+   "costs": {
+    "price": null,
+    "currency": "EUR",
+    "power_w": null,
+    "hour_rate": null
+   },
+   "inventory": [
+    "petg",
+    "asa",
+    "pc",
+    "tpu-95a",
+    "esd-petg"
+   ],
+   "calibration": {},
+   "source": "the maker's published specifications (December 2026); check your own printer",
+   "verified": null,
+   "note": "CORE One+ (Gen 2). The chamber is warmed by the bed and kept at up to 55 C."
+  },
+  {
+   "id": "prusa-core-one-l",
+   "type": "printer",
+   "brand": "Prusa Research",
+   "model": "CORE One L",
+   "name": "Prusa CORE One L",
+   "bed_mm": [
+    300,
+    300,
+    330
+   ],
+   "heads": [
+    {
+     "count": 1,
+     "nozzle_mm": 0.4,
+     "nozzle_options_mm": [
+      0.25,
+      0.4,
+      0.6,
+      0.8
+     ],
+     "nozzle": [
+      "brass",
+      "high_flow"
+     ],
+     "max_nozzle_c": 290,
+     "drive": "direct",
+     "slots": 1,
+     "flexible_slots": 1,
+     "max_flow_mm3_s": 25
+    }
+   ],
+   "head_change": "none",
+   "bed": {
+    "max_c": 120,
+    "surfaces": [
+     "smooth PEI",
+     "textured PEI",
+     "satin"
+    ]
+   },
+   "chamber": {
+    "enclosed": true,
+    "max_c": 60,
+    "heated": "active",
+    "filtration": false
+   },
+   "change_s": {
+    "head": 0,
+    "slot": 0
+   },
+   "purge": {
+    "head_mm3": 0,
+    "slot_mm3": 0,
+    "tower": false,
+    "wipe": false
+   },
+   "motion": {
+    "kinematics": "corexy",
+    "max_speed_mm_s": null,
+    "accel_mm_s2": null
+   },
+   "supports": {
+    "breakaway": true,
+    "soluble": false
+   },
+   "costs": {
+    "price": null,
+    "currency": "EUR",
+    "power_w": null,
+    "hour_rate": null
+   },
+   "inventory": [
+    "petg",
+    "asa",
+    "tpu-95a"
+   ],
+   "calibration": {},
+   "source": "the maker's published specifications (December 2026); check your own printer",
+   "verified": null
+  },
+  {
+   "id": "prusa-xl",
+   "type": "printer",
+   "brand": "Prusa Research",
+   "model": "XL (one tool)",
+   "name": "Prusa XL (one tool)",
+   "bed_mm": [
+    360,
+    360,
+    360
+   ],
+   "heads": [
+    {
+     "count": 1,
+     "nozzle_mm": 0.4,
+     "nozzle_options_mm": [
+      0.25,
+      0.4,
+      0.6,
+      0.8
+     ],
+     "nozzle": [
+      "brass"
+     ],
+     "max_nozzle_c": 290,
+     "drive": "direct",
+     "slots": 1,
+     "flexible_slots": 1,
+     "max_flow_mm3_s": 25
+    }
+   ],
+   "head_change": "none",
+   "bed": {
+    "max_c": 120,
+    "surfaces": [
+     "smooth PEI",
+     "textured PEI",
+     "satin"
+    ]
+   },
+   "chamber": {
+    "enclosed": false,
+    "max_c": 0,
+    "heated": "none",
+    "filtration": false
+   },
+   "change_s": {
+    "head": 0,
+    "slot": 0
+   },
+   "purge": {
+    "head_mm3": 0,
+    "slot_mm3": 0,
+    "tower": false,
+    "wipe": false
+   },
+   "motion": {
+    "kinematics": "corexy",
+    "max_speed_mm_s": null,
+    "accel_mm_s2": null
+   },
+   "supports": {
+    "breakaway": true,
+    "soluble": false
+   },
+   "costs": {
+    "price": null,
+    "currency": "EUR",
+    "power_w": null,
+    "hour_rate": null
+   },
+   "inventory": [
+    "pla",
+    "petg",
+    "tpu-95a"
+   ],
+   "calibration": {},
+   "source": "the maker's published specifications (December 2026); check your own printer",
+   "verified": null,
+   "note": "Up to five tool heads: the 2-tool and 5-tool add-ons."
+  },
+  {
+   "id": "prusa-indx-4",
+   "type": "addon",
+   "brand": "Bondtech / Prusa Research",
+   "name": "INDX tool changer, 4 tools",
+   "short": "INDX 4 tools",
+   "kind": "tool changer",
+   "fits": [
+    "prusa-core-one",
+    "prusa-core-one-plus",
+    "prusa-core-one-l"
+   ],
+   "set": {
+    "bed_mm": [
+     248,
+     205,
+     270
+    ],
+    "head_change": "toolchanger",
+    "heads": [
+     {
+      "count": 4,
+      "nozzle_mm": 0.4,
+      "nozzle_options_mm": [
+       0.25,
+       0.4,
+       0.5,
+       0.6,
+       0.8,
+       1.0
+      ],
+      "nozzle": [
+       "brass",
+       "high_flow"
+      ],
+      "max_nozzle_c": 300,
+      "drive": "direct",
+      "slots": 1,
+      "flexible_slots": 1
+     }
+    ],
+    "change_s": {
+     "head": 14
+    },
+    "purge": {
+     "head_mm3": 15,
+     "tower": false,
+     "wipe": true
+    }
+   },
+   "excludes": [
+    "prusa-indx-8",
+    "prusa-mmu3",
+    "prusa-ht-hotend"
+   ],
+   "note": "Passive tools heated by induction (to 300 C): no purge tower. With INDX the bed is 2 mm narrower and 15 mm shorter.",
+   "source": "the maker's published specifications (December 2026); check your own printer"
+  },
+  {
+   "id": "prusa-indx-8",
+   "type": "addon",
+   "brand": "Bondtech / Prusa Research",
+   "name": "INDX tool changer, 8 tools",
+   "short": "INDX 8 tools",
+   "kind": "tool changer",
+   "fits": [
+    "prusa-core-one",
+    "prusa-core-one-plus",
+    "prusa-core-one-l"
+   ],
+   "set": {
+    "bed_mm": [
+     248,
+     205,
+     270
+    ],
+    "head_change": "toolchanger",
+    "heads": [
+     {
+      "count": 8,
+      "nozzle_mm": 0.4,
+      "nozzle_options_mm": [
+       0.25,
+       0.4,
+       0.5,
+       0.6,
+       0.8,
+       1.0
+      ],
+      "nozzle": [
+       "brass",
+       "high_flow"
+      ],
+      "max_nozzle_c": 300,
+      "drive": "direct",
+      "slots": 1,
+      "flexible_slots": 1
+     }
+    ],
+    "change_s": {
+     "head": 14
+    },
+    "purge": {
+     "head_mm3": 15,
+     "tower": false,
+     "wipe": true
+    }
+   },
+   "excludes": [
+    "prusa-indx-4",
+    "prusa-mmu3",
+    "prusa-ht-hotend"
+   ],
+   "note": "Passive tools heated by induction (to 300 C): no purge tower.",
+   "source": "the maker's published specifications (December 2026); check your own printer"
+  },
+  {
+   "id": "indx-hardened-nozzles",
+   "type": "addon",
+   "brand": "Bondtech",
+   "name": "Hardened INDX nozzles",
+   "short": "hardened nozzles",
+   "kind": "nozzle",
+   "fits": [
+    "prusa-core-one",
+    "prusa-core-one-plus",
+    "prusa-core-one-l"
+   ],
+   "each_head": {
+    "nozzle": [
+     "hardened",
+     "high_flow"
+    ]
+   },
+   "note": "Abrasive filaments (PA-CF, PETG-CF) on every INDX tool. Still 300 C: the HT hotend's 400 C does not go with INDX.",
+   "source": "the maker's published specifications (December 2026); check your own printer"
+  },
+  {
+   "id": "prusa-obxidian",
+   "type": "addon",
+   "brand": "E3D / Prusa Research",
+   "name": "ObXidian hardened high-flow nozzle",
+   "short": "ObXidian",
+   "kind": "nozzle",
+   "fits": [
+    "prusa-core-one",
+    "prusa-core-one-plus",
+    "prusa-core-one-l",
+    "prusa-mk4s",
+    "prusa-xl"
+   ],
+   "each_head": {
+    "nozzle": [
+     "hardened",
+     "high_flow"
+    ]
+   },
+   "excludes": [
+    "prusa-indx-4",
+    "prusa-indx-8"
+   ],
+   "source": "the maker's published specifications (December 2026); check your own printer"
+  },
+  {
+   "id": "prusa-ht-hotend",
+   "type": "addon",
+   "brand": "Prusa Research",
+   "name": "HT hotend (400 C)",
+   "short": "HT hotend",
+   "kind": "hotend",
+   "fits": [
+    "prusa-core-one",
+    "prusa-core-one-plus",
+    "prusa-core-one-l"
+   ],
+   "each_head": {
+    "max_nozzle_c": 400,
+    "nozzle": [
+     "hardened",
+     "high_temp"
+    ],
+    "nozzle_options_mm": [
+     0.4,
+     0.6
+    ]
+   },
+   "excludes": [
+    "prusa-indx-4",
+    "prusa-indx-8"
+   ],
+   "note": "Up to 400 C with ObXidian standard-flow nozzles (0.4 and 0.6 mm); not with INDX or high-flow nozzles.",
+   "source": "the maker's published specifications (December 2026); check your own printer"
+  },
+  {
+   "id": "prusa-mmu3",
+   "type": "addon",
+   "brand": "Prusa Research",
+   "name": "MMU3 (5 filaments)",
+   "short": "MMU3",
+   "kind": "filament switcher",
+   "fits": [
+    "prusa-mk4s",
+    "prusa-core-one",
+    "prusa-core-one-plus",
+    "prusa-core-one-l"
+   ],
+   "set": {
+    "change_s": {
+     "slot": 60
+    },
+    "purge": {
+     "head_mm3": 0,
+     "slot_mm3": 120,
+     "tower": true,
+     "wipe": true
+    }
+   },
+   "each_head": {
+    "slots": 5,
+    "flexible_slots": 0
+   },
+   "excludes": [
+    "prusa-indx-4",
+    "prusa-indx-8"
+   ],
+   "source": "the maker's published specifications (December 2026); check your own printer"
+  },
+  {
+   "id": "prusa-xl-2-tools",
+   "type": "addon",
+   "brand": "Prusa Research",
+   "name": "XL with 2 tool heads",
+   "short": "2 tools",
+   "kind": "tool changer",
+   "fits": [
+    "prusa-xl"
+   ],
+   "set": {
+    "head_change": "toolchanger",
+    "heads": [
+     {
+      "count": 2,
+      "nozzle_mm": 0.4,
+      "nozzle_options_mm": [
+       0.25,
+       0.4,
+       0.6,
+       0.8
+      ],
+      "nozzle": [
+       "brass"
+      ],
+      "max_nozzle_c": 290,
+      "drive": "direct",
+      "slots": 1,
+      "flexible_slots": 1,
+      "max_flow_mm3_s": 25
+     }
+    ],
+    "change_s": {
+     "head": 10
+    },
+    "purge": {
+     "head_mm3": 20,
+     "tower": false,
+     "wipe": true
+    }
+   },
+   "excludes": [
+    "prusa-xl-5-tools"
+   ],
+   "source": "the maker's published specifications (December 2026); check your own printer"
+  },
+  {
+   "id": "prusa-xl-5-tools",
+   "type": "addon",
+   "brand": "Prusa Research",
+   "name": "XL with 5 tool heads",
+   "short": "5 tools",
+   "kind": "tool changer",
+   "fits": [
+    "prusa-xl"
+   ],
+   "set": {
+    "head_change": "toolchanger",
+    "heads": [
+     {
+      "count": 5,
+      "nozzle_mm": 0.4,
+      "nozzle_options_mm": [
+       0.25,
+       0.4,
+       0.6,
+       0.8
+      ],
+      "nozzle": [
+       "brass"
+      ],
+      "max_nozzle_c": 290,
+      "drive": "direct",
+      "slots": 1,
+      "flexible_slots": 1,
+      "max_flow_mm3_s": 25
+     }
+    ],
+    "change_s": {
+     "head": 10
+    },
+    "purge": {
+     "head_mm3": 20,
+     "tower": false,
+     "wipe": true
+    }
+   },
+   "excludes": [
+    "prusa-xl-2-tools"
+   ],
+   "source": "the maker's published specifications (December 2026); check your own printer"
+  }
+ ]
+}

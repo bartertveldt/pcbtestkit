@@ -25,6 +25,7 @@ import struct
 import subprocess
 import sys
 import threading
+import time
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from . import kicad_writer as W
@@ -319,7 +320,8 @@ RAYTRACE_PRESETS: Dict[str, Dict[str, Any]] = {
 _RAYTRACE_OFF = {"raytrace_shadows": False, "raytrace_backfloor": False, "raytrace_refractions": False,
                  "raytrace_reflections": False, "raytrace_post_processing": False, "raytrace_procedural_textures": False,
                  "raytrace_anti_aliasing": False}
-QUALITIES = ("basic", "standard", "best", "high")
+LOG_NOTES = ("reused ", "built-in ", "GPU renderer: ")    # render.log's notes, not problems (not warnings)
+QUALITIES = ("basic", "standard", "best", "high", "ultra")    # ultra: the GPU renderer's (R4); KiCad draws high
 
 
 def kicad_user_config_dir(version: str) -> Optional[str]:
@@ -376,24 +378,69 @@ RENDER_REV = 1          # A8: bumped when a picture of the same scene should loo
 HASHES = ".render-hashes.json"
 
 
-def render_hashes(folder: str) -> Dict[str, str]:
+# A video asks for thousands of pictures: the hashes are kept in memory per folder (read again only when the file
+# changed under us) and written at most once a second, and by flush_hashes when the renderer closes
+_HASH_LOCK = threading.Lock()
+_HASH_MEM: Dict[str, Dict[str, Any]] = {}          # folder -> {"d": hashes, "mtime": the file's, "dirty", "wrote"}
+
+
+def _hash_mtime(folder: str) -> float:
     try:
-        with open(os.path.join(folder, HASHES), encoding="utf-8") as fh:
-            return json.load(fh)
-    except (OSError, ValueError):
-        return {}
+        return os.path.getmtime(os.path.join(folder, HASHES))
+    except OSError:
+        return -1.0
 
 
-def remember_render(folder: str, name: str, key: str) -> None:
-    d = render_hashes(folder)
-    d[name] = key
+def _hash_entry(folder: str) -> Dict[str, Any]:
+    folder = os.path.abspath(folder)
+    e = _HASH_MEM.get(folder)
+    mt = _hash_mtime(folder)
+    if e is None or (not e["dirty"] and mt != e["mtime"]):
+        try:
+            with open(os.path.join(folder, HASHES), encoding="utf-8") as fh:
+                d = json.load(fh)
+        except (OSError, ValueError):
+            d = {}
+        e = _HASH_MEM[folder] = {"d": d, "mtime": mt, "dirty": False, "wrote": 0.0}
+    return e
+
+
+def render_hashes(folder: str) -> Dict[str, str]:
+    with _HASH_LOCK:
+        return dict(_hash_entry(folder)["d"])
+
+
+def _write_hashes(folder: str, e: Dict[str, Any]) -> None:
     tmp = os.path.join(folder, HASHES + ".tmp")
     try:
         with open(tmp, "w", encoding="utf-8") as fh:
-            json.dump(d, fh, indent=0, sort_keys=True)
+            json.dump(e["d"], fh, indent=0, sort_keys=True)
         os.replace(tmp, os.path.join(folder, HASHES))
+        e["mtime"], e["dirty"], e["wrote"] = _hash_mtime(folder), False, time.time()
     except OSError:
         pass
+
+
+def remember_render(folder: str, name: str, key: str) -> None:
+    folder = os.path.abspath(folder)
+    with _HASH_LOCK:
+        e = _hash_entry(folder)
+        e["d"][name] = key
+        e["dirty"] = True
+        if time.time() - e["wrote"] > 1.0:
+            _write_hashes(folder, e)
+
+
+def flush_hashes() -> None:
+    """Write every folder's picture hashes that are not written yet."""
+    with _HASH_LOCK:
+        for folder, e in _HASH_MEM.items():
+            if e["dirty"]:
+                _write_hashes(folder, e)
+
+
+import atexit as _atexit  # noqa: E402
+_atexit.register(flush_hashes)
 
 
 def strip_png_times(path: str) -> bool:
@@ -428,13 +475,58 @@ def strip_png_times(path: str) -> bool:
     return changed
 
 
-RENDERERS = ("auto", "kicad", "builtin")
+RENDERERS = ("auto", "kicad", "builtin")            # Blender (R2.1) is gone: the GPU renderer (R4) does it better
+
+
+def render_choice(cfg: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """Who draws a board's pictures (R3): its ``visuals.renderer``; "auto" is the engine saved as your default
+    (``render`` in ~/.pcbtestkit/settings.json), else the GPU renderer, else KiCad. An engine no longer offered
+    (Blender) is automatic. Returns {"renderer", "from"} ("board", "default" or "auto")."""
+    vc = ((cfg or {}).get("visuals") or {}) if isinstance(cfg, dict) else {}
+    mode = str(vc.get("renderer") or "auto").lower()
+    if mode not in RENDERERS:
+        mode = "auto"
+    src = "board"
+    if mode == "auto":
+        src = "auto"
+        try:
+            from . import settings
+            saved = settings.load().get("render")
+        except Exception:  # noqa: BLE001 - a broken settings file: the automatic choice
+            saved = None
+        if isinstance(saved, dict) and str(saved.get("renderer") or "") in RENDERERS[1:]:
+            mode, src = str(saved["renderer"]), "default"
+    return {"renderer": mode, "from": src}
+
+
+def remember_render_choice(renderer: str) -> None:
+    """Save the engine as the default for every board whose renderer is "auto" (R3)."""
+    from . import settings
+    d = settings.load()
+    if renderer in RENDERERS[1:]:
+        d["render"] = {"renderer": renderer}
+    else:
+        d.pop("render", None)
+    settings.save(d)
+
+
+def gpu_servers() -> int:
+    """How many GPU renderer processes draw side by side: each spends most of a frame on the processor (reading the
+    scene, writing the picture) and little on the GPU, so about one per core, leaving one for the frames' scenes.
+    PCBTESTKIT_GPU_SERVERS sets it."""
+    try:
+        n = int(os.environ.get("PCBTESTKIT_GPU_SERVERS") or 0)
+    except ValueError:
+        n = 0
+    return max(1, n or min(8, (os.cpu_count() or 2) - 1))
 
 
 class Renderer:
-    """Every picture of a run: ``kicad-cli pcb render`` or the toolkit's own mesh renderer (R1,
-    :mod:`pcbtestkit.meshrender`). ``renderer``: auto (KiCad, the built-in renderer where KiCad does not draw the
-    toolkit's own meshes), kicad, builtin; the PCBTESTKIT_RENDERER environment variable overrides it."""
+    """Every picture of a run: ``kicad-cli pcb render`` or the toolkit's own renderer: on the GPU (R4,
+    :mod:`pcbtestkit.glrender`), else on the processor (R1, :mod:`pcbtestkit.meshrender`). ``renderer``: auto (the
+    GPU renderer where there is one, else KiCad, the built-in renderer where KiCad does not draw the toolkit's own
+    meshes), kicad, builtin; the PCBTESTKIT_RENDERER environment variable overrides it. Call :meth:`close` when done
+    (the GPU renderer keeps running)."""
 
     def __init__(self, out_dir: str, width: int = 1600, height: int = 1000, quality: str = "high",
                  renderer: str = "auto"):
@@ -443,6 +535,8 @@ class Renderer:
         self.w, self.h, self.quality = width, height, quality
         mode = str(os.environ.get("PCBTESTKIT_RENDERER") or renderer or "auto").lower()
         self.mode = mode if mode in RENDERERS else "auto"
+        self.drawn: Dict[str, Tuple[str, str, int, int]] = {}   # picture path -> (engine, quality, w, h) (R3.1)
+        self._batches: List[Tuple[str, str, int, int, int, float]] = []
         self.kicad_ok: Optional[Dict[str, bool]] = None      # the probe: does KiCad draw the toolkit's meshes here?
         self._probe_lock = threading.Lock()
         self.drawn_by: Dict[str, str] = {}                  # picture file -> "kicad" | "builtin"
@@ -464,6 +558,10 @@ class Renderer:
         except Exception:  # noqa: BLE001 - never worth stopping a render for
             pass
         self._preset_env: Dict[str, Dict[str, str]] = {}
+        self._gpu: Optional[bool] = None                       # the GPU engine: None until asked (R4)
+        self._gpu_lock = threading.Lock()
+        self._gpu_drew: Dict[str, bool] = {}
+        self._file_digests: Dict[Tuple[str, int, int], bytes] = {}
 
     def env_for(self, quality: str) -> Dict[str, str]:
         """The environment kicad-cli runs in for ``quality``: a preset gets its private settings folder."""
@@ -556,6 +654,8 @@ class Renderer:
         """Which renderer draws this scene: the setting, and in auto mode what the probe found."""
         if self.mode != "auto":
             return self.mode
+        if self.gpu():                                      # R4: the GPU engine is faster and draws everything
+            return "builtin"
         if not self.cli:
             return "builtin"
         ok = self.probe()
@@ -571,32 +671,161 @@ class Renderer:
         ``pivot`` (cm from the board's centre, X, Y, Z) is the point the camera turns about and looks at.
         ``renderer``: kicad or builtin for this picture (default: :meth:`choose`)."""
         use = renderer or self.choose(board)
+        if use == "builtin" and side not in ("top", "bottom") and self.cli:
+            use = "kicad"                                       # the built-in renderers draw top and bottom views
         if use == "kicad" and not self.cli:
             return False
         q = quality or self.quality
-        key = self.scene_key(board, [side, rotate, zoom, w or self.w, h or self.h, floor, q, perspective, pan,
-                                     stackup_colors, RAYTRACE_PRESETS.get(q)] + ([pivot] if pivot else []) +
-                             ([use] if use != "kicad" else []))
+
+        def key_for(who: str) -> str:
+            return self.scene_key(board, [side, rotate, zoom, w or self.w, h or self.h, floor, q, perspective, pan,
+                                          stackup_colors, RAYTRACE_PRESETS.get(q)] + ([pivot] if pivot else []) +
+                                  ([who] if who != "kicad" else []) +
+                                  ([self._builtin_engine()] if who == "builtin" else []))
+        key = key_for(use)
         if key and not getattr(self, "no_reuse", False) and os.path.exists(png) and \
                 render_hashes(os.path.dirname(png)).get(os.path.basename(png)) == key:
             self.log.append("reused %s (its scene did not change)" % os.path.basename(png))      # A8
             return True
         if use == "builtin":
             ok = self._render_builtin(board, png, side, rotate, zoom, w, h, q, perspective, pan, pivot)
-        else:
+            if ok and self._gpu_drew.pop(os.path.abspath(png), False):
+                use = "gpu"                                     # (its own render times, R3.1)
+        elif use == "kicad":
             ok = self._render(board, png, side, rotate, zoom, w, h, floor, q, perspective, pan, stackup_colors, pivot)
         if ok:
+            self.drawn[os.path.abspath(png)] = (use, q, int(w or self.w), int(h or self.h))
             self.drawn_by[os.path.basename(png)] = use
             strip_png_times(png)
             if key:
                 remember_render(os.path.dirname(png), os.path.basename(png), key)
         return ok
 
+    def note_batch(self, pngs: Sequence[str], seconds: float) -> None:
+        """R3.1: ``pngs`` were rendered at the same time in ``seconds``: this computer's speed, for the engine and
+        quality that drew most of them (pictures taken from the cache do not count)."""
+        got: Dict[Tuple[str, str, int, int], int] = {}
+        for p in pngs:
+            d = self.drawn.get(os.path.abspath(p))
+            if d:
+                got[d] = got.get(d, 0) + 1
+        if got and seconds > 0:
+            (eng, q, w, h), _n = max(got.items(), key=lambda kv: kv[1])
+            self._batches.append((eng, q, w, h, sum(got.values()), seconds))
+
+    def close(self) -> None:
+        """Stop the GPU renderer (if it was started) and save the measured render times (R3.1)."""
+        self.close_gpu()
+        flush_hashes()
+        batches, self._batches = self._batches, []
+        for eng, q, w, h, n, secs in batches:
+            try:
+                from . import rendertime
+                rendertime.record(eng, q, w, h, n, secs)
+            except Exception:  # noqa: BLE001 - only an estimate
+                pass
+
+    # -- the built-in renderer: the GPU engine (R4, :mod:`pcbtestkit.glrender`), else the pure-Python one ------ #
+    def gpu(self) -> bool:
+        """Can the GPU engine draw here? Started on first use: a pool of servers (one per two cores, up to four)
+        so the frames of a video are drawn side by side. PCBTESTKIT_NO_GPU=1 turns it off."""
+        with self._gpu_lock:
+            if self._gpu is None:
+                self._gpu = False
+                if os.environ.get("PCBTESTKIT_NO_GPU"):
+                    self.log.append("the GPU renderer is turned off (PCBTESTKIT_NO_GPU): the built-in renderer "
+                                    "draws on the processor")
+                    return False
+                from . import glrender as GR
+                try:
+                    import tempfile
+                    self._gpu_share = tempfile.mkdtemp(prefix="pcbtestkit-gl-")
+                    first = GR.Server(log=self.log, share=self._gpu_share)
+                except (GR.ServerError, OSError) as e:
+                    self.log.append("no GPU renderer on this computer (%s): the built-in renderer draws on the "
+                                    "processor" % e)
+                    return False
+                info = first.info
+                if info.get("software") and not GR.software_ok():
+                    first.close()
+                    self.log.append("only a software OpenGL here (%s): the built-in renderer draws on the "
+                                    "processor" % info.get("renderer"))
+                    return False
+                self.log.append("GPU renderer: %s, OpenGL %s" % (info.get("renderer"), info.get("version")))
+                import queue
+                self._gpu_free = queue.Queue()
+                self._gpu_free.put(first)
+                self._gpu_all = [first]
+                self._gpu_max = gpu_servers()
+                self._gpu = True
+                import atexit
+                atexit.register(self.close_gpu)
+            return bool(self._gpu)
+
+    def _gpu_server(self) -> Any:
+        import queue
+        try:
+            return self._gpu_free.get_nowait()
+        except queue.Empty:
+            pass
+        with self._gpu_lock:
+            if len(self._gpu_all) < self._gpu_max:
+                from . import glrender as GR
+                try:
+                    s = GR.Server(log=self.log, share=getattr(self, "_gpu_share", None))
+                    self._gpu_all.append(s)
+                    return s
+                except (GR.ServerError, OSError):
+                    self._gpu_max = len(self._gpu_all)
+        return self._gpu_free.get()
+
+    def close_gpu(self) -> None:
+        servers, self._gpu_all = list(getattr(self, "_gpu_all", [])), []
+        for s in servers:
+            s.close()
+        share, self._gpu_share = getattr(self, "_gpu_share", None), None
+        if share:
+            shutil.rmtree(share, ignore_errors=True)
+
+    def _render_gpu(self, board, png, side, rotate, zoom, w, h, q, perspective, pan, pivot) -> Optional[bool]:
+        """True / False, or None when the GPU engine cannot draw this picture (the caller draws it otherwise)."""
+        from . import glrender as GR
+        if side not in ("top", "bottom") or not self.gpu():
+            return None
+        s = self._gpu_server()
+        try:
+            ans = s.picture(board=board, png=png, w=int(w or self.w), h=int(h or self.h), side=side, rotate=rotate,
+                            zoom=zoom, perspective=perspective, pan=pan, pivot=pivot, quality=q,
+                            kicad=bool(self.cli))
+        except GR.ServerError as e:
+            with self._gpu_lock:
+                if s in self._gpu_all:
+                    self._gpu_all.remove(s)
+                if not self._gpu_all:
+                    self._gpu = False
+            self.log.append("the GPU renderer failed on %s (%s)%s" % (
+                os.path.basename(png), e, "" if self._gpu else ": the built-in renderer draws on the processor"))
+            return None
+        self._gpu_free.put(s)
+        if not ans.get("ok"):
+            self.log.append("the GPU renderer could not draw %s: %s" % (os.path.basename(png), ans.get("error")))
+            return None
+        self._gpu_drew[os.path.abspath(png)] = True
+        return os.path.exists(png)
+
+    def _builtin_engine(self) -> str:
+        """What the built-in renderer is here, for the picture cache: the GPU engine's revision, or the processor."""
+        from . import glrender as GR
+        return "gpu%d" % GR.ENGINE_REV if self.gpu() else "cpu"
+
     def _render_builtin(self, board, png, side, rotate, zoom, w, h, q, perspective, pan, pivot) -> bool:
         from . import meshrender as MR
+        ok = self._render_gpu(board, png, side, rotate, zoom, w, h, q, perspective, pan, pivot)
+        if ok is not None:
+            return ok
         try:
             return MR.render(board, png, w or self.w, h or self.h, side=side, rotate=rotate, zoom=zoom,
-                             perspective=perspective, pan=pan, pivot=pivot, ss=2 if q in ("best", "high") else 1,
+                             perspective=perspective, pan=pan, pivot=pivot, ss=2 if q in ("best", "high", "ultra") else 1,
                              log=self.log, kicad=bool(self.cli))
         except Exception as e:  # noqa: BLE001 - a picture that cannot be drawn is left out, the run goes on
             self.log.append("built-in render of %s failed: %r" % (os.path.basename(png), e))
@@ -623,11 +852,18 @@ class Renderer:
                 if not os.path.isabs(path):
                     path = os.path.join(os.path.dirname(board), path)
                 if os.path.exists(path):
-                    if path.startswith(self.scene_dir) or os.path.getsize(path) < 200000:
-                        with open(path, "rb") as fh:
-                            hsh.update(hashlib.sha256(fh.read()).digest())
+                    st = os.stat(path)
+                    if path.startswith(self.scene_dir) or st.st_size < 200000:
+                        fk = (path, st.st_size, st.st_mtime_ns)          # each file hashed once while it is the same
+                        dg = self._file_digests.get(fk)
+                        if dg is None:
+                            with open(path, "rb") as fh:
+                                dg = hashlib.sha256(fh.read()).digest()
+                            if len(self._file_digests) > 4096:
+                                self._file_digests.clear()
+                            self._file_digests[fk] = dg
+                        hsh.update(dg)
                     else:
-                        st = os.stat(path)
                         hsh.update(("%s|%d|%d" % (path, st.st_size, int(st.st_mtime))).encode())
                 else:
                     hsh.update(b"missing:" + m)
@@ -637,6 +873,8 @@ class Renderer:
 
     def _render(self, board, png, side, rotate, zoom, w, h, floor, q, perspective, pan, stackup_colors,
                 pivot=None) -> bool:
+        if q == "ultra":                                    # KiCad's best is its high
+            q = "high"
         args = [self.cli, "pcb", "render", "-o", png, "-w", str(w or self.w), "-h", str(h or self.h), "--side", side,
                 "--quality", "user" if q in RAYTRACE_PRESETS else q, "--background", "opaque", "--zoom", "%g" % zoom]
         if rotate:
@@ -692,9 +930,12 @@ class Renderer:
                     self.cli or "not found", self.mode, "" if self.kicad_ok is None else
                     " (KiCad drew the board: %s, the toolkit's 3D models: %s)" % (
                         "yes" if self.kicad_ok["board"] else "no", "yes" if self.kicad_ok["meshes"] else "no")))
+                gpu = sorted(k for k, v in self.drawn_by.items() if v == "gpu")
+                if gpu:
+                    fh.write("drawn by PCB TestKit's own renderer on the GPU: %s\n\n" % ", ".join(gpu))
                 mine = sorted(k for k, v in self.drawn_by.items() if v == "builtin")
                 if mine:
-                    fh.write("drawn by PCB TestKit's own renderer: %s\n\n" % ", ".join(mine))
+                    fh.write("drawn by PCB TestKit's own renderer on the processor: %s\n\n" % ", ".join(mine))
                 for ln in self.log:
                     fh.write(ln.rstrip() + "\n")
                 if missing:
@@ -725,8 +966,8 @@ def build_visuals(design, plan: Dict[str, Any], fixture: Optional[Dict[str, Any]
     vc = (design.cfg.get("visuals") or {}) if hasattr(design, "cfg") else {}
     if vc.get("width") and vc.get("height") and tuple(size) == (1600, 1000):
         size = (int(vc["width"]), int(vc["height"]))
-    rd = Renderer(out_dir, size[0], size[1], quality=str(vc.get("quality") or "best"),
-                  renderer=str(vc.get("renderer") or "auto"))
+    rc = render_choice(getattr(design, "cfg", None))
+    rd = Renderer(out_dir, size[0], size[1], quality=str(vc.get("quality") or "best"), renderer=rc["renderer"])
     res: Dict[str, Any] = {"images": {}, "log": rd.log, "available": rd.available}
     from .animate import default_workers
     workers = int(vc.get("workers") or 0) or default_workers()
@@ -736,6 +977,7 @@ def build_visuals(design, plan: Dict[str, Any], fixture: Optional[Dict[str, Any]
         queue.append((name, a, k))
     if not rd.available:
         rd.log.append("kicad-cli not found: 3D renders skipped")
+        rd.close()
         rd.write_log(os.path.join(out_dir, "render.log"))
         return res
     img = res["images"]
@@ -863,8 +1105,9 @@ def build_visuals(design, plan: Dict[str, Any], fixture: Optional[Dict[str, Any]
     # every still above at once, ``workers`` kicad-cli calls at a time (each spends ~0.5 s starting before its
     # multi-threaded ray tracer runs, so several at once keep every core busy)
     from concurrent.futures import ThreadPoolExecutor, as_completed
-    if rd.quality in RAYTRACE_PRESETS:
-        rd.env_for(rd.quality)                      # its settings folder, once, before the threads start
+    if rd.quality in RAYTRACE_PRESETS or rd.quality == "ultra":
+        rd.env_for("high" if rd.quality == "ultra" else rd.quality)                      # its settings folder, once, before the threads start
+    t_stills = time.time()
     with ThreadPoolExecutor(max_workers=max(1, min(workers, len(queue) or 1))) as ex:
         futs = {ex.submit(rd.render, *a, **k): name for name, a, k in queue}
         for fut in as_completed(futs):
@@ -873,6 +1116,11 @@ def build_visuals(design, plan: Dict[str, Any], fixture: Optional[Dict[str, Any]
                     img[futs[fut]] = P(futs[fut])
             except Exception as exc:  # a still that fails is left out of the guide
                 rd.log.append("render %s failed: %r" % (futs[fut], exc))
+    rd.note_batch([P(n) for n, _a, _k in queue], time.time() - t_stills)
+    bpath = getattr(getattr(design, "board", None), "path", None)
+    if bpath and queue:
+        from . import rendertime
+        rendertime.remember_frames(bpath, "stills", len(queue))
     res["missing"] = sorted(n for n, _a, _k in queue if n not in img)
     # B8, R1: a picture that should show a jig or a placer and does not (KiCad did not draw the toolkit's mesh, or
     # drew nothing) is drawn by the toolkit's own renderer; left out only if that cannot show it either
@@ -935,6 +1183,7 @@ def build_visuals(design, plan: Dict[str, Any], fixture: Optional[Dict[str, Any]
                 rd.log.extend(st.log)
             except Exception as exc:  # the step stills are optional
                 rd.log.append("jig step renders failed: %r" % exc)
+    rd.close()
     rd.write_log(os.path.join(out_dir, "render.log"), res["missing"])
     return res
 

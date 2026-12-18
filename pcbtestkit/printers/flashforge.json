@@ -1,0 +1,82 @@
+{
+ "records": [
+  {
+   "id": "flashforge-adventurer-5m-pro",
+   "type": "printer",
+   "brand": "FlashForge",
+   "model": "Adventurer 5M Pro",
+   "name": "FlashForge Adventurer 5M Pro",
+   "bed_mm": [
+    220,
+    220,
+    220
+   ],
+   "heads": [
+    {
+     "count": 1,
+     "nozzle_mm": 0.4,
+     "nozzle_options_mm": [
+      0.25,
+      0.4,
+      0.6,
+      0.8
+     ],
+     "nozzle": [
+      "brass"
+     ],
+     "max_nozzle_c": 280,
+     "drive": "direct",
+     "slots": 1,
+     "flexible_slots": 1,
+     "max_flow_mm3_s": 32
+    }
+   ],
+   "head_change": "none",
+   "bed": {
+    "max_c": 110,
+    "surfaces": [
+     "textured PEI"
+    ]
+   },
+   "chamber": {
+    "enclosed": true,
+    "max_c": 0,
+    "heated": "none",
+    "filtration": true
+   },
+   "change_s": {
+    "head": 0,
+    "slot": 0
+   },
+   "purge": {
+    "head_mm3": 0,
+    "slot_mm3": 0,
+    "tower": false,
+    "wipe": false
+   },
+   "motion": {
+    "kinematics": "corexy",
+    "max_speed_mm_s": 600,
+    "accel_mm_s2": 20000
+   },
+   "supports": {
+    "breakaway": true,
+    "soluble": false
+   },
+   "costs": {
+    "price": null,
+    "currency": "EUR",
+    "power_w": null,
+    "hour_rate": null
+   },
+   "inventory": [
+    "petg",
+    "asa",
+    "tpu-95a"
+   ],
+   "calibration": {},
+   "source": "the maker's published specifications (December 2026); check your own printer",
+   "verified": null
+  }
+ ]
+}

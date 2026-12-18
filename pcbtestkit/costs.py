@@ -146,7 +146,7 @@ def board_kit(design, plan: Optional[Dict[str, Any]], fixture: Optional[Dict[str
     from . import material as M
     from . import printer as PR
     T = tables(design.cfg, getattr(design, "project_dir", "") or "")
-    prof = PR.resolve(design.cfg, getattr(design, "project_dir", "") or "", getattr(design, "user_config", None))
+    prof = PR.for_design(design)
     rid = str(((design.cfg.get("jig") or {}).get("materials") or {}).get("rigid") or
               (prof.get("inventory") or ["pla"])[0])
     mat = M.get(rid) or M.get("pla") or {"id": "pla", "name": "PLA", "density_g_cm3": 1.24, "price_per_kg": 20}

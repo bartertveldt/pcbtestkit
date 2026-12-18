@@ -1,5 +1,8 @@
 {
   "id": "generic-toolchanger",
+  "type": "printer",
+  "brand": "Generic",
+  "model": "Tool changer, four tools",
   "name": "Tool changer, four tools",
   "tool_type": "toolchanger",
   "tools": 4,

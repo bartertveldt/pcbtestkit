@@ -200,9 +200,11 @@ def calibrate(printer_id: str, items: Sequence[str]) -> Dict[str, Any]:
     from . import datalib as DL
     from . import printer as PR
     lib, _w = PR.load()
-    if printer_id not in lib:
-        raise ValueError("no printer profile %r (pcbtestkit printers list)" % printer_id)
-    prof = DL.public(lib[printer_id])
+    cat = PR.catalog()
+    entry = next((e for e in cat["printers"] if e["id"] == printer_id), None)
+    if printer_id not in lib and entry is None:
+        raise ValueError("no printer %r (pcbtestkit printers list)" % printer_id)
+    prof = DL.public(entry if entry is not None else lib[printer_id])
     cal = dict(prof.get("calibration") or {})
     for it in items:
         k, _, v = it.partition("=")
@@ -214,6 +216,10 @@ def calibrate(printer_id: str, items: Sequence[str]) -> Dict[str, Any]:
         except ValueError:
             raise ValueError("%s must be a number" % k)
     prof["calibration"] = cal
+    if entry is not None:                          # one of your printers: its catalog entry keeps the values
+        entry["calibration"] = cal
+        PR.save_catalog(cat)
+        return cal
     d = DL.folders("printers")[1]
     os.makedirs(d, exist_ok=True)
     with open(os.path.join(d, printer_id + ".json"), "w", encoding="utf-8") as fh:

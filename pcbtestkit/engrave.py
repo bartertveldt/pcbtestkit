@@ -1,8 +1,9 @@
 """Engraving on the jigs (A3): the board's name, revision and the jig's role (H = holding, P = placement, N = paste
 nest; "-B" for the bottom side's set), batch slot numbers, and pin-1 or polarity marks beside the holding jig's
-pockets, recessed ``jig.engrave_mm`` (0.4 mm) into the frame so jigs of different boards are not mixed up on the
-shelf. A 5 x 7 bitmap font, cut into the heightmap where the frame is flat (never into a pocket, a stop, the lip or a
-pin); the text reads normally on the printed jig seen from above. With E5's ``label`` need and a contrasting material
+pockets, recessed ``jig.engrave_mm`` (0.3 mm) into the frame so jigs of different boards are not mixed up on the
+shelf. The lettering is the same vector font as the PCB TestKit mark (:mod:`pcbtestkit.badge`), drawn onto the jig's
+grid and cut where the frame is flat (never into a pocket, a stop, the lip or a pin); the text reads normally on the
+printed jig seen from above. With E5's ``label`` need and a contrasting material
 on hand the letters are filled in that material."""
 from __future__ import annotations
 
@@ -80,9 +81,14 @@ def stamp(H: List[List[int]], nx: int, ny: int, res: float, text: str, height_mm
     """Cut ``text`` into the heightmap where every pixel (and a margin) lands on flat frame at one of ``levels``
     (default: the highest level), outside ``avoid`` (i0, j0, i1, j1: the board's cells). Positions near the grid's
     edge come first (a label sits along an edge). Returns where it went, or None when it fits nowhere."""
-    bm = bitmap(text)
-    px = max(1, int(round(height_mm / 7.0 / res)))
-    w, h = len(bm[0]) * px, 7 * px
+    from . import badge as BG
+    unit = height_mm / 10.0
+    sw = max(BG.STROKE, 0.5 / unit)                  # strokes 0.5 mm or wider: narrower grooves close up
+    lines, bw, bh = BG.strokes((clean(text),), sw, frame=False)
+    pix = BG._raster(lines, unit, 0.0, 0.0, sw * unit, res)
+    w = max([ci for ci, _ in pix] or [0]) + 1
+    h = max([cj for _, cj in pix] or [0]) + 1
+    px = max(1, int(round(1.0 / res)))               # the search steps 1 mm
     m = 2
     for level in (levels or [max(max(r) for r in H)]):
         T = _sat(H, nx, ny, level)
@@ -103,15 +109,10 @@ def stamp(H: List[List[int]], nx: int, ny: int, res: float, text: str, height_mm
             continue
         i, j = best
         cut = 0
-        for r, bits in enumerate(bm):
-            for c, on in enumerate(bits):
-                if not on:
-                    continue
-                for dj in range(px):
-                    jj = j + (6 - r) * px + dj           # the letters' top row at the larger Y: read from above
-                    for di in range(px):
-                        H[jj][i + c * px + di] = level - depth_q
-                        cut += 1
+        for ci, cj in pix:                                # the letters' tops at the larger Y: read from above
+            if 0 <= i + ci < nx and 0 <= j + cj < ny:
+                H[j + cj][i + ci] = level - depth_q
+                cut += 1
         return {"text": text, "at_cells": [i, j], "size_mm": [round(w * res, 2), round(h * res, 2)], "cells": cut,
                 "level_mm": round(level / float(Q), 2)}
     return None

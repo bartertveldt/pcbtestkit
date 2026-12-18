@@ -1,0 +1,214 @@
+{
+ "records": [
+  {
+   "id": "ultimaker-s5",
+   "type": "printer",
+   "brand": "UltiMaker",
+   "model": "S5",
+   "name": "UltiMaker S5",
+   "bed_mm": [
+    330,
+    240,
+    300
+   ],
+   "heads": [
+    {
+     "count": 2,
+     "nozzle_mm": 0.4,
+     "nozzle_options_mm": [
+      0.25,
+      0.4,
+      0.6,
+      0.8
+     ],
+     "nozzle": [
+      "brass"
+     ],
+     "max_nozzle_c": 280,
+     "drive": "bowden",
+     "slots": 1,
+     "flexible_slots": 1,
+     "max_flow_mm3_s": 15
+    }
+   ],
+   "head_change": "multi_extruder",
+   "bed": {
+    "max_c": 140,
+    "surfaces": [
+     "textured PEI"
+    ]
+   },
+   "chamber": {
+    "enclosed": true,
+    "max_c": 0,
+    "heated": "none",
+    "filtration": true
+   },
+   "change_s": {
+    "head": 10,
+    "slot": 0
+   },
+   "purge": {
+    "head_mm3": 40,
+    "tower": true,
+    "wipe": true
+   },
+   "motion": {
+    "kinematics": "cartesian",
+    "max_speed_mm_s": null,
+    "accel_mm_s2": null
+   },
+   "supports": {
+    "breakaway": true,
+    "soluble": true
+   },
+   "costs": {
+    "price": null,
+    "currency": "EUR",
+    "power_w": null,
+    "hour_rate": null
+   },
+   "inventory": [
+    "petg",
+    "asa",
+    "tpu-95a"
+   ],
+   "calibration": {},
+   "source": "the maker's published specifications (December 2026); check your own printer",
+   "verified": null,
+   "note": "Two print cores; the idle one lifts. The Air Manager closes the front."
+  },
+  {
+   "id": "ultimaker-s7",
+   "type": "printer",
+   "brand": "UltiMaker",
+   "model": "S7",
+   "name": "UltiMaker S7",
+   "bed_mm": [
+    330,
+    240,
+    300
+   ],
+   "heads": [
+    {
+     "count": 2,
+     "nozzle_mm": 0.4,
+     "nozzle_options_mm": [
+      0.25,
+      0.4,
+      0.6,
+      0.8
+     ],
+     "nozzle": [
+      "brass"
+     ],
+     "max_nozzle_c": 280,
+     "drive": "bowden",
+     "slots": 1,
+     "flexible_slots": 1,
+     "max_flow_mm3_s": 15
+    }
+   ],
+   "head_change": "multi_extruder",
+   "bed": {
+    "max_c": 140,
+    "surfaces": [
+     "textured PEI"
+    ]
+   },
+   "chamber": {
+    "enclosed": true,
+    "max_c": 0,
+    "heated": "none",
+    "filtration": true
+   },
+   "change_s": {
+    "head": 10,
+    "slot": 0
+   },
+   "purge": {
+    "head_mm3": 40,
+    "tower": true,
+    "wipe": true
+   },
+   "motion": {
+    "kinematics": "cartesian",
+    "max_speed_mm_s": null,
+    "accel_mm_s2": null
+   },
+   "supports": {
+    "breakaway": true,
+    "soluble": true
+   },
+   "costs": {
+    "price": null,
+    "currency": "EUR",
+    "power_w": null,
+    "hour_rate": null
+   },
+   "inventory": [
+    "petg",
+    "asa",
+    "tpu-95a"
+   ],
+   "calibration": {},
+   "source": "the maker's published specifications (December 2026); check your own printer",
+   "verified": null,
+   "note": "Two print cores; the idle one lifts."
+  },
+  {
+   "id": "ultimaker-cc-core",
+   "type": "addon",
+   "brand": "UltiMaker",
+   "name": "CC print core (hardened)",
+   "short": "CC core",
+   "kind": "nozzle",
+   "fits": [
+    "ultimaker-s5",
+    "ultimaker-s7"
+   ],
+   "set": {
+    "heads": [
+     {
+      "count": 1,
+      "nozzle_mm": 0.4,
+      "nozzle_options_mm": [
+       0.25,
+       0.4,
+       0.6,
+       0.8
+      ],
+      "nozzle": [
+       "hardened"
+      ],
+      "max_nozzle_c": 280,
+      "drive": "bowden",
+      "slots": 1,
+      "flexible_slots": 1,
+      "max_flow_mm3_s": 15
+     },
+     {
+      "count": 1,
+      "nozzle_mm": 0.4,
+      "nozzle_options_mm": [
+       0.25,
+       0.4,
+       0.6,
+       0.8
+      ],
+      "nozzle": [
+       "brass"
+      ],
+      "max_nozzle_c": 280,
+      "drive": "bowden",
+      "slots": 1,
+      "flexible_slots": 1,
+      "max_flow_mm3_s": 15
+     }
+    ]
+   },
+   "note": "A hardened core in the second slot for composites.",
+   "source": "the maker's published specifications (December 2026); check your own printer"
+  }
+ ]
+}

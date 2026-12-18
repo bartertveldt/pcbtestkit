@@ -1,4 +1,5 @@
-"""1.3.2: the toolkit's own renderer (R1), the pictures that never go missing, the hinged pair by default (H1)."""
+"""1.3.2: the toolkit's own renderer (R1), the pictures that never go missing, the hinged pair by default (H1);
+1.3.3: the one-piece door hinge with its slide, the PCB TestKit lettering."""
 import json
 import math
 import os
@@ -179,8 +180,9 @@ class TestRendererChoice(unittest.TestCase):
         self.tmp = tempfile.mkdtemp(prefix="pcbtk_rc_")
         self.addCleanup(shutil.rmtree, self.tmp, True)
         self.old = {k: os.environ.get(k) for k in ("PCBTESTKIT_RENDERER", "PCBTESTKIT_TEST_KICAD_DROPS_MESHES",
-                                                     "PCBTESTKIT_HOME")}
+                                                     "PCBTESTKIT_HOME", "PCBTESTKIT_NO_GPU")}
         os.environ["PCBTESTKIT_HOME"] = os.path.join(self.tmp, "home")
+        os.environ["PCBTESTKIT_NO_GPU"] = "1"               # the processor's renderer (the GPU's: test_glrender)
         self.addCleanup(self.restore)
 
     def restore(self):
@@ -205,7 +207,7 @@ class TestRendererChoice(unittest.TestCase):
         with open(os.path.join(out, "render.log")) as fh:
             log = fh.read()
         self.assertIn("renderer: builtin", log)
-        self.assertIn("drawn by PCB TestKit's own renderer: x.png", log)
+        self.assertIn("drawn by PCB TestKit's own renderer on the processor: x.png", log)
 
     @unittest.skipUnless(HAVE_KICAD, "kicad-cli not installed")
     def test_auto_falls_back_when_kicad_loses_the_meshes(self):
@@ -273,7 +275,9 @@ class TestHingeAndOptions(unittest.TestCase):
         from pcbtestkit.cli_more import needs_overrides
         from pcbtestkit.config import DEFAULTS
         self.assertEqual(DEFAULTS["jig"]["hinge"], "print_in_place")
-        self.assertTrue(DEFAULTS["jig"]["badge"])
+        self.assertTrue(DEFAULTS["jig"]["badge_sides"])              # 1.3.3: "PCB TestKit" split along the sides
+        self.assertFalse(DEFAULTS["jig"]["badge"])                   # no marks underneath, no label on top
+        self.assertFalse(DEFAULTS["jig"]["engrave_label"])
         self.assertEqual(DEFAULTS["jig"]["latch"], "auto")
         self.assertEqual(DEFAULTS["visuals"]["renderer"], "auto")
         a = build_parser().parse_args(["run", "x.kicad_pcb", "--hinge", "none", "--latch", "briefcase",
@@ -312,12 +316,14 @@ class TestHingeAndOptions(unittest.TestCase):
         self.assertNotIn("pin", hp["files"])                # the pin is printed with the knuckles
         self.assertTrue(all(wm > 0.5 for wm in hp["web_mm"]), hp["web_mm"])   # every knuckle joins its jig
         self.assertGreaterEqual(hp["wall_mm"], 1.5)
-        # the badge on the outer walls of both jigs, never on the hinge side
-        from pcbtestkit.badge import grid_wall
-        self.assertTrue(jig.get("badge"))
-        self.assertTrue(jig["placement"].get("badge"))
-        self.assertNotIn(grid_wall(hp["edge"], "y_down"), [b["wall"] for b in jig["badge"]])
-        self.assertNotIn(grid_wall(hp["edge"], "y_up"), [b["wall"] for b in jig["placement"]["badge"]])
+        self.assertGreater(hp["slot_mm"], 0)                # the slide: tall parts and long leads on the sample
+        # 1.3.3: the hinge makes the print no taller than the holding jig; "PCB TestKit" split along the sides,
+        # never on the hinge side; no label on top, no marks underneath by default
+        self.assertLessEqual(h, jig["support_height_mm"] + 1.6 + 4.0)
+        self.assertTrue(jig.get("badge_sides"))
+        self.assertNotIn(hp["edge_word"], [b["side"] for b in jig["badge_sides"]])
+        self.assertNotIn("badge", jig)
+        self.assertNotIn("label", jig.get("engraved") or {})
         # the beds print the one piece instead of the two jigs
         from pcbtestkit.beds import collect
         labels = [p["label"] for p in collect(d, {"jig_stl": os.path.join(out, "j.stl"),
@@ -354,122 +360,187 @@ class TestJigPictures(unittest.TestCase):
             self.assertTrue(jig_visible(res["images"][name])[0], name)
 
 
-class TestOnePieceHinge(unittest.TestCase):
-    """1.3.2: the hinge printed in one piece cannot come apart and never runs into the other jig while it folds."""
+def _planes(mesh):
+    """The face planes (normal, offset) of a closed convex mesh, facing out (whichever way its faces are wound): a
+    point is inside when below every one."""
+    v, f = mesh
+    cx, cy, cz = (sum(p[k] for p in v) / len(v) for k in range(3))
+    out = []
+    for a, b, c in f:
+        A, B, C = v[a], v[b], v[c]
+        u = (B[0] - A[0], B[1] - A[1], B[2] - A[2])
+        w = (C[0] - A[0], C[1] - A[1], C[2] - A[2])
+        n = (u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0])
+        L = math.sqrt(n[0] ** 2 + n[1] ** 2 + n[2] ** 2)
+        if L > 1e-9:
+            n = (n[0] / L, n[1] / L, n[2] / L)
+            d = n[0] * A[0] + n[1] * A[1] + n[2] * A[2]
+            if n[0] * cx + n[1] * cy + n[2] * cz > d:
+                n, d = (-n[0], -n[1], -n[2]), -d
+            out.append((n, d))
+    return out
 
-    def setup(self, one=True, slot=0.0, edge="y1"):
+
+def _inside(planes, p, tol=0.05):
+    return all(n[0] * p[0] + n[1] * p[1] + n[2] * p[2] < d - tol for n, d in planes)
+
+
+class TestOnePieceHinge(unittest.TestCase):
+    """1.3.3: the one-piece door hinge. Snug knuckles on a printed pin, a captive slide to the holding jig; it never
+    runs into the other jig while it folds, and nothing in it is joined that should move."""
+
+    def setup(self, slot=0.0, edge="y1"):
         from types import SimpleNamespace
         from pcbtestkit import hinge as Hg
-        st = Hg.settings({"hinge": "print_in_place" if one else "pin"})
-        d = Hg.dims(st, one)
-        res, nx, ny = 0.5, 120, 80                      # two 60 x 40 mm jigs
-        t, sup, rest = 1.6, 12.0, 10.0
+        st = Hg.settings({"hinge": "print_in_place"})
+        d = Hg.dims(st, True)
+        res, nx, ny = 0.5, 120, 80                      # two 60 x 40 mm jigs: holding 25.4 mm, placement 10 mm
+        t, sup, rest = 1.6, 23.8, 10.0
         gh = {"H": [[int((t + sup) * 100)] * nx for _ in range(ny)], "nx": nx, "ny": ny, "res": res, "ox": 0.0,
               "oy": 0.0, "support": sup}
         gp = {"H": [[int(rest * 100)] * nx for _ in range(ny)], "nx": nx, "ny": ny, "res": res, "ax0": 0.0,
               "ay1": 40.0, "rest": rest}
         z_ax = (t + sup - rest) / 2.0
         c = 40.0 + d["off"] if edge == "y1" else -d["off"]
-        kn = [{"from": a, "to": b, "jig": "holding" if o else "placement"} for a, b, o in Hg._segments(0, 60, 8, d["clr"])]
-        hp = {"hinge": "print_in_place" if one else "pin", "one_piece": one, "z_axis": z_ax, "knuckle_r": d["r_k"],
+        kn = [{"from": a, "to": b, "jig": "holding" if o else "placement"}
+              for a, b, o in Hg._segments(0, 60, d["min_knuckle"], d["clr"])]
+        hp = {"hinge": "print_in_place", "one_piece": True, "z_axis": z_ax, "knuckle_r": d["r_k"],
               "axis": {"edge": edge, "along": "x", "at": c, "z": z_ax}, "pin_d": 2 * d["pin_r"],
-              "hole_d": 2 * d["hole_r"], "slot_mm": slot, "knuckles": kn, "latch": "none", "latches": []}
+              "hole_d": 2 * d["hole_r"], "clearance_mm": d["clr"], "slot_mm": slot, "knuckles": kn, "latch": "none",
+              "latches": [], "slide": {"mouth": d["mouth"], "rail": d["rail"]}}
         view = SimpleNamespace(board=SimpleNamespace(thickness=t))
         sh = Hg.shells(hp, view, gh, gp)
-        # back to board coordinates, the holding jig as it lies unfolded
-        place = [[(x, 40.0 - y, z - rest) for x, y, z in m[0]] for m in sh["placement"]]
         turn = Hg._turn(hp)
-        hold = [[turn(x, y, t + sup - z) for x, y, z in m[0]] for m in sh["holding"]]
-        return Hg, d, hp, sh, place, hold, (t, sup, rest, c, z_ax)
+        unf = lambda m: [turn(x, y, t + sup - z) for x, y, z in m[0]]          # holding frame -> unfolded
+        geo = {"place": [[(x, 40.0 - y, z - rest) for x, y, z in m[0]] for m in sh["placement"]],
+               "leaf": [unf(m) for m in sh["leaf"]], "tongue": [unf(m) for m in sh["tongue"]],
+               "rail": [unf(m) for m in sh["rail"]]}
+        return Hg, d, hp, sh, geo, (t, sup, rest, c, z_ax)
 
     def test_every_shell_is_closed_and_the_pin_is_printed_in(self):
         from pcbtestkit.jig import mesh_check
-        Hg, d, hp, sh, place, hold, _ = self.setup()
-        for key in ("holding", "placement"):
+        Hg, d, hp, sh, geo, _ = self.setup(slot=8.0)
+        for key in ("placement", "leaf", "tongue", "rail"):
+            self.assertTrue(sh[key], key)
             for m in sh[key]:
                 self.assertTrue(mesh_check(Hg.tris(m))["watertight"], key)
         self.assertNotIn("pin", sh)
         self.assertGreaterEqual(hp["wall_mm"], 1.5)
-        self.assertTrue(all(w > 0.5 for w in hp["web_mm"]))
+        self.assertTrue(all(w > 0.5 for w in hp["web_mm"]), hp["web_mm"])
         self.assertEqual(hp["knuckles"][0]["jig"], "placement")      # the outer knuckles hold the pin's ends
         self.assertEqual(hp["knuckles"][-1]["jig"], "placement")
 
-    def test_holes_clear_the_printed_pin(self):
-        for slot in (0.0, 6.0):
-            Hg, d, hp, sh, place, hold, (t, sup, rest, c, z_ax) = self.setup(slot=slot)
-            near = min(math.hypot(y - c, z - z_ax) for m in hold for x, y, z in m)
-            self.assertGreaterEqual(near, d["pin_r"] + 0.35, slot)
-            self.assertAlmostEqual(d["hole_r"] - d["pin_r"], 0.4, places=6)
+    def test_snug_on_the_pin(self):
+        Hg, d, hp, sh, geo, (t, sup, rest, c, z_ax) = self.setup()
+        self.assertAlmostEqual(d["hole_r"] - d["pin_r"], 0.3, places=6)  # 0.3 mm round the pin, between knuckles
+        self.assertAlmostEqual(d["clr"], 0.3, places=6)
+        near = min(math.hypot(y - c, z - z_ax) for m in geo["leaf"] for x, y, z in m)
+        self.assertGreaterEqual(near, d["pin_r"] + 0.3 - 1e-6)           # the leaf never touches the pin
+        ks = hp["knuckles"]
+        for k1, k2 in zip(ks, ks[1:]):
+            self.assertAlmostEqual(k2["from"] - k1["to"], 0.3, places=3)
+
+    def test_nothing_joins_on_the_first_layers(self):
+        """On the bed the squashed first layer spreads: parts that move against each other stand 0.7 mm apart in
+        the first 0.6 mm."""
+        Hg, d, hp, sh, geo, (t, sup, rest, c, z_ax) = self.setup()
+        low = lambda ms: [(x, y) for m in ms for x, y, z in m if z < -rest + 0.6 - 1e-6]
+        leaf, rail = low(geo["leaf"]), low(geo["rail"])
+        self.assertTrue(leaf and rail)
+        gap = min(abs(y1 - y2) for _x, y1 in leaf for _x2, y2 in rail)
+        self.assertGreaterEqual(gap, 0.69)
+        place = low(geo["place"])
+        for kn in hp["knuckles"]:
+            xs = [x for x, _y in (leaf if kn["jig"] == "holding" else place) if kn["from"] - 1 <= x <= kn["to"] + 1]
+            self.assertGreaterEqual(min(xs), kn["from"] + 0.19)
+            self.assertLessEqual(max(xs), kn["to"] - 0.19)
+
+    def test_the_slide_is_captive_and_runs_free(self):
+        Hg, d, hp, sh, geo, (t, sup, rest, c, z_ax) = self.setup(slot=8.0)
+        rail = [_planes((geo["rail"][k], sh["rail"][k][1])) for k in range(len(geo["rail"]))]
+        tongue = [p for m in geo["tongue"] for p in m]
+
+        def hits(dv=0.0, du=0.0):
+            return sum(1 for x, y, z in tongue for pl in rail if _inside(pl, (x, y + du, z + dv)))
+        for dv in (0.0, 2.0, 4.0, 6.0, 8.0):                          # runs free over its whole travel...
+            self.assertEqual(hits(dv=dv), 0, dv)
+        self.assertGreater(hits(dv=8.0 + 0.3 + 0.6), 0)                # ...and stops at the groove's end
+        self.assertGreater(hits(dv=-0.8), 0)                           # and at its floor
+        self.assertGreater(hits(du=1.0), 0)                            # the dovetail cannot pull out sideways
+        self.assertGreater(hits(du=-1.0), 0)
 
     def test_the_fold_never_reaches_the_other_jig(self):
-        for one, slot, edge in ((True, 0.0, "y1"), (True, 6.0, "y1"), (False, 0.0, "y1"), (True, 0.0, "y0")):
-            Hg, d, hp, sh, place, hold, (t, sup, rest, c, z_ax) = self.setup(one, slot, edge)
+        for slot, edge in ((0.0, "y1"), (8.0, "y1"), (0.0, "y0")):
+            Hg, d, hp, sh, geo, (t, sup, rest, c, z_ax) = self.setup(slot, edge)
             sg = 1.0 if edge == "y1" else -1.0
-            u_p = 40.0 if edge == "y1" else 0.0                     # the placement jig's hinge-side face
-            u_h = 2 * c - u_p                                        # the holding jig's, unfolded
-            # closing: the holding jig turns up and over about the pin. With a slot, lifted off the bench it slides
-            # down its slot (gravity), so it turns with the pin at the slot's far end, then drops straight down
+            u_p = 40.0 if edge == "y1" else 0.0
+            u_h = 2 * c - u_p
+
+            def rot(y, z, a_):
+                u, v = y - c, z - z_ax
+                return c + u * math.cos(a_) - v * math.sin(a_), z_ax + u * math.sin(a_) + v * math.cos(a_)
+            in_place = lambda y2, z2: (y2 - u_p) * sg < -0.05 and -rest + 0.05 < z2 < -0.05
+            in_hold = lambda y2, z2: (y2 - u_h) * sg > 0.05 and -rest + 0.05 < z2 < -rest + t + sup - 0.05
+            # closing: the leaf turns on the pin; the holding jig turns with it, slid out along the leaf by the
+            # slide's travel (it drops back the last part, straight down)
             for deg in range(0, 181, 5):
                 a = math.radians(deg) * sg
-
-                def rot(y, z, a_):
-                    u, v = y - c, z - z_ax
-                    return c + u * math.cos(a_) - v * math.sin(a_), z_ax + u * math.sin(a_) + v * math.cos(a_)
-                for m in hold:                                       # holding knuckles vs the placement jig's body
+                for m in geo["leaf"] + geo["tongue"]:
                     for x, y, z in m:
-                        y2, z2 = rot(y, z - slot, a)
-                        inside = (y2 - u_p) * sg < -0.05 and -rest + 0.05 < z2 < -0.05
-                        self.assertFalse(inside, (one, slot, edge, deg, y, z))
-                        if not slot:
-                            self.assertGreater(z2, -rest - 0.05)     # and never through the bench
-                for m in place:                                      # placement knuckles vs the holding jig's body
+                        self.assertFalse(in_place(*rot(y, z, a)), (slot, edge, deg, y, z))
+                for m in geo["rail"]:
+                    for x, y, z in m:
+                        self.assertFalse(in_place(*rot(y, z - slot, a)), (slot, edge, deg, y, z))
+                for m in geo["place"]:
                     for x, y, z in m:
                         y2, z2 = rot(y, z, -a)
-                        z2 += slot
-                        inside = (y2 - u_h) * sg > 0.05 and -rest + 0.05 < z2 < -rest + t + sup - 0.05
-                        self.assertFalse(inside, (one, slot, edge, deg, y, z))
-            for drop in (slot, slot / 2.0, 0.0):                    # the last part, straight down; then closed
-                for m in hold:
+                        self.assertFalse(in_hold(y2, z2 + slot), (slot, edge, deg, y, z))
+            for drop in (slot, slot / 2.0, 0.0):
+                for m in geo["rail"]:
                     for x, y, z in m:
                         y2, z2 = rot(y, z - drop, math.pi * sg)
-                        self.assertFalse((y2 - u_p) * sg < -0.05 and -rest + 0.05 < z2 < -0.05, (drop, y, z))
+                        self.assertFalse(in_place(y2, z2), (drop, y, z))
                         self.assertGreater(z2, -rest - 0.05)
 
-    def test_badge_on_the_free_walls(self):
+    def test_bottom_marks_and_the_shared_font(self):
+        from pcbtestkit import badge as BG
+        H = [[2000] * 360 for _ in range(300)]
+        cells, info = BG.bottom_cells(H, 360, 300, 0.25, 30)
+        self.assertGreater(info["count"], 4)
+        self.assertEqual(info["depth_mm"], 0.3)
+        H[150][180] = 0                                                # a hole: the text over it is left out
+        cells2, info2 = BG.bottom_cells(H, 360, 300, 0.25, 30)
+        self.assertNotIn((180, 150), cells2)
+        g = BG._glyphs()
+        for ch in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-+./_* PCBTestKit":
+            self.assertIn(ch, g)
+
+    def test_split_side_text_reads_whole_when_closed(self):
         from pcbtestkit import badge as BG
         from pcbtestkit.jig import mesh_check
-        H = [[2000] * 160 for _ in range(100)]                       # an 80 x 50 x 20 mm block
-        tris, where = BG.badge(H, 160, 100, 0.5)
-        self.assertEqual(sorted(w["wall"] for w in where), ["X0", "X1", "Y0", "Y1"])
-        self.assertTrue(mesh_check(tris)["watertight"])
-        self.assertTrue(all(w["letters_mm"] >= 4.0 for w in where), where)
-        xs = [p[0] for tr in tris for p in tr]
-        ys = [p[1] for tr in tris for p in tr]
-        self.assertAlmostEqual(min(ys), -BG.DEPTH, places=6)        # stands out of the wall, not into the jig
-        self.assertAlmostEqual(max(xs), 80 + BG.DEPTH, places=6)
-        tris2, where2 = BG.badge(H, 160, 100, 0.5, skip=("Y1",), avoid={"Y0": [(30.0, 50.0)]})
-        self.assertNotIn("Y1", [w["wall"] for w in where2])
-        y0 = [w for w in where2 if w["wall"] == "Y0"]
-        if y0:                                                       # beside the latch, or not at all
-            zs = [p for tr in tris2 for p in tr if p[1] < 0 and 30.0 <= p[0] <= 50.0]
-            self.assertEqual(zs, [])
-        # a low placement jig (10 mm walls, finger notches 8 mm high in the middle of two sides): a badge whichever
-        # edge the hinge takes, with the latch in the middle of the opposite wall
         res, nx, ny = 0.25, 355, 295
-        Hp = [[1000] * nx for _ in range(ny)]
+        Hp = [[975] * nx for _ in range(ny)]
+        stack = 3538
+        hold = lambda X, Y: 2538
+        low, high, where = BG.split_sides(Hp, nx, ny, res, hold, stack, ("Y0",), {"Y1": [(36.0, 53.0)]})
+        self.assertEqual(sorted(w["wall"] for w in where), ["X0", "X1", "Y1"])
+        self.assertTrue(all(w["letters_mm"] >= 4.0 for w in where), where)
+        self.assertTrue([w for w in where if w["wall"] == "Y1"][0]["split"])     # either side of the latch
+        for m in low + high:
+            self.assertTrue(mesh_check([(m[0][a], m[0][b], m[0][c]) for a, b, c in m[1]])["watertight"])
+        zl = max(p[2] for m in low for p in m[0])
+        zh = min(p[2] for m in high for p in m[0])
+        self.assertAlmostEqual(zl, 9.75, places=6)                    # the placement jig's top...
+        self.assertAlmostEqual(zh, 10.0, places=6)                    # ...and the holding jig's face above it
+        xs = [p[0] for m in low for p in m[0] if p[0] < 0]                # the west wall (X0)
+        self.assertAlmostEqual(min(xs), -BG.PROUD, places=6)
+        # no flush seam (a finger notch): no letters there
+        Hn = [row[:] for row in Hp]
         for j in range(ny):
-            if abs((j + 0.5) * res - ny * res / 2) <= 7.5:
-                for i in list(range(0, 20)) + list(range(nx - 20, nx)):
-                    Hp[j][i] = 800
-        opp = {"Y0": "Y1", "Y1": "Y0", "X0": "X1", "X1": "X0"}
-        for hw in BG.WALLS:
-            mid = (nx if hw[0] == "Y" else ny) * res / 2
-            t3, w3 = BG.badge(Hp, nx, ny, res, (hw,), {opp[hw]: [(mid - 8.5, mid + 8.5)]})
-            self.assertTrue(w3, hw)
-            self.assertTrue(mesh_check(t3)["watertight"])
-            self.assertNotIn(hw, [w["wall"] for w in w3])
-        self.assertEqual(BG.grid_wall("y1", "y_down"), "Y1")
-        self.assertEqual(BG.grid_wall("y1", "y_up"), "Y0")
+            for i in range(0, 20):
+                Hn[j][i] = 800
+        _l, _h, w2 = BG.split_sides(Hn, nx, ny, res, hold, stack, ("Y0", "Y1", "X1"), {})
+        self.assertEqual(w2, [])
 
 
 if __name__ == "__main__":

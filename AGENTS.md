@@ -53,7 +53,8 @@ Never read generated files whole (`*-spec.json`, `*.html`, `*.kicad_pcb`, `*.stl
 | `pcbtestkit/facility.py`, `facilities/` | Test facilities (the tester a fixture plugs into: connector, plate, buses, runner driver). Data, not code; see `docs/FACILITIES.md`. Also stations (a shared connector) and `facility_from_pcb`. |
 | `pcbtestkit/station.py`, `station_video.py` | Several board types on one station: batch per board type (`station plan/run`), `station.html`, the station video. |
 | `pcbtestkit/layered.py`, `interlock.py`, `multimat.py` | Multi-material jigs (E5): the layered heightmap and its mesher, woodpile interlocks with their checks, the part needs as geometry and materials, strategies, 3MF. |
-| `pcbtestkit/needs/`, `materials/`, `printers/`, `pricing/`, `interfaces/` | Data with validators and test vectors: part-need rules and tolerances, materials, printer profiles, price tables, interface checks (`pcbtestkit data validate`). |
+| `pcbtestkit/needs/`, `materials/`, `printers/`, `pricing/`, `interfaces/` | Data with validators and test vectors: part-need rules and tolerances, materials, printer presets by brand with their add-ons, price tables, interface checks (`pcbtestkit data validate`). |
+| `pcbtestkit/printer.py`, `plugin/printers_dialog.py` | Printers (1.4.0): every parameter (`PARAMS`), presets and add-ons composed, your printers (`~/.pcbtestkit/printer_catalog.json`), the best of them for a board (`choose`, `for_design`), tools per material; the KiCad *Printers...* window. |
 | `pcbtestkit/slides/` | The drop-in placer (E10): which packages slide (data), chutes, tray, gate, checks, the loading map. |
 | `pcbtestkit/downgrade.py`, `costs.py`, `registry.py` | Downgrading an environment to a budget (E6), what everything costs, the registry of test environments (E1). |
 | `pcbtestkit/beds.py`, `wear.py` | Every printed part packed on printer beds, a 3MF each (A2); rated lives of the pogo pins and jigs the runner counts against (A5). |
@@ -62,11 +63,16 @@ Never read generated files whole (`*-spec.json`, `*.html`, `*.kicad_pcb`, `*.stl
 | `pcbtestkit/upgrades.py` | What limits every board on its environment, upgrade options and paths, goals at the lowest cost, the cost model. |
 | `pcbtestkit/power.py` | Long runs: keep the computer awake (lid closed too), then sleep / hibernate / shut down; the job's watcher. |
 | `pcbtestkit/meshrender.py` | The toolkit's own renderer (R1): a scene board drawn from meshes (KiCad's GLB export, the toolkit's VRML), KiCad's camera reproduced from measurements; the fallback where KiCad does not draw the toolkit's 3D models (`visuals.renderer`). |
+| `pcbtestkit/glrender.py`, `glctx.py` | The native GPU renderer (R4): OpenGL 3.3 through ctypes (CGL, EGL, WGL; `glctx.py`), each model uploaded once, KiCad's camera; presets draft to best rasterised (shadow map, ambient occlusion), high and ultra ray traced on the GPU (two-level BVH). Runs in a child process (`Server`, a pool in `visuals.Renderer`); `meshrender.py` draws where there is no GPU (`PCBTESTKIT_NO_GPU=1`). |
+| `pcbtestkit/rendertime.py` | How long renders take on this computer, per engine and quality (R3.1). |
 | `pcbtestkit/launch.py` | Starting a module of the package in another Python (KiCad's): the background jobs, their watcher, the video's captions. A `-c` bootstrap that puts the package's folder on the path itself. |
-| `plugin/environment_dialog.py` | The KiCad dialog for many boards (second action plugin). |
+| `plugin/board_settings.py`, `plugin/dialog.py`, `plugin/environment_dialog.py` | The KiCad windows: every setting of a board as pages of a tree of menus (`board_settings.py`, shared), the one-board window, the catalog of boards (second action plugin: every board with its own settings, the test environment). `tools/ui_smoke.py` opens and pictures them with KiCad's Python. |
+| `pcbtestkit/setting_texts.py` | Every setting's page, section, plain name and explanation, and its choices in words: the windows' *Advanced settings*. A new setting in `config.py` needs a line here (a test checks). |
 | `pcbtestkit/settings.py` | Settings for every project (`~/.pcbtestkit/settings.json`, `PCBTESTKIT_HOME`): the remembered test environment, caches. |
 | `pcbtestkit/spec.py`, `report.py`, `guide.py`, `visuals.py` | Spec JSON, HTML report, visual guide, KiCad 3D renders. |
-| `pcbtestkit/htmlkit.py` | The one design every page shares (guide, report, station page, environment catalog): stylesheet, hero, video blocks, cards, sortable tables, the Content-Security-Policy and its one hashed script, breadcrumbs (`set_context`). |
+| `pcbtestkit/fitdist.py` | Every held part's true 3D distance to the holding jig (V1.2): above and beside it, per vertex; the cut viewer colours the parts with it, `jig-fit.json` has each part's nearest point, the worst-fitting parts get a picture each (`still`). |
+| `pcbtestkit/cutview.py` | The guide's cut viewer (V1.6): the board, parts and closed jigs as packed meshes in the page, its script (WebGL view, the section at any line across X, Y or Z, gaps measured). |
+| `pcbtestkit/htmlkit.py` | The one design every page shares (guide, report, station page, environment catalog): stylesheet, hero, video blocks, cards, sortable tables, the Content-Security-Policy and its hashed scripts, breadcrumbs (`set_context`). |
 | `pcbtestkit/animate.py`, `video.py`, `video_frames.py`, `video_job.py` | 3D-animated explainer (kicad-cli per frame, ray-tracing presets), storyboard, wx captions, the background job with its progress window. |
 | `pcbtestkit/placer_video.py` | The drop-in placer's video (`<board>-placer.mp4`): its printed parts as meshes from the plan, cut-aways, shuttle, spring and part motion. |
 | `pcbtestkit/datasheets.py` | A datasheet for every output (A9): printed parts, stencils, beds, KiCad projects (fixture and station boards), as pages and JSON in `datasheets/`; `MANIFEST.json`. |
@@ -94,7 +100,8 @@ Never read generated files whole (`*-spec.json`, `*.html`, `*.kicad_pcb`, `*.stl
 - **No absolute paths in output files.** Outputs are shared; write file names relative to the project/output folder.
 - **Pages go through `htmlkit`.** Escape every text from a board, a schematic or a setting with `htmlkit.esc`; load
   nothing from the network; no inline event handlers or new scripts (the page's Content-Security-Policy allows only
-  `htmlkit.TABLE_JS` by its hash). Bump `htmlkit.PAGE_REV` when a page changes visibly.
+  `htmlkit.TABLE_JS` and the guide's `cutview.CUT_JS`, each by its hash, given to `htmlkit.head(scripts=...)`).
+  Bump `htmlkit.PAGE_REV` when a page changes visibly.
 - **Workflows**: pin every action to a full commit SHA (with the version in a comment), keep `permissions` minimal
   and `persist-credentials: false` on checkouts.
 - **Tools never raise**: `Workspace.call` returns `{"ok": false, "error": {"code", "message", "hint"?}}`. New tools

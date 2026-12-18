@@ -90,11 +90,20 @@ jobs:
         run: python -m pcbtestkit run examples/sample_sensor/sample_sensor.kicad_pcb --out out-fallback --no-kicad --placer-video
       - name: Every jig and placer picture is there and drawn by the built-in renderer, the placer video too
         run: python tools/check_pictures.py out-fallback --builtin --video sample_sensor-placer.mp4
+      - name: The plugin's windows with KiCad's own Python (every page of both trees of menus, pictured)
+        shell: bash
+        run: |
+          python examples/make_sample.py ui-a
+          python examples/make_sample.py ui-b
+          KPY=$(python -c "from pcbtestkit.video import find_wx_python; print(find_wx_python() or '')")
+          echo "KiCad's Python: $KPY"
+          "$KPY" -X faulthandler tools/ui_smoke.py ui-a/sample_sensor.kicad_pcb --second ui-b/sample_sensor.kicad_pcb --shots out/ui --generate
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: windows-video
           path: |
+            out/ui/*.png
             out/render-doctor/*
             out/visuals/render.log
             out/*.mp4
@@ -105,6 +114,186 @@ jobs:
             out-fallback/visuals/render.log
             out-fallback/visuals/*.png
             out-fallback/*.mp4
+
+  gpu-windows:
+    # the native GPU renderer (R4) on Windows through WGL, on a runner without a GPU: Mesa's software OpenGL (llvmpipe)
+    # beside python.exe answers the same calls a graphics driver does. With KiCad installed, as a user has it (KiCad
+    # exports the meshes, the GPU renderer draws): every GPU test must run (none skipped), then a whole run with its
+    # explainer video drawn on the GPU
+    name: GPU renderer (Windows, Python ${{ matrix.python }}, WGL on Mesa llvmpipe)
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.12"]
+    env:
+      GALLIUM_DRIVER: llvmpipe
+      PCBTESTKIT_GPU_SOFTWARE: "1"
+      PCBTESTKIT_REQUIRE_GPU: "1"
+      PCBTESTKIT_HOME: ${{ github.workspace }}\pcbtestkit-home
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install KiCad and ffmpeg
+        run: choco install kicad ffmpeg -y --no-progress
+      - name: Mesa's OpenGL beside python.exe (mesa-dist-win 26.3.1, checked against its published SHA-256)
+        shell: pwsh
+        run: |
+          curl.exe -sSfL -o mesa.7z https://github.com/pal1000/mesa-dist-win/releases/download/26.3.1/mesa3d-26.3.1-release-msvc.7z
+          $h = (Get-FileHash mesa.7z -Algorithm SHA256).Hash.ToLower()
+          if ($h -ne "64e84cf13d67dd354640bf443ed0445e6a83afd06a5729f0750b3744d633b3f1") { throw "Mesa's checksum is $h" }
+          7z x mesa.7z -omesa | Out-Null
+          $dir = Split-Path (python -c "import sys; print(sys.executable)")
+          foreach ($f in "opengl32.dll", "libgallium_wgl.dll", "libglapi.dll") {
+            if (Test-Path "mesa\x64\$f") { Copy-Item "mesa\x64\$f" $dir; Write-Output "$f -> $dir" }
+          }
+      - name: The OpenGL the GPU renderer gets here
+        run: python -m pcbtestkit.glrender
+      - name: The GPU renderer's tests (WGL; every preset, ray traced too, the server and its pool; none skipped)
+        run: python -m unittest tests.test_glrender -v
+      - name: Sample board, a short, quick video
+        shell: bash
+        run: |
+          python examples/make_sample.py
+          echo '{"video": {"fps": 4, "quality": "basic"}}' > examples/sample_sensor/pcbtestkit.json
+      - name: Renders, the 3D animation and the explainer, drawn by the GPU renderer
+        run: python -m pcbtestkit run examples/sample_sensor/sample_sensor.kicad_pcb --out out --no-kicad --video
+      - name: Every jig picture is there and was drawn on the GPU, the video too
+        run: python tools/check_pictures.py out --gpu --video sample_sensor-explainer.mp4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: gpu-windows-${{ matrix.python }}
+          path: |
+            out/visuals/render.log
+            out/visuals/*.png
+            out/*.mp4
+            pcbtestkit-home/gpu-renderer.log
+
+  package-windows:
+    # the KiCad package as a Windows user gets it: the zip built, installed where KiCad's Plugin and Content Manager
+    # puts it (Documents\KiCad\<ver>\3rdparty\plugins\com_github_<owner>_pcbtestkit), imported as KiCad imports it and
+    # run with KiCad's own Python from there, nothing of the checkout on its path: the render doctor, the windows
+    # (every page), Generate with the pictures and the explainer video as a person leaves them on (the video a
+    # background job in KiCad's Python, the GPU renderer a child process of it, on Mesa beside KiCad's python.exe as
+    # a graphics driver would be)
+    name: KiCad package installed and run (Windows, KiCad's Python)
+    runs-on: windows-latest
+    env:
+      GALLIUM_DRIVER: llvmpipe
+      PCBTESTKIT_GPU_SOFTWARE: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Install KiCad and ffmpeg
+        run: choco install kicad ffmpeg -y --no-progress
+      - name: Build the KiCad package and install it as KiCad's Plugin and Content Manager does
+        shell: bash
+        run: |
+          python tools/build_pcm.py
+          CLI=$(python -c "from pcbtestkit.video import find_kicad_cli; print(find_kicad_cli() or '')")
+          KVER=$("$CLI" version | head -n 1 | cut -d. -f1-2)
+          KPY=$(python -c "from pcbtestkit.video import find_wx_python; print(find_wx_python() or '')")
+          PLUG=$(python tools/pcm_install.py dist/*-kicad-pcm.zip --kicad "$KVER")
+          echo "KiCad $KVER, its Python $KPY, the plugin in $PLUG"
+          test -n "$KPY" && test -f "$PLUG/__init__.py"
+          { echo "KPY=$KPY"; echo "PLUG=$PLUG"; } >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/run"
+      - name: Mesa's OpenGL beside KiCad's python.exe (mesa-dist-win 26.3.1, checked against its published SHA-256)
+        shell: pwsh
+        run: |
+          curl.exe -sSfL -o mesa.7z https://github.com/pal1000/mesa-dist-win/releases/download/26.3.1/mesa3d-26.3.1-release-msvc.7z
+          $h = (Get-FileHash mesa.7z -Algorithm SHA256).Hash.ToLower()
+          if ($h -ne "64e84cf13d67dd354640bf443ed0445e6a83afd06a5729f0750b3744d633b3f1") { throw "Mesa's checksum is $h" }
+          7z x mesa.7z -omesa | Out-Null
+          $dir = Split-Path $env:KPY
+          foreach ($f in "opengl32.dll", "libgallium_wgl.dll", "libglapi.dll") {
+            if (Test-Path "mesa\x64\$f") { Copy-Item "mesa\x64\$f" $dir; Write-Output "$f -> $dir" }
+          }
+      - name: The installed package in KiCad's Python (the launcher, the OpenGL it gets, the render doctor)
+        shell: bash
+        working-directory: ${{ runner.temp }}/run
+        run: |
+          "$KPY" -c "import sys, runpy; sys.path.insert(0, sys.argv[1]); sys.argv[1:] = ['--check']; runpy.run_module('pcbtestkit.launch', run_name='__main__')" "$PLUG" | tee launch.txt
+          grep -F "$(basename "$PLUG")" launch.txt
+          "$KPY" -c "import sys, runpy; sys.path.insert(0, sys.argv[1]); sys.argv[1:] = []; runpy.run_module('pcbtestkit.glrender', run_name='__main__')" "$PLUG"
+          "$KPY" -c "import sys, runpy; sys.path.insert(0, sys.argv[1]); sys.argv[1:] = ['doctor', 'renders', '--out', 'doctor']; runpy.run_module('pcbtestkit', run_name='__main__')" "$PLUG"
+      - name: The installed plugin's windows and Generate with the pictures and the video (KiCad's Python)
+        shell: bash
+        working-directory: ${{ runner.temp }}/run
+        run: |
+          python "$GITHUB_WORKSPACE/examples/make_sample.py" ui-a
+          python "$GITHUB_WORKSPACE/examples/make_sample.py" ui-b
+          echo '{"video": {"fps": 4, "quality": "basic"}}' > ui-a/pcbtestkit.json
+          "$KPY" -X faulthandler "$GITHUB_WORKSPACE/tools/ui_smoke.py" ui-a/sample_sensor.kicad_pcb \
+            --second ui-b/sample_sensor.kicad_pcb \
+            --plugin-dir "$PLUG" --generate-all --wait-video 1500 --shots shots --home "$RUNNER_TEMP/run/home"
+      - name: Every jig picture is there and was drawn on the GPU, the explainer video too
+        shell: bash
+        run: python tools/check_pictures.py "$RUNNER_TEMP/run/ui-a/ui_smoke_out" --gpu --video sample_sensor-explainer.mp4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: package-windows
+          path: |
+            ${{ runner.temp }}/run/shots/*.png
+            ${{ runner.temp }}/run/doctor/*
+            ${{ runner.temp }}/run/home/*.log
+            ${{ runner.temp }}/run/ui-a/ui_smoke_out/*.mp4
+            ${{ runner.temp }}/run/ui-a/ui_smoke_out/*-guide.html
+            ${{ runner.temp }}/run/ui-a/ui_smoke_out/visuals/render.log
+            ${{ runner.temp }}/run/ui-a/ui_smoke_out/visuals/video-job.*
+            ${{ runner.temp }}/run/ui-a/ui_smoke_out/visuals/*.png
+
+  gpu-linux:
+    # the same on Linux through EGL (Mesa llvmpipe), in KiCad's own image
+    name: GPU renderer (Linux, KiCad image, EGL on Mesa llvmpipe)
+    runs-on: ubuntu-latest
+    container:
+      image: kicad/kicad:10.0
+      options: --user root
+    env:
+      GALLIUM_DRIVER: llvmpipe
+      PCBTESTKIT_GPU_SOFTWARE: "1"
+      PCBTESTKIT_REQUIRE_GPU: "1"
+      PCBTESTKIT_HOME: ${{ github.workspace }}/pcbtestkit-home
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Mesa's OpenGL and EGL, ffmpeg and a virtual display for the captions
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ffmpeg xvfb xauth libegl1 libopengl0 libgl1-mesa-dri
+      - name: The OpenGL the GPU renderer gets here
+        run: python3 -m pcbtestkit.glrender
+      - name: The GPU renderer's tests (EGL; every preset, ray traced too, the server and its pool; none skipped)
+        run: python3 -m unittest tests.test_glrender -v
+      - name: Sample board, a short, quick video
+        run: |
+          python3 examples/make_sample.py
+          echo '{"video": {"fps": 4, "quality": "basic"}}' > examples/sample_sensor/pcbtestkit.json
+      - name: Renders, the 3D animation and the explainer, drawn by the GPU renderer
+        run: python3 -m pcbtestkit run examples/sample_sensor/sample_sensor.kicad_pcb --out out --no-kicad --video
+      - name: Every jig picture is there and was drawn on the GPU, the video too
+        run: python3 tools/check_pictures.py out --gpu --video sample_sensor-explainer.mp4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: gpu-linux
+          path: |
+            out/visuals/render.log
+            out/visuals/*.png
+            out/*.mp4
+            pcbtestkit-home/gpu-renderer.log
 
   kicad-linux:
     # the same on Linux in KiCad's own image

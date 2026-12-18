@@ -35,7 +35,7 @@ STRATEGIES = ("multi_tool", "inserts", "cast", "cut", "single")
 LINER_NEEDS = ("flex", "cushion")
 SKIN_MM = 0.8
 FLANGE_MM = 2.0
-DEFAULTS = {"allow": False, "strategy": "auto", "interlock": {}, "max_soft_fraction": 0.15, "min_anchor_ratio": 0.3}
+DEFAULTS = {"allow": True, "strategy": "auto", "interlock": {}, "max_soft_fraction": 0.15, "min_anchor_ratio": 0.3}
 PRINT_HINTS = {
     "rigid": "3 walls, 25 % infill",
     "sturdy": "5 or more walls, 50 % infill or more",
@@ -100,7 +100,7 @@ def _materials_and_strategy(design, parts: Dict[str, Dict[str, Any]]) -> Dict[st
     jc = design.cfg["jig"]
     pdir = getattr(design, "project_dir", "") or ""
     cfg = settings(jc)
-    prof = PR.resolve(design.cfg, pdir, getattr(design, "user_config", None))
+    prof = PR.for_design(design)
     lib = M.library(design.cfg, pdir)
     hand = PR.on_hand(prof, design.cfg, pdir)
     hand_ids = [m["id"] for m in hand]
@@ -1204,7 +1204,7 @@ def write_outputs(g: Dict[str, Any], stl_path: str, title: str, meta: Dict[str, 
             h = "cast"
         elif rec.get("kind") == "sheet":
             h = "cut"
-        tris = L.mesh(m)
+        tris = L.mesh(m, g.get("warp"))
         chk = mesh_check(tris) if len(tris) < 600000 else {"triangles": len(tris)}
         vol = sum(b - a for row in L.cols for c in row for a, b, mm_ in c if mm_ == m) / float(Q) * res * res
         grams = vol / 1000.0 * float(rec.get("density_g_cm3") or 1.2)

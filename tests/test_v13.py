@@ -366,7 +366,7 @@ class TestCosts(Sample):
         from pcbtestkit import costs as K
         from pcbtestkit import pipeline
         out = os.path.join(self.tmp, "out_costs")
-        d = self.design(costs=self.OWN, production={"volume": 200})
+        d = self.design(costs=self.OWN, production={"volume": 200}, printer="generic-single")    # PLA, one material
         res = pipeline.run_pipeline(d, out, outputs={"visuals": False, "video": False})
         kit = _load(os.path.join(out, "sample_sensor-costs.json"))
         fx = _load(os.path.join(out, "sample_sensor-fixture.json"))
@@ -1027,7 +1027,7 @@ class TestHingedPair(Sample):
         r = build_jigs(j)
         self.assertTrue(any("one piece refused" in n for n in r["notes"]), r["notes"])
         self.assertFalse((r.get("hinge") or {}).get("one_piece"))
-        r2 = self._jigs(hinge="living", lead_trim_mm=2.0)
+        r2 = self._jigs(hinge="living", lead_trim_mm=2.0, multi_material={"allow": False})
         self.assertTrue(any("living hinge refused" in n for n in r2["notes"]))
 
     def test_the_video_never_moves_one_jig_through_the_other(self):
@@ -1117,6 +1117,29 @@ class TestHingedPair(Sample):
         # the swing goes up: the part of the placement jig over the board's middle rises
         z0 = fin.apply((0.0, 0.0, 0.0))[2]
         self.assertGreater((st.swing_motion(0.6) * fin).apply((0.0, 0.0, 0.0))[2], z0 + 5.0)
+        # 1.4.0, the door hinge: its leaf is a piece of its own in the video. It turns with the holding jig but stays
+        # round the pin (the jig slides along it), and after the flip it lifts with the pin and does not turn
+        P = pin_at(up)
+        for k in range(25):
+            t_ = k / 24.0
+            lf, hj = st.fold_motion(t_, leaf=True), st.fold_motion(t_)
+            for c_, w_ in zip(lf.apply(P), P):
+                self.assertAlmostEqual(c_, w_, places=6)                  # the leaf's knuckle stays on the pin
+            d_ = (hj.inv() * lf).apply((0.0, 0.0, 0.0))                   # the jig only slides along it: no turn
+            e_ = (hj.inv() * lf).apply((10.0, 10.0, 10.0))
+            for c_, w_ in zip(e_, (10.0 + d_[0], 10.0 + d_[1], 10.0 + d_[2])):
+                self.assertAlmostEqual(c_, w_, places=6)
+        P = pin_at(fin)
+        for k in range(25):
+            t_ = k / 24.0
+            lf = st.swing_motion(t_, leaf=True)
+            for c_, w_ in zip(lf.apply(P), st.swing_motion(t_).apply(P)):
+                self.assertAlmostEqual(c_, w_, places=6)                  # round the pin as it lifts
+            self.assertAlmostEqual(lf.apply((5.0, 0.0, 0.0))[0] - lf.apply((0.0, 0.0, 0.0))[0], 5.0, places=6)
+        if hp.get("one_piece"):
+            self.assertTrue(st.two().get("wl"))                          # the leaf has its scene file
+            items = st.stack_items(up, a=A.Xf(), b=st.fold_motion(0.5), leaf=st.fold_motion(0.5, leaf=True))
+            self.assertIn("JIG_L", "".join(str(it) for it in items))
 
     def test_knuckle_with_a_slot(self):
         from pcbtestkit import hinge as Hg
@@ -1133,7 +1156,8 @@ class TestEngravingAndCoupons(Sample):
 
     def test_engraving(self):
         from pcbtestkit.jig import build_jigs
-        j = build_jigs(self.design(), grids={})
+        self.assertNotIn("label", build_jigs(self.design(), grids={})["engraved"])     # 1.3.3: no label by default
+        j = build_jigs(self.design(jig={"engrave_label": True}), grids={})
         lab = j["engraved"]["label"]
         self.assertEqual(lab["text"], "SAMPLE_SENSOR H")
         self.assertEqual(j["placement"]["engraved"]["label"]["text"], "SAMPLE_SENSOR P")
@@ -1143,9 +1167,9 @@ class TestEngravingAndCoupons(Sample):
         self.assertEqual(off.get("engraved"), {})
         self.assertEqual([p["depth_mm"] for p in j["pockets"]], [p["depth_mm"] for p in off["pockets"]])
         g = {}
-        build_jigs(self.design(batch={"count": 2}), grids=g)
+        build_jigs(self.design(batch={"count": 2}, jig={"engrave_label": True}), grids=g)
         lv = int(round(lab["level_mm"] * 100))
-        cut = sum(1 for r in g["holding"]["H"] for v in r if v == lv - 40)
+        cut = sum(1 for r in g["holding"]["H"] for v in r if v == lv - 30)
         self.assertGreater(cut, 2 * lab["cells"])          # two labels and two slot numbers
 
     def test_coupons_and_calibration(self):
@@ -1328,7 +1352,11 @@ class TestMultiMaterial(unittest.TestCase):
         self.assertEqual(rows[("J1", "heat")]["state"], "accepted")      # detected hot parts, as in 1.2.0
         self.assertEqual(rows[("U1", "heat")]["state"], "accepted")
         from pcbtestkit.jig import build_jigs
-        self.assertNotIn("materials", build_jigs(d, check=False))
+        m = build_jigs(d, check=False)["materials"]     # 1.4.0: only the hot parts' heat zones (the default printer)
+        self.assertEqual(sorted(m["parts"]), ["J1", "U1"])
+        self.assertTrue(all(p["needs"] == ["heat"] for p in m["parts"].values()), m["parts"])
+        single = Design.load(self.pcb, overrides={"printer": "generic-single"})
+        self.assertNotIn("materials", build_jigs(single, check=False))     # one material: as in 1.2.0
 
     def test_needs_off_gives_the_same_jig(self):
         import hashlib
@@ -1373,7 +1401,8 @@ class TestMultiMaterial(unittest.TestCase):
         self.assertTrue(any(b["how"] == "separate" for b in m["bodies"]))
 
     def test_not_allowed_is_only_suggested(self):
-        j, _out = self.build("single", {"printer": "generic-idex", "jig": {"needs": {"C1": {"flex": "medium"}}}})
+        j, _out = self.build("single", {"printer": "generic-idex", "jig": {"needs": {"C1": {"flex": "medium"}},
+                                                                            "multi_material": {"allow": False}}})
         m = j["materials"]
         self.assertEqual(m["strategy"], "single")
         self.assertEqual(m["suggested"], "multi_tool")

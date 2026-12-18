@@ -224,6 +224,28 @@ def run(out_dir: Optional[str] = None, keep: bool = False) -> Dict[str, Any]:
                 rep["problems"].append("the %s render %s" % (name, "was not written" if not st["exists"] else
                                                              "does not show its model"))
             rep["steps"].append(st)
+    # R4: the GPU renderer (a note, not a problem: without it the processor draws)
+    from . import glrender as GR
+    import time as _t
+    t0 = _t.time()
+    gp = GR.probe() if not os.environ.get("PCBTESTKIT_NO_GPU") else {"ok": False, "error": "PCBTESTKIT_NO_GPU is set"}
+    gp["seconds"] = round(_t.time() - t0, 2)
+    gp["log"] = GR.log_path()
+    if gp.get("ok") and not gp.get("software"):
+        try:
+            png = os.path.join(folder, "doctor-gpu.png")
+            lib, scene, _wrl = _test_boards(folder, None)
+            s = GR.Server()
+            try:
+                ans = s.picture(board=scene, png=png, w=640, h=400, rotate="-40,0,25", quality="high",
+                                kicad=bool(cli))
+            finally:
+                s.close()
+            gp["picture"] = {"ok": bool(ans.get("ok")), "error": ans.get("error"), "png": os.path.basename(png),
+                             "shows_model": bool(ans.get("ok")) and jig_visible(png)[0]}
+        except Exception as e:  # noqa: BLE001 - reported
+            gp["picture"] = {"ok": False, "error": repr(e)}
+    rep["gpu"] = gp
     ff = find_ffmpeg()
     rep["ffmpeg"] = ff
     if ff:
@@ -271,6 +293,16 @@ def cli(args) -> int:
         print("kicad-cli   %s %s" % (rep.get("kicad_cli") or "not found", rep.get("kicad_version", "")))
         print("settings    %s" % (rep.get("settings_folder") or "not found"))
         print("3D models   %s" % (", ".join("%s=%s" % kv for kv in (rep.get("model_dirs") or {}).items()) or "not found"))
+        gp = rep.get("gpu") or {}
+        if gp.get("ok"):
+            pic = gp.get("picture") or {}
+            print("GPU         %s, OpenGL %s%s%s" % (gp.get("renderer"), gp.get("version"),
+                                                   " (software: the processor draws)" if gp.get("software") else "",
+                                                   "" if not pic else "; ray traced test picture %s" % (
+                                                       "shows its model" if pic.get("shows_model") else
+                                                       "FAILED: %s" % (pic.get("error") or "no model in it"))))
+        else:
+            print("GPU         none (%s): the processor draws; details in %s" % (gp.get("error"), gp.get("log")))
         for st in rep["steps"]:
             print("%-34s exit %-4s %5.1f s%s" % (st["step"], st.get("exit"), st.get("seconds", 0.0),
                                                  ("  shows its model" if st.get("shows_model") else

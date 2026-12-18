@@ -2,6 +2,251 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.4.0 (2026-12-18)
+
+Your printers, described by every parameter that matters, with presets by brand and model; the best of them chosen
+for each board; multi-material jigs by default. The KiCad windows reorganised into menus and sub-menus, the one-piece
+jig pair as a real door hinge, and "PCB TestKit" on the closed pair's sides. Pictures and videos drawn on the
+graphics card by PCB TestKit's own renderer, 10 to 40 times faster than KiCad, and how long the renders will take. It
+includes every fix of 1.3.3.
+
+### A native GPU renderer, ray traced at the top (R4)
+- **PCB TestKit's own renderer now draws on the graphics card:** every picture and video frame is drawn through
+  OpenGL (no package, no download: the toolkit talks to the driver itself) from meshes KiCad exports once. Every model
+  is uploaded to the GPU once and stays there for the frames that follow, so a frame costs only drawing it. The camera
+  is KiCad's, so a picture is framed exactly as KiCad frames it. Against KiCad on an Apple M3 (1280 x 720, the same
+  four views of the sample board, a whole picture with the board loaded: the scene read, drawn and written):
+
+  | Quality | PCB TestKit on the GPU | KiCad | Faster |
+  |---|---|---|---|
+  | draft | 0.013 s | 0.56 s | 43x |
+  | standard | 0.020 s | 0.64 s | 32x |
+  | best | 0.027 s | 0.79 s | 29x |
+  | ray traced | 0.32 s | 3.14 s | 10x |
+  | ultra | 1.2 s | - | - |
+
+  The sample board's whole run with its explainer video takes 76 s instead of 12.5 minutes with KiCad drawing.
+- **The qualities, each a step up:** draft (KiCad's lights, no shadows, 4x multisampling); standard (adds shadows
+  from shadow maps and ambient occlusion); best (adds twice the resolution, 16 samples a pixel); ray traced (every
+  pixel sampled 32 times: the key light's shadow, ambient occlusion and a bounce of light between the parts traced
+  against the real geometry, sharp reflections on glossy surfaces, through a two-level bounding volume hierarchy
+  built once per model); and the new **ultra** (ray traced with 128 samples). KiCad draws ultra as its ray traced.
+- **Colours as KiCad's:** KiCad's board colours are sRGB and its STEP models' are linear light; both are worked in
+  linear light and tone-mapped over KiCad's own background. The solder mask is a deep green with the copper under it
+  just visible, as in KiCad's ray tracer, so the traces show under it as they do in KiCad; the laminate's edge is
+  brown; pins and leads are metal, plastics are satin. Ray traced pictures cast the board's shadow on the floor under
+  it, as KiCad's ray tracer does.
+- **Lit as KiCad lights a board, shadows as deep as KiCad's:** four equal lights 61 degrees high over the board's
+  corners, fixed to the board (under it for a view from below), a top light and a light from the camera, as KiCad's
+  3D viewer has them. Each corner light casts its own crisp shadow, so every part casts four, in an X, and some of it
+  always falls toward the camera, whichever side the part is seen from. Like KiCad, a shadow takes its light's share
+  of the colour as it is shown: about 0.15 of the board's for one light, as measured on KiCad's pictures of the same
+  board and of a test block (the shadows as long, the board's green the same). White capacitor tops, the parts' own
+  colours; plated metal is matte and bright, reflecting a bright studio, while plastics keep their own colour. The
+  solder paste is drawn on every pad that has it (light grey, its paste margin as set), as KiCad's 3D view does;
+  KiCad's 3D export leaves it out.
+- **No grain:** ray traced plated tabs, pins and pads are smooth and light grey, as KiCad draws them (each pixel once
+  reflected a few random rays, each the dark board or the bright studio). The soft edges of the shadow-map shadows
+  are taken on the surface itself, so a board tilted to a light never shades itself (it darkened the open board in
+  the ray traced presets by a sixth).
+- **Safe, on Windows, macOS and Linux:** OpenGL is reached through each system's own way (WGL, CGL, EGL); the
+  renderer runs in processes of its own (about one per core, so a video's frames are drawn side by side); a driver
+  that fails stops only that process and the picture is drawn on the processor instead. A ray traced picture is
+  traced in short GPU jobs on a slow GPU, so Windows never resets the driver for taking too long. Without a graphics
+  driver (a server, a virtual machine, Remote Desktop, `PCBTESTKIT_NO_GPU=1`) or with only a software OpenGL, the
+  processor's renderer draws, as before. Automatic now chooses the GPU renderer where there is one, then KiCad. KiCad
+  still draws the side views. What the renderer's processes and the driver say is in
+  `~/.pcbtestkit/gpu-renderer.log`.
+- **A video's frames share their work:** neighbouring frames are mostly the same, so what one frame shares with the
+  frames before is not made again: a scene board's blocks are parsed once, the models are found, exported and read
+  once, each model is prepared for the GPU once and shared between the renderer's processes, the clay and the jigs
+  being printed are written from what is kept. The titles and captions are drawn by several processes side by side,
+  and the pictures are written in a tenth of the time. The sample board's video frames: 77 a second.
+- **The KiCad package tested as a Windows user installs it:** on every change, CI builds the package, installs it where
+  KiCad's Plugin and Content Manager puts it and runs it with KiCad 10's own Python from there, nothing of the
+  source on its path: both toolbar buttons register with their icons, every page of both windows opens, and
+  Generate makes the pictures on the GPU (KiCad's Python starting the renderer's processes) and the explainer video
+  in its background job. `tools/pcm_install.py` installs a package zip as KiCad does; `tools/ui_smoke.py
+  --plugin-dir` tests an installed copy.
+
+### Rendering: meshes exported once, the engine you choose (R2, R3, R3.1)
+- **Meshes exported once (R2):** where PCB TestKit's own renderer draws, KiCad exports the board alone once and every
+  part's 3D model once, on its own (cached by the file and KiCad's version); every picture and video frame places
+  those meshes, so KiCad no longer runs for every frame. A model KiCad cannot export on its own still works: the
+  whole scene is exported then, as before. kicad-cli's version is asked once per run.
+- **The engine you choose (R3):** *Pictures and video* starts with the render engine: automatic, KiCad or PCB
+  TestKit's own. Choosing one checks at once whether this computer has it. The engine you choose is saved as your
+  default for every board whose engine is automatic (the station video too). The qualities are named draft,
+  standard, best and ray traced.
+- **How long it will take (R3.1):** the page shows how long the pictures and the videos you chose will take with the
+  engine and qualities chosen. Every run measures this computer's speed per engine and quality and every board's
+  number of frames (`~/.pcbtestkit/render_times.json`); until then the estimate is a first guess and says so.
+
+### Cuts through the closed jigs (V1.1)
+- **True sections, measured:** the guide's *How snug every part sits* shows up to three cuts through the closed
+  holding jig, the parts and the board, true to scale: through the part with the least room, then across the most
+  parts. Under every cut, each part's smallest gap in it: above the part, and beside it on the left and the right at
+  any height (to the pocket wall, from the part's true outline, not the grid's). The numbers are in `jig-fit.json`
+  (`snug.sections`).
+
+### Cut it yourself: the jigs in 3D in the guide (V1.6)
+- **A cut viewer in the guide:** under *How snug every part sits*, the board, its parts and both jigs, closed as they
+  are when you solder, from the same meshes as the STLs. Turn them in 3D (drag, wheel to zoom), choose the cut
+  across X, Y or Z with a slider or a number (x and y as in KiCad's PCB editor, heights from the board face the parts
+  sit on), look from the other side, cut the 3D view open or see the jigs through. Beside it the section at that
+  line, true to scale: the jigs hatched, the board, the parts named, and in magenta where a part and a jig overlap.
+  Click a part for its gaps to the holding jig in that cut, above it and on its left and right, drawn as dimensions;
+  Shift-drag measures anything. It opens through the part with the least room.
+- **Works offline, in the page:** the meshes are in the guide itself (`outputs.cut_view`, on by default; it makes
+  the guide about 0.75 MB larger for a small board, more with more hand-soldered parts) and in
+  `<board>-cut-view.json`. Its script is allowed by its hash, like the table
+  script; without WebGL the section still works.
+- **The fit-check STLs now have the smooth walls:** `jig-fit-check/` holds the jigs as they are printed (`jig.smooth`),
+  not on the 0.25 mm grid.
+
+### Every part coloured by its true 3D distance to the jig (V1.2)
+- **Above and beside it:** every hand-soldered part's surface is measured against the holding jig in 3D, at every
+  point (its faces split to 1 mm where they are near the jig): the exact distance to the jig's columns, upwards and
+  sideways, so a part that comes close to its pocket wall on one side, at any height, shows there. The clay could
+  only show the gap above.
+- **In the cut viewer:** the parts are coloured in the fit bands (dark blue snug .. red very loose), magenta where
+  a part reaches into the jig, grey stripes for room left on purpose (a heat insert, room you asked for); the
+  leads under the board stay plain. Clicking a part also says where it comes nearest the jig anywhere on it, and
+  the nearest beside it.
+- **In the guide's table and `jig-fit.json`:** a column *Beside it, 3D*, the nearest the jig comes to the part
+  where it is a wall, not the ceiling it rests on; every part's nearest point (`distance`, as x and y in the PCB
+  editor and the height above the board).
+- **The parts that fit worst, as pictures:** under the guide's table, up to five parts in 3D, each coloured on its
+  own surface, the pocket see-through over it: into the jig first, then tight, loose (the loosest first) and snug
+  (the least room beside it first). `<board>-fit-3d-<ref>.png`; room left on purpose is not a misfit.
+- **A cut fixed (V1.1):** where a pocket's ceiling was level with a part's top, the cuts took its edge for a wall
+  and showed too little room beside flat-topped parts (stand-in boxes, mostly).
+
+### The fit judged against your printer (V1.4)
+- **Side play against the printer that prints the jig:** how much room a part has beside it in its pocket is now
+  judged against that printer's accuracy for walls in the jig's material: tight (a wall that lands that far in stops
+  the part going in: "may bind on this printer"), snug, close, loose. The accuracy is the printer's own
+  (`accuracy.xy_mm`, `accuracy.z_mm`, `accuracy.layer_mm`, new printer parameters) or worked out from its motion
+  system and nozzle; the material's shrink comes from the material (`shrink_pct`) or its family.
+- **The chance to bind and to rattle:** every part gets both, from 200 prints with the printer's errors (seeded: the
+  same numbers every run), in the guide's table and in `jig-fit.json`. The gap above the parts keeps the 1.3 bands:
+  the holding jig is meant to rest on them. `jig.fit_bands` "fixed" judges as in 1.3.
+
+### Printers (P1-P7)
+- **A printer described by its parameters (P1):** the build volume; the heads (how many, nozzle size and kind:
+  brass, stainless, hardened, ruby, tungsten carbide, high-flow, high-temperature; how hot; direct or bowden; how many
+  filaments feed each head and how many of those take TPU; the flow) and how they take turns (one head, a tool
+  changer, IDEX, nozzles side by side, a filament switcher); bed, chamber, enclosure; speeds and accelerations; purge
+  and wipe; supports; calibration; costs; the materials you have. `pcbtestkit printers params` lists every parameter
+  with its unit, range and what it does. The 1.3 profiles and their flat settings (`tools`, `hardened`, ...) still
+  read.
+- **Presets by brand and model, with add-ons (P2):** Prusa, Bambu Lab, Creality, Elegoo, Anycubic, QIDI, Voron,
+  Sovol, Snapmaker, Raise3D, UltiMaker, BCN3D, FlashForge and generic printers (57 records), from the makers'
+  published specifications. Add-ons fit some models only and some can't go together: the CORE One+ takes INDX with 4
+  or 8 tools, hardened INDX nozzles, the MMU3, the 400 C HT hotend (not with INDX); an X1 Carbon an AMS; an H2D an
+  AMS 2 Pro. `pcbtestkit printers presets [brand]`, `printers show --preset ... --addons ...`.
+- **Your printers (P3),** saved once for every project (`~/.pcbtestkit/printer_catalog.json`): `pcbtestkit printers
+  add --preset bambu-x1c --addons bambu-ams --id lab-x1c --param chamber.max_c=45`, `printers catalog`, `remove`,
+  `default`, `import FILE` and `export FILE` (every parameter, to share). A preset-based printer keeps only what you
+  changed, so a preset fixed later reaches it. Calibration from the coupons (`printers calibrate`) is kept with your
+  printer.
+- **The best printer for each board (P4):** `printer` defaults to `auto`: each of your printers is rated on what the
+  board's jigs ask (the hinged pair on the bed in one piece, a heat-resistant zone around every hot part, flexible
+  liners in the same job, ESD-safe zones) and the one that does the most is used, the simplest of equals. The guide
+  has a *Printer* section, the jig's JSON a `printer` entry with which printer, which tool prints which material and
+  why; `pcbtestkit printers choose BOARD`.
+- **Multi-material jigs by default (P5):** `jig.multi_material.allow` is on, and the default setup (until you add
+  your printers) is a **Prusa CORE One+ with INDX (4 tools) and hardened nozzles** with PETG, PA-CF, TPU 95A,
+  ESD-safe PETG and PC: hot parts get a PA-CF zone woven into the jig, flexible liners print in the same job. Prusa's
+  400 C HT hotend does not fit with INDX, so the default reaches 300 C. A printer with one material gets the 1.3
+  behaviour (inserts, separate liners).
+- **The hinged pair stays one print with several materials:** `<board>-jig-hinged.3mf` has a body per material
+  (`<board>-jig-hinged-<material>.stl` each), the heat zone moved and folded with its jig.
+- **Printers through MCP (P6):** `list_printers` (brands, models, add-ons, the default setup), `get_printer_parameters`
+  (every parameter of a preset), `check_printer`, `add_printer` (dry run first), `remove_printer`, `choose_printer`;
+  `set_printer` takes `auto` and `addons`. An agent asks which printer you have, looks it up and fills in the rest.
+- **The Printers window (P7):** *Printer > Printers...* in KiCad: your printers on the left (Add, Copy, Remove, Make
+  default, Import..., Export...); on the right the one picked: brand and model, its add-ons (a clash is shown), the
+  materials on hand, what it can print and, under *Advanced parameters*, every parameter with the heads in a table.
+  The board's *Printer* page picks auto or one of your printers and says what it does for this board and why.
+
+### Smooth jig surfaces (S1)
+- **Walls that run at an angle or round follow smooth lines** instead of the 0.25 mm grid's steps: pockets for round
+  and turned parts, the outline, vents. The grid's corners on a staircase move sideways (at most 0.11 mm) onto the line
+  through its outer corners; the mesh keeps its faces, so it stays watertight and about the same size (the sample's
+  holding jig: 89,714 triangles against 89,834). Long straight walls stay straight.
+- **The fit check keeps its guarantees:** a corner only moves into the jig's material, never into a pocket, so a part
+  that clears the grid clears the smooth jig; every pocket's own cells, the posts, the stops, the registration and the
+  engraving keep their exact shape; and the check is run again on the lowest surface the smoothing can leave, so every
+  hand-soldered part still touches its pocket (`fit.smooth` in the jig's JSON). Multi-material bodies, the hinged pair,
+  batch jigs and the video's meshes use the same smooth walls. `jig.smooth: false` gives the grid's steps back.
+
+### The KiCad windows: menus and sub-menus for every setting (U2)
+- **One board:** a tree of menus on the left, the page on the right, each page with what it is for: Overview (the
+  output folder, what is made, one line per area with every choice and *Change...* to go there), Board checks >
+  Weak points, Test plan > Power and rails, Programming, Stacked boards, Fixture, **Test environment** (its own menu
+  now), Solder jigs > Jig pair and hinge, Materials and heat, Drop-in placer, Assembly (SMD), Printer, Pictures and
+  video (the renderer: KiCad or PCB TestKit's own, newly in the window), Datasheets, **Costs and timing** (new), AI
+  assistant. The window opens large (and no larger than the screen) and every page scrolls.
+- **Simple first, the rest under *Advanced settings*:** every page shows the few choices most people make, each with
+  a line saying what it does; a choice says what the option picked does (*Probe from: both* - "two fixture plates
+  with the board between them ..."). Everything else of that area is folded away under the page's own *Advanced
+  settings*, in sections (*Pass and fail*, *Where the pins touch*, *Hinge*, *Latch*, *Pockets*, ...).
+- **Every setting explained:** the 198 settings that used to be a list of raw names (`jig.hinge_knuckle_gap_mm`,
+  `testplan.min_probe_spacing_mm`, ...) each have a plain name, the right control (a list of choices in words, a tick
+  box, a number), what it does, its default and, for numbers, the range it accepts; a number out of range is not saved
+  and the window says which. Only values you change are written. The few internal and unused settings are left out of
+  the window (`pcbtestkit/setting_texts.py`; a test fails when a new setting has no explanation).
+- **The catalog of boards** (was *Many boards...* / *test environment for many boards*): the same tree. Catalog >
+  Boards: every board is a node of its own with every setting of the one-board window (opened when you first go to
+  it, saved in that board's `pcbtestkit.json` only when you changed something), Outputs, Long runs; Test environment >
+  Station design, Upgrades.
+- **Fits a small screen:** no page needs sideways scrolling in a window on a 1024 x 768 screen, folded or open: the
+  explanations wrap to the window's width (again when it is resized or a section opens), wide choices and paths are
+  capped, the rail and stacked-board tables and the part list scroll inside themselves, rows of buttons wrap.
+- Both windows build a board's pages from one module (`plugin/board_settings.py`), so they cannot drift apart.
+- Fixed: the fixture's *Nest and clamp* choice was saved from the solder jig's *Paste-print nest* control (the two
+  shared a name), so it never took effect.
+- Tested: `tools/ui_smoke.py` opens both windows with KiCad's own Python, shows and pictures every page, presses
+  Generate and checks what is saved (the same as before for an untouched board, nothing written for a board left as it
+  was) and that every page fits the window's width. CI runs it with KiCad 10 on Windows (a 1024 x 768 screen) and
+  keeps the pictures; a structure test runs everywhere.
+
+### A door hinge, printed in one piece
+- **Snug knuckles on one printed pin**: every knuckle is the same round barrel on one axis, the placement jig's
+  knuckles carry the pin (printed with them, one solid), the hinge leaf's knuckles turn on it with 0.3 mm all round and
+  0.3 mm between the knuckles (`jig.hinge_gap_mm`, 0.3; `jig.hinge_printed_pin_mm`, 4). No slot in the knuckles any
+  more, so they no longer stand tall.
+- **A slide instead of a slot**: the leaf joins the holding jig through a dovetail tongue in the groove of a rail block,
+  closed at both ends, printed standing (no overhang). The holding jig still comes straight down over tall parts and
+  the placement jig still lifts straight off the soldered leads after the flip (`jig.hinge_max_slot_mm`, 16), but the
+  hinge itself has no play, cannot come apart, and nothing of it is taller than the holding jig: the sample's one-piece
+  print is 25.4 mm high (1.3.2: 34.9 mm), its holding jig's own height.
+- **Nothing fuses on the bed**: where hinge parts that move against each other stand side by side on the bed, their
+  first 0.6 mm stand 0.7 mm apart, so the squashed first layer (elephant's foot) cannot join them. Holes are drawn round
+  their circles, so 0.3 mm is the least clearance anywhere.
+- Tests turn every knuckle, the leaf and the slide through the whole fold against the other jig, run the slide over its
+  travel, check that it stops at both ends and cannot pull out sideways, and that the first layers stay apart.
+- **The door hinge in the video**: the leaf with its tongue is a piece of its own and the rail blocks ride on the
+  holding jig. While the holding jig folds over, the leaf turns with it round the pin and the jig slides along it; after
+  the flip the leaf lifts with the pin in its rail and stays upright while the placement jig swings away (before, the
+  video showed the placement jig's knuckles only).
+
+### PCB TestKit on the closed pair
+- "PCB TestKit" along every free side of the hinged pair where the two jigs meet, split between them: the top half of
+  the letters on the holding jig, the bottom half on the placement jig, so it reads whole when the pair is closed
+  (`jig.badge_sides`). Up to 5 mm letters, 0.3 mm proud, added after the jigs are made (they never change a jig); never
+  on the hinge side; "PCB" and "TestKit" either side of a latch or a finger notch where the whole name does not fit.
+- The raised badge of 1.3.2 is gone. The board's label on top (name, revision, role) is off by default
+  (`jig.engrave_label`), the pin-1 and polarity marks by the pockets stay, and every engraving is 0.3 mm deep
+  (`jig.engrave_mm`). Small "PCB TestKit" lettering all over the bottom can be switched on (`jig.badge`).
+- Labels and lettering use one vector font instead of the 5 x 7 pixel font.
+
+### Fixed
+- **No green plate under the turning jigs.** In the video's "Turn the stack over" a thin green bench plate, meant to
+  stay hidden under the jig on it, showed once the stack was lifted to turn over (with either renderer). That shot
+  now has no plate.
+
 ## 1.3.3 (2026-12-17)
 
 Fixes to the explainer video: the hinged jigs no longer pass through each other, the parts sit where they belong
@@ -93,7 +338,7 @@ The fixes from using 1.3.1 on Windows, and the jigs as one hinged piece.
 - "PCB TestKit" in raised letters inside a rounded frame on the outer walls of the holding and placement jigs
   (`jig.badge`, on by default): the largest letters that fit each wall, on one line or two, 0.6 mm proud (without
   the frame on a wall too low or short for it), never on the hinge side or over a latch. The engraved label on top
-  (board, revision, role) stays.
+  (board, revision, role) stays. (Replaced in 1.4.0.)
 
 ### The KiCad dialogs scroll (U1)
 - Every tab of the board dialog, and the dialog for many boards, scrolls when its settings are taller (or wider)

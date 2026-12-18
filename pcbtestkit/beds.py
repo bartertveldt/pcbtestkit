@@ -39,7 +39,7 @@ def collect(design, paths: Dict[str, str], jig: Optional[Dict[str, Any]], placer
     """Every printable part: {"label", "bodies": [(file, material id)], "qty"}."""
     from . import material as M
     from . import printer as PR
-    prof = PR.resolve(design.cfg, getattr(design, "project_dir", "") or "", getattr(design, "user_config", None))
+    prof = PR.for_design(design)
     rigid = str(((design.cfg.get("jig") or {}).get("materials") or {}).get("rigid") or
                 (prof.get("inventory") or ["pla"])[0])
     out: List[Dict[str, Any]] = []
@@ -62,13 +62,22 @@ def collect(design, paths: Dict[str, str], jig: Optional[Dict[str, Any]], placer
             return [(os.path.join(folder, b["stl"]), b["material"]) for b in bodies if b.get("how") == "print" and
                     b.get("stl")]
         return [(stl, rigid)] if stl else []
-    def one_piece(j: Dict[str, Any]) -> Optional[str]:
-        f = (((j.get("hinge") or {}).get("files")) or {}).get("one_piece")
-        return os.path.join(folder, f) if f else None
+    def one_piece(j: Dict[str, Any]) -> List[Tuple[str, str]]:
+        """The one-piece hinged pair's bodies: the rigid print, and (1.4.0) its other materials' bodies."""
+        hp = j.get("hinge") or {}
+        fs = hp.get("files") or {}
+        if not fs.get("one_piece"):
+            return []
+        mats = hp.get("one_piece_materials") or [rigid]
+        out = [(os.path.join(folder, fs["one_piece"]), rigid)]
+        for k, f in enumerate(fs.get("one_piece_bodies") or []):
+            out.append((os.path.join(folder, f), mats[k + 1] if k + 1 < len(mats) else rigid))
+        return out
+    skip = ("one_piece", "one_piece_3mf", "one_piece_bodies")
     if jig:
         whole = one_piece(jig)
         if whole:                                     # 1.3.2: the hinged pair as one print
-            add("Hinged jig pair, one piece (%s side)" % jig.get("side", "top"), [(whole, rigid)])
+            add("Hinged jig pair, one piece (%s side)" % jig.get("side", "top"), whole)
         else:
             add("Holding jig (%s side)" % jig.get("side", "top"), jig_bodies(jig, paths.get("jig_stl")))
         for b in (jig.get("materials") or {}).get("bodies") or []:
@@ -85,15 +94,15 @@ def collect(design, paths: Dict[str, str], jig: Optional[Dict[str, Any]], placer
                 side = key.split("_", 1)[-1]
                 w2 = one_piece(ej)
                 if w2:
-                    add("Hinged jig pair, one piece (%s side)" % side, [(w2, rigid)])
+                    add("Hinged jig pair, one piece (%s side)" % side, w2)
                 else:
                     add("Holding jig (%s side)" % side, jig_bodies(ej, paths.get("jig_%s_stl" % key)))
                     add("Placement jig (%s side)" % side, [(paths.get("jig_%s_place_stl" % key), rigid)])
                 for k, f in ((ej.get("hinge") or {}).get("files") or {}).items():
-                    if k != "one_piece":
+                    if k not in skip:
                         add("Hinge %s (%s side)" % (k, side), [(os.path.join(folder, f), rigid)])
         for k, f in ((jig.get("hinge") or {}).get("files") or {}).items():
-            if k != "one_piece":
+            if k not in skip:
                 add("Hinge %s" % k, [(os.path.join(folder, f), rigid)])
     for k, f in sorted(paths.items()):
         if k.startswith("nest_") and k.endswith("_stl") and k not in ("nest_stl", "nest_press_stl", "nest_adapter_stl"):
@@ -252,7 +261,7 @@ def plan_and_write(design, paths: Dict[str, str], jig, placers, fixture, out_dir
     from . import material as M
     from . import printer as PR
     from .jig import mesh_check
-    prof = PR.resolve(design.cfg, getattr(design, "project_dir", "") or "", getattr(design, "user_config", None))
+    prof = PR.for_design(design)
     bed = [float(v) for v in (prof.get("bed_mm") or [220, 220])[:2]]
     lib = M.library(design.cfg, getattr(design, "project_dir", "") or "")
     T = K.tables(design.cfg, getattr(design, "project_dir", "") or "")

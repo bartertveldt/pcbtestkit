@@ -186,9 +186,11 @@ def _hd(res: float) -> float:
 # =========================================================================== #
 # Heightmap -> watertight mesh
 # =========================================================================== #
-def _greedy(H: List[List[int]], nx: int, ny: int):
+def _greedy(H: List[List[int]], nx: int, ny: int, solo: Optional[set] = None):
+    """Flat rectangles of equal height covering the grid; a cell in ``solo`` (a corner of it moved, S1) is one alone."""
     seen = [bytearray(nx) for _ in range(ny)]
     rects = []
+    solo = solo or set()
     for j in range(ny):
         row, srow = H[j], seen[j]
         i = 0
@@ -197,13 +199,18 @@ def _greedy(H: List[List[int]], nx: int, ny: int):
                 i += 1
                 continue
             h = row[i]
+            if (i, j) in solo:
+                srow[i] = 1
+                rects.append((i, j, i + 1, j + 1, h))
+                i += 1
+                continue
             w = 1
-            while i + w < nx and not srow[i + w] and row[i + w] == h:
+            while i + w < nx and not srow[i + w] and row[i + w] == h and (i + w, j) not in solo:
                 w += 1
             hh = 1
             while j + hh < ny:
                 r2, s2 = H[j + hh], seen[j + hh]
-                if all(r2[k] == h and not s2[k] for k in range(i, i + w)):
+                if all(r2[k] == h and not s2[k] and (k, j + hh) not in solo for k in range(i, i + w)):
                     hh += 1
                 else:
                     break
@@ -216,10 +223,17 @@ def _greedy(H: List[List[int]], nx: int, ny: int):
     return rects
 
 
-def heightmap_mesh(H: List[List[int]], nx: int, ny: int, res: float) -> List[Tuple]:
+def heightmap_mesh(H: List[List[int]], nx: int, ny: int, res: float, warp: Optional[Dict] = None) -> List[Tuple]:
+    """The watertight print mesh of a heightmap. ``warp``: corners moved sideways (:func:`pcbtestkit.smooth.warp`,
+    in cells): the smooth walls of S1, same faces."""
     tris: List[Tuple] = []
+    W = warp or {}
+    solo = _solo(W, nx, ny)
 
     def P(i, j, z):
+        d = W.get((i, j))
+        if d is not None and d[2] <= z <= d[3]:
+            return ((i + d[0]) * res, (j + d[1]) * res, z / Q)
         return (i * res, j * res, z / Q)
 
     def cell(i, j):
@@ -246,7 +260,7 @@ def heightmap_mesh(H: List[List[int]], nx: int, ny: int, res: float) -> List[Tup
             tris.append((c, poly[k], poly[(k + 1) % len(poly)]))
 
     # top faces
-    for (i0, j0, i1, j1, h) in _greedy(H, nx, ny):
+    for (i0, j0, i1, j1, h) in _greedy(H, nx, ny, solo):
         poly = [P(i, j0, h) for i in range(i0, i1)] + [P(i1, j, h) for j in range(j0, j1)] + \
                [P(i, j1, h) for i in range(i1, i0, -1)] + [P(i0, j, h) for j in range(j1, j0, -1)]
         fan(poly)
@@ -290,25 +304,146 @@ def heightmap_mesh(H: List[List[int]], nx: int, ny: int, res: float) -> List[Tup
     return tris
 
 
-def render_mesh(H: List[List[int]], nx: int, ny: int, res: float):
+def _solo(W: Dict, nx: int, ny: int, z: Optional[int] = None) -> set:
+    """Cells with a corner moved (at height z, or at any): their faces there are drawn on their own (S1)."""
+    return {(x + di, y + dj) for (x, y), d in W.items() if z is None or d[2] <= z <= d[3]
+            for di in (-1, 0) for dj in (-1, 0) if 0 <= x + di < nx and 0 <= y + dj < ny}
+
+
+def heightmap_mesh_bottom(H: List[List[int]], B: List[List[int]], nx: int, ny: int, res: float,
+                          warp: Optional[Dict] = None) -> List[Tuple]:
+    """:func:`heightmap_mesh` with a bottom map: column (i, j) is solid from ``B[j][i]`` up to ``H[j][i]`` (Q units),
+    so a mark can be cut into the bottom face. Watertight like heightmap_mesh (every face's edges are split at every
+    height its neighbours have there); with B = 0 everywhere it is the same solid. ``warp`` as heightmap_mesh."""
+    tris: List[Tuple] = []
+    W = warp or {}
+
+    def P(i, j, z):
+        d = W.get((i, j))
+        if d is not None and d[2] <= z <= d[3]:
+            return ((i + d[0]) * res, (j + d[1]) * res, z / Q)
+        return (i * res, j * res, z / Q)
+
+    def span(i, j):
+        if 0 <= i < nx and 0 <= j < ny:
+            h = H[j][i]
+            b = B[j][i] if h > 0 else 0
+            return (b, h) if h > b else None
+        return None
+
+    def zcol(i, j):
+        zs = set()
+        for ii, jj in ((i - 1, j - 1), (i, j - 1), (i - 1, j), (i, j)):
+            if 0 <= ii < nx and 0 <= jj < ny:
+                zs.add(H[jj][ii])
+                zs.add(B[jj][ii] if H[jj][ii] > 0 else 0)
+            else:
+                zs.add(0)
+        return zs
+
+    def fan(poly):
+        if len(poly) == 3:
+            tris.append((poly[0], poly[1], poly[2]))
+            return
+        if len(poly) == 4:
+            tris.append((poly[0], poly[1], poly[2]))
+            tris.append((poly[0], poly[2], poly[3]))
+            return
+        cx = sum(p[0] for p in poly) / len(poly)
+        cy = sum(p[1] for p in poly) / len(poly)
+        cz = sum(p[2] for p in poly) / len(poly)
+        c = (cx, cy, cz)
+        for k in range(len(poly)):
+            tris.append((c, poly[k], poly[(k + 1) % len(poly)]))
+
+    def rect_poly(i0, j0, i1, j1, h):
+        return [P(i, j0, h) for i in range(i0, i1)] + [P(i1, j, h) for j in range(j0, j1)] + \
+               [P(i, j1, h) for i in range(i1, i0, -1)] + [P(i0, j, h) for j in range(j1, j0, -1)]
+    solo = _solo(W, nx, ny)
+    for (i0, j0, i1, j1, h) in _greedy(H, nx, ny, solo):           # top faces
+        fan(rect_poly(i0, j0, i1, j1, h))
+    Bm = [[(B[j][i] if H[j][i] > 0 else 0) for i in range(nx)] for j in range(ny)]
+    bots = _greedy(Bm, nx, ny, _solo({k: d for k, d in W.items() if d[2] <= max(max(r) for r in Bm)}, nx, ny))
+    # a bottom face's edges need a vertex only where a wall or another bottom face meets them: where the cells
+    # around a grid point differ, and at the bottom faces' corners (no T-junctions; far fewer triangles)
+
+    def key(i, j):
+        return (Bm[j][i], H[j][i] > 0) if 0 <= i < nx and 0 <= j < ny else None
+    need = set()
+    for j in range(ny + 1):
+        for i in range(nx + 1):
+            k0 = key(i - 1, j - 1)
+            if k0 != key(i, j - 1) or k0 != key(i - 1, j) or k0 != key(i, j):
+                need.add((i, j))
+    for (i0, j0, i1, j1, _b) in bots:
+        need.update(((i0, j0), (i1, j0), (i1, j1), (i0, j1)))
+    for (i0, j0, i1, j1, b) in bots:                               # bottom faces, facing down
+        ring = [(i, j0) for i in range(i0, i1)] + [(i1, j) for j in range(j0, j1)] + \
+               [(i, j1) for i in range(i1, i0, -1)] + [(i0, j) for j in range(j1, j0, -1)]
+        fan([P(i, j, b) for i, j in ring if (i, j) in need][::-1])
+
+    def wall(a2, b2, lo, hi, normal):
+        (ia, ja), (ib, jb) = a2, b2
+        dx, dy = ib - ia, jb - ja
+        if dy * normal[0] - dx * normal[1] < 0:
+            (ia, ja), (ib, jb) = (ib, jb), (ia, ja)
+        zb = sorted(z for z in zcol(ib, jb) if lo < z < hi)
+        za = sorted((z for z in zcol(ia, ja) if lo < z < hi), reverse=True)
+        poly = [P(ia, ja, lo), P(ib, jb, lo)] + [P(ib, jb, z) for z in zb] + [P(ib, jb, hi), P(ia, ja, hi)] + \
+               [P(ia, ja, z) for z in za]
+        fan(poly)
+
+    def minus(a, b):
+        if a is None:
+            return []
+        if b is None:
+            return [a]
+        out = []
+        if a[0] < b[0]:
+            out.append((a[0], min(a[1], b[0])))
+        if a[1] > b[1]:
+            out.append((max(a[0], b[1]), a[1]))
+        return [(lo, hi) for lo, hi in out if lo < hi]
+    for j in range(ny):                                            # walls between columns i-1 and i
+        for i in range(nx + 1):
+            a, b = span(i - 1, j), span(i, j)
+            for lo, hi in minus(a, b):
+                wall((i, j), (i, j + 1), lo, hi, (1, 0))
+            for lo, hi in minus(b, a):
+                wall((i, j), (i, j + 1), lo, hi, (-1, 0))
+    for j in range(ny + 1):                                        # walls between rows j-1 and j
+        for i in range(nx):
+            a, b = span(i, j - 1), span(i, j)
+            for lo, hi in minus(a, b):
+                wall((i, j), (i + 1, j), lo, hi, (0, 1))
+            for lo, hi in minus(b, a):
+                wall((i, j), (i + 1, j), lo, hi, (0, -1))
+    return tris
+
+
+def render_mesh(H: List[List[int]], nx: int, ny: int, res: float, warp: Optional[Dict] = None):
     """A light mesh of the heightmap for 3D renders (not for printing): two triangles per flat rectangle and
     one quad per straight run of wall. It has T-junctions, so it is not watertight, but a raytracer doesn't
     mind and renders it many times faster than the print mesh's long fan triangles.
     Every face is wound so its normal points out of the material (walls face the lower side): KiCad's
     raytracer shades by the winding, so a wall wound the wrong way renders black once the jig is turned over.
-    Returns (vertices in mm, faces as vertex-index tuples), same coordinates as heightmap_mesh."""
+    Returns (vertices in mm, faces as vertex-index tuples), same coordinates as heightmap_mesh. ``warp``: the smooth
+    walls' moved corners (S1), as heightmap_mesh."""
     idx: Dict[Tuple[int, int, int], int] = {}
     verts: List[Tuple[float, float, float]] = []
     faces: List[Tuple[int, ...]] = []
+    W = warp or {}
 
     def v(i, j, z):
         k = (i, j, z)
         if k not in idx:
             idx[k] = len(verts)
-            verts.append((i * res, j * res, z / Q))
+            d = W.get((i, j))
+            verts.append(((i + d[0]) * res, (j + d[1]) * res, z / Q) if d and d[2] <= z <= d[3] else
+                         (i * res, j * res, z / Q))
         return idx[k]
 
-    for (i0, j0, i1, j1, h) in _greedy(H, nx, ny):
+    for (i0, j0, i1, j1, h) in _greedy(H, nx, ny, _solo(W, nx, ny)):
         faces.append((v(i0, j0, h), v(i1, j0, h), v(i1, j1, h), v(i0, j1, h)))
 
     def cell(i, j):
@@ -323,7 +458,7 @@ def render_mesh(H: List[List[int]], nx: int, ny: int, res: float):
                 a, b = cell(i - 1, j), cell(i, j)
                 if a != b:
                     span = (min(a, b), max(a, b), a > b)
-            if run and span == run[1]:
+            if run and span == run[1] and (i, j) not in W:
                 continue
             if run:
                 lo, hi, pos = run[1]
@@ -339,7 +474,7 @@ def render_mesh(H: List[List[int]], nx: int, ny: int, res: float):
                 a, b = cell(i, j - 1), cell(i, j)
                 if a != b:
                     span = (min(a, b), max(a, b), a > b)
-            if run and span == run[1]:
+            if run and span == run[1] and (i, j) not in W:
                 continue
             if run:
                 lo, hi, pos = run[1]
@@ -452,6 +587,17 @@ def tile_grid(g: Dict[str, Any], frame: str, cols: int, rows: int, n: int, px: i
         for j in range(ny):
             T[j0 + j][i0:i0 + nx] = H[j]
         offsets.append((round(c * px * res, 4), round(r * py * res, 4)))
+    K = g.get("keep")
+    if K is not None:                            # S1: the cells that keep their area, for every board
+        KT = [bytearray(NX) for _ in range(NY)]
+        for k in range(n):
+            c, r = k % cols, k // cols
+            i0 = c * px
+            j0 = r * py if frame == "y_down" else (rows - 1 - r) * py
+            for j in range(ny):
+                KT[j0 + j][i0:i0 + nx] = K[j]
+        g["keep"] = KT
+    g.pop("warp", None)
     g["H"], g["nx"], g["ny"] = T, NX, NY
     if frame == "y_up":
         g["ay1"] = g["ay1"] + (rows - 1) * py * res
@@ -666,18 +812,19 @@ def _engrave(design: Design, H: List[List[int]], nx: int, ny: int, res: float, x
     else:
         av = (int((bb.x0 - x0) / res) - 2, int((yref - bb.y1) / res) - 2, int((bb.x1 - x0) / res) + 2,
               int((yref - bb.y0) / res) + 2)
-    depth = _qup(float(jc.get("engrave_mm", 0.4)))
+    depth = _qup(float(jc.get("engrave_mm", 0.3)))
     side = real_side(design, "top")
-    text = EG.label_text(design, role, side)
     out: Dict[str, Any] = {}
     lab = None
-    for size in (4.0, 3.0, 2.2):
-        lab = EG.stamp(H, nx, ny, res, text, size, depth, [lv for lv in levels if lv > depth], av)
-        if lab:
-            break
-    if lab is None:
-        short = EG.label_text(design, role, side).split(" ")[-1]          # just the role when the name fits nowhere
-        lab = EG.stamp(H, nx, ny, res, short, 3.0, depth, [lv for lv in levels if lv > depth], av)
+    if jc.get("engrave_label", False):                  # 1.3.3: the board's label on top only when asked
+        text = EG.label_text(design, role, side)
+        for size in (4.0, 3.0, 2.2):
+            lab = EG.stamp(H, nx, ny, res, text, size, depth, [lv for lv in levels if lv > depth], av)
+            if lab:
+                break
+        if lab is None:
+            short = EG.label_text(design, role, side).split(" ")[-1]      # just the role when the name fits nowhere
+            lab = EG.stamp(H, nx, ny, res, short, 3.0, depth, [lv for lv in levels if lv > depth], av)
     if lab:
         out["label"] = lab
     if S is not None and held and frame == "y_down":
@@ -1040,33 +1187,43 @@ def matched_pair(design: Design, mounted: Optional[set], stops: List[Dict[str, f
     return reg, ""
 
 
-def badge_tris(design: Design, g: Dict[str, Any], frame: str, hp: Optional[Dict[str, Any]] = None,
-               part: Optional[Dict[str, Any]] = None) -> List[Tuple]:
-    """1.3.2: "PCB TestKit" on a jig's outer walls (``jig.badge``, :mod:`pcbtestkit.badge`), never on the hinge
-    side nor over a latch. ``g``: the jig's grid (``H``, ``nx``, ``ny``, ``res`` and its origin); ``frame``:
-    ``y_down`` (holding jig) or ``y_up`` (placement jig). Records where it went in ``part["badge"]``."""
-    if not design.cfg["jig"].get("badge", True) or not g.get("H"):
-        return []
-    from . import badge as BG
-    skip: Tuple[str, ...] = ()
-    avoid: Dict[str, List[Tuple[float, float]]] = {}
-    if hp and hp.get("edge"):
-        skip = (BG.grid_wall(hp["edge"], frame),)
-        le = hp.get("latch_edge")
-        if le and hp.get("latches"):
-            if le in ("y0", "y1"):
-                x0g = g.get("ox", 0.0) if frame == "y_down" else g.get("ax0", 0.0)
-                along = [lt["along"] - x0g for lt in hp["latches"]]
-            else:
-                along = [(lt["along"] - g.get("oy", 0.0)) if frame == "y_down" else (g.get("ay1", 0.0) - lt["along"])
-                         for lt in hp["latches"]]
-            avoid[BG.grid_wall(le, frame)] = [(a - 8.5, a + 8.5) for a in along]
-    try:
-        tris, where = BG.badge(g["H"], g["nx"], g["ny"], g["res"], skip, avoid)
-    except Exception:  # noqa: BLE001 - a badge never costs the jig
-        return []
+def smooth_grid(design: Design, g: Dict[str, Any], part: Optional[Dict[str, Any]] = None) -> Optional[Dict]:
+    """S1: the corners of grid ``g``'s staircases to move (``g["warp"]``, :mod:`pcbtestkit.smooth`), with
+    ``g["keep"]`` (cells that may not lose area); none with ``jig.smooth`` off. Recorded in ``part["smooth"]``."""
+    if not design.cfg["jig"].get("smooth", True):
+        g.pop("warp", None)
+        return None
+    from . import smooth as SM
+    w = SM.warp(g["H"], g["nx"], g["ny"], g.get("keep"))
+    g["warp"] = w
     if part is not None:
-        part["badge"] = where
+        part["smooth"] = SM.summary(w, g["res"])
+    return w
+
+
+def jig_mesh(design: Design, H: List[List[int]], nx: int, ny: int, res: float,
+             part: Optional[Dict[str, Any]] = None, warp: Optional[Dict] = None) -> List[Tuple]:
+    """A jig's print mesh: its heightmap, with the PCB TestKit mark (``jig.badge``, :mod:`pcbtestkit.badge`) cut
+    ``jig.badge_mm`` into its bottom face. Nothing else of the jig changes: the mark is made after the jig, only
+    where its bottom is solid. Records the mark in ``part["badge"]``. ``warp``: the smooth walls (S1)."""
+    jc = design.cfg["jig"]
+    if not jc.get("badge", False):
+        return heightmap_mesh(H, nx, ny, res, warp)
+    from . import badge as BG
+    d = _qup(float(jc.get("badge_mm", 0.3)))
+    try:
+        cells, info = BG.bottom_cells(H, nx, ny, res, d)
+    except Exception:  # noqa: BLE001 - a mark never costs the jig
+        cells, info = set(), {}
+    if not cells or d <= 0:
+        return heightmap_mesh(H, nx, ny, res, warp)
+    B = [[0] * nx for _ in range(ny)]
+    for i, j in cells:
+        if H[j][i] > d + 50:                           # bottom_cells keeps 0.5 mm under every letter
+            B[j][i] = d
+    tris = heightmap_mesh_bottom(H, B, nx, ny, res, warp)
+    if part is not None:
+        part["badge"] = info
     return tris
 
 
@@ -1090,13 +1247,17 @@ def apply_hinge(design: Design, v: Design, jig: Dict[str, Any], g: Dict[str, Any
             meshes["%s_b%d" % (r, k + 1)] = P3.PartMesh(r, [(t[0] + dx, t[1] + dy, t[2], t[3] + dx, t[4] + dy, t[5],
                                                              t[6] + dx, t[7] + dy, t[8]) for t in pm.tris], pm.source)
     jc_h = v.cfg["jig"]
-    mm_jig = any(g_.get("overlay") and g_.get("mm") for g_ in (gh, gp))
-    if mm_jig and str(jc_h.get("hinge", "")).lower() == "print_in_place":
-        jc_h = dict(jc_h, hinge="pin")                 # a multi-material jig is printed as its own bodies
+    mm_grids = [g_ for g_ in (gh, gp) if g_.get("overlay") and g_.get("mm")]
+    # 1.4.0: with a tool for every material (multi_tool) the pair is still one print, its other materials as bodies
+    # of that print; a multi-material jig printed in parts (inserts, cast, ...) is printed apart and joined by a pin
+    mm_apart = any(str((g_.get("mm") or {}).get("strategy")) != "multi_tool" for g_ in mm_grids)
+    if mm_apart and str(jc_h.get("hinge", "")).lower() == "print_in_place":
+        jc_h = dict(jc_h, hinge="pin")
     hp = Hg.plan(v, E, {"holding": gh, "placement": gp}, meshes, jc_h)
-    if mm_jig and jc_h is not v.cfg["jig"]:
-        hp["notes"].insert(0, "one piece refused: this jig is printed in several materials (E5), as bodies of its own; "
-                              "the two jigs are printed apart and joined by a pin")
+    if mm_apart and jc_h is not v.cfg["jig"]:
+        hp["notes"].insert(0, "one piece refused: this jig's materials are printed apart (E5 strategy %s), so the two "
+                              "jigs are printed apart and joined by a pin" % "/".join(sorted({str((g_.get("mm") or {})
+                              .get("strategy")) for g_ in mm_grids})))
     if hp.get("hinge", "none") == "none":
         return hp
     for grid, frame in ((gh, "y_down"), (gp, "y_up")):
@@ -1107,10 +1268,45 @@ def apply_hinge(design: Design, v: Design, jig: Dict[str, Any], g: Dict[str, Any
                 depth = int(round((float((hp.get("magnet") or {}).get("h_mm", 3.0)) + 0.2) * Q))
                 grid["H"][j][i] = max(0, grid["H"][j][i] - depth)
     sh = Hg.shells(hp, v, gh, gp)
+    # 1.3.3: "PCB TestKit" along the free sides where the two jigs meet, split between them
+    jc_b = v.cfg["jig"]
+    if jc_b.get("badge_sides", True):
+        try:
+            from . import badge as BG
+            t_ = float(v.board.thickness)
+            stack_q = int(round((t_ + gh["support"] + gp["rest"]) * Q))
+
+            def hold_h(X: float, Y: float) -> Optional[int]:
+                i_ = int((X + gp["ax0"] - gh["ox"]) / gh["res"])
+                j_ = int((gp["ay1"] - Y - gh["oy"]) / gh["res"])
+                return gh["H"][j_][i_] if 0 <= i_ < gh["nx"] and 0 <= j_ < gh["ny"] else None
+            avoid: Dict[str, List[Tuple[float, float]]] = {}
+            le = hp.get("latch_edge")
+            if le and hp.get("latches"):
+                al = [(lt["along"] - gp["ax0"]) if le in ("y0", "y1") else (gp["ay1"] - lt["along"])
+                      for lt in hp["latches"]]
+                avoid[BG.grid_wall(le, "y_up")] = [(a_ - 8.5, a_ + 8.5) for a_ in al]
+            low, high, where = BG.split_sides(gp["H"], gp["nx"], gp["ny"], gp["res"], hold_h, stack_q,
+                                              (BG.grid_wall(hp["edge"], "y_up"),), avoid)
+
+            def to_hold(X: float, Y: float, Z: float) -> Tuple[float, float, float]:
+                return (X + gp["ax0"] - gh["ox"], gp["ay1"] - Y - gh["oy"], t_ + gh["support"] - (Z - gp["rest"]))
+            sh["placement"] = (sh.get("placement") or []) + low
+            sh["holding"] = (sh.get("holding") or []) + [Hg.to_frame(m_, to_hold) for m_ in high]
+            word = {"Y0": "south", "Y1": "north", "X0": "west", "X1": "east"}
+            jig["badge_sides"] = [{"side": word[w_["wall"]], "letters_mm": w_["letters_mm"], "split": w_["split"]}
+                                  for w_ in where]
+        except Exception as e:  # noqa: BLE001 - the lettering never costs the jigs
+            jig["notes"].append("PCB TestKit side lettering not made: %r" % e)
     files: Dict[str, str] = {}
     side = (jig.get("side") or "top")
     tag = "" if side == "top" else "-" + side
     made: Dict[str, List[Tuple]] = {}
+    others: Dict[str, List[Tuple[str, List[Tuple]]]] = {}
+    lib_m: Dict[str, Dict[str, Any]] = {}
+    if mm_grids:
+        from . import material as M_
+        lib_m = M_.library(design.cfg, getattr(design, "project_dir", "") or "")
     for key, part, grid, what in (("holding", jig, gh, "solder jig"), ("placement", jig.get("placement") or {}, gp,
                                                                        "placement jig")):
         path = part.get("stl")
@@ -1118,12 +1314,14 @@ def apply_hinge(design: Design, v: Design, jig: Dict[str, Any], g: Dict[str, Any
             continue
         if grid.get("overlay") and grid.get("mm"):          # multi-material: the hinge joins the rigid body
             from .multimat import to_layered
-            tris_ = to_layered(grid["H"], grid["nx"], grid["ny"], grid["res"], grid["overlay"],
-                               grid["mm"]["mats"]).mesh(0)
+            L_ = to_layered(grid["H"], grid["nx"], grid["ny"], grid["res"], grid["overlay"], grid["mm"]["mats"])
+            tris_ = L_.mesh(0, grid.get("warp"))
+            others[key] = [(grid["mm"]["mats"][m_], L_.mesh(m_, grid.get("warp"))) for m_ in L_.used()
+                           if m_ != 0 and (lib_m.get(grid["mm"]["mats"][m_]) or {}).get("printed", True)]
         else:
-            tris_ = heightmap_mesh(grid["H"], grid["nx"], grid["ny"], grid["res"])
-        tris_ += badge_tris(design, grid, "y_down" if key == "holding" else "y_up", hp, part)
-        for m in sh.get(key) or []:
+            tris_ = jig_mesh(design, grid["H"], grid["nx"], grid["ny"], grid["res"], part, grid.get("warp"))
+        extra_ = [m_ for k_ in ("leaf", "tongue", "rail") for m_ in (sh.get(k_) or [])] if key == "holding" else []
+        for m in (sh.get(key) or []) + extra_:
             tris_ += Hg.tris(m)
         write_stl(path, tris_, "PCB TestKit %s %s (hinged)" % (what, design.board.name))
         part["mesh"] = mesh_check(tris_) if len(tris_) < 600000 else {"triangles": len(tris_)}
@@ -1131,9 +1329,25 @@ def apply_hinge(design: Design, v: Design, jig: Dict[str, Any], g: Dict[str, Any
     if hp.get("one_piece") and len(made) == 2:
         pth = name("jig%s-hinged" % tag, "stl")
         if pth:
-            whole = Hg.one_piece(hp, v, gh, gp, made["holding"], made["placement"])
+            whole, bodies = Hg.one_piece_bodies(hp, v, gh, gp, made["holding"], made["placement"],
+                                                [b_ for b_ in others.get("holding") or [] if b_[1]],
+                                                [b_ for b_ in others.get("placement") or [] if b_[1]])
             write_stl(pth, whole, "PCB TestKit hinged jig pair %s (one piece, printed unfolded)" % design.board.name)
             files["one_piece"] = pth
+            if bodies:                                 # one print with every material: a 3MF, a tool per body
+                from .multimat import write_3mf
+                rigid_id = str(((mm_grids[0].get("mm") or {}).get("mats") or ["petg"])[0])
+                objs = [(lib_m.get(rigid_id) or {"name": rigid_id}, whole, 1)]
+                for k_, (mid_, bt_) in enumerate(bodies):
+                    bp_ = "%s-%s.stl" % (pth[:-4], mid_)
+                    write_stl(bp_, bt_, "PCB TestKit hinged jig pair %s (%s)" % (design.board.name, mid_))
+                    files.setdefault("one_piece_bodies", []).append(bp_)
+                    objs.append((lib_m.get(mid_) or {"name": mid_}, bt_, k_ + 2))
+                p3_ = pth[:-4] + ".3mf"
+                write_3mf(p3_, objs, "PCB TestKit hinged jig pair %s (one print, %d materials)" % (
+                    design.board.name, len(objs)))
+                files["one_piece_3mf"] = p3_
+                hp["one_piece_materials"] = [rigid_id] + [b_[0] for b_ in bodies]
             chk = mesh_check(whole) if len(whole) < 900000 else {"triangles": len(whole)}
             xs = [p_[0] for tr in whole for p_ in tr]
             ys = [p_[1] for tr in whole for p_ in tr]
@@ -1147,14 +1361,17 @@ def apply_hinge(design: Design, v: Design, jig: Dict[str, Any], g: Dict[str, Any
             t_ = [tri for m in sh[key] for tri in Hg.tris(m)]
             write_stl(pth, t_, "PCB TestKit %s %s" % (label, design.board.name))
             files[key] = pth
-    hp["files"] = {k: os.path.basename(p_) for k, p_ in files.items()}
+    hp["files"] = {k: ([os.path.basename(x_) for x_ in p_] if isinstance(p_, list) else os.path.basename(p_))
+                   for k, p_ in files.items()}
     hp["shells"] = {k: len(v_) for k, v_ in sh.items()}
     jig["hinge"] = hp
     jig["notes"].append(
         "Hinged pair: %s on the %s edge (%d knuckles, a %.1f mm pin%s) and %s latch%s; the holding jig folds "
         "over the placement jig, the latch makes the stack rigid for turning it over." % (
             ("one piece printed unfolded, %s: the hinge comes off the printer working and cannot come apart" %
-             os.path.basename(files["one_piece"])) if files.get("one_piece") else
+             os.path.basename(files.get("one_piece_3mf") or files["one_piece"]) +
+             (" (one print in %s, a tool each)" % ", ".join(hp["one_piece_materials"])
+              if hp.get("one_piece_materials") else "")) if files.get("one_piece") else
             "a %s hinge" % hp["hinge"].replace("_", " "), hp["edge_word"], len(hp["knuckles"]), hp["pin_d"],
             (", a %.1f mm slot" % hp["slot_mm"]) if hp.get("slot_mm") else "",
             {"briefcase": "a briefcase", "snap": "a snap", "magnet": "a magnet", "screw": "a thumb-screw"}.get(
@@ -1420,6 +1637,7 @@ def build_jig(design: Design, stl_path: Optional[str] = None, scad_path: Optiona
         except Exception as e:  # noqa: BLE001 - the needs never cost the jig
             notes.append("part needs not applied: %r" % e)
             mm_rep = None
+    before_marks = [list(r) for r in H]           # S1: what registration and engraving change stays
     if registration:
         apply_registration(registration, "hold", H, nx, ny, res, ox, oy, "y_down", natural,
                            {"R": R, "S": S, "floor": _qdown(floor), "t": t, "rim_h": rim_q / float(Q)})
@@ -1434,9 +1652,27 @@ def build_jig(design: Design, stl_path: Optional[str] = None, scad_path: Optiona
 
     up, down = real_side(design, "top"), real_side(design, "bottom")
     top = max(max(row) for row in H) / float(Q)
+    # S1: smooth walls; every pocket's cells, the posts, the registration and the engraving keep their area
+    keep = [bytearray(nx) for _ in range(ny)]
+    for key in need:
+        j_, i_ = divmod(key, nx)
+        keep[j_][i_] = 1
+    for px_, py_, r_, _ref in posts:
+        for i_, j_ in _disk_cells(px_, py_, r_ + 2 * res, nx, ny, res, False):
+            keep[j_][i_] = 1
+    for j_ in range(ny):
+        row_, was_ = H[j_], before_marks[j_]
+        for i_ in range(nx):
+            if row_[i_] != was_[i_] and row_[i_] > 0:
+                keep[j_][i_] = 1
+    sg: Dict[str, Any] = {"H": H, "nx": nx, "ny": ny, "res": res, "keep": keep}
+    smooth_part: Dict[str, Any] = {}
+    smooth_grid(design, sg, smooth_part)
     if grid_out is not None:                     # heightmap for checks (jig X = board x - ox, Y = board y - oy)
         grid_out.update({"H": H, "nx": nx, "ny": ny, "res": res, "ox": ox, "oy": oy, "support": support,
-                         "owner": owner, "owners": owners})
+                         "owner": owner, "owners": owners, "keep": keep})
+        if sg.get("warp") is not None:
+            grid_out["warp"] = sg["warp"]
     if grid_out is not None and mm_room:
         grid_out["mm_room"] = mm_room            # the fit check knows this room was asked for
     mm_meta = None
@@ -1459,6 +1695,7 @@ def build_jig(design: Design, stl_path: Optional[str] = None, scad_path: Optiona
         "pockets": sorted(pockets, key=lambda p: (p["type"] != "hold", C.natural_key(p["ref"]))),
         "posts": [{"hole": ref, "center": [round(px, 2), round(py, 2)], "diameter_mm": round(2 * r, 2)} for px, py, r, ref in posts],
         "pocket_floor": "flat" if flat else "shaped",
+        "smooth": smooth_part.get("smooth") or {"corners_moved": 0, "max_shift_mm": 0.0},
         "room": room,
         "engraved": engraved,
         "ignored": {r: w for r, w in sorted(ign.items()) if w != "no pads (nothing to solder)" or
@@ -1512,14 +1749,13 @@ def build_jig(design: Design, stl_path: Optional[str] = None, scad_path: Optiona
         result["notes"] += ["Part needs: " + n for n in (mm_rep or {}).get("notes", [])]
     if stl_path and mm_meta and mm_meta["overlay_cells"]:
         result["materials"].update(MM.write_outputs({"H": H, "nx": nx, "ny": ny, "res": res, "support": support,
-                                                     "overlay": mm_rep["overlay"]}, stl_path,
+                                                     "overlay": mm_rep["overlay"], "warp": sg.get("warp")}, stl_path,
                                                     "solder jig %s%s" % (b.name, "" if up == "top" else " (bottom side)"),
                                                     mm_meta, mmp["prof"], mmp["lib"]))
         result["mesh"] = result["materials"]["bodies"][0]["mesh"]
         result["stl"] = stl_path
     elif stl_path:
-        tris = heightmap_mesh(H, nx, ny, res)
-        tris += badge_tris(design, {"H": H, "nx": nx, "ny": ny, "res": res}, "y_down", None, result)
+        tris = jig_mesh(design, H, nx, ny, res, result, sg.get("warp"))
         write_stl(stl_path, tris, "PCB TestKit solder jig %s%s" % (b.name, "" if up == "top" else " (bottom side)"))
         result["mesh"] = mesh_check(tris) if len(tris) < 600000 else {"triangles": len(tris)}
         result["stl"] = stl_path
@@ -1743,6 +1979,7 @@ def build_placement_jig(design: Design, stops: List[Dict[str, float]], stl_path:
                         H[j][i] = min(H[j][i], nd)
     if len(stops) < 3 and not nest:
         notes.append("only %d locating stop(s) fit around this outline; place the PCB carefully" % len(stops))
+    before_marks = [list(r) for r in H]           # S1: what registration and engraving change stays
     if registration:
         apply_registration(registration, "place", H, nx, ny, res, ax0, ay1, "y_up", natural,
                            {"REST": REST, "floor": FLOOR, "t": t, "rest": rest})
@@ -1756,8 +1993,22 @@ def build_placement_jig(design: Design, stops: List[Dict[str, float]], stl_path:
         gp = {"H": H, "nx": nx, "ny": ny, "res": res, "ax0": ax0, "ay1": ay1}
         add_pins(gp, pins_for(gp, design))
         stencil_pins = gp["stencil_pins"]
+    # S1: smooth walls (not on the paste nest: the stencil sits on it); the stops, the registration and the
+    # engraving keep their area
+    keep = [bytearray(nx) for _ in range(ny)]
+    for j_ in range(ny):
+        row_, was_ = H[j_], before_marks[j_]
+        for i_ in range(nx):
+            if row_[i_] > REST or (row_[i_] != was_[i_] and row_[i_] > 0):
+                keep[j_][i_] = 1
+    sg: Dict[str, Any] = {"H": H, "nx": nx, "ny": ny, "res": res, "keep": keep}
+    smooth_part: Dict[str, Any] = {}
+    if not nest:
+        smooth_grid(design, sg, smooth_part)
     if grid_out is not None:                     # heightmap for checks (jig X = board x - ax0, Y = ay1 - board y)
-        grid_out.update({"H": H, "nx": nx, "ny": ny, "res": res, "ax0": ax0, "ay1": ay1, "rest": rest})
+        grid_out.update({"H": H, "nx": nx, "ny": ny, "res": res, "ax0": ax0, "ay1": ay1, "rest": rest, "keep": keep})
+        if sg.get("warp") is not None:
+            grid_out["warp"] = sg["warp"]
         if stencil_pins:
             grid_out["stencil_pins"] = stencil_pins
     up = real_side(design, "top")
@@ -1771,6 +2022,7 @@ def build_placement_jig(design: Design, stops: List[Dict[str, float]], stl_path:
                         "PCB bottom side up; jig X = board X, jig Y = board Y (the board turned over about its X axis)"),
         "stops": [{"side": a["side"], "at": [round(a["x"], 2), round(a["y"], 2)]} for a in ([] if nest else stops)],
         "lead_wells": wells, "bottom_pockets": sorted(bottom, key=C.natural_key), "engraved": engraved,
+        "smooth": smooth_part.get("smooth") or {"corners_moved": 0, "max_shift_mm": 0.0},
         "notes": notes + (["Rest the PCB %s side up in the nest; the frame is flush with the board, so the stencil lies "
                            "flat. Print it in PLA or PETG: it does not go into the reflow oven." % up] if nest else
                           ["Trim the leads to at most %.0f mm below the board, or raise jig.placement_clearance_mm."
@@ -1785,9 +2037,7 @@ def build_placement_jig(design: Design, stops: List[Dict[str, float]], stl_path:
         write_heightmap_png(png_path, H, nx, ny)
         result["preview_png"] = png_path
     if stl_path:
-        tris = heightmap_mesh(H, nx, ny, res)
-        if not nest:                                   # the paste nests are tiled flush: no badge
-            tris += badge_tris(design, {"H": H, "nx": nx, "ny": ny, "res": res}, "y_up", None, result)
+        tris = heightmap_mesh(H, nx, ny, res) if nest else jig_mesh(design, H, nx, ny, res, result, sg.get("warp"))
         write_stl(stl_path, tris, "PCB TestKit %s %s%s" % ("paste-print nest" if nest else "placement jig", b.name,
                                                              "" if up == "top" else " (bottom side up)"))
         result["mesh"] = mesh_check(tris) if len(tris) < 600000 else {"triangles": len(tris)}
@@ -1799,7 +2049,8 @@ def build_jigs(design: Design, stl_path: Optional[str] = None, scad_path: Option
                png_path: Optional[str] = None, place_stl: Optional[str] = None,
                place_png: Optional[str] = None, grids: Optional[Dict[str, Dict[str, Any]]] = None,
                file_for: Optional[Callable[[str, str], str]] = None, check: bool = True,
-               fit_dir: Optional[str] = None, hand_jigs: bool = True) -> Dict[str, Any]:
+               fit_dir: Optional[str] = None, hand_jigs: bool = True,
+               cut_view: Optional[str] = None) -> Dict[str, Any]:
     """Every solder jig of the board, in assembly order (:func:`assembly_passes`). ``hand_jigs=False``: only the
     paste-print nests of the SMD passes (a board with no hand-soldered parts gets no hand jigs; the result has
     ``nests_only`` and its nests in ``extra``).
@@ -1810,7 +2061,8 @@ def build_jigs(design: Design, stl_path: Optional[str] = None, scad_path: Option
     "nest_top"). ``file_for(tag, ext)`` names their files; None computes the geometry only. ``grids`` receives
     the heightmaps per side ({"top": {"holding", "placement"}, ...}; "holding"/"placement" = the first pass).
     ``check``: every jig set gets ``fit``, the check against the parts' 3D shapes (:mod:`pcbtestkit.jigfit`).
-    ``fit_dir``: also write every pass's jigs in place on the board there (:func:`write_fit_files`)."""
+    ``fit_dir``: also write every pass's jigs in place on the board there (:func:`write_fit_files`). ``cut_view``: the
+    first pass's board, parts and jigs for the guide's cut viewer, written there (:mod:`pcbtestkit.cutview`)."""
     jc = design.cfg["jig"]
     two = str(jc.get("workflow", "two_jig")).lower().replace("-", "_") != "single"
     stop_len = float(jc.get("stop_length_mm", 8.0))
@@ -1878,20 +2130,37 @@ def build_jigs(design: Design, stl_path: Optional[str] = None, scad_path: Option
             jig["notes"] = [n for n in jig["notes"] if not n.startswith("Place parts in the 'hold' pockets")] + [
                 "Two-jig workflow: put the PCB %s side up in the placement jig, fit the parts, put this holding jig "
                 "on top (pockets down), turn the stack over, lift off the placement jig and solder from above." % side]
+        dist = None                                         # V1.2: the held parts measured, for the cut viewer
         if check:
             jig["fit"] = fit_check(v, g, jig, mounted)
             jig["notes"].append(jig["fit"]["summary"])
             fields = jig["fit"].pop("_fields", {})
+            dist = jig["fit"].pop("_dist", None)
             sn = jig["fit"].get("snug") or {}
             for which, fld in fields.items():
                 path = name("jig-fit-%s%s" % (side, "" if which == "holding" else "-placement"), "png")
                 if path:
                     from .fitmap import write_png
                     write_png(path, fld, sn.get("bands") or (0.2, 0.5, 1.0),
-                              g.get(which, {}).get("H"))
+                              g.get(which, {}).get("H"), scheme=str(sn.get("scheme") or "fixed"))
                     sn.setdefault("png", {})[which] = os.path.basename(path)
+            if dist and file_for:                           # V1.2: the worst-fitting parts in 3D, coloured
+                try:
+                    _fit_stills(v, dist, sn, name)
+                except Exception as e:  # noqa: BLE001 - only pictures of the fit
+                    log.append("3D fit pictures not drawn: %r" % e)
         if fit_dir:
             jig["fit_files"] = _fit_files(v, g, mounted, "%s-%s" % (design.board.name, side))
+        if files.get("cut"):                                # 1.4.0: the guide's cut viewer (V1.6)
+            try:
+                from . import cutview as CV
+                sn = (jig.get("fit") or {}).get("snug") or {}
+                secs = sn.get("sections") or [{}]
+                CV.write(files["cut"], fit_scene(v, g, mounted, log=log, light=True, dist=dist), v, side,
+                         focus=str(secs[0].get("focus") or ""), fit=sn)
+                jig["cut_view"] = os.path.basename(files["cut"])
+            except Exception as e:  # noqa: BLE001 - only a view of the jigs
+                log.append("cut view not written: %r" % e)
         return jig
 
     def _fit_files(v, g, mounted, stem, nest=False):
@@ -1907,7 +2176,7 @@ def build_jigs(design: Design, stl_path: Optional[str] = None, scad_path: Option
     p_mounted = refs - (later[primary["pass"]] if primary else set())
     if want_hand:
         jig = hand_jig(p_side, p_mounted, {"stl": stl_path, "scad": scad_path, "png": png_path, "place_stl": place_stl,
-                                           "place_png": place_png})
+                                           "place_png": place_png, "cut": cut_view})
         grids["holding"], grids["placement"] = grids[p_side]["holding"], grids[p_side].get("placement", {})
         jig["key"] = "hand_%s" % p_side if primary else None
     else:
@@ -1986,6 +2255,69 @@ def build_jigs(design: Design, stl_path: Optional[str] = None, scad_path: Option
     return jig
 
 
+def _distances(v: Design, hg: Dict[str, Any], meshes: Dict[str, Any], hold: List[str],
+               room: Dict[str, Any]) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    """V1.2: every held part's surface against the holding jig (:mod:`pcbtestkit.fitdist`): ({ref: {"min_mm",
+    "where": above / beside / inside, "at": [x, y as in the PCB editor, height above the face it sits on],
+    "beside_mm", "beside_at": the nearest point where the jig is a wall beside it, not the ceiling it rests on}}, and
+    for the cut viewer {"parts": {ref: (its surface split, a distance per vertex)}, "room": the parts given room on
+    purpose})."""
+    from . import fitdist as FD
+    t = float(v.board.thickness)
+    turned = getattr(v, "up_side", "top") == "bottom"
+    field = FD.JigField(hg, Q, t)
+    summary: Dict[str, Any] = {}
+    parts: Dict[str, Any] = {}
+
+    def pcb(p):                                         # as in the PCB editor, the height above the face
+        return [round(p[0], 2), round(-p[1] if turned else p[1], 2), round(p[2] - t, 2)]
+    for r in hold:
+        if r not in meshes:
+            continue
+        m = FD.part_distances(field, meshes[r].tris, t, keep_below=True)
+        if m["min_mm"] is None:
+            continue
+        summary[r] = {"min_mm": m["min_mm"], "where": m["where"], "at": pcb(m["at"]), "beside_mm": m["beside_mm"],
+                      "beside_at": pcb(m["beside_at"]) if m["beside_at"] else None}
+        parts[r] = (m["tris"], m["d"])
+    purpose = sorted(r for r, x in (room or {}).items()
+                     if max(float(x.get(k, 0) or 0) for k in ("x_mm", "y_mm", "z_mm")) > 0)
+    return summary, {"parts": parts, "room": purpose, "field": field}
+
+
+STILL_ORDER = (("interference", 0), ("tight", 1), ("loose", 2), ("snug", 3))
+
+
+def worst_fitting(stats: Dict[str, Any], near: Dict[str, Any], k: int = 5) -> List[str]:
+    """V1.2: the ``k`` parts that fit worst, measured in 3D (``near``: :func:`_distances`' summary): into the jig
+    (the deepest first), then tight, loose (the loosest first), snug (tight and snug: the least room beside it
+    first). Room left on purpose is not a misfit."""
+    def key(r):
+        verdict = str((stats.get(r) or {}).get("verdict") or "snug")
+        sev = next((n for w, n in STILL_ORDER if verdict.startswith(w)), 3)
+        lo, side = float(near[r]["min_mm"]), near[r].get("beside_mm")
+        if sev == 0:                                    # the deepest into the jig first
+            return (sev, lo, r)
+        if sev == 2:                                    # the loosest first
+            return (sev, -max(lo, side or 0.0), r)
+        return (sev, lo if side is None else side, r)   # the least side play first (a part rests on the ceiling)
+    return sorted((r for r in near if (stats.get(r) or {}).get("verdict") != "intentional room"), key=key)[:k]
+
+
+def _fit_stills(v: Design, dist: Dict[str, Any], sn: Dict[str, Any], name: Any, k: int = 5) -> None:
+    """V1.2: a picture of each of the ``k`` worst-fitting parts, coloured by its distance to the holding jig, the
+    pocket ghosted over it: ``<board>-fit-3d-<ref>.png``, in ``sn["stills"]`` ({ref: file name})."""
+    from . import fitdist as FD
+    from . import fitmap as FM
+    t = float(v.board.thickness)
+    bands = sn.get("bands") or FM.DEFAULT_BANDS
+    for r in worst_fitting(sn.get("holding") or {}, sn.get("distance") or {}, k):
+        got = (dist.get("parts") or {}).get(r)
+        path = name("fit-3d-%s" % re.sub(r"[^A-Za-z0-9_.-]", "_", r), "png") if got else None
+        if path and FD.still({"tris": got[0], "d": got[1]}, dist["field"], bands, t, path):
+            sn.setdefault("stills", {})[r] = os.path.basename(path)
+
+
 def fit_check(v: Design, g: Dict[str, Dict[str, Any]], jig: Dict[str, Any], mounted: Optional[set],
               nest: bool = False) -> Dict[str, Any]:
     """The jigs of one pass against the parts' 3D shapes and the bare board (:mod:`pcbtestkit.jigfit`), as
@@ -2030,6 +2362,18 @@ def fit_check(v: Design, g: Dict[str, Dict[str, Any]], jig: Dict[str, Any], moun
                 " (or their inserts)" if room else "", _mm_list(h["loose"])))
         if h.get("short"):
             problems.append("parts with less room than asked for their insert: %s" % _mm_list(h["short"]))
+        hg = g["holding"]
+        if hg.get("warp"):
+            # S1: the smooth walls only take material away, and every pocket keeps its cells, so nothing can reach
+            # into the jig; checked again on the lowest surface the smoothing can leave: every part still touches
+            from . import smooth as SM
+            lowg = dict(hg, H=SM.low_map(hg["H"], hg["nx"], hg["ny"], hg["warp"]))
+            hl = F.check_holding(v, lowg, meshes, refs, hold, Q, room)
+            lost = sorted(set(h["touching"]) - set(hl["touching"]), key=C.natural_key)
+            out["smooth"] = {"corners_moved": len(hg["warp"]), "touching_kept": not lost,
+                             "max_shift_mm": SM.summary(hg["warp"], hg["res"])["max_shift_mm"]}
+            if lost:
+                problems.append("with smooth walls %s may not touch their pockets (jig.smooth)" % ", ".join(lost))
         # held sideways: how far each part can slide before it meets a wall (the pocket's clearance, plus at most a
         # cell of the grid: more than that and it is not held on that side)
         jc = v.cfg["jig"]
@@ -2056,14 +2400,31 @@ def fit_check(v: Design, g: Dict[str, Dict[str, Any]], jig: Dict[str, Any], moun
             problems.append("parts not held sideways (they slide %.2f mm or more): %s" % (high, ", ".join(free[:10])))
         # how snug every part sits (A7, E3): the gap field over the held parts' faces, per part in bands
         from . import fitmap as FM
+        tol = None
+        if FM.scheme(v.cfg) == "printer":                   # V1.4: judged against the printer that prints the jig
+            from . import printer as PR_
+            tol = PR_.fit_tolerance(v)
         bnd = FM.bands(v.cfg)
         intent = {}
         fld = FM.holding_field(v, g["holding"], meshes, hold, Q, intent)
         for key, (_gp, ref) in fld["cells"].items():
             if ref in rfull:
                 fld["intentional"][key] = "room you asked for" if rfull[ref]["why"] == "jig.room" else "room for heat"
-        stats = FM.part_stats(fld, bnd, {r: x for r, x in rfull.items()}, play, low)
+        half = {r: 0.5 * min(meshes[r].bbox[3] - meshes[r].bbox[0], meshes[r].bbox[4] - meshes[r].bbox[1])
+                for r in hold if r in meshes and meshes[r].bbox}
+        stats = FM.part_stats(fld, bnd, {r: x for r, x in rfull.items()}, play, low, tol=tol, half=half)
         out["snug"] = {"bands": list(bnd), "holding": stats, "loose": FM.loose_parts(stats)}
+        try:                                                # V1.1: cuts through the closed stack, measured
+            out["snug"]["sections"] = FM.sections(v, g["holding"], meshes, hold, Q, fld, stats)
+        except Exception as e:  # noqa: BLE001 - only a view of the fit
+            out["snug"]["sections_error"] = repr(e)
+        try:                                                # V1.2: every held part's true 3D distance to the jig
+            out["snug"]["distance"], out["_dist"] = _distances(v, g["holding"], meshes, hold, rfull)
+        except Exception as e:  # noqa: BLE001 - only a view of the fit
+            out["snug"]["distance_error"] = repr(e)
+        if tol:
+            out["snug"].update(judged="printer", tolerance=tol, side_bands=list(FM.printer_bands(float(tol["xy_mm"]))),
+                               tight=FM.tight_parts(stats))
         out["_fields"] = {"holding": fld}
     pg = g.get("placement") or {}
     if pg and not nest:
@@ -2142,10 +2503,15 @@ the jigs are placed on those faces too. Print the jig STLs next to this folder, 
 """
 
 
-def write_fit_files(v: Design, g: Dict[str, Dict[str, Any]], mounted: Optional[set], prefix: str,
-                    nest: bool = False, log: Optional[List[str]] = None) -> List[str]:
-    """The board with its parts and the jigs of one pass in their working position, in KiCad's 3D coordinates
-    (see FIT_README). ``prefix``: the path the file names start with. Returns the files written."""
+def fit_scene(v: Design, g: Dict[str, Dict[str, Any]], mounted: Optional[set], nest: bool = False,
+              log: Optional[List[str]] = None, light: bool = False,
+              dist: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
+    """The board, every part on it during one pass and that pass's jigs in their working position, in KiCad's 3D
+    coordinates (X, Y up, Z): [{"name", "kind": "board" / "part" / "jig", "role", "ref", "tris"}]. The jigs as printed
+    (their smooth walls too); ``light``: the jigs as :func:`render_mesh` (the same surface in far fewer triangles,
+    not watertight: for viewing, not printing). ``dist`` (V1.2, from :func:`_distances`): the held parts as measured,
+    each with "d", its distance to the holding jig per vertex (None under the board), and "room" when it has room on
+    purpose."""
     base = getattr(v, "_d", v)
     t = float(v.board.thickness)
     turned = getattr(v, "up_side", "top") == "bottom"
@@ -2157,36 +2523,66 @@ def write_fit_files(v: Design, g: Dict[str, Dict[str, Any]], mounted: Optional[s
     def k(xv: float, yv: float, zv: float, facing: str):
         x, y, z = (xv, -yv, t - zv) if turned else (xv, yv, zv)
         return P3.to_kicad(base, facing, x, y, z)
-    out = []
-    board: List[Tuple] = []
-    for tri in P3.board_body(base, log) or []:
-        board.append((tri[0:3], tri[3:6], tri[6:9]))
+
+    def jig_tris(gg: Dict[str, Any]) -> List[Tuple]:
+        if not light:
+            return heightmap_mesh(gg["H"], gg["nx"], gg["ny"], gg["res"], gg.get("warp"))
+        V, F = render_mesh(gg["H"], gg["nx"], gg["ny"], gg["res"], gg.get("warp"))
+        return [(V[f[0]], V[f[n]], V[f[n + 1]]) for f in F for n in range(1, len(f) - 1)]
+    out: List[Dict[str, Any]] = []
+    board = [(tri[0:3], tri[3:6], tri[6:9]) for tri in P3.board_body(base, log) or []]
+    if not board:                                       # no KiCad to export the board: its outline's box
+        bb = base.board.outline_bbox()
+        x0, x1, y0, y1 = bb.x0, bb.x1, -bb.y1, -bb.y0
+        c = [(x, y, z) for z in (0.0, t) for y in (y0, y1) for x in (x0, x1)]
+        for q in ((0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)):
+            board += [(c[q[0]], c[q[1]], c[q[2]]), (c[q[0]], c[q[2]], c[q[3]])]
+    out.append({"name": "board", "kind": "board", "role": "board", "ref": "", "tris": board})
     for fp in present:
         pm = meshes.get(fp.ref)
         if pm is None:
             continue
         side = getattr(fp, "_orig", fp).side
-        for a in pm.tris:
-            board.append((P3.to_kicad(base, side, a[0], a[1], a[2]), P3.to_kicad(base, side, a[3], a[4], a[5]),
-                          P3.to_kicad(base, side, a[6], a[7], a[8])))
-    path = prefix + "-board.stl"
-    write_stl(path, board, "PCB TestKit fit check: %s and its parts" % v.board.name)
-    out.append(path)
+        got = ((dist or {}).get("parts") or {}).get(fp.ref)
+        if got:                                         # held: on the side facing up, as the view sees it
+            out.append({"name": fp.ref, "kind": "part", "role": "part", "ref": fp.ref, "d": got[1],
+                        "room": fp.ref in ((dist or {}).get("room") or ()),
+                        "tris": [(k(a[0], a[1], a[2], up), k(a[3], a[4], a[5], up), k(a[6], a[7], a[8], up))
+                                 for a in got[0]]})
+            continue
+        out.append({"name": fp.ref, "kind": "part", "role": "part", "ref": fp.ref, "tris": [
+            (P3.to_kicad(base, side, a[0], a[1], a[2]), P3.to_kicad(base, side, a[3], a[4], a[5]),
+             P3.to_kicad(base, side, a[6], a[7], a[8])) for a in pm.tris]})
     hg = g.get("holding")
     if hg and not nest:
-        tris = heightmap_mesh(hg["H"], hg["nx"], hg["ny"], hg["res"])
         S = hg["support"]
-        moved = [tuple(k(p[0] + hg["ox"], p[1] + hg["oy"], t + S - p[2], up) for p in tr) for tr in tris]
-        path = prefix + "-holding-jig.stl"
-        write_stl(path, moved, "PCB TestKit fit check: holding jig in place")
-        out.append(path)
+        out.append({"name": "holding jig", "kind": "jig", "role": "holding", "ref": "", "tris": [
+            tuple(k(p[0] + hg["ox"], p[1] + hg["oy"], t + S - p[2], up) for p in tr) for tr in jig_tris(hg)]})
     pg = g.get("placement")
     if pg:
-        tris = heightmap_mesh(pg["H"], pg["nx"], pg["ny"], pg["res"])
-        moved = [tuple(k(p[0] + pg["ax0"], pg["ay1"] - p[1], p[2] - pg["rest"], down) for p in tr) for tr in tris]
-        path = prefix + ("-nest.stl" if nest else "-placement-jig.stl")
-        write_stl(path, moved, "PCB TestKit fit check: %s in place" % ("paste-print nest" if nest else "placement jig"))
-        out.append(path)
+        out.append({"name": "paste-print nest" if nest else "placement jig", "kind": "jig",
+                    "role": "nest" if nest else "placement", "ref": "", "tris": [
+                        tuple(k(p[0] + pg["ax0"], pg["ay1"] - p[1], p[2] - pg["rest"], down) for p in tr)
+                        for tr in jig_tris(pg)]})
+    return out
+
+
+def write_fit_files(v: Design, g: Dict[str, Dict[str, Any]], mounted: Optional[set], prefix: str,
+                    nest: bool = False, log: Optional[List[str]] = None) -> List[str]:
+    """The board with its parts and the jigs of one pass in their working position, in KiCad's 3D coordinates
+    (see FIT_README; :func:`fit_scene`). ``prefix``: the path the file names start with. Returns the files written."""
+    scene = fit_scene(v, g, mounted, nest, log)
+    out = []
+    path = prefix + "-board.stl"
+    write_stl(path, [tr for b in scene if b["kind"] in ("board", "part") for tr in b["tris"]],
+              "PCB TestKit fit check: %s and its parts" % v.board.name)
+    out.append(path)
+    names = {"holding": "-holding-jig.stl", "placement": "-placement-jig.stl", "nest": "-nest.stl"}
+    for b in scene:
+        if b["kind"] == "jig":
+            path = prefix + names[b["role"]]
+            write_stl(path, b["tris"], "PCB TestKit fit check: %s in place" % b["name"])
+            out.append(path)
     return out
 
 
@@ -2238,6 +2634,7 @@ def _tile_batch(design: Design, primary: Dict[str, Any], blay: Dict[str, Any], l
                 from .multimat import tile_overlay
                 tile_overlay(g, frame, cols, rows, nb, px, py, nx0)
             lab = (rd.get("engraved") or {}).get("label")
+            before_num = [list(r_) for r_ in g["H"]] if lab and g.get("keep") is not None else None
             if lab and jc.get("engrave", True):            # A3: every board's slot number beside its own label
                 from . import engrave as EG
                 lv = int(round(lab["level_mm"] * Q))
@@ -2246,7 +2643,14 @@ def _tile_batch(design: Design, primary: Dict[str, Any], blay: Dict[str, Any], l
                     i0 = c_ * px
                     j0 = r_ * py if frame == "y_down" else (rows - 1 - r_) * py
                     EG.stamp(g["H"], g["nx"], g["ny"], g["res"], str(k + 1), 4.0,
-                             _qup(float(jc.get("engrave_mm", 0.4))), [lv], None, (i0, j0, i0 + nx0, j0 + ny0))
+                             _qup(float(jc.get("engrave_mm", 0.3))), [lv], None, (i0, j0, i0 + nx0, j0 + ny0))
+            if before_num is not None:
+                for j_, row_ in enumerate(g["H"]):
+                    for i_, h_ in enumerate(row_):
+                        if h_ != before_num[j_][i_]:
+                            g["keep"][j_][i_] = 1
+            if not nest and g.get("keep") is not None:     # S1: the smooth walls of the batch jig
+                smooth_grid(design, g, rd)
             rd["jig_size_mm"][0], rd["jig_size_mm"][1] = round(g["nx"] * g["res"], 2), round(g["ny"] * g["res"], 2)
             if frame == "y_up":
                 dy = (rows - 1) * py * g["res"]
@@ -2264,16 +2668,15 @@ def _tile_batch(design: Design, primary: Dict[str, Any], blay: Dict[str, Any], l
             from . import multimat as MM
             from . import material as M_
             from . import printer as PR_
-            prof = PR_.resolve(design.cfg, getattr(design, "project_dir", "") or "", getattr(design, "user_config", None))
+            prof = PR_.for_design(design)
             rd.setdefault("materials", {}).update(MM.write_outputs(
                 g, files["stl"], "%s %s (%d boards)" % (what, name, nb), g["mm"], prof,
                 M_.library(design.cfg, getattr(design, "project_dir", "") or "")))
             rd["mesh"] = rd["materials"]["bodies"][0]["mesh"]
             rd["stl"] = files["stl"]
         elif files.get("stl"):
-            tris = heightmap_mesh(g["H"], g["nx"], g["ny"], g["res"])
-            if not nest:
-                tris += badge_tris(design, g, frame, None, rd)
+            tris = (heightmap_mesh(g["H"], g["nx"], g["ny"], g["res"]) if nest else
+                    jig_mesh(design, g["H"], g["nx"], g["ny"], g["res"], rd, g.get("warp")))
             write_stl(files["stl"], tris, "PCB TestKit %s %s (%d boards)" % (what, name, nb))
             rd["mesh"] = mesh_check(tris) if len(tris) < 600000 else {"triangles": len(tris)}
             rd["stl"] = files["stl"]

@@ -40,6 +40,148 @@
       "check": "multi",
       "printer": "generic-single",
       "expect": false
+    },
+    {
+      "name": "The default setup: INDX gives 4 tools",
+      "check": "tools",
+      "printer": "prusa-core-one-plus",
+      "addons": [
+        "prusa-indx-4",
+        "indx-hardened-nozzles"
+      ],
+      "expect": 4
+    },
+    {
+      "name": "INDX makes the bed smaller",
+      "check": "bed",
+      "printer": "prusa-core-one-plus",
+      "addons": [
+        "prusa-indx-4"
+      ],
+      "expect": [
+        248,
+        205,
+        270
+      ]
+    },
+    {
+      "name": "PA-CF prints on INDX with hardened nozzles",
+      "check": "can_print",
+      "printer": "prusa-core-one-plus",
+      "addons": [
+        "prusa-indx-4",
+        "indx-hardened-nozzles"
+      ],
+      "material": "pa-cf",
+      "expect": true
+    },
+    {
+      "name": "PA-CF does not print on INDX's own nozzles",
+      "check": "can_print",
+      "printer": "prusa-core-one-plus",
+      "addons": [
+        "prusa-indx-4"
+      ],
+      "material": "pa-cf",
+      "expect": false
+    },
+    {
+      "name": "The HT hotend does not go with INDX",
+      "check": "compose",
+      "printer": "prusa-core-one-plus",
+      "addons": [
+        "prusa-indx-4",
+        "prusa-ht-hotend"
+      ],
+      "expect": false
+    },
+    {
+      "name": "The HT hotend prints PEI's 380 C... but the bed is too cold",
+      "check": "can_print",
+      "printer": "prusa-core-one-plus",
+      "addons": [
+        "prusa-ht-hotend"
+      ],
+      "material": "pei-1010",
+      "expect": false
+    },
+    {
+      "name": "An add-on fits only its models",
+      "check": "compose",
+      "printer": "bambu-a1",
+      "addons": [
+        "prusa-indx-4"
+      ],
+      "expect": false
+    },
+    {
+      "name": "The AMS takes four filaments",
+      "check": "tools",
+      "printer": "bambu-x1c",
+      "addons": [
+        "bambu-ams"
+      ],
+      "expect": 4
+    },
+    {
+      "name": "TPU does not go through the AMS: no tool for it beside the others",
+      "check": "assign",
+      "printer": "bambu-x1c",
+      "addons": [
+        "bambu-ams"
+      ],
+      "materials": [
+        "petg",
+        "tpu-95a"
+      ],
+      "expect": [
+        "tpu-95a"
+      ]
+    },
+    {
+      "name": "The X1 Carbon prints TPU on its own",
+      "check": "can_print",
+      "printer": "bambu-x1c",
+      "material": "tpu-95a",
+      "expect": true
+    },
+    {
+      "name": "The H2D's two nozzles print PETG and TPU",
+      "check": "assign",
+      "printer": "bambu-h2d",
+      "materials": [
+        "petg",
+        "tpu-95a"
+      ],
+      "expect": []
+    },
+    {
+      "name": "Four INDX tools: a fifth material has no tool",
+      "check": "assign",
+      "printer": "prusa-core-one-plus",
+      "addons": [
+        "prusa-indx-4",
+        "indx-hardened-nozzles"
+      ],
+      "materials": [
+        "petg",
+        "pa-cf",
+        "tpu-95a",
+        "esd-petg",
+        "pc"
+      ],
+      "expect": [
+        "pc"
+      ]
+    },
+    {
+      "name": "The MMU3 makes the MK4S a 5-material printer",
+      "check": "multi",
+      "printer": "prusa-mk4s",
+      "addons": [
+        "prusa-mmu3"
+      ],
+      "expect": true
     }
   ]
 }

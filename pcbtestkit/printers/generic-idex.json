@@ -1,5 +1,8 @@
 {
   "id": "generic-idex",
+  "type": "printer",
+  "brand": "Generic",
+  "model": "Two independent nozzles (IDEX)",
   "name": "Two independent nozzles (IDEX)",
   "tool_type": "idex",
   "tools": 2,

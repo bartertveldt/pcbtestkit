@@ -41,10 +41,10 @@ class PCBTestKitEnvironmentPlugin(pcbnew.ActionPlugin):
     """Many boards at once: the test environment (stations) every board fits, with all their fixtures and guides."""
 
     def defaults(self):
-        self.name = "PCB TestKit - test environment for many boards"
+        self.name = "PCB TestKit - catalog of boards"
         self.category = "Manufacturing"
-        self.description = ("Design 1-3 test stations that a whole collection of KiCad projects fits and make every "
-                            "station, fixture, guide and swap video.")
+        self.description = ("Many boards at once, each with its own settings: design 1-3 test stations that the whole "
+                            "catalog fits and make every station, fixture, guide and swap video.")
         self.show_toolbar_button = False
         self.icon_file_name = os.path.join(ROOT, "resources", "icon.png")
         self.dark_icon_file_name = os.path.join(ROOT, "resources", "icon_dark.png")
@@ -53,9 +53,9 @@ class PCBTestKitEnvironmentPlugin(pcbnew.ActionPlugin):
         board = pcbnew.GetBoard()
         path = board.GetFileName() if board else ""
         parent = wx.FindWindowByName("PcbFrame")
-        from .environment_dialog import EnvironmentDialog
+        from .environment_dialog import CatalogDialog
         try:
-            dlg = EnvironmentDialog(parent, path if path and os.path.exists(path) else "")
+            dlg = CatalogDialog(parent, path if path and os.path.exists(path) else "")
         except Exception:
             import traceback
             wx.MessageBox(traceback.format_exc(), "PCB TestKit", wx.ICON_ERROR)

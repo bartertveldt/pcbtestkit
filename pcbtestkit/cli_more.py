@@ -110,8 +110,9 @@ def add_run_options(p) -> None:
     p.add_argument("--latch", choices=["auto", "briefcase", "snap", "magnet", "screw", "none"],
                    help="what holds the folded pair shut (default auto: a snap under 60 mm, else a briefcase latch)")
     p.add_argument("--renderer", choices=["auto", "kicad", "builtin"],
-                   help="who draws the pictures and video frames: auto (KiCad; PCB TestKit's own renderer where KiCad "
-                        "does not draw its 3D models), kicad, builtin (no KiCad 3D viewer needed)")
+                   help="who draws the pictures and video frames: auto (PCB TestKit's own renderer on the graphics "
+                        "card where there is one, else KiCad), kicad, builtin (PCB TestKit's own: the graphics card, "
+                        "else the processor; no KiCad 3D viewer needed)")
     p.add_argument("--datasheet-style", metavar="JSON",
                    help="the style of the PDF datasheets (page, fonts, colours, logo, letterhead, header and footer): "
                         "a file from 'pcbtestkit datasheet-style init'")
@@ -205,37 +206,172 @@ def cmd_materials(args) -> int:
 
 def cmd_printers(args) -> int:
     from . import printer as PR
-    if args.action == "calibrate":
+    from .datalib import public
+    act, tgt = args.action, list(args.target or [])
+    if act == "calibrate":
         from . import coupons as CP
-        if not args.target:
+        if not tgt:
             print("error: pcbtestkit printers calibrate ID --set key=value ...", file=sys.stderr)
             return 2
         try:
-            cal = CP.calibrate(args.target[0], args.cal_set)
+            cal = CP.calibrate(tgt[0], args.cal_set)
         except ValueError as e:
             print("error: %s" % e, file=sys.stderr)
             return 2
-        print("%s calibrated: %s" % (args.target[0], json.dumps(cal)))
+        print("%s calibrated: %s" % (tgt[0], json.dumps(cal)))
         return 0
-    if args.action == "validate":
-        return _report("printers", PR.validate(args.target or None), args.json)
-    lib, _w = PR.load()
-    if args.action == "show":
-        if not args.target or args.target[0] not in lib:
-            print("error: give a printer id (pcbtestkit printers list)", file=sys.stderr)
+    if act == "validate":
+        return _report("printers", PR.validate(tgt or None), args.json)
+    if act == "params":
+        if args.json:
+            print(json.dumps([{"path": p, "type": t, "unit": u, "allowed": list(x) if isinstance(x, tuple) else x,
+                               "what": w} for p, t, u, x, w in PR.PARAMS], indent=1))
+            return 0
+        for p, t, u, x, w in PR.PARAMS:
+            print("%-28s %-9s %s%s" % (p, t + ((" " + u) if u else ""), w, (" [%s]" % ", ".join(map(str, x)))
+                                       if isinstance(x, tuple) and x and isinstance(x[0], str) else ""))
+        return 0
+    if act == "presets":
+        lib = PR.load()[0]
+        out = []
+        for brand, ids in PR.brands().items():
+            if tgt and not any(t.lower() in brand.lower() for t in tgt):
+                continue
+            for pid in ids:
+                adds = [a["id"] for a in PR.addons_for(pid)]
+                out.append({"brand": brand, "id": pid, "model": lib[pid].get("model"), "addons": adds,
+                            "summary": PR.describe(PR.expand(lib[pid]))})
+        if args.json:
+            print(json.dumps(out, indent=1))
+            return 0
+        brand = None
+        for r in out:
+            if r["brand"] != brand:
+                brand = r["brand"]
+                print("\n" + brand)
+            print("  %-30s %s" % (r["id"], r["summary"]))
+            for a in r["addons"]:
+                print("  %-30s   + %s (%s)" % ("", a, lib[a].get("name")))
+        return 0
+    if act in ("list", "catalog"):
+        yours = PR.your_printers()
+        dflt = PR.catalog().get("default")
+        if args.json:
+            print(json.dumps({"default": dflt, "printers": [public(p) for p in yours.values()],
+                              "default_setup": PR.DEFAULT_SETUP}, indent=1))
+            return 0
+        if not yours:
+            p = PR.default_printer()
+            print("No printers in your catalog yet: the jigs are made for the default setup,\n  %s\n  %s" % (
+                p["name"], PR.describe(p)))
+            print("Add yours: pcbtestkit printers add --preset ID [--addons A,B] --id my-printer "
+                  "(pcbtestkit printers presets lists them)")
+            return 0
+        for pid, p in yours.items():
+            print("%s %-22s %s\n%26s%s; on hand: %s" % ("*" if pid == dflt else " ", pid, p["name"], "",
+                                                       PR.describe(p), ", ".join(p.get("inventory") or [])))
+        return 0
+    if act == "show":
+        if not tgt:
+            print("error: give a printer id (pcbtestkit printers list, pcbtestkit printers presets)", file=sys.stderr)
             return 2
-        from .datalib import public
-        print(json.dumps(public(lib[args.target[0]]), indent=1))
+        p = PR._lookup(tgt[0], "")
+        if p is None:
+            print("error: no printer %r" % tgt[0], file=sys.stderr)
+            return 2
+        print(json.dumps(public(p), indent=1))
         return 0
-    if args.json:
-        from .datalib import public
-        print(json.dumps([public(p) for p in lib.values()], indent=1))
+    if act in ("add", "check"):
+        if args.file:
+            recs, _t, err = __import__("pcbtestkit.datalib", fromlist=["read_file"]).read_file(args.file)
+            if err or not recs:
+                print("error: %s" % (err or "no printer in %s" % args.file), file=sys.stderr)
+                return 2
+            entry = public(recs[0])
+        elif args.preset:
+            entry = {"id": args.id or args.preset, "preset": args.preset,
+                     "addons": [a.strip() for a in (args.addons or "").split(",") if a.strip()]}
+        else:
+            print("error: --preset ID (pcbtestkit printers presets) or --file printer.json", file=sys.stderr)
+            return 2
+        if args.id:
+            entry["id"] = args.id
+        if args.name:
+            entry["name"] = args.name
+        if args.inventory:
+            entry["inventory"] = [x.strip().lower() for x in args.inventory.split(",") if x.strip()]
+        try:
+            for item in args.param or []:
+                k, _, v = item.partition("=")
+                entry = PR.edit_entry(entry, k.strip(), v)
+        except ValueError as e:
+            print("error: %s" % e, file=sys.stderr)
+            return 2
+        if act == "check":
+            r = PR.check(entry)
+            r.pop("printer", None)
+            if args.json:
+                print(json.dumps(r, indent=1))
+            else:
+                print("%s %s\n  %s\n  prints: %s" % ("OK  " if r["ok"] else "FAIL", entry.get("id"), r.get("summary", ""),
+                                                    ", ".join(r.get("prints") or [])))
+                for e in r["errors"]:
+                    print("  error: " + e)
+                for w in r["warnings"]:
+                    print("  note: " + w)
+            return 0 if r["ok"] else 1
+        r = PR.add(entry, replace=args.replace, make_default=args.make_default)
+        if args.json:
+            print(json.dumps(r, indent=1))
+        elif r["ok"]:
+            print("%s %s to your catalog (%s)%s\n  %s" % ("Replaced" if r.get("replaced") else "Added", r["id"],
+                                                         PR.catalog_path(), ", your default" if r.get("default") ==
+                                                         r["id"] else "", r.get("summary", "")))
+            for w in r["warnings"]:
+                print("  note: " + w)
+        else:
+            for e in r["errors"]:
+                print("error: " + e, file=sys.stderr)
+        return 0 if r["ok"] else 1
+    if act in ("remove", "default"):
+        if not tgt:
+            print("error: give the id of one of your printers", file=sys.stderr)
+            return 2
+        ok = PR.remove(tgt[0]) if act == "remove" else PR.set_default(tgt[0])
+        print(("%s %s" % ("Removed" if act == "remove" else "Default:", tgt[0])) if ok else
+              "error: you have no printer %r" % tgt[0])
+        return 0 if ok else 1
+    if act == "import":
+        if not tgt:
+            print("error: pcbtestkit printers import FILE", file=sys.stderr)
+            return 2
+        r = PR.import_file(tgt[0], replace=args.replace)
+        print(json.dumps(r, indent=1) if args.json else "Added: %s%s" % (", ".join(r["added"]) or "nothing",
+                                                                         "".join("\n  error: " + e for e in r["errors"])))
+        return 0 if r["ok"] else 1
+    if act == "export":
+        if not tgt:
+            print("error: pcbtestkit printers export FILE [--ids a,b]", file=sys.stderr)
+            return 2
+        n = PR.export(tgt[0], [x for x in (args.ids or "").split(",") if x] or None)
+        print("%d printer(s) written to %s" % (n, tgt[0]))
         return 0
-    for pid, p in sorted(lib.items()):
-        print("%-24s %-48s %d tool%s, bed %s mm, on hand: %s" % (pid, p["name"], p["tools"], "" if p["tools"] == 1 else "s",
-                                                               "x".join("%g" % x for x in p["bed_mm"][:2]),
-                                                               ", ".join(p["inventory"])))
-    return 0
+    if act == "choose":
+        from .project import Design
+        if not tgt:
+            print("error: pcbtestkit printers choose BOARD", file=sys.stderr)
+            return 2
+        ch = PR.choose(Design.load(tgt[0]))
+        if args.json:
+            print(json.dumps({k: v for k, v in ch.items() if k != "printer"}, indent=1, default=str))
+            return 0
+        print("\n".join(PR.plan_text(ch)))
+        if len(ch["candidates"]) > 1:
+            print("\nYour printers, best first:")
+            for c in ch["candidates"]:
+                print("  %-22s %-5s %s" % (c["id"], c["score"] if c["ok"] else "no", "; ".join(c["lacks"][:2]) or "everything"))
+        return 0
+    return 2
 
 
 def _report(kind: str, r: Dict[str, Any], as_json: bool) -> int:
@@ -477,11 +613,25 @@ def register(sub) -> None:
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_materials)
 
-    p = sub.add_parser("printers", help="printer profiles: list, show, validate, calibrate (values from the coupons)")
-    p.add_argument("action", choices=["list", "show", "validate", "calibrate"])
+    p = sub.add_parser("printers", help="printers: your catalog (list, add, remove, default, import, export), presets "
+                                        "by brand, the parameters, check, choose the best for a board, calibrate")
+    p.add_argument("action", choices=["list", "catalog", "presets", "params", "show", "add", "check", "remove", "default",
+                                      "import", "export", "choose", "validate", "calibrate"])
     p.add_argument("--set", dest="cal_set", nargs="+", default=[],
                    help="calibrate: measured values, e.g. mate_clearance_mm=0.2 hinge_clearance_mm=0.3 squeeze_mm=0.15")
-    p.add_argument("target", nargs="*", help="printer id (show) or JSON files (validate)")
+    p.add_argument("target", nargs="*", help="a printer id (show, remove, default), a brand (presets), a file "
+                                             "(import, export, validate) or a board (choose)")
+    p.add_argument("--preset", help="add/check: the preset (pcbtestkit printers presets)")
+    p.add_argument("--addons", help="add/check: add-on ids, comma separated (e.g. prusa-indx-4,indx-hardened-nozzles)")
+    p.add_argument("--id", help="add/check: your id for it (my-core-one)")
+    p.add_argument("--name", help="add/check: your name for it")
+    p.add_argument("--inventory", help="add/check: material ids on hand, comma separated")
+    p.add_argument("--param", nargs="+", help="add/check: parameters, e.g. chamber.max_c=60 heads[].nozzle=hardened "
+                                              "(pcbtestkit printers params)")
+    p.add_argument("--file", help="add/check: a printer's whole parameter set (JSON)")
+    p.add_argument("--replace", action="store_true", help="add/import: replace a printer with the same id")
+    p.add_argument("--default", dest="make_default", action="store_true", help="add: make it your default")
+    p.add_argument("--ids", help="export: only these ids, comma separated")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_printers)
 

@@ -150,6 +150,11 @@ ROLES: List[Tuple[str, Dict[str, Any]]] = [
              "knuckles come off the printer already around the pin printed with them, so the pair folds at once and "
              "cannot come apart. Print it flat as it lies, without supports.",
      "step": "Hand-soldering: placing the parts, covering them and turning the board over"}),
+    (r"^jig(-top|-bottom)?-hinged-(.+)$", {"kind": "printed", "title": "Hinged jig pair, its {1} body{0}",
+     "what": "The parts of the one-piece hinged pair in another material (a heat-resistant zone around a hot part, "
+             "a flexible liner): printed in the same job by its own tool, lying where they belong in the pair (the "
+             "3MF of the same name has every body).",
+     "step": "Hand-soldering: placing the parts, covering them and turning the board over"}),
     (r"^jig(-top|-bottom)?-latch-lever$", {"kind": "printed", "title": "Latch lever{0}",
      "what": "The briefcase latch's lever: it hooks over the placement jig's keeper and holds the folded pair shut "
              "while it is turned over.", "step": "Hand-soldering: turning the board over"}),
@@ -201,7 +206,7 @@ class Ctx:
         self.paths, self.out = paths, out_dir
         self.name = design.board.name
         cfg = design.cfg
-        self.prof = PR.resolve(cfg, getattr(design, "project_dir", "") or "", getattr(design, "user_config", None))
+        self.prof = PR.for_design(design)
         mats = (cfg.get("jig") or {}).get("materials") or {}
         self.rigid = M.get(str(mats.get("rigid") or (self.prof.get("inventory") or ["petg"])[0])) or M.get("petg") or {}
         self.kit = getattr(design, "kit_costs", None) or {}

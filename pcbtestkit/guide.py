@@ -9,6 +9,7 @@ from collections import Counter
 from typing import Any, Dict, List, Optional
 
 from . import classify as C
+from . import cutview as CV
 from . import htmlkit as K
 from .report import CSS, SEV_COLOR, board_svg
 
@@ -218,12 +219,18 @@ GUIDE_CSS = """
 
 
 def _png(path: Optional[str], cap: str) -> str:
+    cell = _png_cell(path, cap)
+    return "<div class='grid2'>%s</div>" % cell if cell else ""
+
+
+def _png_cell(path: Optional[str], cap: str) -> str:
+    """One picture with its caption, for a ``grid2`` that may hold several."""
     if not path or not os.path.exists(path):
         return ""
     import base64
     with open(path, "rb") as fh:
-        return ("<div class='grid2'><div><img alt='%s' style='max-width:100%%;border-radius:8px' src='data:image/png;base64,%s'>"
-                "<div class='cap'>%s</div></div></div>" % (_e(cap), base64.b64encode(fh.read()).decode(), _e(cap)))
+        return ("<div><img alt='%s' style='max-width:100%%;border-radius:8px' src='data:image/png;base64,%s'>"
+                "<div class='cap'>%s</div></div>" % (_e(cap), base64.b64encode(fh.read()).decode(), _e(cap)))
 
 
 def _prog_title(kind: str, plan: Dict[str, Any]) -> str:
@@ -390,11 +397,12 @@ def _hand_steps(design, jig: Dict[str, Any], side: str, stl: str, place_stl: str
                      "screw": "Tighten the thumb screw%s"}.get(hp.get("latch"), "Hold the stack shut%s") % (
                          "es" if len(hp.get("latches") or []) > 1 and hp.get("latch") == "briefcase" else
                          ("s" if len(hp.get("latches") or []) > 1 else ""))
+            way = "slide" if fl.get("one_piece") or hp.get("one_piece") else "slot"
             fold = ("Fold the holding jig over on its hinge (%s edge)%s: every part goes into its pocket." % (
-                _e(hp.get("edge_word", "")), (" until it stops, then let it come straight down the last %.1f mm in "
-                                               "its slot" % hp["slot_mm"]) if hp.get("slot_mm") else ""))
+                _e(hp.get("edge_word", "")), (" until it stops, then let it come straight down the last %.1f mm on "
+                                               "its %s" % (hp["slot_mm"], way)) if hp.get("slot_mm") else ""))
             swing = "Unlatch and swing the placement jig open%s: every lead now points up." % (
-                " (it lifts straight up its slot first, clear of the leads)" if hp.get("slot_mm") else "")
+                (" (it lifts straight up its %s first, clear of the leads)" % way) if hp.get("slot_mm") else "")
             if fl.get("one_piece"):
                 steps[0] = (("Print the pair in one piece: <code>%s</code>, lying flat as it is, no supports%s. The "
                              "hinge comes off the printer working; fold it a few times to free it." % (
@@ -535,6 +543,8 @@ def snug_section(jig: Dict[str, Any], paths: Dict[str, str]) -> str:
     if not st:
         return ""
     b = sn.get("bands") or list(FM.DEFAULT_BANDS)
+    sch = "fixed"                                     # the colours: the gap above the parts (fitmap's bands)
+    tol = sn.get("tolerance") or {}
     key = jig.get("key") or "hand_top"
     imgs = []
     for which, cap in (("holding", "Holding jig: the gap above every held part"),
@@ -542,25 +552,80 @@ def snug_section(jig: Dict[str, Any], paths: Dict[str, str]) -> str:
         p = paths.get("jig_fit_%s_%s_png" % (key, which))
         if p:
             imgs.append(_png(p, cap))
-    labels = FM.band_labels(b)
+    labels = FM.band_labels(b, sch)
     rows = []
+    chances = bool(tol)
+    near = sn.get("distance") or {}                   # V1.2: the room beside each part, measured in 3D
     for ref, x in sorted(st.items()):
         share = ", ".join("%s %.0f%%" % (labels[k].split(" (")[0], v) for k, v in enumerate(x["share_pct"]) if v > 0)
-        rows.append("<tr><td>%s</td><td>%.2f</td><td>%.2f</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (
-            _e(ref), x["min_gap_mm"], x["max_gap_mm"],
-            "-" if x.get("side_play_min_mm") is None else "%.2f" % x["side_play_min_mm"], _e(share), _e(x["verdict"])))
+        odds = ("<td>%s</td><td>%s</td>" % tuple("-" if x.get(k) is None else "%.0f%%" % x[k]
+                                                   for k in ("bind_pct", "rattle_pct"))) if chances else ""
+        side = "-" if x.get("side_play_min_mm") is None else "%.2f" % x["side_play_min_mm"]
+        if x.get("side_band"):
+            side += " (%s)" % x["side_band"]
+        nb = (near.get(ref) or {}).get("beside_mm")
+        n3 = ("<td>%s</td>" % ("-" if nb is None else "%.2f" % nb)) if near else ""
+        rows.append("<tr><td>%s</td><td>%.2f</td><td>%.2f</td><td>%s</td>%s<td>%s</td>%s<td>%s</td></tr>" % (
+            _e(ref), x["min_gap_mm"], x["max_gap_mm"], _e(side), n3, _e(share), odds, _e(x["verdict"])))
+    shots = []                                        # V1.2: the worst-fitting parts in 3D
+    for ref in (sn.get("stills") or {}):
+        nb = near.get(ref) or {}
+        p = paths.get("jig_fit_%s_3d_%s" % (key, ref))
+        if p and nb:
+            said = ["%.2f mm into the jig" % -nb["min_mm"] if nb["min_mm"] < 0 else
+                    "%.2f mm %s it" % (nb["min_mm"], "beside" if nb.get("where") == "beside" else "above")]
+            if nb.get("beside_mm") is not None and nb.get("where") != "beside":
+                said.append("%.2f mm beside it" % nb["beside_mm"])
+            shots.append(_png_cell(p, "%s (%s), nearest: %s" % (ref, (st.get(ref) or {}).get("verdict", ""),
+                                                                 ", ".join(said))))
     pl = sn.get("placement")
     extra = ("<p class='small'>Under the board in the placement jig: %.2f to %.2f mm where it rests (the lead wells "
              "and reliefs are intentional room).</p>" % (pl["min_gap_mm"], pl["max_gap_mm"])) if pl else ""
+    if shots:
+        extra += ("<p class='small'>The parts that fit worst, in 3D: each coloured on its own surface by how far the "
+                  "holding jig is (the colours above), the pocket see-through over it.</p><div class='grid2'>%s</div>"
+                  % "".join(shots))
+    secs = sn.get("sections") or []
+    if secs:                                          # V1.1: true cuts through the closed jigs, with their gaps
+        extra += ("<h4>Cut through the closed jigs</h4><p class='small'>True to scale: the holding jig hatched, the "
+                  "parts dark, the board green, the room above each part in its colour. Under every cut, each "
+                  "part's smallest gap in it: above the part, and beside it on the left and on the right (at any "
+                  "height, to the pocket wall).</p>")
+        for sec in secs:
+            extra += ("<figure>%s<figcaption class='small'>At y = %.2f mm, %s.</figcaption></figure>"
+                      "<table><tr><th>Part</th><th>Above (mm)</th><th>Left (mm)</th><th>Right (mm)</th></tr>%s"
+                      "</table>" % (FM.section_svg(sec, b, _e), sec["y_mm"], _e(sec.get("why") or ""),
+                                    FM.section_rows_html(sec, _e)))
+    cv = paths.get("cut_view")
+    if cv and os.path.exists(cv) and jig.get("cut_view"):    # 1.4.0, V1.6: cut it yourself, anywhere
+        with open(cv, encoding="utf-8") as fh:
+            extra += ("<h4 id='cut-viewer'>Cut it yourself</h4><p class='small'>The board, its parts and the jigs as "
+                      "they are printed (<code>%s</code>), closed: cut them along X, Y or Z anywhere, see the section "
+                      "true to scale and click a part for its gaps.</p>" % _e(os.path.basename(cv)))
+            extra += CV.block(fh.read(), _e)
+    if tol:
+        sb = sn.get("side_bands") or []
+        judged = ("<p class='small'>The side play is judged against the printer that prints the jig (%s, in %s): %s. "
+                  "Tight (up to %.2f mm) may bind on this printer, snug to %.2f, close to %.2f, loose beyond; the "
+                  "chances come from 200 prints with the printer's errors. <code>jig.fit_bands</code> \"fixed\" "
+                  "judges by fixed numbers instead.</p>" % (
+                      _e(tol.get("printer") or "?"), _e(tol.get("material") or "?"), _e("; ".join(tol.get("why") or [])),
+                      *(list(sb) + [0.0, 0.0, 0.0])[:3]))
+    else:
+        judged = ""
     return ("<h3>How snug every part sits</h3><p class='small'>The gap between each part and its jig, as if clear "
             "clay had been squeezed between them: dark blue where the fit is snug, orange to red where it is "
             "loose. A loose part "
-            "can get a flexible liner (part needs). Numbers for agents: <code>%s</code>.</p>%s%s"
+            "can get a flexible liner (part needs). Numbers for agents: <code>%s</code>.</p>%s%s%s"
             "<table class='sortable'><tr><th>Part</th><th>Smallest gap (mm)</th><th>Largest gap (mm)</th>"
-            "<th>Side play (mm)</th><th>Share of its face</th><th>Verdict</th></tr>%s</table>%s" % (
-                _e(os.path.basename(paths.get("jig_fit", "jig-fit.json"))),
-                "".join(imgs), FM.legend_html(b, _e), "".join(rows),
-                extra))
+            "<th>Side play (mm)</th>%s<th>Share of its face</th>%s<th>Verdict</th></tr>%s</table>%s" % (
+                _e(os.path.basename(paths.get("jig_fit", "jig-fit.json"))), judged,
+                "".join(imgs), FM.legend_html(b, _e, sch) + (
+                    "<p class='small'><em>Beside it, 3D</em>: the nearest the holding jig's walls come to the part, at "
+                    "any height, measured on the part's 3D shape (not the pocket's ceiling, which rests on it). The "
+                    "cut viewer below colours every part by this distance.</p>" if near else ""),
+                "<th>Beside it, 3D (mm)</th>" if near else "",
+                "<th>Binds</th><th>Rattles</th>" if chances else "", "".join(rows), extra))
 
 
 def needs_table(jig: Dict[str, Any]) -> str:
@@ -578,6 +643,26 @@ def needs_table(jig: Dict[str, Any]) -> str:
                 ("%d suggestion(s) are not used until you accept them: <code>pcbtestkit jig needs BOARD --accept-all</code>, "
                  "the KiCad dialog or the MCP tool <code>set_jig_needs</code>." % sug) if sug else
                 "Every need below is in use.", body))
+
+
+def printer_section(jig: Dict[str, Any]) -> str:
+    """1.4.0 (P4): the printer the jigs are made for, how it was picked, what it does for this board and what not."""
+    pr = jig.get("printer") or {}
+    if not pr:
+        return ""
+    h = ["<h3>Printer</h3>", "<p>Made for the <b>%s</b> (%s): %s.</p>" % (_e(pr.get("name") or pr.get("id")),
+                                                                          _e(pr.get("how") or ""), _e(pr.get("summary")))]
+    if pr.get("why") or pr.get("lacks"):
+        h.append("<ul>%s%s</ul>" % ("".join("<li>%s</li>" % _e(w) for w in pr.get("why") or []),
+                                    "".join("<li class='warn'>%s</li>" % _e(w) for w in pr.get("lacks") or [])))
+    if pr.get("tools"):
+        h.append("<p class='small'>Tools: %s.</p>" % _e(", ".join("%s %s" % (t, m) for m, t in sorted(
+            pr["tools"].items(), key=lambda kv: kv[1]))))
+    if len(pr.get("candidates") or []) > 1:
+        h.append("<p class='small'>Your other printers: %s.</p>" % _e("; ".join(
+            "%s (%s)" % (c["name"], ", ".join(c["lacks"][:1]) or "as good, more tools or a dearer hour")
+            if c["ok"] else "%s (%s)" % (c["name"], ", ".join(c["lacks"][:1])) for c in pr["candidates"][1:])))
+    return "\n".join(h)
 
 
 def materials_section(jig: Dict[str, Any]) -> str:
@@ -802,7 +887,9 @@ def build_guide(design, spec: Dict[str, Any], plan: Dict[str, Any], fixture: Opt
                ("#files", "Files", False)]
     show_jig = bool(jig) and ap0.get("hand", True)
     smd_nav = bool(getattr(design, "smd_info", None))
-    h: List[str] = [K.head("%s - production guide" % title, "How to %s: %s" % (howto, title), css=GUIDE_CSS),
+    cut_js = [CV.CUT_JS] if (show_jig and paths.get("cut_view") and os.path.exists(paths["cut_view"])) else []
+    h: List[str] = [K.head("%s - production guide" % title, "How to %s: %s" % (howto, title), css=GUIDE_CSS,
+                           scripts=cut_js),
                     K.hero("Production guide", title, lead, pills, stats, actions),
                     K.nav([("video", "Video") if have_video or paths.get("video_error") else ("", ""),
                            ("order", "Before you order"), ("fixture", "1 · " + fix_title), ("test", "2 · Run a test"),
@@ -1144,6 +1231,7 @@ def build_guide(design, spec: Dict[str, Any], plan: Dict[str, Any], fixture: Opt
         h.append(snug_section(jig, paths))
         h.append(heat_cards(jig))
         h.append(needs_table(jig))
+        h.append(printer_section(jig))
         h.append(materials_section(jig))
         h.append(placer_section(design, "tht", side0, nb, im))
         h.append(_hand_steps(design, jig, side0, paths.get("jig_stl", "jig.stl"), paths.get("jig_place_stl", "jig-placement.stl"), im))

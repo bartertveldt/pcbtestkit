@@ -215,9 +215,17 @@ def run_pipeline(design: Design, out_dir: Optional[str] = None, outputs: Optiona
         jig = build_jigs(design, paths["jig_stl"], paths["jig_scad"], paths["jig_preview"],
                          paths["jig_place_stl"], paths["jig_place_preview"],
                          file_for=lambda tag, ext: os.path.join(out_dir, "%s-%s.%s" % (name, tag, ext)), fit_dir=fit_dir,
-                         grids=jig_grids)
+                         grids=jig_grids, cut_view=(os.path.join(out_dir, "%s-cut-view.json" % name)
+                                                    if want.get("cut_view", True) else None))
         if fit_dir and os.path.isdir(fit_dir):
             paths["jig_fit_check"] = fit_dir
+        if jig.get("cut_view"):                          # 1.4.0: the guide's cut viewer (V1.6)
+            paths["cut_view"] = os.path.join(out_dir, jig["cut_view"])
+        try:                                             # 1.4.0: which printer, and why (P4)
+            from . import printer as PR
+            jig["printer"] = PR.report(design)
+        except Exception as e:  # noqa: BLE001 - the report never stops a run
+            design.warnings.append("printer choice not reported: %r" % e)
         if "placement" not in jig:                       # single-jig workflow
             for k in ("jig_place_stl", "jig_place_preview"):
                 paths.pop(k, None)
@@ -268,6 +276,8 @@ def run_pipeline(design: Design, out_dir: Optional[str] = None, outputs: Optiona
             fitd[key] = sn
             for which, f in (sn.get("png") or {}).items():
                 paths["jig_fit_%s_%s_png" % (key, which)] = os.path.join(out_dir, f)
+            for ref, f in (sn.get("stills") or {}).items():         # V1.2: the worst-fitting parts in 3D
+                paths["jig_fit_%s_3d_%s" % (key, ref)] = os.path.join(out_dir, f)
         if fitd:
             paths["jig_fit"] = os.path.join(out_dir, "%s-jig-fit.json" % name)
             _write_json(paths["jig_fit"], {"bands_mm": next(iter(fitd.values()))["bands"], "jigs": fitd,
@@ -475,7 +485,8 @@ def run_pipeline(design: Design, out_dir: Optional[str] = None, outputs: Optiona
             from .visuals import clean_scenes
             clean_scenes(vdir)
         for w in (visuals.get("log") or []):
-            if not w.startswith(("reused ", "built-in ")):    # render.log's notes, not problems
+            from .visuals import LOG_NOTES
+            if not w.startswith(LOG_NOTES):    # render.log's notes, not problems
                 design.warnings.append(w)
 
     make_datasheets()

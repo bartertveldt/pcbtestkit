@@ -1,0 +1,347 @@
+{
+ "records": [
+  {
+   "id": "creality-ender-3-v3",
+   "type": "printer",
+   "brand": "Creality",
+   "model": "Ender-3 V3",
+   "name": "Creality Ender-3 V3",
+   "bed_mm": [
+    220,
+    220,
+    250
+   ],
+   "heads": [
+    {
+     "count": 1,
+     "nozzle_mm": 0.4,
+     "nozzle_options_mm": [
+      0.25,
+      0.4,
+      0.6,
+      0.8
+     ],
+     "nozzle": [
+      "brass"
+     ],
+     "max_nozzle_c": 300,
+     "drive": "direct",
+     "slots": 1,
+     "flexible_slots": 1,
+     "max_flow_mm3_s": 32
+    }
+   ],
+   "head_change": "none",
+   "bed": {
+    "max_c": 110,
+    "surfaces": [
+     "textured PEI"
+    ]
+   },
+   "chamber": {
+    "enclosed": false,
+    "max_c": 0,
+    "heated": "none",
+    "filtration": false
+   },
+   "change_s": {
+    "head": 0,
+    "slot": 0
+   },
+   "purge": {
+    "head_mm3": 0,
+    "slot_mm3": 0,
+    "tower": false,
+    "wipe": false
+   },
+   "motion": {
+    "kinematics": "corexz",
+    "max_speed_mm_s": 600,
+    "accel_mm_s2": 20000
+   },
+   "supports": {
+    "breakaway": true,
+    "soluble": false
+   },
+   "costs": {
+    "price": null,
+    "currency": "EUR",
+    "power_w": null,
+    "hour_rate": null
+   },
+   "inventory": [
+    "pla",
+    "petg",
+    "tpu-95a"
+   ],
+   "calibration": {},
+   "source": "the maker's published specifications (December 2026); check your own printer",
+   "verified": null
+  },
+  {
+   "id": "creality-k1c",
+   "type": "printer",
+   "brand": "Creality",
+   "model": "K1C",
+   "name": "Creality K1C",
+   "bed_mm": [
+    220,
+    220,
+    250
+   ],
+   "heads": [
+    {
+     "count": 1,
+     "nozzle_mm": 0.4,
+     "nozzle_options_mm": [
+      0.25,
+      0.4,
+      0.6,
+      0.8
+     ],
+     "nozzle": [
+      "hardened"
+     ],
+     "max_nozzle_c": 300,
+     "drive": "direct",
+     "slots": 1,
+     "flexible_slots": 1,
+     "max_flow_mm3_s": 32
+    }
+   ],
+   "head_change": "none",
+   "bed": {
+    "max_c": 100,
+    "surfaces": [
+     "textured PEI"
+    ]
+   },
+   "chamber": {
+    "enclosed": true,
+    "max_c": 0,
+    "heated": "none",
+    "filtration": false
+   },
+   "change_s": {
+    "head": 0,
+    "slot": 0
+   },
+   "purge": {
+    "head_mm3": 0,
+    "slot_mm3": 0,
+    "tower": false,
+    "wipe": false
+   },
+   "motion": {
+    "kinematics": "corexy",
+    "max_speed_mm_s": 600,
+    "accel_mm_s2": 20000
+   },
+   "supports": {
+    "breakaway": true,
+    "soluble": false
+   },
+   "costs": {
+    "price": null,
+    "currency": "EUR",
+    "power_w": null,
+    "hour_rate": null
+   },
+   "inventory": [
+    "petg",
+    "asa",
+    "pa-cf",
+    "tpu-95a"
+   ],
+   "calibration": {},
+   "source": "the maker's published specifications (December 2026); check your own printer",
+   "verified": null
+  },
+  {
+   "id": "creality-k1-max",
+   "type": "printer",
+   "brand": "Creality",
+   "model": "K1 Max",
+   "name": "Creality K1 Max",
+   "bed_mm": [
+    300,
+    300,
+    300
+   ],
+   "heads": [
+    {
+     "count": 1,
+     "nozzle_mm": 0.4,
+     "nozzle_options_mm": [
+      0.25,
+      0.4,
+      0.6,
+      0.8
+     ],
+     "nozzle": [
+      "hardened"
+     ],
+     "max_nozzle_c": 300,
+     "drive": "direct",
+     "slots": 1,
+     "flexible_slots": 1,
+     "max_flow_mm3_s": 32
+    }
+   ],
+   "head_change": "none",
+   "bed": {
+    "max_c": 100,
+    "surfaces": [
+     "textured PEI"
+    ]
+   },
+   "chamber": {
+    "enclosed": true,
+    "max_c": 0,
+    "heated": "none",
+    "filtration": false
+   },
+   "change_s": {
+    "head": 0,
+    "slot": 0
+   },
+   "purge": {
+    "head_mm3": 0,
+    "slot_mm3": 0,
+    "tower": false,
+    "wipe": false
+   },
+   "motion": {
+    "kinematics": "corexy",
+    "max_speed_mm_s": 600,
+    "accel_mm_s2": 20000
+   },
+   "supports": {
+    "breakaway": true,
+    "soluble": false
+   },
+   "costs": {
+    "price": null,
+    "currency": "EUR",
+    "power_w": null,
+    "hour_rate": null
+   },
+   "inventory": [
+    "petg",
+    "asa",
+    "pa-cf",
+    "tpu-95a"
+   ],
+   "calibration": {},
+   "source": "the maker's published specifications (December 2026); check your own printer",
+   "verified": null
+  },
+  {
+   "id": "creality-k2-plus",
+   "type": "printer",
+   "brand": "Creality",
+   "model": "K2 Plus",
+   "name": "Creality K2 Plus",
+   "bed_mm": [
+    350,
+    350,
+    350
+   ],
+   "heads": [
+    {
+     "count": 1,
+     "nozzle_mm": 0.4,
+     "nozzle_options_mm": [
+      0.25,
+      0.4,
+      0.6,
+      0.8
+     ],
+     "nozzle": [
+      "hardened"
+     ],
+     "max_nozzle_c": 350,
+     "drive": "direct",
+     "slots": 1,
+     "flexible_slots": 1,
+     "max_flow_mm3_s": 40
+    }
+   ],
+   "head_change": "none",
+   "bed": {
+    "max_c": 120,
+    "surfaces": [
+     "textured PEI"
+    ]
+   },
+   "chamber": {
+    "enclosed": true,
+    "max_c": 60,
+    "heated": "active",
+    "filtration": false
+   },
+   "change_s": {
+    "head": 0,
+    "slot": 0
+   },
+   "purge": {
+    "head_mm3": 0,
+    "slot_mm3": 0,
+    "tower": false,
+    "wipe": false
+   },
+   "motion": {
+    "kinematics": "corexy",
+    "max_speed_mm_s": 600,
+    "accel_mm_s2": 30000
+   },
+   "supports": {
+    "breakaway": true,
+    "soluble": false
+   },
+   "costs": {
+    "price": null,
+    "currency": "EUR",
+    "power_w": null,
+    "hour_rate": null
+   },
+   "inventory": [
+    "petg",
+    "pc",
+    "pa-cf",
+    "tpu-95a"
+   ],
+   "calibration": {},
+   "source": "the maker's published specifications (December 2026); check your own printer",
+   "verified": null
+  },
+  {
+   "id": "creality-cfs",
+   "type": "addon",
+   "brand": "Creality",
+   "name": "CFS (4 filaments)",
+   "short": "CFS",
+   "kind": "filament switcher",
+   "fits": [
+    "creality-k2-plus"
+   ],
+   "set": {
+    "change_s": {
+     "slot": 60
+    },
+    "purge": {
+     "head_mm3": 0,
+     "slot_mm3": 120,
+     "tower": true,
+     "wipe": true
+    }
+   },
+   "each_head": {
+    "slots": 4,
+    "flexible_slots": 0
+   },
+   "note": "No flexible filament through the CFS; up to four units give 16 filaments.",
+   "source": "the maker's published specifications (December 2026); check your own printer"
+  }
+ ]
+}

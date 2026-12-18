@@ -184,7 +184,8 @@ DEFAULTS: Dict[str, Any] = {
                  "stencil_shrink_mm": 0.02,
                  "reflow": {"process": "auto", "paste": "sac305", "stencil_mm": "auto", "peak_c": "auto",
                             "flux": "no_clean"}},
-    "printer": "",                  # printer profile id (pcbtestkit printers list) or {"id": ..., "inventory": [...]}
+    "printer": "auto",              # "auto": the best of your printers (pcbtestkit printers catalog) for the board; an id;
+                                    # or {"id": ..., "addons": [...], "inventory": [...]} (pcbtestkit printers presets)
     # what it costs: your own prices on top of pcbtestkit/pricing (every price a number or [low, typical, high])
     "costs": {"currency": "", "fab_table": "pool", "labour": False, "items": {}, "rates": {}},
     "production": {"volume": 0, "years": 1},   # boards to test (0 = not set: per-board cost shown at 100)
@@ -244,11 +245,15 @@ DEFAULTS: Dict[str, Any] = {
         "needs": {},
         "needs_auto": "suggest",    # suggest (shown, unused until accepted) | apply | off
         "needs_esd": "off",         # auto: suggest ESD-safe contact for static-sensitive parts
+        # how snug every part sits is judged against: printer (the printer that prints the jig, its accuracy and the
+        # material's shrink: tight / snug / close / loose, with each part's chance to bind and to rattle) | fixed
+        # (snug_bands_mm, default [0.2, 0.5, 1.0])
+        "fit_bands": "printer",
         "materials": {},            # {"rigid": "petg", "flexible": "tpu-95a", "heat": "pa-cf", "esd": "esd-petg"}
         # several materials in one jig (E5): allow, then strategy auto | multi_tool | inserts | cast | cut | single;
         # interlock: woodpile beams where materials meet (beam_width_mm auto = 2 x nozzle, beam_layers, layer_mm,
         # depth_cells, boundary_avoidance_cells, orientation_deg, min_reach_ratio)
-        "multi_material": {"allow": False, "strategy": "auto", "interlock": {}, "max_soft_fraction": 0.15,
+        "multi_material": {"allow": True, "strategy": "auto", "interlock": {}, "max_soft_fraction": 0.15,
                            "min_anchor_ratio": 0.3},
         "floor_mm": 2.0,
         "rim_mm": 3.0,
@@ -277,16 +282,20 @@ DEFAULTS: Dict[str, Any] = {
         "min_frame_mm": 4.0,             # extra frame narrower than this is solid; wider is a shell with ribs
         "frame_style": "ribbed",         # ribbed | solid
         "paste_nest_matched": False,     # the paste-print nest gets the pair's outline too
-        "engrave": True,                 # A3: name, revision, role, batch slots, pin-1 / polarity marks
-        "engrave_mm": 0.4,               # how deep the engraving is cut
-        "badge": True,                   # 1.3.2: "PCB TestKit" in raised letters on the jigs' outer walls
+        "engrave": True,                 # A3: pin-1 / polarity marks by the pockets (and the label, when on)
+        "engrave_label": False,          # the board's name, revision and role (and batch slots) on top; off since 1.3.3
+        "engrave_mm": 0.3,               # how deep the engraving is cut
+        "badge_sides": True,             # 1.3.3: "PCB TestKit" along the closed pair's sides, split between the jigs
+        "badge": False,                  # 1.3.3: small "PCB TestKit" lettering all over each jig's bottom face
+        "badge_mm": 0.3,                 # how deep that lettering is cut into the bottom
+        "smooth": True,                  # 1.4.0 (S1): walls at an angle or round follow smooth lines, not the grid's steps
         # the hinged pair (E4): print_in_place | pin | slotted | living (multi-material) | none; lift_off = slotted
-        "hinge": "print_in_place",       # 1.3.2: one piece printed unfolded, the hinge captive; none = two separate jigs
+        "hinge": "print_in_place",       # one piece printed unfolded: a snug door hinge on a slide; none = two separate jigs
         "hinge_edge": "auto",            # auto | north | south | east | west
         "hinge_clearance_mm": 0.35,      # between knuckles, and around a steel pin
-        "hinge_gap_mm": 0.4,             # one piece: around the printed pin and between the knuckles
-        "hinge_printed_pin_mm": 5.0,     # one piece: the pin printed with the placement jig's knuckles
-        "hinge_max_slot_mm": 12.0,       # the longest slot (fold, leads after the flip); it is always closed
+        "hinge_gap_mm": 0.3,             # one piece: around the printed pin, between the knuckles, in the slide
+        "hinge_printed_pin_mm": 4.0,     # one piece: the pin printed with the placement jig's knuckles
+        "hinge_max_slot_mm": 16.0,       # the longest slide / slot (fold, leads after the flip); it is always closed
         "hinge_pin_mm": 3.0,             # two pieces: a 3 mm steel rod (or a piece of 1.75 mm filament: set 1.75)
         "latch": "auto",                 # auto (snap under 60 mm, else briefcase) | briefcase | snap | magnet | screw | none
         "latch_every_mm": 120.0,         # two latches on a longer edge
@@ -331,7 +340,10 @@ DEFAULTS: Dict[str, Any] = {
                 # a datasheet for every output (datasheets/: every printed part, stencil, bed and KiCad project, as a
                 # page and as JSON) and MANIFEST.json (every file with its size, SHA-256 and datasheet)
                 "datasheets": True,
-                "jig_fit_check": True},     # jig-fit-check/: the jigs in place on the board, in KiCad's 3D coordinates
+                "jig_fit_check": True,      # jig-fit-check/: the jigs in place on the board, in KiCad's 3D coordinates
+                # the guide's cut viewer (<board>-cut-view.json, in the guide): the board, its parts and the jigs to
+                # turn and cut along X, Y or Z, the parts coloured by their gap (about 0.75 MB more guide for a small board)
+                "cut_view": True},
     # the datasheets as PDF (datasheets/<file>.pdf, and all of them in one book <board>-datasheets.pdf), in a style
     # you give: page, fonts (.ttf), colours, logo, letterhead (your PDF), header and footer, sections
     # (python3 -m pcbtestkit datasheet-style init writes a starter style with every key)
@@ -342,8 +354,9 @@ DEFAULTS: Dict[str, Any] = {
     # the guide's 3D stills: basic | standard (shadows) | best (+ anti-aliasing: the default) | high (KiCad's own soft
     # shadows and reflections: hardly different, about 6x slower than best)
     "visuals": {"quality": "best", "width": 1600, "height": 1000,
-                # who draws the pictures and video frames: auto (KiCad; PCB TestKit's own renderer for a picture KiCad
-                # does not draw, e.g. on a computer that is locked or closed), kicad, builtin (no KiCad 3D viewer)
+                # who draws the pictures and video frames: auto (the engine you saved as your default, else PCB
+                # TestKit's own renderer on the graphics card, else KiCad), kicad, builtin (PCB TestKit's own: the
+                # graphics card, else the processor; no KiCad 3D viewer)
                 "renderer": "auto",
                 "workers": 0},              # stills rendered at the same time; 0 = one per CPU core (max 12)
 }

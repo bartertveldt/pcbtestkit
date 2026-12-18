@@ -252,7 +252,9 @@ class TestPlanFixtureJig(Base):
             self.assertTrue(b.edge_segs)
 
     def test_jig_watertight(self):
-        r = build_jig(self.design(), os.path.join(self.tmp, "j.stl"), os.path.join(self.tmp, "j.scad"))
+        # the single-material printer: U1's heat need is an insert (1.4.0's default prints a heat-resistant zone)
+        r = build_jig(self.design(printer="generic-single"), os.path.join(self.tmp, "j.stl"),
+                      os.path.join(self.tmp, "j.scad"))
         self.assertTrue(r["mesh"]["watertight"])
         self.assertGreater(r["mesh"]["volume_mm3"], 0)
         self.assertEqual(sorted(r["parts_to_place"]), ["C1", "C2", "J2", "J3", "U1"])
@@ -660,15 +662,17 @@ class TestJigFit(Base):
     def test_the_check_finds_errors(self):
         from pcbtestkit import jigfit as F
         from pcbtestkit.jig import Q, build_jigs, present_parts, select_parts, view_meshes
-        loose = build_jigs(self.design(jig={"hold_depth_offset_mm": 0.1, "heat_insert_mm": 0}))["fit"]
+        loose = build_jigs(self.design(jig={"hold_depth_offset_mm": 0.1, "heat_insert_mm": 0},
+                                       printer="generic-single"))["fit"]
         self.assertFalse(loose["ok"])
         self.assertEqual(sorted(loose["loose"]), sorted(loose["touching"] + list(loose["loose"])))
         self.assertTrue(all(abs(v - 0.1) < 0.012 for v in loose["loose"].values()))
-        tight = build_jigs(self.design(jig={"hold_depth_offset_mm": -0.1, "heat_insert_mm": 0}))["fit"]
+        tight = build_jigs(self.design(jig={"hold_depth_offset_mm": -0.1, "heat_insert_mm": 0},
+                                       printer="generic-single"))["fit"]
         self.assertEqual(len(tight["holding_collisions"]), 5)
         self.assertIn("FIT CHECK FAILED", tight["summary"])
         # one cell raised by 0.05 mm under the top of a part is found
-        d = self.design(jig={"heat_insert_mm": 0})
+        d = self.design(jig={"heat_insert_mm": 0}, printer="generic-single")
         grids = {}
         j = build_jigs(d, grids=grids)
         g = grids["holding"]
@@ -703,7 +707,7 @@ class TestJigFit(Base):
         self.assertEqual(sorted(hot), ["U1"])
         self.assertIn("metal body (to-220)", hot["U1"])
         self.assertTrue(any("joined solidly to the GND zone" in w for w in hot["U1"]))
-        j = build_jigs(self.design(jig={"room": {"C1": 0.5}}), grids={})
+        j = build_jigs(self.design(jig={"room": {"C1": 0.5}}, printer="generic-single"), grids={})   # one material
         f = j["fit"]
         self.assertTrue(f["ok"], f["summary"])
         self.assertEqual(f["room"], {"U1": 1.0})                  # vertical room: the insert under U1
@@ -717,8 +721,9 @@ class TestJigFit(Base):
         self.assertTrue(all(v >= 1.15 for v in f["side_play"]["U1"].values()))     # room sideways too
         self.assertTrue(any(n.startswith("Heat: U1 get hot") for n in j["notes"]))
         for over in ({"hot_parts": "none"}, {"heat_insert_mm": 0}, {"room": {"U1": 0}}):
-            self.assertEqual(build_jigs(self.design(jig=over))["room"], {}, over)
-        self.assertEqual(sorted(build_jigs(self.design(jig={"hot_parts": ["C*"]}))["room"]), ["C1", "C2"])
+            self.assertEqual(build_jigs(self.design(jig=over, printer="generic-single"))["room"], {}, over)
+        self.assertEqual(sorted(build_jigs(self.design(jig={"hot_parts": ["C*"]}, printer="generic-single"))["room"]),
+                         ["C1", "C2"])
         from pcbtestkit.agent import Workspace
         ws = Workspace(self.pcb, persist=False)
         self.assertEqual(ws.call("set_jig_options", {"room": {"J3": 20}})["error"]["code"], "OUT_OF_RANGE")

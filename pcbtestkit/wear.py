@@ -29,7 +29,7 @@ def plan_wear(design, plan: Dict[str, Any], jig: Optional[Dict[str, Any]]) -> Di
         "rated_cycles": rated, "pins": pins, "family": fam,
         "replace": "about %s %.0f for %d %s pins per site" % (cur, pr[1] * pins, pins, fam)}}
     if jig:
-        prof = PR.resolve(design.cfg, getattr(design, "project_dir", "") or "", getattr(design, "user_config", None))
+        prof = PR.for_design(design)
         rid = str(((design.cfg.get("jig") or {}).get("materials") or {}).get("rigid") or
                   (prof.get("inventory") or ["pla"])[0])
         mat = M.get(rid) or {"id": rid, "family": rid, "name": rid}

@@ -99,16 +99,26 @@ class Layered:
         return n
 
     # --------------------------------------------------------------------------------------------------- #
-    def mesh(self, m: int) -> List[Tuple[Tuple[float, float, float], ...]]:
+    def mesh(self, m: int, warp: Optional[Dict[Tuple[int, int], Tuple[float, float]]] = None
+             ) -> List[Tuple[Tuple[float, float, float], ...]]:
         """The watertight body of material ``m`` as triangles (print frame: X = i * res, Y = j * res, Z mm).
         Tops and bottoms are merged into rectangles (with a vertex at every grid point on their border, as
-        :func:`pcbtestkit.jig.heightmap_mesh` does), walls are split at every breakpoint of the cells around them."""
+        :func:`pcbtestkit.jig.heightmap_mesh` does), walls are split at every breakpoint of the cells around them.
+        ``warp``: the smooth walls' moved corners (S1, :mod:`pcbtestkit.smooth`); every body of the jig takes the same,
+        so the bodies still meet face to face."""
         nx, ny, r = self.nx, self.ny, self.res
         cols = self.cols
         own = [[[(a, b) for a, b, mm in c if mm == m] for c in row] for row in cols]
         tris: List[Tuple[Tuple[float, float, float], ...]] = []
+        W = warp or {}
+
+        def solo(z):
+            return {(x + di, y + dj) for (x, y), d in W.items() if d[2] <= z <= d[3] for di in (-1, 0) for dj in (-1, 0)}
 
         def P(x, y, z):
+            d = W.get((x, y))
+            if d is not None and d[2] <= z <= d[3]:
+                return (round((x + d[0]) * r, 5), round((y + d[1]) * r, 5), round(z / float(Q), 5))
             return (round(x * r, 5), round(y * r, 5), round(z / float(Q), 5))
         brk: Dict[Tuple[int, int], List[int]] = {}
 
@@ -142,25 +152,30 @@ class Layered:
                             _wall(tris, P, c0, c1, lo, hi, bp(*c0), bp(*c1))
         for faces, up in ((tops, True), (bots, False)):
             for z, cells in faces.items():
-                for i0, j0, i1, j1 in _rects(cells):
+                for i0, j0, i1, j1 in _rects(cells, solo(z) if W else None):
                     poly = [P(i, j0, z) for i in range(i0, i1)] + [P(i1, j, z) for j in range(j0, j1)] + \
                            [P(i, j1, z) for i in range(i1, i0, -1)] + [P(i0, j, z) for j in range(j1, j0, -1)]
                     _fan(tris, poly if up else poly[::-1])
         return tris
 
 
-def _rects(cells: Set[Tuple[int, int]]) -> List[Tuple[int, int, int, int]]:
-    """Greedy rectangles (i0, j0, i1, j1) covering a set of cells exactly."""
+def _rects(cells: Set[Tuple[int, int]], solo: Optional[Set[Tuple[int, int]]] = None) -> List[Tuple[int, int, int, int]]:
+    """Greedy rectangles (i0, j0, i1, j1) covering a set of cells exactly; a cell of ``solo`` is one on its own."""
     left = set(cells)
     out = []
+    solo = solo or set()
     for (i, j) in sorted(cells, key=lambda c: (c[1], c[0])):
         if (i, j) not in left:
             continue
+        if (i, j) in solo:
+            left.discard((i, j))
+            out.append((i, j, i + 1, j + 1))
+            continue
         w = 1
-        while (i + w, j) in left:
+        while (i + w, j) in left and (i + w, j) not in solo:
             w += 1
         h = 1
-        while all((k, j + h) in left for k in range(i, i + w)):
+        while all((k, j + h) in left and (k, j + h) not in solo for k in range(i, i + w)):
             h += 1
         for jj in range(j, j + h):
             for k in range(i, i + w):

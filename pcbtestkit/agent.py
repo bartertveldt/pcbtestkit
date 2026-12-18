@@ -538,11 +538,14 @@ def _decisions(ws: Workspace) -> List[Dict[str, Any]]:
             "the datasheet of the actual part number.", weak_h, "set_jig_options",
             {"heights": {weak_h[0]["ref"]: weak_h[0]["height_mm"]}, "rationale": "datasheet body height"})
     from .heat import room_for
-    hot = {r: v for r, v in room_for(d, sel).items() if v["why"] == "heat insert"}
+    hot = {r: v for r, v in room_for(d, sel).items() if v["why"] in ("heat insert", "heat")}
     if hot and "hot_parts" not in (d.user_config.get("jig") or {}):
         add("hot_parts", "low", "These hand-soldered parts get hot all over while soldered (heavy ground pins on a metal "
-            "body); the holding jig gives them room for a heat-resistant insert. Confirm, change the list, or set "
-            "'none'.", [{"ref": r, "room_mm": v["mm"], "why": v["hot"][:2]} for r, v in hot.items()], "set_jig_options",
+            "body); the holding jig gives them a heat-resistant zone (a printer with a tool for it) or room for a "
+            "heat-resistant insert. Confirm, change the list, or set 'none'.",
+            [{"ref": r, "room_mm": v["mm"], "how": "insert" if v["why"] == "heat insert" else
+              "%s zone" % ((v.get("heat") or {}).get("material") or "heat"), "why": v["hot"][:2]}
+             for r, v in hot.items()], "set_jig_options",
             {"hot_parts": sorted(hot), "rationale": "ground pins on a plane heat the shell"})
     if str(d.cfg["jig"].get("needs_auto", "suggest")) == "suggest":
         from . import needs as N
@@ -1318,16 +1321,19 @@ def t_list_materials(ws: Workspace, kind: Optional[str] = None):
             "printers": sorted(PR.load(d.project_dir if d else "")[0])}
 
 
-@tool("set_printer", "The printer this board's jigs are printed on: a profile id (list_materials lists them) and/or "
-      "fields that override it (inventory of material ids, bed_mm), and whether and how jigs combine materials.",
-      {"properties": dict({"printer": {"type": "string"}, "inventory": {"type": "array", "items": {"type": "string"}},
+@tool("set_printer", "The printer this board's jigs are printed on: 'auto' (the best of your catalog), an id of your "
+      "catalog or a preset (list_printers), add-ons, fields that override it (inventory, bed_mm), and whether and how "
+      "jigs combine materials.",
+      {"properties": dict({"printer": {"type": "string"}, "addons": {"type": "array", "items": {"type": "string"}},
+                           "inventory": {"type": "array", "items": {"type": "string"}},
                            "bed_mm": {"type": "array", "items": {"type": "number"}},
                            "materials": {"type": "object", "description": "{rigid, flexible, heat, esd}: material ids."},
                            "allow_multi_material": {"type": "boolean"},
                            "strategy": {"type": "string", "enum": ["auto", "multi_tool", "inserts", "cast", "cut",
                                                                    "single"]}}, **WRITE_COMMON)},
       read_only=False, writes=True)
-def t_set_printer(ws: Workspace, printer: Optional[str] = None, inventory: Optional[List[str]] = None,
+def t_set_printer(ws: Workspace, printer: Optional[str] = None, addons: Optional[List[str]] = None,
+                  inventory: Optional[List[str]] = None,
                   bed_mm: Optional[List[float]] = None, materials: Optional[Dict[str, str]] = None,
                   allow_multi_material: Optional[bool] = None, strategy: Optional[str] = None, rationale: str = "",
                   dry_run: bool = False, confirm: bool = False):
@@ -1335,8 +1341,15 @@ def t_set_printer(ws: Workspace, printer: Optional[str] = None, inventory: Optio
     from . import printer as PR
     d = ws._d()
     lib = M.library(d.cfg, d.project_dir)
-    if printer is not None and printer not in PR.load(d.project_dir)[0]:
-        raise ToolError("UNKNOWN_PRINTER", "no printer profile %r" % printer, hint="list_materials lists the profiles")
+    if printer is not None and printer != "auto" and PR._lookup(printer, d.project_dir) is None:
+        raise ToolError("UNKNOWN_PRINTER", "no printer %r" % printer, hint="list_printers lists yours and the presets")
+    if addons:
+        base = printer if printer not in (None, "auto") else (d.cfg.get("printer") if isinstance(
+            d.cfg.get("printer"), str) else (d.cfg.get("printer") or {}).get("id"))
+        pre = (PR._lookup(str(base or ""), d.project_dir) or {}).get("preset") or base
+        _p, errs = PR.compose(str(pre or ""), list(addons), None, d.project_dir)
+        if errs:
+            raise ToolError("BAD_ADDONS", "; ".join(errs), hint="list_printers with a brand lists every model's add-ons")
     for mid in list(inventory or []) + list((materials or {}).values()):
         if str(mid).lower() not in lib:
             raise ToolError("UNKNOWN_MATERIAL", "no material %r" % mid, hint="list_materials lists them")
@@ -1348,7 +1361,7 @@ def t_set_printer(ws: Workspace, printer: Optional[str] = None, inventory: Optio
         raise ToolError("BAD_VALUE", "strategy: auto, multi_tool, inserts, cast, cut or single")
     if bed_mm is not None and not (2 <= len(bed_mm) <= 3 and all(40 <= float(x) <= 2000 for x in bed_mm)):
         raise ToolError("OUT_OF_RANGE", "bed_mm must be [x, y] or [x, y, z], 40..2000 mm")
-    if all(v is None for v in (printer, inventory, bed_mm, materials, allow_multi_material, strategy)):
+    if all(v is None for v in (printer, addons, inventory, bed_mm, materials, allow_multi_material, strategy)):
         raise ToolError("NOTHING_TO_DO", "nothing given")
 
     def mutate(cfg):
@@ -1356,6 +1369,10 @@ def t_set_printer(ws: Workspace, printer: Optional[str] = None, inventory: Optio
         pr: Dict[str, Any] = dict(cur) if isinstance(cur, dict) else ({"id": cur} if cur else {})
         if printer is not None:
             pr["id"] = printer
+            if printer == "auto":
+                pr = {"id": "auto"}
+        if addons is not None:
+            pr["addons"] = [str(x) for x in addons]
         if inventory is not None:
             pr["inventory"] = [str(x).lower() for x in inventory]
         if bed_mm is not None:
@@ -1371,6 +1388,134 @@ def t_set_printer(ws: Workspace, printer: Optional[str] = None, inventory: Optio
             jg["multi_material"] = dict(jg.get("multi_material") or {}, strategy=strategy)
         return []
     return ws.apply(mutate, rationale, dry_run, confirm, what="set printer")
+
+
+# --------------------------------------------------------------------------------------------------------------- #
+# Printers (P6): your catalog in ~/.pcbtestkit, built from presets or from a whole parameter set
+# --------------------------------------------------------------------------------------------------------------- #
+PRINTER_ENTRY = {"type": "object", "description": "A printer: {id, name, preset, addons, inventory, set: {path: value}} "
+                                                  "or a whole parameter set (get_printer_parameters)."}
+
+
+@tool("list_printers", "Your printer catalog (the default marked) and the presets: brands, or one brand's models with "
+      "their add-ons. Start here when the user names their printer.",
+      {"properties": {"brand": {"type": "string", "description": "A brand (part of its name) to list its models."}}})
+def t_list_printers(ws: Workspace, brand: Optional[str] = None):
+    from . import printer as PR
+    pdir = ws.design.project_dir if ws.design is not None else ""
+    cat = PR.catalog()
+    yours = PR.your_printers(pdir)
+    out: Dict[str, Any] = {"yours": [[pid, p["name"], PR.describe(p), p.get("inventory")] for pid, p in yours.items()],
+                           "default": cat.get("default") or "", "catalog_file": PR.catalog_path()}
+    if not yours:
+        out["default_setup"] = dict(PR.DEFAULT_SETUP, summary=PR.describe(PR.default_printer(pdir)))
+    br = PR.brands(pdir)
+    if brand:
+        lib = PR.load(pdir)[0]
+        hit = {b: ids for b, ids in br.items() if brand.lower() in b.lower()}
+        if not hit:
+            raise ToolError("UNKNOWN_BRAND", "no preset brand %r" % brand, did_you_mean=difflib.get_close_matches(
+                brand, list(br), 3), hint="list_printers without a brand lists them")
+        out["models"] = [{"id": pid, "brand": b, "model": lib[pid].get("model"),
+                          "summary": PR.describe(PR.expand(lib[pid])),
+                          "addons": [[a["id"], a["name"], a.get("excludes") or []] for a in PR.addons_for(pid, pdir)]}
+                         for b, ids in hit.items() for pid in ids]
+    else:
+        out["brands"] = {b: len(ids) for b, ids in br.items()}
+    return out
+
+
+@tool("get_printer_parameters", "Every parameter a printer is described by (path, type, unit, allowed, what), to build "
+      "one from the user's answers and your own research; with a preset id, that preset's values too.",
+      {"properties": {"preset": {"type": "string"}}})
+def t_get_printer_parameters(ws: Workspace, preset: Optional[str] = None):
+    from . import printer as PR
+    from .datalib import public
+    out: Dict[str, Any] = {"columns": ["path", "type", "unit", "allowed", "what"],
+                           "rows": [[p, t, u, list(x) if isinstance(x, tuple) else x, w] for p, t, u, x, w in PR.PARAMS],
+                           "example": {"id": "my-printer", "name": "My printer", "preset": "prusa-core-one-plus",
+                                       "addons": ["prusa-indx-4", "indx-hardened-nozzles"],
+                                       "inventory": ["petg", "pa-cf", "tpu-95a"], "set": {"chamber.max_c": 55}}}
+    if preset:
+        p = PR._lookup(preset, ws.design.project_dir if ws.design is not None else "")
+        if p is None:
+            raise ToolError("UNKNOWN_PRINTER", "no preset %r" % preset, hint="list_printers")
+        out["preset"] = {k: v for k, v in public(p).items() if k not in PR.LEGACY}
+    return out
+
+
+def _printer_entry(printer: Dict[str, Any]) -> Dict[str, Any]:
+    """A catalog entry from a tool's argument: ``set`` may be {path: value} (paths of get_printer_parameters)."""
+    from . import printer as PR
+    if not isinstance(printer, dict):
+        raise ToolError("BAD_VALUE", "printer is an object", hint="get_printer_parameters has an example")
+    e = {k: v for k, v in printer.items() if k != "set"}
+    sets = printer.get("set") or {}
+    if not isinstance(sets, dict):
+        raise ToolError("BAD_VALUE", "set is an object of {parameter path: value}")
+    try:
+        for path, v in sets.items():
+            e = PR.edit_entry(e, str(path), v)
+    except ValueError as exc:
+        raise ToolError("BAD_PARAMETER", str(exc), hint="get_printer_parameters lists the paths")
+    return e
+
+
+@tool("check_printer", "Check a printer before adding it: errors, warnings, a one-line summary, what it prints and why "
+      "not the rest. Nothing is saved.", {"properties": {"printer": PRINTER_ENTRY}, "required": ["printer"]})
+def t_check_printer(ws: Workspace, printer: Dict[str, Any]):
+    from . import printer as PR
+    r = PR.check(_printer_entry(printer), ws.design.project_dir if ws.design is not None else "")
+    r.pop("printer", None)
+    r["cannot"] = dict(list((r.get("cannot") or {}).items())[:12])
+    return r
+
+
+@tool("add_printer", "Add a printer to the user's catalog (~/.pcbtestkit, every project): checked first. Ask the user "
+      "which printer they have, research it, build it with get_printer_parameters, then add it.",
+      {"properties": dict({"printer": PRINTER_ENTRY, "replace": {"type": "boolean"},
+                           "make_default": {"type": "boolean"}}, **WRITE_COMMON), "required": ["printer"]},
+      read_only=False, writes=True)
+def t_add_printer(ws: Workspace, printer: Dict[str, Any], replace: bool = False, make_default: bool = False,
+                  rationale: str = "", dry_run: bool = False, confirm: bool = False):
+    from . import printer as PR
+    e = _printer_entry(printer)
+    pdir = ws.design.project_dir if ws.design is not None else ""
+    if dry_run:
+        r = PR.check(e, pdir)
+        r.pop("printer", None)
+        return dict(r, dry_run=True)
+    r = PR.add(e, replace=replace, make_default=make_default, project_dir=pdir)
+    if not r["ok"]:
+        raise ToolError("INVALID_PRINTER", "; ".join(r["errors"][:5]), warnings=r.get("warnings", [])[:5],
+                        hint="check_printer shows every problem")
+    ws._invalidate()
+    if ws.design is not None:
+        ws.design._printer_cache = None
+    return r
+
+
+@tool("remove_printer", "Remove a printer from the user's catalog.",
+      {"properties": dict({"id": {"type": "string"}}, **WRITE_COMMON), "required": ["id"]},
+      read_only=False, writes=True)
+def t_remove_printer(ws: Workspace, id: str, rationale: str = "", dry_run: bool = False, confirm: bool = False):
+    from . import printer as PR
+    if id not in [e["id"] for e in PR.catalog()["printers"]]:
+        raise ToolError("UNKNOWN_PRINTER", "the catalog has no printer %r" % id, hint="list_printers")
+    if dry_run:
+        return {"dry_run": True, "removes": id}
+    PR.remove(id)
+    if ws.design is not None:
+        ws.design._printer_cache = None
+    return {"removed": id, "default": PR.catalog().get("default")}
+
+
+@tool("choose_printer", "The best printer of the user's catalog for this board's jigs (hot parts, flexible liners, "
+      "size), with the reasons, the tools per material, and every printer's score.", {"properties": {}})
+def t_choose_printer(ws: Workspace):
+    from . import printer as PR
+    ch = PR.choose(ws._d())
+    return {k: v for k, v in ch.items() if k != "printer"}
 
 
 FIXTURE_OPTS = {

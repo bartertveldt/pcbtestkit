@@ -330,7 +330,7 @@ The printer the jigs are printed on: a profile id (pcbtestkit printers list) or 
 
 ```json
 {
-  "printer": ""
+  "printer": "auto"
 }
 ```
 
@@ -444,9 +444,10 @@ Solder-jig parts (auto = all THT), pocket clearances and depths, part heights by
     "needs": {},
     "needs_auto": "suggest",
     "needs_esd": "off",
+    "fit_bands": "printer",
     "materials": {},
     "multi_material": {
-      "allow": false,
+      "allow": true,
       "strategy": "auto",
       "interlock": {},
       "max_soft_fraction": 0.15,
@@ -477,14 +478,18 @@ Solder-jig parts (auto = all THT), pocket clearances and depths, part heights by
     "frame_style": "ribbed",
     "paste_nest_matched": false,
     "engrave": true,
-    "engrave_mm": 0.4,
-    "badge": true,
+    "engrave_label": false,
+    "engrave_mm": 0.3,
+    "badge_sides": true,
+    "badge": false,
+    "badge_mm": 0.3,
+    "smooth": true,
     "hinge": "print_in_place",
     "hinge_edge": "auto",
     "hinge_clearance_mm": 0.35,
-    "hinge_gap_mm": 0.4,
-    "hinge_printed_pin_mm": 5.0,
-    "hinge_max_slot_mm": 12.0,
+    "hinge_gap_mm": 0.3,
+    "hinge_printed_pin_mm": 4.0,
+    "hinge_max_slot_mm": 16.0,
     "hinge_pin_mm": 3.0,
     "latch": "auto",
     "latch_every_mm": 120.0,
@@ -550,7 +555,8 @@ Which files a run writes by default.
     "keep_scenes": false,
     "placer_video": "auto",
     "datasheets": true,
-    "jig_fit_check": true
+    "jig_fit_check": true,
+    "cut_view": true
   }
 }
 ```

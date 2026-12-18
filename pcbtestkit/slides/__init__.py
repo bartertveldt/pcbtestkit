@@ -971,7 +971,7 @@ def build_placers(design, aplan: Dict[str, Any], grids: Dict[str, Any], file_for
     st = settings(design.cfg)
     if not st.get("enabled"):
         return []
-    prof = PR.resolve(design.cfg, getattr(design, "project_dir", "") or "", getattr(design, "user_config", None))
+    prof = PR.for_design(design)
     st["_bed_mm"] = prof.get("bed_mm")
     rigid = M.get(str(((design.cfg.get("jig") or {}).get("materials") or {}).get("rigid") or
                       (prof.get("inventory") or ["petg"])[0])) or M.get("petg") or {}

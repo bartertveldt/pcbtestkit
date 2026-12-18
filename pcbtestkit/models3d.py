@@ -12,7 +12,7 @@ import math
 import os
 import re
 import sys
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from .geometry import BBox
 from .pcb import Footprint, Model3D
@@ -28,8 +28,20 @@ _WRL_POINT = re.compile(r"point\s*\[([^\]]*)\]", re.S)
 _MAX_POINTS = 400000
 
 
+_DIRS_KEPT: List[Any] = [0.0, None]       # (when, the folders): a video resolves models for every frame
+
+
 def _kicad_dirs() -> List[str]:
-    """Candidate 3D library roots across platforms and KiCad versions."""
+    """Candidate 3D library roots across platforms and KiCad versions (looked for again after 30 seconds)."""
+    import time
+    if _DIRS_KEPT[1] is not None and time.time() - _DIRS_KEPT[0] < 30.0:
+        return list(_DIRS_KEPT[1])
+    out = _find_kicad_dirs()
+    _DIRS_KEPT[0], _DIRS_KEPT[1] = time.time(), out
+    return list(out)
+
+
+def _find_kicad_dirs() -> List[str]:
     dirs: List[str] = []
     for k, v in os.environ.items():
         if k.endswith("3DMODEL_DIR") or k in ("KISYS3DMOD",):
