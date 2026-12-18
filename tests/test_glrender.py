@@ -185,7 +185,6 @@ class TestGeometry(unittest.TestCase):
         self.assertFalse(GR.PRESETS["best"].get("rt"))
 
 
-@unittest.skipUnless(GPU, "no GPU (hardware OpenGL 3.3) on this computer")
 class TestRequired(unittest.TestCase):
     def test_the_gpu_renderer_runs_where_ci_says_it_must(self):
         """CI on a machine with an OpenGL (Mesa's software one on Windows) sets PCBTESTKIT_REQUIRE_GPU: there every GPU
@@ -203,6 +202,7 @@ class TestRequired(unittest.TestCase):
             g.close()
 
 
+@unittest.skipUnless(GPU, "no GPU (hardware OpenGL 3.3) on this computer")
 class TestGPU(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
