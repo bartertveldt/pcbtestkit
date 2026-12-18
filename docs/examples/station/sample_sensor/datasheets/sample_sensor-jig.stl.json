@@ -2,22 +2,23 @@
  "board": "sample_sensor",
  "facts": {
   "layer_mm": 0.2,
-  "material": "pla",
+  "material": "petg",
   "size_mm": [
-   177.5,
-   73.75,
-   25.38
+   178.1,
+   94.96,
+   25.88
   ],
-  "volume_mm3": 262035.0
+  "volume_mm3": 286168.0
  },
  "file": "sample_sensor-jig.stl",
  "files": [
   "sample_sensor-jig.stl",
   "sample_sensor-jig.scad",
   "sample_sensor-jig.png",
+  "sample_sensor-jig.3mf",
   "sample_sensor-jig.json"
  ],
- "generator": "PCB TestKit 1.3.0",
+ "generator": "PCB TestKit 1.4.0",
  "id": "sample_sensor-jig.stl",
  "image": "../sample_sensor-jig.png",
  "kind": "printed",
@@ -43,19 +44,19 @@
    "rows": [
     [
      "Size (X x Y x Z, as printed)",
-     "177.5 x 73.8 x 25.4 mm"
+     "178.1 x 95.0 x 25.9 mm"
     ],
     [
      "Volume",
-     "262.0 cm3"
+     "286.2 cm3"
     ],
     [
      "Triangles",
-     "173736"
+     "167484"
     ],
     [
      "Jig size (from the jig plan)",
-     "177.5 x 73.8 x 25.4 mm"
+     "177.5 x 73.8 x 25.9 mm"
     ]
    ],
    "title": "Dimensions"
@@ -64,7 +65,7 @@
    "rows": [
     [
      "Board rests at",
-     "21.78 mm"
+     "22.28 mm"
     ],
     [
      "Floor under the pockets",
@@ -97,19 +98,19 @@
    "rows": [
     [
      "Material",
-     "PLA (or any rigid filament that holds 50 C)"
+     "PETG (or any rigid filament that holds 65 C)"
     ],
     [
      "Mass",
-     "162 g (114 to 260 g with the walls and infill a slicer chooses)"
+     "182 g (127 to 291 g with the walls and infill a slicer chooses)"
     ],
     [
      "Print time",
-     "about 6.6 h (3.5 to 14.5 h)"
+     "about 9.0 h (4.7 to 19.7 h)"
     ],
     [
      "Cost",
-     "\u20ac13.2 (5.03 to 48.8)"
+     "\u20ac17.5 (6.55 to 65.6)"
     ],
     [
      "Layer height",
@@ -125,11 +126,11 @@
     ],
     [
      "Nozzle / bed",
-     "210 C / 60 C"
+     "240 C / 80 C"
     ],
     [
      "Supports",
-     "none needed"
+     "about 1419 mm2 faces down above the bed (up to 25.9 mm): bridges or supports as the slicer decides"
     ]
    ],
    "title": "Material and printing"
@@ -189,7 +190,7 @@
       "U1",
       "hold",
       "12.8 x 7.0 mm",
-      "19.8",
+      "20.3",
       "0"
      ],
      [
@@ -312,11 +313,11 @@
    "rows": [
     [
      "Rated life",
-     "about 3000 cycles in PLA (wear counter in the runner)"
+     "about 8000 cycles in PETG (wear counter in the runner)"
     ],
     [
      "Care",
-     "keep it below 50 C; clean flux and paste off with isopropyl alcohol"
+     "keep it below 65 C; clean flux and paste off with isopropyl alcohol"
     ]
    ],
    "title": "Life and care"

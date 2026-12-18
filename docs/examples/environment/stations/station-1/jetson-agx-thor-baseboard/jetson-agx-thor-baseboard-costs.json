@@ -1,20 +1,15 @@
 {
  "currency": "EUR",
  "one_off": [
-  162.86,
-  348.0,
-  793.21
+  166.16,
+  356.94,
+  831.45
  ],
  "groups": {
   "printed": [
-   15.94,
-   42.08,
-   156.01
-  ],
-  "bought": [
-   0.5,
-   2.0,
-   5.0
+   19.74,
+   53.02,
+   199.25
   ],
   "smd": [
    10.0,
@@ -38,97 +33,81 @@
    "group": "printed",
    "qty": 1,
    "unit": [
-    5.7,
-    14.91,
-    55.21
+    7.3,
+    19.46,
+    73.06
    ],
    "total": [
-    5.7,
-    14.91,
-    55.21
+    7.3,
+    19.46,
+    73.06
    ],
-   "how": "297 cm3, PLA, about 184 g and 7.5 h to print",
+   "how": "319 cm3, PETG, about 203 g and 10.0 h to print",
    "grams": [
-    128.9,
-    184.2,
-    294.7
+    141.9,
+    202.7,
+    324.3
    ],
    "print_h": [
-    3.9,
-    7.49,
-    16.44
+    5.22,
+    10.0,
+    21.98
    ],
-   "material": "pla"
+   "material": "petg"
   },
   {
    "item": "Top side placement jig",
    "group": "printed",
    "qty": 1,
    "unit": [
-    5.09,
-    13.32,
-    49.33
+    6.33,
+    16.88,
+    63.39
    ],
    "total": [
-    5.09,
-    13.32,
-    49.33
+    6.33,
+    16.88,
+    63.39
    ],
-   "how": "265 cm3, PLA, about 164 g and 6.7 h to print",
+   "how": "276 cm3, PETG, about 176 g and 8.7 h to print",
    "grams": [
-    115.0,
-    164.3,
-    262.8
+    122.9,
+    175.5,
+    280.9
    ],
    "print_h": [
-    3.48,
-    6.69,
-    14.69
+    4.53,
+    8.68,
+    19.07
    ],
-   "material": "pla"
+   "material": "petg"
   },
   {
    "item": "Paste-print nest, top side",
    "group": "printed",
    "qty": 1,
    "unit": [
-    2.73,
-    7.2,
-    26.69
+    3.25,
+    8.73,
+    32.8
    ],
    "total": [
-    2.73,
-    7.2,
-    26.69
+    3.25,
+    8.73,
+    32.8
    ],
-   "how": "141 cm3, PLA, about 87 g and 3.6 h to print",
+   "how": "141 cm3, PETG, about 90 g and 4.5 h to print",
    "grams": [
-    61.2,
-    87.5,
-    140.0
+    62.7,
+    89.6,
+    143.4
    ],
    "print_h": [
-    1.88,
-    3.63,
-    7.96
+    2.34,
+    4.51,
+    9.88
    ],
-   "material": "pla"
-  },
-  {
-   "item": "Heat-resistant inserts (J2)",
-   "group": "bought",
-   "qty": 1,
-   "unit": [
-    0.5,
-    2.0,
-    5.0
-   ],
-   "total": [
-    0.5,
-    2.0,
-    5.0
-   ],
-   "how": "silicone, PTFE or FR-4 sheet cut to the pocket"
+   "material": "petg"
   },
   {
    "item": "Stencil, bottom side (0.10 mm)",
@@ -231,81 +210,81 @@
    "group": "printed",
    "qty": 1,
    "unit": [
-    0.24,
-    0.75,
-    2.83
+    0.28,
+    0.86,
+    3.29
    ],
    "total": [
-    0.24,
-    0.75,
-    2.83
+    0.28,
+    0.86,
+    3.29
    ],
-   "how": "11 cm3, PLA, about 7 g and 0.4 h to print",
+   "how": "11 cm3, PETG, about 7 g and 0.5 h to print",
    "grams": [
-    4.6,
-    6.5,
-    10.5
+    4.7,
+    6.7,
+    10.7
    ],
    "print_h": [
-    0.19,
-    0.41,
-    0.87
+    0.22,
+    0.48,
+    1.02
    ],
-   "material": "pla"
+   "material": "petg"
   },
   {
    "item": "Press plate (fixture)",
    "group": "printed",
    "qty": 1,
    "unit": [
-    1.91,
-    5.08,
-    18.86
+    2.27,
+    6.14,
+    23.1
    ],
    "total": [
-    1.91,
-    5.08,
-    18.86
+    2.27,
+    6.14,
+    23.1
    ],
-   "how": "98 cm3, PLA, about 61 g and 2.6 h to print",
+   "how": "98 cm3, PETG, about 62 g and 3.2 h to print",
    "grams": [
-    42.6,
-    60.9,
-    97.4
+    43.7,
+    62.4,
+    99.8
    ],
    "print_h": [
-    1.32,
-    2.58,
-    5.64
+    1.64,
+    3.18,
+    6.97
    ],
-   "material": "pla"
+   "material": "petg"
   },
   {
    "item": "Clamp adapter (fixture)",
    "group": "printed",
    "qty": 1,
    "unit": [
-    0.27,
-    0.82,
-    3.09
+    0.31,
+    0.95,
+    3.61
    ],
    "total": [
-    0.27,
-    0.82,
-    3.09
+    0.31,
+    0.95,
+    3.61
    ],
-   "how": "12 cm3, PLA, about 7 g and 0.4 h to print",
+   "how": "12 cm3, PETG, about 8 g and 0.5 h to print",
    "grams": [
-    5.2,
-    7.4,
-    11.9
+    5.3,
+    7.6,
+    12.2
    ],
    "print_h": [
-    0.21,
-    0.45,
-    0.95
+    0.24,
+    0.52,
+    1.11
    ],
-   "material": "pla"
+   "material": "petg"
   },
   {
    "item": "M3 hex standoff, female-female, 15 mm",
@@ -537,27 +516,27 @@
   "per_board": null,
   "examples": {
    "10": [
-    60.79,
-    101.6,
-    179.74
+    61.14,
+    102.53,
+    183.61
    ],
    "100": [
-    46.13,
-    70.28,
-    108.35
+    46.19,
+    70.4,
+    108.78
    ],
    "1000": [
-    44.67,
-    67.15,
-    101.21
+    44.69,
+    67.19,
+    101.3
    ]
   },
   "running": [
-   44.5,
-   66.8,
-   100.42
+   44.52,
+   66.83,
+   100.47
   ],
-  "how": "one-off costs over the volume, plus 8002 s of assembly and test at the operator rate, plus consumables"
+  "how": "one-off costs over the volume, plus 8006 s of assembly and test at the operator rate, plus consumables"
  },
  "on_environment": false,
  "prices": {

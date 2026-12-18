@@ -1078,21 +1078,12 @@
     }
   ],
   "pocket_floor": "shaped",
+  "smooth": {
+    "corners_moved": 1058,
+    "max_shift_mm": 0.113
+  },
   "room": {},
   "engraved": {
-    "label": {
-      "text": "PIC_PROGRAMMER H",
-      "at_cells": [
-        40,
-        10
-      ],
-      "size_mm": [
-        47.5,
-        3.5
-      ],
-      "cells": 944,
-      "level_mm": 15.8
-    },
     "marks": [
       {
         "ref": "C1",
@@ -1199,13 +1190,18 @@
     "the frame was widened to 182.8 x 127.5 mm so the locating pins fit beside the board",
     "Matched pair: both jigs are 182.8 x 127.5 mm; the holding jig's lip slides over the placement jig's frame and two tapered pins find their sockets (one round, one slot), so the stack closes in one position only (jig.pair matched).",
     "Two-jig workflow: put the PCB top side up in the placement jig, fit the parts, put this holding jig on top (pockets down), turn the stack over, lift off the placement jig and solder from above.",
-    "FIT CHECK FAILED: parts reach into the holding jig: P3 10.34 mm. Estimated (box) shapes: JP1."
+    "FIT CHECK FAILED: parts reach into the holding jig: P3 10.34 mm. Estimated (box) shapes: JP1.",
+    "Hinged pair: a slotted hinge on the east edge (9 knuckles, a 3.0 mm pin, a 9.1 mm slot) and a briefcase latches; the holding jig folds over the placement jig, the latch makes the stack rigid for turning it over.",
+    "Hinge: one piece refused: the unfolded pair (183 x 276 mm) does not fit the 220 x 220 mm printer bed (batch.bed_mm) on any edge; the jigs are printed apart and joined by a pin",
+    "Hinge: slotted hinge: a plain hinge would sweep C1, C2, C3 on the east edge; the pin runs in a 8.5 mm slot, so the holding jig comes straight down for the last 8.5 mm",
+    "Hinge: slotted hinge: after the flip the leads stand 9.5 mm into the placement jig; the pin runs in a 9.1 mm slot, so the placement jig lifts straight off them before it swings away",
+    "Hinge: the hinge has room for 9.1 mm of travel, less than the 9.5 mm the leads stand out: trim them to 8.6 mm before you swing the placement jig away (jig.lead_trim_mm)"
   ],
   "preview_png": "pic_programmer-jig.png",
   "mesh": {
-    "triangles": 391588,
+    "triangles": 405572,
     "unmatched_edges": 0,
-    "volume_mm3": 321507.2,
+    "volume_mm3": 335723.0,
     "watertight": true
   },
   "stl": "pic_programmer-jig.stl",
@@ -1316,29 +1312,19 @@
     "bottom_pockets": [
       "JP1"
     ],
-    "engraved": {
-      "label": {
-        "text": "PIC_PROGRAMMER P",
-        "at_cells": [
-          530,
-          456
-        ],
-        "size_mm": [
-          47.5,
-          3.5
-        ],
-        "cells": 936,
-        "level_mm": 12.0
-      }
+    "engraved": {},
+    "smooth": {
+      "corners_moved": 4343,
+      "max_shift_mm": 0.113
     },
     "notes": [
       "Trim the leads to at most 10 mm below the board, or raise jig.placement_clearance_mm."
     ],
     "preview_png": "pic_programmer-jig-placement.png",
     "mesh": {
-      "triangles": 310050,
+      "triangles": 300188,
       "unmatched_edges": 0,
-      "volume_mm3": 240608.6,
+      "volume_mm3": 251889.6,
       "watertight": true
     },
     "stl": "pic_programmer-jig-placement.stl"
@@ -1412,6 +1398,11 @@
       "U6"
     ],
     "loose": {},
+    "smooth": {
+      "corners_moved": 1058,
+      "touching_kept": true,
+      "max_shift_mm": 0.113
+    },
     "side_play": {
       "C1": {
         "+x": 0.188,
@@ -1772,7 +1763,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 12.0
         },
         "C2": {
           "min_gap_mm": 0.0,
@@ -1786,7 +1780,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 21.0
         },
         "C3": {
           "min_gap_mm": -0.0,
@@ -1800,7 +1797,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 16.0
         },
         "C4": {
           "min_gap_mm": 0.005,
@@ -1814,7 +1814,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 14.0
         },
         "C5": {
           "min_gap_mm": 0.005,
@@ -1828,7 +1831,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 16.0
         },
         "C6": {
           "min_gap_mm": 0.005,
@@ -1842,7 +1848,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 17.5
         },
         "C7": {
           "min_gap_mm": 0.005,
@@ -1856,7 +1865,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 14.5
         },
         "C9": {
           "min_gap_mm": 0.005,
@@ -1870,7 +1882,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 13.5
         },
         "D1": {
           "min_gap_mm": -0.0,
@@ -1884,7 +1899,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 19.5
         },
         "D10": {
           "min_gap_mm": -0.0,
@@ -1898,7 +1916,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 16.0
         },
         "D11": {
           "min_gap_mm": -0.0,
@@ -1912,7 +1933,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 16.0
         },
         "D12": {
           "min_gap_mm": 0.0,
@@ -1926,7 +1950,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 16.5
         },
         "D2": {
           "min_gap_mm": -0.0,
@@ -1940,7 +1967,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 21.5
         },
         "D3": {
           "min_gap_mm": -0.0,
@@ -1954,7 +1984,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 16.5
         },
         "D4": {
           "min_gap_mm": -0.0,
@@ -1968,7 +2001,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 20.5
         },
         "D5": {
           "min_gap_mm": -0.0,
@@ -1982,7 +2018,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 22.5
         },
         "D6": {
           "min_gap_mm": -0.0,
@@ -1996,7 +2035,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 17.5
         },
         "D7": {
           "min_gap_mm": -0.0,
@@ -2010,7 +2052,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 18.5
         },
         "D8": {
           "min_gap_mm": 0.0,
@@ -2024,7 +2069,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 14.5
         },
         "D9": {
           "min_gap_mm": 0.0,
@@ -2038,7 +2086,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 15.0
         },
         "J1": {
           "min_gap_mm": -0.0,
@@ -2052,7 +2103,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 8.5
         },
         "L1": {
           "min_gap_mm": -0.0,
@@ -2066,7 +2120,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 15.5
         },
         "P1": {
           "min_gap_mm": -0.0,
@@ -2080,7 +2137,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 14.5
         },
         "P2": {
           "min_gap_mm": 0.003,
@@ -2094,7 +2154,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 12.5
         },
         "P3": {
           "min_gap_mm": -9.712,
@@ -2108,7 +2171,10 @@
           ],
           "interference_pct": 0.1,
           "side_play_min_mm": 0.188,
-          "verdict": "interference"
+          "verdict": "interference",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 6.5
         },
         "Q1": {
           "min_gap_mm": -0.0,
@@ -2122,7 +2188,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 19.0
         },
         "Q2": {
           "min_gap_mm": -0.0,
@@ -2136,7 +2205,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 22.0
         },
         "Q3": {
           "min_gap_mm": -0.0,
@@ -2150,7 +2222,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.225,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 34.0
         },
         "R1": {
           "min_gap_mm": 0.0,
@@ -2164,7 +2239,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 16.0
         },
         "R10": {
           "min_gap_mm": 0.0,
@@ -2178,7 +2256,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 22.5
         },
         "R11": {
           "min_gap_mm": 0.0,
@@ -2192,7 +2273,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 16.5
         },
         "R12": {
           "min_gap_mm": 0.0,
@@ -2206,7 +2290,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 19.0
         },
         "R13": {
           "min_gap_mm": 0.0,
@@ -2220,7 +2307,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 16.0
         },
         "R14": {
           "min_gap_mm": 0.0,
@@ -2234,7 +2324,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 21.0
         },
         "R15": {
           "min_gap_mm": 0.0,
@@ -2248,7 +2341,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 20.0
         },
         "R16": {
           "min_gap_mm": 0.0,
@@ -2262,7 +2358,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 20.5
         },
         "R17": {
           "min_gap_mm": 0.0,
@@ -2276,7 +2375,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 13.0
         },
         "R18": {
           "min_gap_mm": 0.0,
@@ -2290,7 +2392,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 19.5
         },
         "R19": {
           "min_gap_mm": 0.0,
@@ -2304,7 +2409,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 20.5
         },
         "R2": {
           "min_gap_mm": 0.0,
@@ -2318,7 +2426,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 18.0
         },
         "R20": {
           "min_gap_mm": 0.0,
@@ -2332,7 +2443,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 19.5
         },
         "R21": {
           "min_gap_mm": 0.0,
@@ -2346,7 +2460,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 14.5
         },
         "R3": {
           "min_gap_mm": 0.0,
@@ -2360,7 +2477,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 20.5
         },
         "R4": {
           "min_gap_mm": 0.0,
@@ -2374,7 +2494,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 20.0
         },
         "R5": {
           "min_gap_mm": 0.0,
@@ -2388,7 +2511,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 20.5
         },
         "R6": {
           "min_gap_mm": 0.0,
@@ -2402,7 +2528,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 16.0
         },
         "R7": {
           "min_gap_mm": 0.0,
@@ -2416,7 +2545,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 20.0
         },
         "R8": {
           "min_gap_mm": 0.0,
@@ -2430,7 +2562,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 16.0
         },
         "R9": {
           "min_gap_mm": 0.0,
@@ -2444,7 +2579,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 18.0
         },
         "RV1": {
           "min_gap_mm": 0.003,
@@ -2458,7 +2596,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 17.5
         },
         "U1": {
           "min_gap_mm": 0.003,
@@ -2472,7 +2613,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 15.0
         },
         "U2": {
           "min_gap_mm": -0.0,
@@ -2486,7 +2630,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 13.5
         },
         "U3": {
           "min_gap_mm": -0.0,
@@ -2500,7 +2647,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 14.5
         },
         "U4": {
           "min_gap_mm": -0.0,
@@ -2514,7 +2664,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 15.5
         },
         "U5": {
           "min_gap_mm": 0.003,
@@ -2528,7 +2681,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 12.5
         },
         "U6": {
           "min_gap_mm": 0.003,
@@ -2542,10 +2698,6878 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 15.0
         }
       },
       "loose": [],
+      "sections": [
+        {
+          "row": 185,
+          "y_mm": 69.998,
+          "res": 0.25,
+          "t": 1.6,
+          "x0_mm": 91.51,
+          "base": 16.2,
+          "jig": [
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            5.02,
+            5.02,
+            5.02,
+            5.02,
+            5.02,
+            5.02,
+            5.02,
+            5.02,
+            1.6,
+            1.6,
+            5.02,
+            5.02,
+            5.02,
+            5.02,
+            5.02,
+            5.02,
+            5.02,
+            5.02,
+            1.6,
+            1.6,
+            5.02,
+            5.02,
+            5.02,
+            5.02,
+            5.02,
+            5.02,
+            5.02,
+            5.02,
+            5.02,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            5.22,
+            6.15,
+            6.63,
+            6.95,
+            7.23,
+            7.42,
+            7.61,
+            7.74,
+            7.84,
+            7.95,
+            8.01,
+            8.05,
+            8.08,
+            8.1,
+            8.1,
+            8.1,
+            8.07,
+            8.04,
+            8.01,
+            7.93,
+            7.83,
+            7.72,
+            7.58,
+            7.38,
+            7.19,
+            6.89,
+            6.57,
+            6.04,
+            4.87,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            3.1,
+            3.15,
+            3.15,
+            3.15,
+            2.96,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            5.57,
+            5.57,
+            5.57,
+            5.57,
+            5.57,
+            5.61,
+            5.61,
+            5.61,
+            5.57,
+            5.57,
+            5.57,
+            5.57,
+            5.57,
+            5.57,
+            5.57,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            5.57,
+            5.57,
+            5.57,
+            5.57,
+            5.57,
+            5.57,
+            5.61,
+            5.61,
+            5.61,
+            5.61,
+            5.57,
+            5.57,
+            5.57,
+            5.57,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6
+          ],
+          "parts": {
+            "P3": [
+              [
+                323,
+                1.808,
+                8.91
+              ],
+              [
+                324,
+                1.808,
+                8.91
+              ],
+              [
+                325,
+                1.808,
+                8.91
+              ],
+              [
+                326,
+                1.808,
+                8.91
+              ],
+              [
+                327,
+                1.808,
+                8.91
+              ],
+              [
+                328,
+                1.808,
+                8.91
+              ],
+              [
+                329,
+                1.808,
+                8.91
+              ],
+              [
+                330,
+                1.808,
+                8.91
+              ],
+              [
+                331,
+                1.808,
+                8.91
+              ],
+              [
+                332,
+                1.808,
+                8.91
+              ],
+              [
+                333,
+                1.808,
+                8.91
+              ],
+              [
+                334,
+                1.808,
+                8.91
+              ],
+              [
+                335,
+                1.808,
+                8.91
+              ],
+              [
+                336,
+                1.808,
+                8.91
+              ],
+              [
+                337,
+                1.808,
+                8.91
+              ],
+              [
+                338,
+                1.808,
+                8.91
+              ],
+              [
+                339,
+                1.808,
+                8.91
+              ],
+              [
+                340,
+                1.808,
+                8.91
+              ],
+              [
+                341,
+                1.808,
+                8.91
+              ],
+              [
+                342,
+                1.808,
+                8.91
+              ],
+              [
+                343,
+                1.808,
+                8.91
+              ],
+              [
+                344,
+                1.808,
+                8.91
+              ],
+              [
+                345,
+                1.808,
+                8.91
+              ],
+              [
+                346,
+                1.808,
+                8.91
+              ],
+              [
+                347,
+                1.808,
+                8.91
+              ],
+              [
+                348,
+                1.808,
+                8.91
+              ],
+              [
+                349,
+                1.808,
+                8.91
+              ],
+              [
+                350,
+                1.808,
+                8.91
+              ],
+              [
+                351,
+                1.808,
+                8.91
+              ],
+              [
+                352,
+                1.808,
+                8.91
+              ],
+              [
+                353,
+                1.808,
+                8.91
+              ],
+              [
+                354,
+                1.808,
+                8.91
+              ],
+              [
+                355,
+                1.808,
+                8.91
+              ],
+              [
+                356,
+                1.808,
+                8.91
+              ],
+              [
+                357,
+                1.808,
+                8.91
+              ],
+              [
+                358,
+                1.808,
+                8.91
+              ],
+              [
+                359,
+                1.808,
+                8.91
+              ],
+              [
+                360,
+                1.808,
+                8.91
+              ],
+              [
+                361,
+                1.808,
+                8.91
+              ],
+              [
+                362,
+                1.808,
+                8.91
+              ],
+              [
+                363,
+                1.808,
+                8.91
+              ],
+              [
+                364,
+                1.808,
+                8.91
+              ],
+              [
+                365,
+                1.808,
+                8.91
+              ],
+              [
+                366,
+                1.808,
+                8.91
+              ],
+              [
+                367,
+                1.808,
+                8.91
+              ],
+              [
+                368,
+                1.808,
+                8.91
+              ],
+              [
+                369,
+                1.808,
+                8.91
+              ],
+              [
+                370,
+                1.808,
+                8.91
+              ],
+              [
+                371,
+                1.808,
+                8.91
+              ],
+              [
+                372,
+                1.808,
+                8.91
+              ],
+              [
+                373,
+                1.808,
+                8.91
+              ],
+              [
+                374,
+                1.808,
+                8.91
+              ],
+              [
+                375,
+                1.808,
+                8.91
+              ],
+              [
+                376,
+                1.808,
+                8.91
+              ],
+              [
+                377,
+                1.808,
+                8.91
+              ],
+              [
+                378,
+                1.808,
+                8.91
+              ],
+              [
+                379,
+                1.808,
+                8.91
+              ],
+              [
+                380,
+                1.808,
+                8.91
+              ],
+              [
+                381,
+                1.808,
+                8.91
+              ],
+              [
+                382,
+                1.808,
+                8.91
+              ],
+              [
+                383,
+                1.808,
+                8.91
+              ],
+              [
+                384,
+                1.808,
+                8.91
+              ],
+              [
+                385,
+                1.808,
+                8.91
+              ],
+              [
+                386,
+                1.808,
+                8.91
+              ],
+              [
+                387,
+                1.808,
+                8.91
+              ],
+              [
+                388,
+                1.808,
+                8.91
+              ],
+              [
+                389,
+                1.808,
+                8.91
+              ],
+              [
+                390,
+                1.808,
+                8.91
+              ],
+              [
+                391,
+                1.808,
+                8.91
+              ],
+              [
+                392,
+                1.808,
+                8.91
+              ],
+              [
+                393,
+                1.808,
+                8.91
+              ],
+              [
+                394,
+                1.808,
+                8.91
+              ],
+              [
+                395,
+                1.808,
+                8.91
+              ],
+              [
+                396,
+                1.808,
+                8.91
+              ],
+              [
+                397,
+                1.808,
+                8.91
+              ],
+              [
+                398,
+                1.808,
+                8.91
+              ],
+              [
+                399,
+                1.808,
+                8.91
+              ],
+              [
+                400,
+                1.808,
+                8.91
+              ],
+              [
+                401,
+                1.808,
+                8.91
+              ],
+              [
+                402,
+                1.808,
+                8.91
+              ],
+              [
+                403,
+                1.808,
+                8.91
+              ],
+              [
+                404,
+                1.808,
+                8.91
+              ],
+              [
+                405,
+                1.808,
+                8.91
+              ],
+              [
+                406,
+                1.808,
+                8.91
+              ]
+            ],
+            "P2": [
+              [
+                459,
+                2.9,
+                5.567
+              ],
+              [
+                460,
+                2.9,
+                5.567
+              ],
+              [
+                461,
+                2.9,
+                5.567
+              ],
+              [
+                462,
+                2.9,
+                5.567
+              ],
+              [
+                463,
+                2.9,
+                5.567
+              ],
+              [
+                464,
+                2.9,
+                5.567
+              ],
+              [
+                465,
+                2.9,
+                5.567
+              ],
+              [
+                466,
+                2.9,
+                5.567
+              ],
+              [
+                467,
+                2.9,
+                5.567
+              ],
+              [
+                468,
+                2.9,
+                5.567
+              ],
+              [
+                469,
+                2.9,
+                5.567
+              ],
+              [
+                470,
+                2.9,
+                5.567
+              ],
+              [
+                471,
+                2.9,
+                5.567
+              ],
+              [
+                488,
+                2.9,
+                5.567
+              ],
+              [
+                489,
+                2.9,
+                5.567
+              ],
+              [
+                490,
+                2.9,
+                5.567
+              ],
+              [
+                491,
+                2.9,
+                5.567
+              ],
+              [
+                492,
+                2.9,
+                5.567
+              ],
+              [
+                493,
+                2.9,
+                5.567
+              ],
+              [
+                494,
+                2.9,
+                5.567
+              ],
+              [
+                495,
+                2.9,
+                5.567
+              ],
+              [
+                496,
+                2.9,
+                5.567
+              ],
+              [
+                497,
+                2.9,
+                5.567
+              ],
+              [
+                498,
+                2.9,
+                5.567
+              ],
+              [
+                499,
+                2.9,
+                5.567
+              ],
+              [
+                500,
+                2.9,
+                5.567
+              ]
+            ],
+            "Q1": [
+              [
+                213,
+                4.1,
+                8.9
+              ],
+              [
+                214,
+                4.1,
+                8.9
+              ],
+              [
+                215,
+                4.1,
+                8.9
+              ],
+              [
+                216,
+                4.1,
+                8.9
+              ],
+              [
+                217,
+                1.6,
+                8.9
+              ],
+              [
+                218,
+                1.6,
+                8.9
+              ],
+              [
+                219,
+                1.6,
+                8.9
+              ],
+              [
+                220,
+                4.1,
+                8.9
+              ],
+              [
+                221,
+                4.1,
+                8.9
+              ],
+              [
+                222,
+                2.85,
+                8.9
+              ],
+              [
+                223,
+                3.502,
+                8.9
+              ],
+              [
+                224,
+                2.85,
+                8.9
+              ],
+              [
+                225,
+                4.1,
+                8.9
+              ],
+              [
+                226,
+                4.1,
+                8.9
+              ],
+              [
+                227,
+                1.6,
+                8.9
+              ],
+              [
+                228,
+                1.6,
+                8.9
+              ],
+              [
+                229,
+                1.6,
+                8.9
+              ],
+              [
+                230,
+                4.1,
+                8.9
+              ],
+              [
+                231,
+                4.1,
+                8.9
+              ],
+              [
+                232,
+                4.1,
+                8.9
+              ]
+            ],
+            "U3": [
+              [
+                16,
+                4.487,
+                5.013
+              ],
+              [
+                17,
+                4.487,
+                5.013
+              ],
+              [
+                18,
+                4.487,
+                5.013
+              ],
+              [
+                19,
+                4.487,
+                5.013
+              ],
+              [
+                20,
+                4.487,
+                5.013
+              ],
+              [
+                21,
+                4.487,
+                5.013
+              ],
+              [
+                22,
+                4.487,
+                5.013
+              ],
+              [
+                23,
+                4.487,
+                5.013
+              ],
+              [
+                26,
+                4.487,
+                5.013
+              ],
+              [
+                27,
+                4.487,
+                5.013
+              ],
+              [
+                28,
+                4.487,
+                5.013
+              ],
+              [
+                29,
+                4.487,
+                5.013
+              ],
+              [
+                30,
+                4.487,
+                5.013
+              ],
+              [
+                31,
+                4.487,
+                5.013
+              ],
+              [
+                32,
+                4.487,
+                5.013
+              ],
+              [
+                33,
+                4.487,
+                5.013
+              ],
+              [
+                37,
+                4.487,
+                5.013
+              ],
+              [
+                38,
+                4.487,
+                5.013
+              ],
+              [
+                39,
+                4.487,
+                5.013
+              ],
+              [
+                40,
+                4.487,
+                5.013
+              ],
+              [
+                41,
+                4.487,
+                5.013
+              ],
+              [
+                42,
+                4.487,
+                5.013
+              ],
+              [
+                43,
+                4.487,
+                5.013
+              ]
+            ],
+            "R11": [
+              [
+                193,
+                2.539,
+                3.141
+              ],
+              [
+                194,
+                2.53,
+                3.15
+              ],
+              [
+                195,
+                2.608,
+                3.088
+              ]
+            ],
+            "C3": [
+              [
+                157,
+                3.919,
+                5.781
+              ],
+              [
+                158,
+                3.315,
+                6.385
+              ],
+              [
+                159,
+                2.948,
+                6.752
+              ],
+              [
+                160,
+                2.622,
+                7.078
+              ],
+              [
+                161,
+                2.401,
+                7.299
+              ],
+              [
+                162,
+                2.21,
+                7.49
+              ],
+              [
+                163,
+                2.026,
+                7.674
+              ],
+              [
+                164,
+                1.922,
+                7.778
+              ],
+              [
+                165,
+                1.819,
+                7.881
+              ],
+              [
+                166,
+                1.715,
+                7.985
+              ],
+              [
+                167,
+                1.679,
+                8.021
+              ],
+              [
+                168,
+                1.646,
+                8.054
+              ],
+              [
+                169,
+                1.613,
+                8.087
+              ],
+              [
+                170,
+                1.6,
+                8.1
+              ],
+              [
+                171,
+                1.619,
+                8.081
+              ],
+              [
+                172,
+                1.652,
+                8.048
+              ],
+              [
+                173,
+                1.685,
+                8.015
+              ],
+              [
+                174,
+                1.734,
+                7.966
+              ],
+              [
+                175,
+                1.838,
+                7.862
+              ],
+              [
+                176,
+                1.941,
+                7.759
+              ],
+              [
+                177,
+                2.053,
+                7.647
+              ],
+              [
+                178,
+                2.245,
+                7.455
+              ],
+              [
+                179,
+                2.437,
+                7.263
+              ],
+              [
+                180,
+                2.682,
+                7.018
+              ],
+              [
+                181,
+                3.008,
+                6.692
+              ],
+              [
+                182,
+                3.426,
+                6.274
+              ],
+              [
+                183,
+                4.075,
+                5.625
+              ]
+            ]
+          },
+          "gaps": [
+            {
+              "ref": "C3",
+              "vertical_min_mm": 0.0,
+              "x_mm": 134.135,
+              "side_min_mm": [
+                0.161,
+                0.155
+              ]
+            },
+            {
+              "ref": "P2",
+              "vertical_min_mm": 0.003,
+              "x_mm": 206.385,
+              "side_min_mm": [
+                0.365,
+                0.225
+              ]
+            },
+            {
+              "ref": "P3",
+              "vertical_min_mm": 0.01,
+              "x_mm": 172.385,
+              "side_min_mm": [
+                0.178,
+                0.315
+              ]
+            },
+            {
+              "ref": "Q1",
+              "vertical_min_mm": 0.0,
+              "x_mm": 144.885,
+              "side_min_mm": [
+                0.154,
+                0.284
+              ]
+            },
+            {
+              "ref": "R11",
+              "vertical_min_mm": 0.0,
+              "x_mm": 140.135,
+              "side_min_mm": [
+                0.271,
+                0.169
+              ]
+            },
+            {
+              "ref": "U3",
+              "vertical_min_mm": 0.007,
+              "x_mm": 95.635,
+              "side_min_mm": [
+                0.21,
+                0.36
+              ]
+            }
+          ],
+          "why": "through P3, the part with the least room",
+          "focus": "P3"
+        },
+        {
+          "row": 153,
+          "y_mm": 61.998,
+          "res": 0.25,
+          "t": 1.6,
+          "x0_mm": 71.26,
+          "base": 16.2,
+          "jig": [
+            0.4,
+            0.4,
+            0.4,
+            0.4,
+            0.4,
+            0.4,
+            0.4,
+            0.4,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            7.81,
+            8.06,
+            8.31,
+            8.56,
+            8.81,
+            9.06,
+            9.31,
+            9.56,
+            9.81,
+            10.06,
+            10.31,
+            10.56,
+            10.81,
+            11.06,
+            11.31,
+            11.56,
+            11.81,
+            12.06,
+            12.31,
+            12.56,
+            12.81,
+            13.06,
+            13.31,
+            13.56,
+            13.81,
+            14.06,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.14,
+            13.89,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            3.56,
+            3.75,
+            3.76,
+            3.76,
+            4.75,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.13,
+            3.95,
+            3.76,
+            3.76,
+            3.66,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            9.04,
+            9.17,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.15,
+            8.98,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            4.8,
+            4.95,
+            4.95,
+            4.95,
+            4.41,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            3.1,
+            3.15,
+            3.15,
+            3.15,
+            2.96,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            8.9,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            2.93,
+            3.6,
+            3.85,
+            3.99,
+            4.07,
+            4.1,
+            4.1,
+            4.1,
+            4.08,
+            4.01,
+            3.87,
+            3.64,
+            3.16,
+            1.6,
+            1.6,
+            1.6,
+            3.52,
+            3.8,
+            3.97,
+            4.07,
+            4.1,
+            4.1,
+            4.1,
+            4.09,
+            4.03,
+            3.92,
+            3.72,
+            3.32,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            5.57,
+            5.57,
+            5.57,
+            5.57,
+            5.61,
+            5.61,
+            5.61,
+            5.61,
+            5.61,
+            5.57,
+            5.57,
+            5.57,
+            5.57,
+            5.57,
+            5.57,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            5.57,
+            5.57,
+            5.57,
+            5.57,
+            5.57,
+            5.61,
+            5.61,
+            5.61,
+            5.61,
+            5.61,
+            5.61,
+            5.57,
+            5.57,
+            5.57,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6
+          ],
+          "parts": {
+            "P3": [
+              [
+                404,
+                1.808,
+                8.91
+              ],
+              [
+                405,
+                1.808,
+                8.91
+              ],
+              [
+                406,
+                1.808,
+                8.91
+              ],
+              [
+                407,
+                1.808,
+                8.91
+              ],
+              [
+                408,
+                1.808,
+                8.91
+              ],
+              [
+                409,
+                1.808,
+                8.91
+              ],
+              [
+                410,
+                1.808,
+                8.91
+              ],
+              [
+                411,
+                1.808,
+                8.91
+              ],
+              [
+                412,
+                1.808,
+                8.91
+              ],
+              [
+                413,
+                1.808,
+                8.91
+              ],
+              [
+                414,
+                1.808,
+                8.91
+              ],
+              [
+                415,
+                1.808,
+                8.91
+              ],
+              [
+                416,
+                1.808,
+                8.91
+              ],
+              [
+                417,
+                1.808,
+                8.91
+              ],
+              [
+                418,
+                1.808,
+                8.91
+              ],
+              [
+                419,
+                1.808,
+                8.91
+              ],
+              [
+                420,
+                1.808,
+                8.91
+              ],
+              [
+                421,
+                1.808,
+                8.91
+              ],
+              [
+                422,
+                1.808,
+                8.91
+              ],
+              [
+                423,
+                1.808,
+                8.91
+              ],
+              [
+                424,
+                1.808,
+                8.91
+              ],
+              [
+                425,
+                1.808,
+                8.91
+              ],
+              [
+                426,
+                1.808,
+                8.91
+              ],
+              [
+                427,
+                1.808,
+                8.91
+              ],
+              [
+                428,
+                1.808,
+                8.91
+              ],
+              [
+                429,
+                1.808,
+                8.91
+              ],
+              [
+                430,
+                1.808,
+                8.91
+              ],
+              [
+                431,
+                1.808,
+                8.91
+              ],
+              [
+                432,
+                1.808,
+                8.91
+              ],
+              [
+                433,
+                1.808,
+                8.91
+              ],
+              [
+                434,
+                1.808,
+                8.91
+              ],
+              [
+                435,
+                1.808,
+                8.91
+              ],
+              [
+                436,
+                1.808,
+                8.91
+              ],
+              [
+                437,
+                1.808,
+                8.91
+              ],
+              [
+                438,
+                1.808,
+                8.91
+              ],
+              [
+                439,
+                1.808,
+                8.91
+              ],
+              [
+                440,
+                1.808,
+                8.91
+              ],
+              [
+                441,
+                1.808,
+                8.91
+              ],
+              [
+                442,
+                1.808,
+                8.91
+              ],
+              [
+                443,
+                1.808,
+                8.91
+              ],
+              [
+                444,
+                1.808,
+                8.91
+              ],
+              [
+                445,
+                1.808,
+                8.91
+              ],
+              [
+                446,
+                1.808,
+                8.91
+              ],
+              [
+                447,
+                1.808,
+                8.91
+              ],
+              [
+                448,
+                1.808,
+                8.91
+              ],
+              [
+                449,
+                1.808,
+                8.91
+              ],
+              [
+                450,
+                1.808,
+                8.91
+              ],
+              [
+                451,
+                1.808,
+                8.91
+              ],
+              [
+                452,
+                1.808,
+                8.91
+              ],
+              [
+                453,
+                1.808,
+                8.91
+              ],
+              [
+                454,
+                1.808,
+                8.91
+              ],
+              [
+                455,
+                1.808,
+                8.91
+              ],
+              [
+                456,
+                1.808,
+                8.91
+              ],
+              [
+                457,
+                1.808,
+                8.91
+              ],
+              [
+                458,
+                1.808,
+                8.91
+              ],
+              [
+                459,
+                1.808,
+                8.91
+              ],
+              [
+                460,
+                1.808,
+                8.91
+              ],
+              [
+                461,
+                1.808,
+                8.91
+              ],
+              [
+                462,
+                1.808,
+                8.91
+              ],
+              [
+                463,
+                1.808,
+                8.91
+              ],
+              [
+                464,
+                1.808,
+                8.91
+              ],
+              [
+                465,
+                1.808,
+                8.91
+              ],
+              [
+                466,
+                1.808,
+                8.91
+              ],
+              [
+                467,
+                1.808,
+                8.91
+              ],
+              [
+                468,
+                1.808,
+                8.91
+              ],
+              [
+                469,
+                1.808,
+                8.91
+              ],
+              [
+                470,
+                1.808,
+                8.91
+              ],
+              [
+                471,
+                1.808,
+                8.91
+              ],
+              [
+                472,
+                1.808,
+                8.91
+              ],
+              [
+                473,
+                1.808,
+                8.91
+              ],
+              [
+                474,
+                1.808,
+                8.91
+              ],
+              [
+                475,
+                1.808,
+                8.91
+              ],
+              [
+                476,
+                1.808,
+                8.91
+              ],
+              [
+                477,
+                1.808,
+                8.91
+              ],
+              [
+                478,
+                1.808,
+                8.91
+              ],
+              [
+                479,
+                1.808,
+                8.91
+              ],
+              [
+                480,
+                1.808,
+                8.91
+              ],
+              [
+                481,
+                1.808,
+                8.91
+              ],
+              [
+                482,
+                1.808,
+                8.91
+              ],
+              [
+                483,
+                1.808,
+                8.91
+              ],
+              [
+                484,
+                1.808,
+                8.91
+              ],
+              [
+                485,
+                1.808,
+                8.91
+              ],
+              [
+                486,
+                1.808,
+                8.91
+              ],
+              [
+                487,
+                1.808,
+                8.91
+              ]
+            ],
+            "U4": [
+              [
+                156,
+                1.6,
+                3.673
+              ],
+              [
+                157,
+                1.6,
+                3.757
+              ],
+              [
+                158,
+                3.503,
+                3.757
+              ],
+              [
+                159,
+                2.868,
+                4.039
+              ],
+              [
+                160,
+                1.98,
+                5.215
+              ],
+              [
+                161,
+                1.98,
+                5.28
+              ],
+              [
+                162,
+                1.98,
+                5.28
+              ],
+              [
+                163,
+                1.98,
+                5.28
+              ],
+              [
+                164,
+                1.98,
+                5.28
+              ],
+              [
+                165,
+                1.98,
+                5.28
+              ],
+              [
+                166,
+                1.98,
+                5.28
+              ],
+              [
+                167,
+                1.98,
+                5.28
+              ],
+              [
+                168,
+                1.98,
+                5.28
+              ],
+              [
+                169,
+                1.98,
+                5.28
+              ],
+              [
+                170,
+                1.98,
+                5.28
+              ],
+              [
+                171,
+                1.98,
+                5.28
+              ],
+              [
+                172,
+                1.98,
+                5.28
+              ],
+              [
+                173,
+                1.98,
+                5.28
+              ],
+              [
+                174,
+                1.98,
+                5.28
+              ],
+              [
+                175,
+                1.98,
+                5.28
+              ],
+              [
+                176,
+                1.98,
+                5.28
+              ],
+              [
+                177,
+                1.98,
+                5.28
+              ],
+              [
+                178,
+                1.98,
+                5.28
+              ],
+              [
+                179,
+                1.98,
+                5.28
+              ],
+              [
+                180,
+                1.98,
+                5.28
+              ],
+              [
+                181,
+                1.98,
+                5.28
+              ],
+              [
+                182,
+                1.98,
+                5.28
+              ],
+              [
+                183,
+                1.98,
+                5.28
+              ],
+              [
+                184,
+                2.492,
+                4.416
+              ],
+              [
+                185,
+                3.503,
+                3.757
+              ],
+              [
+                186,
+                1.6,
+                3.757
+              ],
+              [
+                187,
+                1.6,
+                3.721
+              ]
+            ],
+            "P2": [
+              [
+                540,
+                2.9,
+                5.567
+              ],
+              [
+                541,
+                2.9,
+                5.567
+              ],
+              [
+                542,
+                2.9,
+                5.567
+              ],
+              [
+                543,
+                2.9,
+                5.567
+              ],
+              [
+                544,
+                2.9,
+                5.567
+              ],
+              [
+                545,
+                2.9,
+                5.567
+              ],
+              [
+                546,
+                2.9,
+                5.567
+              ],
+              [
+                547,
+                2.9,
+                5.567
+              ],
+              [
+                548,
+                2.9,
+                5.567
+              ],
+              [
+                549,
+                2.9,
+                5.567
+              ],
+              [
+                550,
+                2.9,
+                5.567
+              ],
+              [
+                551,
+                2.9,
+                5.567
+              ],
+              [
+                552,
+                2.9,
+                5.567
+              ],
+              [
+                569,
+                2.9,
+                5.567
+              ],
+              [
+                570,
+                2.9,
+                5.567
+              ],
+              [
+                571,
+                2.9,
+                5.567
+              ],
+              [
+                572,
+                2.9,
+                5.567
+              ],
+              [
+                573,
+                2.9,
+                5.567
+              ],
+              [
+                574,
+                2.9,
+                5.567
+              ],
+              [
+                575,
+                2.9,
+                5.567
+              ],
+              [
+                576,
+                2.9,
+                5.567
+              ],
+              [
+                577,
+                2.9,
+                5.567
+              ],
+              [
+                578,
+                2.9,
+                5.567
+              ],
+              [
+                579,
+                2.9,
+                5.567
+              ],
+              [
+                580,
+                2.9,
+                5.567
+              ],
+              [
+                581,
+                2.9,
+                5.567
+              ]
+            ],
+            "Q2": [
+              [
+                293,
+                4.1,
+                8.9
+              ],
+              [
+                294,
+                4.1,
+                8.9
+              ],
+              [
+                295,
+                4.1,
+                8.9
+              ],
+              [
+                296,
+                4.1,
+                8.9
+              ],
+              [
+                297,
+                4.1,
+                8.9
+              ],
+              [
+                298,
+                4.1,
+                8.9
+              ],
+              [
+                299,
+                4.1,
+                8.9
+              ],
+              [
+                300,
+                4.1,
+                8.9
+              ],
+              [
+                301,
+                1.6,
+                8.9
+              ],
+              [
+                302,
+                3.025,
+                8.9
+              ],
+              [
+                303,
+                1.6,
+                8.9
+              ],
+              [
+                304,
+                4.1,
+                8.9
+              ],
+              [
+                305,
+                4.1,
+                8.9
+              ],
+              [
+                306,
+                4.1,
+                8.9
+              ],
+              [
+                307,
+                4.1,
+                8.9
+              ],
+              [
+                308,
+                4.1,
+                8.9
+              ],
+              [
+                309,
+                4.1,
+                8.9
+              ],
+              [
+                310,
+                4.1,
+                8.9
+              ]
+            ],
+            "R18": [
+              [
+                319,
+                2.364,
+                3.336
+              ],
+              [
+                320,
+                1.974,
+                3.726
+              ],
+              [
+                321,
+                1.779,
+                3.921
+              ],
+              [
+                322,
+                1.67,
+                4.03
+              ],
+              [
+                323,
+                1.618,
+                4.082
+              ],
+              [
+                324,
+                1.6,
+                4.1
+              ],
+              [
+                325,
+                1.614,
+                4.086
+              ],
+              [
+                326,
+                1.658,
+                4.042
+              ],
+              [
+                327,
+                1.761,
+                3.939
+              ],
+              [
+                328,
+                1.948,
+                3.752
+              ],
+              [
+                329,
+                2.291,
+                3.409
+              ]
+            ],
+            "R17": [
+              [
+                334,
+                2.509,
+                3.191
+              ],
+              [
+                335,
+                2.052,
+                3.648
+              ],
+              [
+                336,
+                1.825,
+                3.875
+              ],
+              [
+                337,
+                1.695,
+                4.005
+              ],
+              [
+                338,
+                1.626,
+                4.074
+              ],
+              [
+                339,
+                1.6,
+                4.1
+              ],
+              [
+                340,
+                1.607,
+                4.093
+              ],
+              [
+                341,
+                1.639,
+                4.061
+              ],
+              [
+                342,
+                1.736,
+                3.964
+              ],
+              [
+                343,
+                1.902,
+                3.798
+              ],
+              [
+                344,
+                2.183,
+                3.517
+              ]
+            ],
+            "P1": [
+              [
+                16,
+                1.7,
+                7.91
+              ],
+              [
+                17,
+                1.7,
+                8.16
+              ],
+              [
+                18,
+                1.7,
+                8.41
+              ],
+              [
+                19,
+                1.7,
+                8.66
+              ],
+              [
+                20,
+                1.7,
+                8.91
+              ],
+              [
+                21,
+                1.7,
+                9.16
+              ],
+              [
+                22,
+                1.7,
+                9.41
+              ],
+              [
+                23,
+                1.7,
+                9.66
+              ],
+              [
+                24,
+                1.7,
+                9.91
+              ],
+              [
+                25,
+                1.7,
+                10.16
+              ],
+              [
+                26,
+                1.7,
+                10.41
+              ],
+              [
+                27,
+                1.7,
+                10.66
+              ],
+              [
+                28,
+                1.7,
+                10.91
+              ],
+              [
+                29,
+                1.7,
+                11.16
+              ],
+              [
+                30,
+                1.7,
+                11.41
+              ],
+              [
+                31,
+                1.7,
+                11.66
+              ],
+              [
+                32,
+                1.7,
+                11.91
+              ],
+              [
+                33,
+                1.7,
+                12.16
+              ],
+              [
+                34,
+                1.7,
+                12.41
+              ],
+              [
+                35,
+                1.7,
+                12.66
+              ],
+              [
+                36,
+                1.7,
+                12.91
+              ],
+              [
+                37,
+                1.7,
+                13.16
+              ],
+              [
+                38,
+                1.7,
+                13.41
+              ],
+              [
+                39,
+                1.7,
+                13.66
+              ],
+              [
+                40,
+                1.7,
+                13.91
+              ],
+              [
+                41,
+                1.7,
+                14.157
+              ],
+              [
+                42,
+                1.6,
+                14.2
+              ],
+              [
+                43,
+                1.607,
+                14.2
+              ],
+              [
+                44,
+                1.608,
+                14.2
+              ],
+              [
+                45,
+                1.612,
+                14.2
+              ],
+              [
+                46,
+                1.616,
+                14.2
+              ],
+              [
+                47,
+                1.62,
+                14.2
+              ],
+              [
+                48,
+                1.624,
+                14.2
+              ],
+              [
+                49,
+                1.629,
+                14.2
+              ],
+              [
+                50,
+                1.633,
+                14.2
+              ],
+              [
+                51,
+                1.637,
+                14.2
+              ],
+              [
+                52,
+                1.641,
+                14.2
+              ],
+              [
+                53,
+                1.645,
+                14.2
+              ],
+              [
+                54,
+                1.649,
+                14.2
+              ],
+              [
+                55,
+                1.654,
+                14.2
+              ],
+              [
+                56,
+                1.658,
+                14.2
+              ],
+              [
+                57,
+                1.662,
+                14.2
+              ],
+              [
+                58,
+                1.666,
+                14.2
+              ],
+              [
+                59,
+                1.67,
+                14.2
+              ],
+              [
+                60,
+                1.674,
+                14.2
+              ],
+              [
+                61,
+                1.679,
+                14.2
+              ],
+              [
+                62,
+                1.683,
+                14.2
+              ],
+              [
+                63,
+                1.687,
+                14.2
+              ],
+              [
+                64,
+                1.691,
+                14.194
+              ],
+              [
+                65,
+                1.695,
+                13.99
+              ],
+              [
+                66,
+                1.699,
+                13.74
+              ]
+            ],
+            "U3": [
+              [
+                90,
+                1.6,
+                6.045
+              ],
+              [
+                91,
+                6.045,
+                6.045
+              ],
+              [
+                92,
+                6.045,
+                6.045
+              ],
+              [
+                93,
+                6.045,
+                6.045
+              ],
+              [
+                94,
+                6.045,
+                6.045
+              ],
+              [
+                95,
+                6.045,
+                6.045
+              ],
+              [
+                96,
+                6.045,
+                6.045
+              ],
+              [
+                97,
+                6.045,
+                6.045
+              ],
+              [
+                98,
+                6.045,
+                6.045
+              ],
+              [
+                99,
+                6.045,
+                6.045
+              ],
+              [
+                100,
+                6.045,
+                6.045
+              ],
+              [
+                101,
+                6.045,
+                6.045
+              ],
+              [
+                102,
+                6.045,
+                6.045
+              ],
+              [
+                103,
+                6.045,
+                6.045
+              ],
+              [
+                104,
+                6.045,
+                6.045
+              ],
+              [
+                105,
+                6.045,
+                6.045
+              ],
+              [
+                106,
+                6.045,
+                6.045
+              ],
+              [
+                107,
+                6.045,
+                6.045
+              ],
+              [
+                108,
+                6.045,
+                6.045
+              ],
+              [
+                109,
+                6.045,
+                6.045
+              ],
+              [
+                110,
+                6.045,
+                6.045
+              ],
+              [
+                111,
+                6.045,
+                6.045
+              ],
+              [
+                112,
+                6.045,
+                6.045
+              ],
+              [
+                113,
+                6.045,
+                6.045
+              ],
+              [
+                114,
+                6.045,
+                6.045
+              ],
+              [
+                115,
+                6.045,
+                6.045
+              ],
+              [
+                116,
+                6.045,
+                6.045
+              ],
+              [
+                117,
+                6.045,
+                6.045
+              ],
+              [
+                118,
+                6.045,
+                6.045
+              ],
+              [
+                119,
+                6.045,
+                6.045
+              ],
+              [
+                120,
+                6.045,
+                6.045
+              ],
+              [
+                121,
+                6.045,
+                6.045
+              ],
+              [
+                122,
+                6.045,
+                6.045
+              ],
+              [
+                123,
+                6.045,
+                6.045
+              ],
+              [
+                124,
+                6.045,
+                6.045
+              ],
+              [
+                125,
+                6.045,
+                6.045
+              ],
+              [
+                126,
+                6.045,
+                6.045
+              ],
+              [
+                127,
+                6.045,
+                6.045
+              ],
+              [
+                128,
+                6.045,
+                6.045
+              ],
+              [
+                129,
+                6.045,
+                6.045
+              ],
+              [
+                130,
+                6.045,
+                6.045
+              ],
+              [
+                131,
+                1.6,
+                6.045
+              ]
+            ],
+            "R11": [
+              [
+                274,
+                2.559,
+                3.141
+              ],
+              [
+                275,
+                2.55,
+                3.15
+              ],
+              [
+                276,
+                2.612,
+                3.088
+              ]
+            ],
+            "C3": [
+              [
+                250,
+                1.6,
+                4.857
+              ],
+              [
+                251,
+                1.6,
+                4.857
+              ],
+              [
+                252,
+                1.6,
+                4.677
+              ]
+            ],
+            "L1": [
+              [
+                206,
+                1.877,
+                9.023
+              ],
+              [
+                207,
+                1.747,
+                9.153
+              ],
+              [
+                208,
+                1.706,
+                9.194
+              ],
+              [
+                209,
+                1.7,
+                9.2
+              ],
+              [
+                210,
+                1.7,
+                9.2
+              ],
+              [
+                211,
+                1.7,
+                9.2
+              ],
+              [
+                212,
+                1.7,
+                9.2
+              ],
+              [
+                213,
+                1.7,
+                9.2
+              ],
+              [
+                214,
+                1.7,
+                9.2
+              ],
+              [
+                215,
+                1.6,
+                9.2
+              ],
+              [
+                216,
+                1.6,
+                9.2
+              ],
+              [
+                217,
+                9.2,
+                9.2
+              ],
+              [
+                218,
+                9.2,
+                9.2
+              ],
+              [
+                219,
+                1.6,
+                9.2
+              ],
+              [
+                220,
+                1.7,
+                9.2
+              ],
+              [
+                221,
+                1.7,
+                9.2
+              ],
+              [
+                222,
+                1.7,
+                9.2
+              ],
+              [
+                223,
+                1.7,
+                9.2
+              ],
+              [
+                224,
+                1.7,
+                9.2
+              ],
+              [
+                225,
+                1.7,
+                9.2
+              ],
+              [
+                226,
+                1.7,
+                9.2
+              ],
+              [
+                227,
+                1.711,
+                9.189
+              ],
+              [
+                228,
+                1.763,
+                9.137
+              ],
+              [
+                229,
+                1.94,
+                8.96
+              ]
+            ]
+          },
+          "gaps": [
+            {
+              "ref": "C3",
+              "vertical_min_mm": 0.093,
+              "x_mm": 133.885,
+              "side_min_mm": [
+                0.513,
+                0.559
+              ]
+            },
+            {
+              "ref": "L1",
+              "vertical_min_mm": 0.0,
+              "x_mm": 123.635,
+              "side_min_mm": [
+                0.442,
+                0.41
+              ]
+            },
+            {
+              "ref": "P1",
+              "vertical_min_mm": 0.0,
+              "x_mm": 81.885,
+              "side_min_mm": [
+                0.19,
+                0.16
+              ]
+            },
+            {
+              "ref": "P2",
+              "vertical_min_mm": 0.003,
+              "x_mm": 206.385,
+              "side_min_mm": [
+                0.365,
+                0.225
+              ]
+            },
+            {
+              "ref": "P3",
+              "vertical_min_mm": 0.01,
+              "x_mm": 172.385,
+              "side_min_mm": [
+                0.178,
+                0.315
+              ]
+            },
+            {
+              "ref": "Q2",
+              "vertical_min_mm": 0.0,
+              "x_mm": 144.635,
+              "side_min_mm": [
+                0.535,
+                0.431
+              ]
+            },
+            {
+              "ref": "R11",
+              "vertical_min_mm": 0.0,
+              "x_mm": 140.135,
+              "side_min_mm": [
+                0.271,
+                0.169
+              ]
+            },
+            {
+              "ref": "R17",
+              "vertical_min_mm": 0.0,
+              "x_mm": 156.135,
+              "side_min_mm": [
+                0.325,
+                0.321
+              ]
+            },
+            {
+              "ref": "R18",
+              "vertical_min_mm": 0.0,
+              "x_mm": 152.385,
+              "side_min_mm": [
+                0.285,
+                0.298
+              ]
+            },
+            {
+              "ref": "U3",
+              "vertical_min_mm": 0.005,
+              "x_mm": 93.885,
+              "side_min_mm": [
+                0.175,
+                0.325
+              ]
+            },
+            {
+              "ref": "U4",
+              "vertical_min_mm": 0.0,
+              "x_mm": 111.635,
+              "side_min_mm": [
+                0.162,
+                0.162
+              ]
+            }
+          ],
+          "why": "across C3, L1, P1, P2, P3, Q2, R11, R17, R18, U3, U4"
+        },
+        {
+          "row": 161,
+          "y_mm": 63.998,
+          "res": 0.25,
+          "t": 1.6,
+          "x0_mm": 71.26,
+          "base": 16.2,
+          "jig": [
+            0.4,
+            0.4,
+            0.4,
+            0.4,
+            0.4,
+            0.4,
+            0.4,
+            0.4,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            7.81,
+            7.91,
+            8.16,
+            8.41,
+            8.66,
+            8.91,
+            9.16,
+            9.41,
+            9.66,
+            9.91,
+            10.16,
+            10.41,
+            10.66,
+            10.91,
+            11.16,
+            11.41,
+            11.66,
+            11.91,
+            12.16,
+            12.41,
+            12.66,
+            12.91,
+            13.16,
+            13.41,
+            13.66,
+            14.06,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.2,
+            14.14,
+            13.89,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            6.05,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            3.56,
+            3.75,
+            3.76,
+            3.76,
+            4.75,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.28,
+            5.13,
+            3.95,
+            3.76,
+            3.76,
+            3.66,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            8.84,
+            9.15,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.2,
+            9.11,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            5.0,
+            5.1,
+            5.1,
+            5.1,
+            4.87,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            3.27,
+            3.69,
+            3.9,
+            4.02,
+            4.08,
+            4.1,
+            4.1,
+            4.1,
+            4.07,
+            3.98,
+            3.82,
+            3.55,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            3.38,
+            3.69,
+            3.86,
+            3.95,
+            3.98,
+            3.98,
+            3.98,
+            3.95,
+            3.87,
+            3.72,
+            3.44,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            3.23,
+            3.64,
+            3.83,
+            3.94,
+            3.97,
+            3.98,
+            3.98,
+            3.96,
+            3.9,
+            3.76,
+            3.51,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            9.12,
+            9.12,
+            9.12,
+            9.12,
+            9.12,
+            9.12,
+            9.12,
+            9.12,
+            9.12,
+            9.12,
+            9.12,
+            9.12,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            9.12,
+            9.12,
+            9.12,
+            9.12,
+            9.12,
+            9.12,
+            9.12,
+            9.12,
+            9.12,
+            9.12,
+            9.12,
+            9.12,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            8.92,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            5.57,
+            5.57,
+            5.61,
+            5.61,
+            5.61,
+            5.61,
+            5.61,
+            5.61,
+            5.61,
+            5.61,
+            5.61,
+            5.57,
+            5.57,
+            5.57,
+            5.57,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            5.57,
+            5.57,
+            5.57,
+            5.57,
+            5.61,
+            5.61,
+            5.61,
+            5.61,
+            5.61,
+            5.61,
+            5.61,
+            5.61,
+            5.57,
+            5.57,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6
+          ],
+          "parts": {
+            "P3": [
+              [
+                404,
+                1.808,
+                8.91
+              ],
+              [
+                405,
+                1.808,
+                8.91
+              ],
+              [
+                406,
+                1.808,
+                8.91
+              ],
+              [
+                407,
+                1.808,
+                8.91
+              ],
+              [
+                408,
+                1.808,
+                8.91
+              ],
+              [
+                409,
+                1.808,
+                8.91
+              ],
+              [
+                410,
+                1.6,
+                9.113
+              ],
+              [
+                411,
+                1.6,
+                9.113
+              ],
+              [
+                412,
+                1.6,
+                9.113
+              ],
+              [
+                413,
+                1.6,
+                9.113
+              ],
+              [
+                414,
+                1.6,
+                9.113
+              ],
+              [
+                415,
+                1.6,
+                9.113
+              ],
+              [
+                416,
+                1.6,
+                9.113
+              ],
+              [
+                417,
+                1.6,
+                9.113
+              ],
+              [
+                418,
+                1.6,
+                9.113
+              ],
+              [
+                419,
+                1.6,
+                9.113
+              ],
+              [
+                420,
+                1.6,
+                9.113
+              ],
+              [
+                421,
+                1.808,
+                8.91
+              ],
+              [
+                422,
+                1.808,
+                8.91
+              ],
+              [
+                423,
+                1.808,
+                8.91
+              ],
+              [
+                424,
+                1.808,
+                8.91
+              ],
+              [
+                425,
+                1.808,
+                8.91
+              ],
+              [
+                426,
+                1.808,
+                8.91
+              ],
+              [
+                427,
+                1.808,
+                8.91
+              ],
+              [
+                428,
+                1.808,
+                8.91
+              ],
+              [
+                429,
+                1.808,
+                8.91
+              ],
+              [
+                430,
+                1.808,
+                8.91
+              ],
+              [
+                431,
+                1.808,
+                8.91
+              ],
+              [
+                432,
+                1.808,
+                8.91
+              ],
+              [
+                433,
+                1.808,
+                8.91
+              ],
+              [
+                434,
+                1.808,
+                8.91
+              ],
+              [
+                435,
+                1.808,
+                8.91
+              ],
+              [
+                436,
+                1.808,
+                8.91
+              ],
+              [
+                437,
+                1.808,
+                8.91
+              ],
+              [
+                438,
+                1.808,
+                8.91
+              ],
+              [
+                439,
+                1.808,
+                8.91
+              ],
+              [
+                440,
+                1.808,
+                8.91
+              ],
+              [
+                441,
+                1.808,
+                8.91
+              ],
+              [
+                442,
+                1.808,
+                8.91
+              ],
+              [
+                443,
+                1.808,
+                8.91
+              ],
+              [
+                444,
+                1.808,
+                8.91
+              ],
+              [
+                445,
+                1.808,
+                8.91
+              ],
+              [
+                446,
+                1.808,
+                8.91
+              ],
+              [
+                447,
+                1.808,
+                8.91
+              ],
+              [
+                448,
+                1.808,
+                8.91
+              ],
+              [
+                449,
+                1.808,
+                8.91
+              ],
+              [
+                450,
+                1.808,
+                8.91
+              ],
+              [
+                451,
+                1.808,
+                8.91
+              ],
+              [
+                452,
+                1.808,
+                8.91
+              ],
+              [
+                453,
+                1.808,
+                8.91
+              ],
+              [
+                454,
+                1.808,
+                8.91
+              ],
+              [
+                455,
+                1.808,
+                8.91
+              ],
+              [
+                456,
+                1.808,
+                8.91
+              ],
+              [
+                457,
+                1.808,
+                8.91
+              ],
+              [
+                458,
+                1.808,
+                8.91
+              ],
+              [
+                459,
+                1.808,
+                8.91
+              ],
+              [
+                460,
+                1.808,
+                8.91
+              ],
+              [
+                461,
+                1.808,
+                8.91
+              ],
+              [
+                462,
+                1.808,
+                8.91
+              ],
+              [
+                463,
+                1.808,
+                8.91
+              ],
+              [
+                464,
+                1.808,
+                8.91
+              ],
+              [
+                465,
+                1.808,
+                8.91
+              ],
+              [
+                466,
+                1.808,
+                8.91
+              ],
+              [
+                467,
+                1.808,
+                8.91
+              ],
+              [
+                468,
+                1.808,
+                8.91
+              ],
+              [
+                469,
+                1.808,
+                8.91
+              ],
+              [
+                470,
+                1.808,
+                8.91
+              ],
+              [
+                471,
+                1.6,
+                9.113
+              ],
+              [
+                472,
+                1.6,
+                9.113
+              ],
+              [
+                473,
+                1.6,
+                9.113
+              ],
+              [
+                474,
+                1.6,
+                9.113
+              ],
+              [
+                475,
+                1.6,
+                9.113
+              ],
+              [
+                476,
+                1.6,
+                9.113
+              ],
+              [
+                477,
+                1.6,
+                9.113
+              ],
+              [
+                478,
+                1.6,
+                9.113
+              ],
+              [
+                479,
+                1.6,
+                9.113
+              ],
+              [
+                480,
+                1.6,
+                9.113
+              ],
+              [
+                481,
+                1.6,
+                9.113
+              ],
+              [
+                482,
+                1.808,
+                8.91
+              ],
+              [
+                483,
+                1.808,
+                8.91
+              ],
+              [
+                484,
+                1.808,
+                8.91
+              ],
+              [
+                485,
+                1.808,
+                8.91
+              ],
+              [
+                486,
+                1.808,
+                8.91
+              ],
+              [
+                487,
+                1.808,
+                8.91
+              ]
+            ],
+            "U4": [
+              [
+                156,
+                1.6,
+                3.673
+              ],
+              [
+                157,
+                1.6,
+                3.757
+              ],
+              [
+                158,
+                3.503,
+                3.757
+              ],
+              [
+                159,
+                2.868,
+                4.039
+              ],
+              [
+                160,
+                1.98,
+                5.215
+              ],
+              [
+                161,
+                1.98,
+                5.28
+              ],
+              [
+                162,
+                1.98,
+                5.28
+              ],
+              [
+                163,
+                1.98,
+                5.28
+              ],
+              [
+                164,
+                1.98,
+                5.28
+              ],
+              [
+                165,
+                1.98,
+                5.28
+              ],
+              [
+                166,
+                1.98,
+                5.28
+              ],
+              [
+                167,
+                1.98,
+                5.28
+              ],
+              [
+                168,
+                1.98,
+                5.28
+              ],
+              [
+                169,
+                1.98,
+                5.28
+              ],
+              [
+                170,
+                1.98,
+                5.28
+              ],
+              [
+                171,
+                1.98,
+                5.28
+              ],
+              [
+                172,
+                1.98,
+                5.28
+              ],
+              [
+                173,
+                1.98,
+                5.28
+              ],
+              [
+                174,
+                1.98,
+                5.28
+              ],
+              [
+                175,
+                1.98,
+                5.28
+              ],
+              [
+                176,
+                1.98,
+                5.28
+              ],
+              [
+                177,
+                1.98,
+                5.28
+              ],
+              [
+                178,
+                1.98,
+                5.28
+              ],
+              [
+                179,
+                1.98,
+                5.28
+              ],
+              [
+                180,
+                1.98,
+                5.28
+              ],
+              [
+                181,
+                1.98,
+                5.28
+              ],
+              [
+                182,
+                1.98,
+                5.28
+              ],
+              [
+                183,
+                1.98,
+                5.28
+              ],
+              [
+                184,
+                2.492,
+                4.416
+              ],
+              [
+                185,
+                3.503,
+                3.757
+              ],
+              [
+                186,
+                1.6,
+                3.757
+              ],
+              [
+                187,
+                1.6,
+                3.721
+              ]
+            ],
+            "P2": [
+              [
+                540,
+                2.9,
+                5.567
+              ],
+              [
+                541,
+                2.9,
+                5.567
+              ],
+              [
+                542,
+                1.878,
+                5.607
+              ],
+              [
+                543,
+                1.6,
+                5.607
+              ],
+              [
+                544,
+                1.6,
+                5.607
+              ],
+              [
+                545,
+                1.6,
+                5.472
+              ],
+              [
+                546,
+                1.6,
+                5.563
+              ],
+              [
+                547,
+                1.6,
+                5.607
+              ],
+              [
+                548,
+                1.863,
+                5.607
+              ],
+              [
+                549,
+                2.9,
+                5.567
+              ],
+              [
+                550,
+                2.9,
+                5.567
+              ],
+              [
+                551,
+                2.9,
+                5.567
+              ],
+              [
+                552,
+                2.9,
+                5.567
+              ],
+              [
+                569,
+                2.9,
+                5.567
+              ],
+              [
+                570,
+                2.9,
+                5.567
+              ],
+              [
+                571,
+                2.9,
+                5.567
+              ],
+              [
+                572,
+                2.9,
+                5.607
+              ],
+              [
+                573,
+                1.768,
+                5.607
+              ],
+              [
+                574,
+                1.6,
+                5.607
+              ],
+              [
+                575,
+                1.6,
+                5.513
+              ],
+              [
+                576,
+                1.6,
+                5.607
+              ],
+              [
+                577,
+                1.6,
+                5.607
+              ],
+              [
+                578,
+                1.75,
+                5.607
+              ],
+              [
+                579,
+                2.9,
+                5.607
+              ],
+              [
+                580,
+                2.9,
+                5.567
+              ],
+              [
+                581,
+                2.9,
+                5.567
+              ]
+            ],
+            "R18": [
+              [
+                320,
+                2.178,
+                3.522
+              ],
+              [
+                321,
+                1.935,
+                3.765
+              ],
+              [
+                322,
+                1.804,
+                3.896
+              ],
+              [
+                323,
+                1.743,
+                3.957
+              ],
+              [
+                324,
+                1.725,
+                3.975
+              ],
+              [
+                325,
+                1.739,
+                3.961
+              ],
+              [
+                326,
+                1.792,
+                3.908
+              ],
+              [
+                327,
+                1.912,
+                3.788
+              ],
+              [
+                328,
+                2.139,
+                3.561
+              ],
+              [
+                329,
+                2.736,
+                2.964
+              ]
+            ],
+            "R17": [
+              [
+                335,
+                2.256,
+                3.444
+              ],
+              [
+                336,
+                1.981,
+                3.719
+              ],
+              [
+                337,
+                1.829,
+                3.871
+              ],
+              [
+                338,
+                1.751,
+                3.949
+              ],
+              [
+                339,
+                1.725,
+                3.975
+              ],
+              [
+                340,
+                1.732,
+                3.968
+              ],
+              [
+                341,
+                1.767,
+                3.933
+              ],
+              [
+                342,
+                1.871,
+                3.829
+              ],
+              [
+                343,
+                2.06,
+                3.64
+              ],
+              [
+                344,
+                2.47,
+                3.23
+              ]
+            ],
+            "P1": [
+              [
+                16,
+                1.7,
+                7.9
+              ],
+              [
+                17,
+                1.7,
+                8.01
+              ],
+              [
+                18,
+                1.7,
+                8.26
+              ],
+              [
+                19,
+                1.7,
+                8.51
+              ],
+              [
+                20,
+                1.7,
+                8.76
+              ],
+              [
+                21,
+                1.7,
+                9.01
+              ],
+              [
+                22,
+                1.7,
+                9.26
+              ],
+              [
+                23,
+                1.7,
+                9.51
+              ],
+              [
+                24,
+                1.7,
+                9.76
+              ],
+              [
+                25,
+                1.7,
+                10.01
+              ],
+              [
+                26,
+                1.7,
+                10.26
+              ],
+              [
+                27,
+                1.7,
+                10.51
+              ],
+              [
+                28,
+                1.7,
+                10.76
+              ],
+              [
+                29,
+                1.7,
+                11.01
+              ],
+              [
+                30,
+                1.7,
+                11.26
+              ],
+              [
+                31,
+                1.7,
+                11.51
+              ],
+              [
+                32,
+                1.7,
+                11.76
+              ],
+              [
+                33,
+                1.7,
+                12.01
+              ],
+              [
+                34,
+                1.7,
+                12.26
+              ],
+              [
+                35,
+                1.7,
+                12.51
+              ],
+              [
+                36,
+                1.7,
+                12.76
+              ],
+              [
+                37,
+                1.7,
+                13.01
+              ],
+              [
+                38,
+                1.7,
+                13.26
+              ],
+              [
+                39,
+                1.7,
+                13.51
+              ],
+              [
+                40,
+                1.7,
+                13.76
+              ],
+              [
+                41,
+                1.7,
+                14.157
+              ],
+              [
+                42,
+                1.6,
+                14.2
+              ],
+              [
+                43,
+                1.607,
+                14.2
+              ],
+              [
+                44,
+                1.608,
+                14.2
+              ],
+              [
+                45,
+                1.612,
+                14.2
+              ],
+              [
+                46,
+                1.616,
+                14.2
+              ],
+              [
+                47,
+                1.62,
+                14.2
+              ],
+              [
+                48,
+                1.624,
+                14.2
+              ],
+              [
+                49,
+                1.629,
+                14.2
+              ],
+              [
+                50,
+                1.633,
+                14.2
+              ],
+              [
+                51,
+                1.637,
+                14.2
+              ],
+              [
+                52,
+                1.641,
+                14.2
+              ],
+              [
+                53,
+                1.645,
+                14.2
+              ],
+              [
+                54,
+                1.649,
+                14.2
+              ],
+              [
+                55,
+                1.654,
+                14.2
+              ],
+              [
+                56,
+                1.658,
+                14.2
+              ],
+              [
+                57,
+                1.662,
+                14.2
+              ],
+              [
+                58,
+                1.666,
+                14.2
+              ],
+              [
+                59,
+                1.67,
+                14.2
+              ],
+              [
+                60,
+                1.674,
+                14.2
+              ],
+              [
+                61,
+                1.679,
+                14.2
+              ],
+              [
+                62,
+                1.683,
+                14.193
+              ],
+              [
+                63,
+                1.687,
+                14.139
+              ],
+              [
+                64,
+                1.691,
+                13.979
+              ],
+              [
+                65,
+                1.695,
+                13.143
+              ],
+              [
+                66,
+                1.699,
+                13.355
+              ]
+            ],
+            "U3": [
+              [
+                90,
+                1.6,
+                6.045
+              ],
+              [
+                91,
+                6.045,
+                6.045
+              ],
+              [
+                92,
+                6.045,
+                6.045
+              ],
+              [
+                93,
+                6.045,
+                6.045
+              ],
+              [
+                94,
+                6.045,
+                6.045
+              ],
+              [
+                95,
+                6.045,
+                6.045
+              ],
+              [
+                96,
+                6.045,
+                6.045
+              ],
+              [
+                97,
+                6.045,
+                6.045
+              ],
+              [
+                98,
+                6.045,
+                6.045
+              ],
+              [
+                99,
+                6.045,
+                6.045
+              ],
+              [
+                100,
+                6.045,
+                6.045
+              ],
+              [
+                101,
+                6.045,
+                6.045
+              ],
+              [
+                102,
+                6.045,
+                6.045
+              ],
+              [
+                103,
+                6.045,
+                6.045
+              ],
+              [
+                104,
+                6.045,
+                6.045
+              ],
+              [
+                105,
+                6.045,
+                6.045
+              ],
+              [
+                106,
+                6.045,
+                6.045
+              ],
+              [
+                107,
+                6.045,
+                6.045
+              ],
+              [
+                108,
+                6.045,
+                6.045
+              ],
+              [
+                109,
+                6.045,
+                6.045
+              ],
+              [
+                110,
+                6.045,
+                6.045
+              ],
+              [
+                111,
+                6.045,
+                6.045
+              ],
+              [
+                112,
+                6.045,
+                6.045
+              ],
+              [
+                113,
+                6.045,
+                6.045
+              ],
+              [
+                114,
+                6.045,
+                6.045
+              ],
+              [
+                115,
+                6.045,
+                6.045
+              ],
+              [
+                116,
+                6.045,
+                6.045
+              ],
+              [
+                117,
+                6.045,
+                6.045
+              ],
+              [
+                118,
+                6.045,
+                6.045
+              ],
+              [
+                119,
+                6.045,
+                6.045
+              ],
+              [
+                120,
+                6.045,
+                6.045
+              ],
+              [
+                121,
+                6.045,
+                6.045
+              ],
+              [
+                122,
+                6.045,
+                6.045
+              ],
+              [
+                123,
+                6.045,
+                6.045
+              ],
+              [
+                124,
+                6.045,
+                6.045
+              ],
+              [
+                125,
+                6.045,
+                6.045
+              ],
+              [
+                126,
+                6.045,
+                6.045
+              ],
+              [
+                127,
+                6.045,
+                6.045
+              ],
+              [
+                128,
+                6.045,
+                6.045
+              ],
+              [
+                129,
+                6.045,
+                6.045
+              ],
+              [
+                130,
+                6.045,
+                6.045
+              ],
+              [
+                131,
+                1.6,
+                6.045
+              ]
+            ],
+            "R11": [
+              [
+                270,
+                2.21,
+                3.49
+              ],
+              [
+                271,
+                1.918,
+                3.782
+              ],
+              [
+                272,
+                1.745,
+                3.955
+              ],
+              [
+                273,
+                1.643,
+                4.058
+              ],
+              [
+                274,
+                4.058,
+                4.091
+              ],
+              [
+                275,
+                4.076,
+                4.1
+              ],
+              [
+                276,
+                1.643,
+                4.076
+              ],
+              [
+                277,
+                1.686,
+                4.014
+              ],
+              [
+                278,
+                1.809,
+                3.891
+              ],
+              [
+                279,
+                2.025,
+                3.675
+              ],
+              [
+                280,
+                2.458,
+                3.242
+              ]
+            ],
+            "C3": [
+              [
+                250,
+                4.624,
+                5.076
+              ],
+              [
+                251,
+                4.6,
+                5.1
+              ],
+              [
+                252,
+                4.651,
+                5.049
+              ]
+            ],
+            "L1": [
+              [
+                202,
+                1.907,
+                8.993
+              ],
+              [
+                203,
+                1.726,
+                9.183
+              ],
+              [
+                204,
+                1.7,
+                9.2
+              ],
+              [
+                205,
+                1.7,
+                9.2
+              ],
+              [
+                206,
+                1.7,
+                9.2
+              ],
+              [
+                207,
+                1.7,
+                9.2
+              ],
+              [
+                208,
+                1.7,
+                9.2
+              ],
+              [
+                209,
+                1.7,
+                9.2
+              ],
+              [
+                210,
+                1.7,
+                9.2
+              ],
+              [
+                211,
+                1.7,
+                9.2
+              ],
+              [
+                212,
+                1.7,
+                9.2
+              ],
+              [
+                213,
+                1.7,
+                9.2
+              ],
+              [
+                214,
+                1.7,
+                9.2
+              ],
+              [
+                215,
+                1.7,
+                9.2
+              ],
+              [
+                216,
+                1.7,
+                9.2
+              ],
+              [
+                217,
+                1.7,
+                9.2
+              ],
+              [
+                218,
+                1.7,
+                9.2
+              ],
+              [
+                219,
+                1.7,
+                9.2
+              ],
+              [
+                220,
+                1.7,
+                9.2
+              ],
+              [
+                221,
+                1.7,
+                9.2
+              ],
+              [
+                222,
+                1.7,
+                9.2
+              ],
+              [
+                223,
+                1.7,
+                9.2
+              ],
+              [
+                224,
+                1.7,
+                9.2
+              ],
+              [
+                225,
+                1.7,
+                9.2
+              ],
+              [
+                226,
+                1.7,
+                9.2
+              ],
+              [
+                227,
+                1.7,
+                9.2
+              ],
+              [
+                228,
+                1.7,
+                9.2
+              ],
+              [
+                229,
+                1.7,
+                9.2
+              ],
+              [
+                230,
+                1.7,
+                9.2
+              ],
+              [
+                231,
+                1.7,
+                9.2
+              ],
+              [
+                232,
+                1.75,
+                9.15
+              ],
+              [
+                233,
+                2.015,
+                8.885
+              ]
+            ]
+          },
+          "gaps": [
+            {
+              "ref": "C3",
+              "vertical_min_mm": 0.0,
+              "x_mm": 134.135,
+              "side_min_mm": [
+                0.352,
+                0.155
+              ]
+            },
+            {
+              "ref": "L1",
+              "vertical_min_mm": 0.0,
+              "x_mm": 122.385,
+              "side_min_mm": [
+                0.213,
+                0.226
+              ]
+            },
+            {
+              "ref": "P1",
+              "vertical_min_mm": 0.0,
+              "x_mm": 81.885,
+              "side_min_mm": [
+                0.19,
+                0.21
+              ]
+            },
+            {
+              "ref": "P2",
+              "vertical_min_mm": 0.003,
+              "x_mm": 206.385,
+              "side_min_mm": [
+                0.365,
+                0.225
+              ]
+            },
+            {
+              "ref": "P3",
+              "vertical_min_mm": 0.007,
+              "x_mm": 173.885,
+              "side_min_mm": [
+                0.165,
+                0.293
+              ]
+            },
+            {
+              "ref": "R11",
+              "vertical_min_mm": 0.0,
+              "x_mm": 140.135,
+              "side_min_mm": [
+                0.161,
+                0.179
+              ]
+            },
+            {
+              "ref": "R17",
+              "vertical_min_mm": 0.005,
+              "x_mm": 156.135,
+              "side_min_mm": [
+                0.179,
+                0.175
+              ]
+            },
+            {
+              "ref": "R18",
+              "vertical_min_mm": 0.005,
+              "x_mm": 152.385,
+              "side_min_mm": [
+                0.161,
+                0.203
+              ]
+            },
+            {
+              "ref": "U3",
+              "vertical_min_mm": 0.005,
+              "x_mm": 93.885,
+              "side_min_mm": [
+                0.175,
+                0.325
+              ]
+            },
+            {
+              "ref": "U4",
+              "vertical_min_mm": 0.0,
+              "x_mm": 111.635,
+              "side_min_mm": [
+                0.162,
+                0.162
+              ]
+            }
+          ],
+          "why": "across C3, L1, P1, P2, P3, R11, R17, R18, U3, U4"
+        }
+      ],
+      "distance": {
+        "C1": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            86.39,
+            78.87,
+            3.7
+          ],
+          "beside_mm": 0.151,
+          "beside_at": [
+            98.98,
+            81.72,
+            4.78
+          ]
+        },
+        "C2": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            108.68,
+            90.17,
+            3.7
+          ],
+          "beside_mm": 0.152,
+          "beside_at": [
+            100.99,
+            92.72,
+            5.26
+          ]
+        },
+        "P3": {
+          "min_mm": -10.267,
+          "where": "inside",
+          "at": [
+            168.13,
+            25.27,
+            6.67
+          ],
+          "beside_mm": 0.047,
+          "beside_at": [
+            169.79,
+            25.67,
+            6.11
+          ]
+        },
+        "U6": {
+          "min_mm": 0.003,
+          "where": "above",
+          "at": [
+            184.59,
+            128.46,
+            3.97
+          ],
+          "beside_mm": 0.183,
+          "beside_at": [
+            183.98,
+            128.44,
+            3.3
+          ]
+        },
+        "U1": {
+          "min_mm": 0.003,
+          "where": "above",
+          "at": [
+            184.59,
+            117.03,
+            3.97
+          ],
+          "beside_mm": 0.173,
+          "beside_at": [
+            183.5,
+            110.95,
+            2.63
+          ]
+        },
+        "U4": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            113.55,
+            56.72,
+            3.68
+          ],
+          "beside_mm": 0.154,
+          "beside_at": [
+            110.41,
+            61.47,
+            1.97
+          ]
+        },
+        "P2": {
+          "min_mm": 0.003,
+          "where": "above",
+          "at": [
+            213.16,
+            84.01,
+            3.97
+          ],
+          "beside_mm": 0.157,
+          "beside_at": [
+            213.53,
+            49.53,
+            2.63
+          ]
+        },
+        "U5": {
+          "min_mm": 0.003,
+          "where": "above",
+          "at": [
+            213.4,
+            128.45,
+            3.97
+          ],
+          "beside_mm": 0.157,
+          "beside_at": [
+            212.33,
+            107.78,
+            2.63
+          ]
+        },
+        "U2": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            114.06,
+            116.32,
+            3.68
+          ],
+          "beside_mm": 0.153,
+          "beside_at": [
+            132.36,
+            117.69,
+            3.49
+          ]
+        },
+        "D2": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            100.83,
+            118.24,
+            1.75
+          ],
+          "beside_mm": 0.154,
+          "beside_at": [
+            103.54,
+            119.22,
+            1.63
+          ]
+        },
+        "D3": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            100.83,
+            121.92,
+            1.75
+          ],
+          "beside_mm": 0.156,
+          "beside_at": [
+            103.04,
+            121.03,
+            1.94
+          ]
+        },
+        "D4": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            100.83,
+            111.89,
+            1.75
+          ],
+          "beside_mm": 0.16,
+          "beside_at": [
+            103.04,
+            112.71,
+            2.05
+          ]
+        },
+        "D5": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            100.83,
+            108.58,
+            1.75
+          ],
+          "beside_mm": 0.16,
+          "beside_at": [
+            108.1,
+            108.58,
+            1.38
+          ]
+        },
+        "D11": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            146.19,
+            80.64,
+            1.75
+          ],
+          "beside_mm": 0.152,
+          "beside_at": [
+            143.97,
+            81.47,
+            2.05
+          ]
+        },
+        "D7": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            100.83,
+            115.32,
+            1.75
+          ],
+          "beside_mm": 0.156,
+          "beside_at": [
+            103.54,
+            114.53,
+            2.1
+          ]
+        },
+        "D6": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            100.83,
+            125.09,
+            1.75
+          ],
+          "beside_mm": 0.16,
+          "beside_at": [
+            108.1,
+            125.09,
+            1.38
+          ]
+        },
+        "J1": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            66.01,
+            121.62,
+            10.2
+          ],
+          "beside_mm": 0.15,
+          "beside_at": [
+            65.66,
+            109.65,
+            7.36
+          ]
+        },
+        "Q3": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            141.38,
+            96.81,
+            7.3
+          ],
+          "beside_mm": 0.193,
+          "beside_at": [
+            141.2,
+            97.15,
+            3.1
+          ]
+        },
+        "Q2": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            148.94,
+            61.68,
+            7.3
+          ],
+          "beside_mm": 0.163,
+          "beside_at": [
+            144.42,
+            60.9,
+            3.1
+          ]
+        },
+        "Q1": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            145.19,
+            68.88,
+            7.3
+          ],
+          "beside_mm": 0.152,
+          "beside_at": [
+            144.91,
+            70.03,
+            2.5
+          ]
+        },
+        "R18": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            152.4,
+            59.32,
+            1.55
+          ],
+          "beside_mm": 0.153,
+          "beside_at": [
+            153.61,
+            60.98,
+            1.57
+          ]
+        },
+        "R10": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            123.56,
+            48.26,
+            1.55
+          ],
+          "beside_mm": 0.156,
+          "beside_at": [
+            121.91,
+            49.47,
+            1.57
+          ]
+        },
+        "R9": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            148.32,
+            77.47,
+            1.55
+          ],
+          "beside_mm": 0.153,
+          "beside_at": [
+            146.67,
+            78.72,
+            1.25
+          ]
+        },
+        "R1": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            96.89,
+            118.11,
+            1.55
+          ],
+          "beside_mm": 0.15,
+          "beside_at": [
+            95.86,
+            118.65,
+            0.94
+          ]
+        },
+        "R2": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            96.89,
+            114.55,
+            1.55
+          ],
+          "beside_mm": 0.15,
+          "beside_at": [
+            95.86,
+            115.16,
+            1.09
+          ]
+        },
+        "R3": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            96.89,
+            111.12,
+            1.55
+          ],
+          "beside_mm": 0.15,
+          "beside_at": [
+            95.86,
+            111.67,
+            0.94
+          ]
+        },
+        "R4": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            96.89,
+            107.82,
+            1.55
+          ],
+          "beside_mm": 0.15,
+          "beside_at": [
+            95.86,
+            108.43,
+            1.09
+          ]
+        },
+        "R5": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            97.02,
+            125.48,
+            1.55
+          ],
+          "beside_mm": 0.153,
+          "beside_at": [
+            94.41,
+            124.39,
+            1.88
+          ]
+        },
+        "R7": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            148.96,
+            54.61,
+            1.55
+          ],
+          "beside_mm": 0.154,
+          "beside_at": [
+            147.31,
+            53.53,
+            1.88
+          ]
+        },
+        "R6": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            97.02,
+            121.92,
+            1.55
+          ],
+          "beside_mm": 0.153,
+          "beside_at": [
+            97.92,
+            122.22,
+            0.35
+          ]
+        },
+        "R21": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            148.85,
+            102.23,
+            1.55
+          ],
+          "beside_mm": 0.151,
+          "beside_at": [
+            153.82,
+            102.97,
+            2.09
+          ]
+        },
+        "R20": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            135.52,
+            102.23,
+            1.55
+          ],
+          "beside_mm": 0.151,
+          "beside_at": [
+            140.49,
+            102.97,
+            2.09
+          ]
+        },
+        "R19": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            139.97,
+            83.82,
+            1.55
+          ],
+          "beside_mm": 0.152,
+          "beside_at": [
+            140.48,
+            83.53,
+            1.29
+          ]
+        },
+        "R17": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            156.21,
+            59.32,
+            1.55
+          ],
+          "beside_mm": 0.154,
+          "beside_at": [
+            156.21,
+            68.72,
+            0.95
+          ]
+        },
+        "R16": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            127.37,
+            75.18,
+            1.55
+          ],
+          "beside_mm": 0.159,
+          "beside_at": [
+            123.19,
+            76.21,
+            1.68
+          ]
+        },
+        "R15": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            127.37,
+            78.74,
+            1.55
+          ],
+          "beside_mm": 0.155,
+          "beside_at": [
+            125.24,
+            79.97,
+            1.41
+          ]
+        },
+        "R14": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            148.32,
+            87.63,
+            1.55
+          ],
+          "beside_mm": 0.157,
+          "beside_at": [
+            144.15,
+            88.72,
+            1.54
+          ]
+        },
+        "R13": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            140.34,
+            121.02,
+            1.55
+          ],
+          "beside_mm": 0.153,
+          "beside_at": [
+            140.34,
+            122.22,
+            0.35
+          ]
+        },
+        "R8": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            148.32,
+            91.06,
+            1.55
+          ],
+          "beside_mm": 0.155,
+          "beside_at": [
+            144.15,
+            90.03,
+            1.68
+          ]
+        },
+        "R12": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            135.25,
+            112.66,
+            1.55
+          ],
+          "beside_mm": 0.153,
+          "beside_at": [
+            135.25,
+            122.22,
+            0.35
+          ]
+        },
+        "D8": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            157.44,
+            78.94,
+            4.0
+          ],
+          "beside_mm": 0.169,
+          "beside_at": [
+            154.78,
+            75.04,
+            5.29
+          ]
+        },
+        "D9": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            156.98,
+            85.56,
+            4.0
+          ],
+          "beside_mm": 0.163,
+          "beside_at": [
+            154.94,
+            89.96,
+            9.91
+          ]
+        },
+        "D12": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            157.44,
+            98.62,
+            4.0
+          ],
+          "beside_mm": 0.171,
+          "beside_at": [
+            154.31,
+            94.79,
+            6.58
+          ]
+        },
+        "C4": {
+          "min_mm": 0.005,
+          "where": "above",
+          "at": [
+            116.63,
+            52.07,
+            5.2
+          ],
+          "beside_mm": 0.179,
+          "beside_at": [
+            119.33,
+            52.07,
+            2.34
+          ]
+        },
+        "C5": {
+          "min_mm": 0.005,
+          "where": "above",
+          "at": [
+            131.87,
+            49.53,
+            5.2
+          ],
+          "beside_mm": 0.163,
+          "beside_at": [
+            134.1,
+            49.53,
+            4.16
+          ]
+        },
+        "C7": {
+          "min_mm": 0.005,
+          "where": "above",
+          "at": [
+            198.75,
+            73.45,
+            5.2
+          ],
+          "beside_mm": 0.155,
+          "beside_at": [
+            200.35,
+            73.62,
+            2.65
+          ]
+        },
+        "C9": {
+          "min_mm": 0.005,
+          "where": "above",
+          "at": [
+            145.34,
+            49.78,
+            5.2
+          ],
+          "beside_mm": 0.161,
+          "beside_at": [
+            148.0,
+            49.53,
+            0.88
+          ]
+        },
+        "C6": {
+          "min_mm": 0.005,
+          "where": "above",
+          "at": [
+            196.85,
+            114.73,
+            5.2
+          ],
+          "beside_mm": 0.161,
+          "beside_at": [
+            196.85,
+            113.03,
+            4.39
+          ]
+        },
+        "D10": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            124.96,
+            57.15,
+            1.75
+          ],
+          "beside_mm": 0.16,
+          "beside_at": [
+            129.21,
+            56.28,
+            2.0
+          ]
+        },
+        "RV1": {
+          "min_mm": 0.003,
+          "where": "above",
+          "at": [
+            128.92,
+            84.44,
+            4.74
+          ],
+          "beside_mm": 0.169,
+          "beside_at": [
+            122.09,
+            85.73,
+            6.52
+          ]
+        },
+        "P1": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            87.22,
+            61.33,
+            12.6
+          ],
+          "beside_mm": 0.152,
+          "beside_at": [
+            87.61,
+            62.5,
+            12.29
+          ]
+        },
+        "U3": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            100.93,
+            54.41,
+            1.26
+          ],
+          "beside_mm": 0.15,
+          "beside_at": [
+            99.86,
+            70.48,
+            2.89
+          ]
+        },
+        "R11": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            140.08,
+            61.73,
+            1.55
+          ],
+          "beside_mm": 0.16,
+          "beside_at": [
+            140.08,
+            60.53,
+            0.35
+          ]
+        },
+        "C3": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            134.11,
+            78.23,
+            6.5
+          ],
+          "beside_mm": 0.152,
+          "beside_at": [
+            134.36,
+            79.82,
+            3.28
+          ]
+        },
+        "L1": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            126.8,
+            64.6,
+            7.6
+          ],
+          "beside_mm": 0.176,
+          "beside_at": [
+            129.59,
+            64.42,
+            1.01
+          ]
+        },
+        "D1": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            78.3,
+            77.5,
+            1.75
+          ],
+          "beside_mm": 0.152,
+          "beside_at": [
+            78.3,
+            76.78,
+            1.19
+          ]
+        }
+      },
+      "judged": "printer",
+      "tolerance": {
+        "xy_mm": 0.1,
+        "z_mm": 0.1,
+        "layer_mm": 0.2,
+        "shrink_pct": 0.4,
+        "material": "petg",
+        "printer": "default",
+        "why": [
+          "walls +-0.10 mm (corexy)",
+          "floors +-0.10 mm (half a 0.20 mm layer)",
+          "PETG shrinks up to 0.4 %"
+        ]
+      },
+      "side_bands": [
+        0.1,
+        0.3,
+        0.6
+      ],
+      "tight": [],
       "placement": {
         "min_gap_mm": 0.0,
         "max_gap_mm": 0.0,
@@ -2560,6 +9584,13 @@
       "png": {
         "holding": "pic_programmer-jig-fit-top.png",
         "placement": "pic_programmer-jig-fit-top-placement.png"
+      },
+      "stills": {
+        "P3": "pic_programmer-fit-3d-P3.png",
+        "J1": "pic_programmer-fit-3d-J1.png",
+        "R1": "pic_programmer-fit-3d-R1.png",
+        "R2": "pic_programmer-fit-3d-R2.png",
+        "R3": "pic_programmer-fit-3d-R3.png"
       }
     },
     "placement_collisions": {},
@@ -2574,6 +9605,7 @@
     "ok": false,
     "summary": "FIT CHECK FAILED: parts reach into the holding jig: P3 10.34 mm. Estimated (box) shapes: JP1."
   },
+  "cut_view": "pic_programmer-cut-view.json",
   "key": "hand_top",
   "passes": [
     {
@@ -2642,6 +9674,183 @@
     }
   ],
   "extra": {},
+  "badge_sides": [
+    {
+      "side": "south",
+      "letters_mm": 5.0,
+      "split": false
+    },
+    {
+      "side": "north",
+      "letters_mm": 5.0,
+      "split": false
+    },
+    {
+      "side": "west",
+      "letters_mm": 5.0,
+      "split": true
+    }
+  ],
+  "hinge": {
+    "hinge": "slotted",
+    "latch": "briefcase",
+    "notes": [
+      "one piece refused: the unfolded pair (183 x 276 mm) does not fit the 220 x 220 mm printer bed (batch.bed_mm) on any edge; the jigs are printed apart and joined by a pin",
+      "slotted hinge: a plain hinge would sweep C1, C2, C3 on the east edge; the pin runs in a 8.5 mm slot, so the holding jig comes straight down for the last 8.5 mm",
+      "slotted hinge: after the flip the leads stand 9.5 mm into the placement jig; the pin runs in a 9.1 mm slot, so the placement jig lifts straight off them before it swings away",
+      "the hinge has room for 9.1 mm of travel, less than the 9.5 mm the leads stand out: trim them to 8.6 mm before you swing the placement jig away (jig.lead_trim_mm)"
+    ],
+    "one_piece": false,
+    "edge": "x1",
+    "edge_word": "east",
+    "axis": {
+      "edge": "x1",
+      "along": "y",
+      "at": 251.724,
+      "z": 2.1
+    },
+    "z_axis": 2.1,
+    "knuckle_r": 4.5,
+    "pin_d": 3.0,
+    "hole_d": 3.3,
+    "clearance_mm": 0.35,
+    "slot_mm": 9.1,
+    "knuckles": [
+      {
+        "from": 23.623,
+        "to": 37.479,
+        "jig": "placement"
+      },
+      {
+        "from": 37.829,
+        "to": 51.685,
+        "jig": "holding"
+      },
+      {
+        "from": 52.035,
+        "to": 65.89,
+        "jig": "placement"
+      },
+      {
+        "from": 66.24,
+        "to": 80.096,
+        "jig": "holding"
+      },
+      {
+        "from": 80.446,
+        "to": 94.301,
+        "jig": "placement"
+      },
+      {
+        "from": 94.651,
+        "to": 108.507,
+        "jig": "holding"
+      },
+      {
+        "from": 108.857,
+        "to": 122.712,
+        "jig": "placement"
+      },
+      {
+        "from": 123.062,
+        "to": 136.918,
+        "jig": "holding"
+      },
+      {
+        "from": 137.268,
+        "to": 151.123,
+        "jig": "placement"
+      }
+    ],
+    "fold": {
+      "ok": true,
+      "hits": 0,
+      "parts": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C7",
+        "C9",
+        "D12",
+        "D8",
+        "D9",
+        "J1",
+        "L1",
+        "P1",
+        "P2",
+        "P3",
+        "PCB",
+        "Q1",
+        "Q2",
+        "Q3",
+        "RV1",
+        "U1",
+        "U5",
+        "U6"
+      ],
+      "step_deg": 2.0
+    },
+    "swing": {
+      "lead_mm": 9.5,
+      "lift_mm": 9.1
+    },
+    "tried": [
+      {
+        "edge": "south",
+        "ok": false,
+        "slot": 0.0,
+        "hits": 2931
+      },
+      {
+        "edge": "north",
+        "ok": false,
+        "slot": 0.0,
+        "hits": 3541
+      },
+      {
+        "edge": "east",
+        "ok": true,
+        "slot": 8.5,
+        "hits": 0
+      }
+    ],
+    "latch_edge": "x0",
+    "latches": [
+      {
+        "edge": "west",
+        "along": 66.12
+      },
+      {
+        "edge": "west",
+        "along": 108.62
+      }
+    ],
+    "wall_mm": 2.16,
+    "web_mm": [
+      9.7,
+      18.1,
+      9.7,
+      18.1,
+      8.0,
+      10.5,
+      9.7,
+      18.1,
+      9.7
+    ],
+    "files": {
+      "lever": "pic_programmer-jig-latch-lever.stl",
+      "pin": "pic_programmer-jig-pin.stl"
+    },
+    "shells": {
+      "holding": 364,
+      "placement": 336,
+      "lever": 6,
+      "pin": 1
+    }
+  },
   "needs": [
     {
       "ref": "C1",
@@ -3213,5 +10422,28 @@
       "confidence": 0.8,
       "reason": "the metal tab gets hot"
     }
-  ]
+  ],
+  "printer": {
+    "id": "default",
+    "name": "Prusa CORE One+ with INDX (4 tools), hardened nozzles",
+    "summary": "4 x 0.4 mm hardened/high_flow nozzles to 300 C; tool changer; bed 248 x 205 x 270 mm to 120 C, enclosed (chamber to 55 C)",
+    "how": "the default setup (no printers in your catalog yet: Printers... in the KiCad window)",
+    "why": [],
+    "lacks": [
+      "the hinged pair does not fit its 248 x 205 mm bed unfolded: two pieces on a pin"
+    ],
+    "materials": {
+      "rigid": "petg"
+    },
+    "tools": {
+      "petg": "T0"
+    },
+    "inventory": [
+      "petg",
+      "pa-cf",
+      "tpu-95a",
+      "esd-petg",
+      "pc"
+    ]
+  }
 }

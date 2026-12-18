@@ -1,64 +1,66 @@
 {
  "bed_mm": [
-  220.0,
-  220.0
+  248.0,
+  205.0
  ],
- "printer": "generic-single",
+ "printer": "default",
  "beds": [
   {
    "bed": 1,
    "materials": [
-    "PLA"
+    "PETG"
    ],
    "parts": [
-    "Fixture nest (turned)",
-    "Fixture clamp adapter"
+    "Holding jig (top side)",
+    "Hinge pin",
+    "Fixture clamp adapter",
+    "Hinge lever"
    ],
-   "grams": 17.0,
-   "print_h": 1.0,
+   "grams": 227.0,
+   "print_h": 11.6,
    "too_big": false,
    "file": null
   },
   {
    "bed": 2,
    "materials": [
-    "PLA"
+    "PETG"
    ],
    "parts": [
-    "Holding jig (top side)"
+    "Placement jig (top side)"
    ],
-   "grams": 199.0,
-   "print_h": 8.1,
+   "grams": 160.0,
+   "print_h": 7.9,
    "too_big": false,
    "file": null
   },
   {
    "bed": 3,
    "materials": [
-    "PLA"
+    "PETG"
    ],
    "parts": [
-    "Placement jig (top side)"
+    "Fixture nest (turned)"
    ],
-   "grams": 149.0,
-   "print_h": 6.1,
+   "grams": 8.0,
+   "print_h": 0.5,
    "too_big": false,
    "file": null
   },
   {
    "bed": 4,
    "materials": [
-    "PLA"
+    "PETG"
    ],
    "parts": [
     "Fixture press plate (turned)"
    ],
-   "grams": 54.0,
-   "print_h": 2.3,
+   "grams": 56.0,
+   "print_h": 2.9,
    "too_big": false,
    "file": null
   }
  ],
- "parts": 5,
+ "parts": 7,
  "note": "grams and hours are the cost model's middle values (pricing tables); the slicer has the real ones"
 }

@@ -2,22 +2,23 @@
  "board": "video",
  "facts": {
   "layer_mm": 0.2,
-  "material": "pla",
+  "material": "petg",
   "size_mm": [
    323.75,
    113.5,
    16.3
   ],
-  "volume_mm3": 428875.0
+  "volume_mm3": 420977.0
  },
  "file": "video-jig.stl",
  "files": [
   "video-jig.stl",
   "video-jig.scad",
   "video-jig.png",
+  "video-jig.3mf",
   "video-jig.json"
  ],
- "generator": "PCB TestKit 1.3.0",
+ "generator": "PCB TestKit 1.4.0",
  "id": "video-jig.stl",
  "image": "../video-jig.png",
  "kind": "printed",
@@ -47,11 +48,11 @@
     ],
     [
      "Volume",
-     "428.9 cm3"
+     "421.0 cm3"
     ],
     [
      "Triangles",
-     "274264"
+     "255240"
     ],
     [
      "Jig size (from the jig plan)",
@@ -89,19 +90,19 @@
    "rows": [
     [
      "Material",
-     "PLA (or any rigid filament that holds 50 C)"
+     "PETG (or any rigid filament that holds 65 C)"
     ],
     [
      "Mass",
-     "266 g (186 to 425 g with the walls and infill a slicer chooses)"
+     "267 g (187 to 428 g with the walls and infill a slicer chooses)"
     ],
     [
      "Print time",
-     "about 10.7 h (5.6 to 23.6 h)"
+     "about 13.1 h (6.9 to 28.9 h)"
     ],
     [
      "Cost",
-     "\u20ac21.4 (8.21 to 79.3)"
+     "\u20ac25.6 (9.61 to 96.1)"
     ],
     [
      "Layer height",
@@ -117,7 +118,7 @@
     ],
     [
      "Nozzle / bed",
-     "210 C / 60 C"
+     "240 C / 80 C"
     ],
     [
      "Supports",
@@ -223,21 +224,21 @@
       "P1",
       "hold",
       "15.8 x 8.8 mm",
-      "9.0",
+      "9.5",
       "180"
      ],
      [
       "P2",
       "hold",
       "15.8 x 9.0 mm",
-      "9.0",
+      "9.5",
       "180"
      ],
      [
       "P3",
       "hold",
       "15.8 x 8.8 mm",
-      "9.0",
+      "9.5",
       "180"
      ],
      [
@@ -258,7 +259,7 @@
       "P8",
       "hold",
       "15.8 x 8.8 mm",
-      "9.0",
+      "9.5",
       "180"
      ],
      [
@@ -759,11 +760,11 @@
    "rows": [
     [
      "Rated life",
-     "about 3000 cycles in PLA (wear counter in the runner)"
+     "about 8000 cycles in PETG (wear counter in the runner)"
     ],
     [
      "Care",
-     "keep it below 50 C; clean flux and paste off with isopropyl alcohol"
+     "keep it below 65 C; clean flux and paste off with isopropyl alcohol"
     ]
    ],
    "title": "Life and care"

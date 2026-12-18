@@ -2,9 +2,9 @@
   "jig_size_mm": [
     202.75,
     122.75,
-    16.72
+    17.22
   ],
-  "support_height_mm": 13.0,
+  "support_height_mm": 13.5,
   "floor_mm": 2.0,
   "resolution_mm": 0.25,
   "board_bbox_in_jig_mm": [
@@ -32,7 +32,7 @@
         24.0
       ],
       "rotation_deg": -90.0,
-      "depth_mm": 11.0,
+      "depth_mm": 11.5,
       "part_height_mm": 10.0,
       "height_source": "box (default for THT (set a 'Height' field to override) height)",
       "cells": 6720,
@@ -40,9 +40,9 @@
       "room_xyz_mm": [
         1.0,
         1.0,
-        1.0
+        0.0
       ],
-      "room_for": "heat insert",
+      "room_for": "heat",
       "hot": [
         "a very heavy joint",
         "pin 1 on VCC_IN: joined solidly to the VCC_IN zone, a big pin (1.8 mm drill)",
@@ -9543,13 +9543,17 @@
     }
   ],
   "pocket_floor": "shaped",
+  "smooth": {
+    "corners_moved": 305,
+    "max_shift_mm": 0.113
+  },
   "room": {
     "J2": {
       "x_mm": 1.0,
       "y_mm": 1.0,
-      "z_mm": 1.0,
+      "z_mm": 0.0,
       "mm": 1.0,
-      "why": "heat insert",
+      "why": "heat",
       "hot": [
         "a very heavy joint",
         "pin 1 on VCC_IN: joined solidly to the VCC_IN zone, a big pin (1.8 mm drill)",
@@ -9563,31 +9567,31 @@
         "working_c": 347,
         "duration_s": 24,
         "cooldown_s": 27,
-        "method": "insert",
-        "material": null,
-        "material_name": null,
-        "rigid": "pla",
-        "insert": "silicone",
-        "insert_thickness_mm": 1.0,
-        "insert_retention": "lip",
+        "method": "material",
+        "material": "pa-cf",
+        "material_name": "PA-CF (carbon nylon)",
+        "rigid": "petg",
+        "insert": null,
+        "insert_thickness_mm": 0.0,
+        "insert_retention": null,
         "room_xy_mm": 1.0,
-        "room_z_mm": 1.0,
-        "contact": "full",
+        "room_z_mm": 0.0,
+        "contact": "ribs",
         "contact_area_pct": 30.0,
-        "standoff_mm": 0.0,
-        "keepout_mm": 0.0,
+        "standoff_mm": 0.5,
+        "keepout_mm": 1.5,
         "zone_mm": 3.0,
         "wall_min_mm": 1.6,
         "strength": "strong",
         "vent": false,
-        "max_cycles": 5000,
+        "max_cycles": 500,
         "why": [
           "a very heavy joint",
           "pin 1 on VCC_IN: joined solidly to the VCC_IN zone, a big pin (1.8 mm drill)",
           "pin 2 on VCC_IN: joined solidly to the VCC_IN zone, a big pin (1.8 mm drill)",
           "pin 3 on VCC_IN: joined solidly to the VCC_IN zone, a big pin (1.8 mm drill)"
         ],
-        "warning": "J2: a PLA jig next to a part this hot (150 C) needs the insert: the guide lists it",
+        "warning": "J2: the jig's PETG softens at 70 C (HDT), below the 170 C this part asks for",
         "notes": [],
         "process": "iron",
         "solder": "sac305",
@@ -9603,19 +9607,6 @@
     }
   },
   "engraved": {
-    "label": {
-      "text": "JETSON-AGX-THO R1.1. H",
-      "at_cells": [
-        40,
-        10
-      ],
-      "size_mm": [
-        65.5,
-        3.5
-      ],
-      "cells": 1016,
-      "level_mm": 14.2
-    },
     "marks": [
       {
         "ref": "J2",
@@ -9631,19 +9622,94 @@
   "notes": [
     "Shape estimated as a box for 997 part(s): BT1, C1, C2, C3, C4, C5, C6, C7, C9, C10, C11, C12 .... Their fit can't be guaranteed: add a 3D model, set jig.heights, or leave them out with jig.ignore.",
     "Pockets follow each part's 3D shape; a hold pocket's floor is the part's own top, so every part touches its pocket as the board lands (jig.hold_depth_offset_mm +0.00 mm).",
-    "Heat warning: J2: a PLA jig next to a part this hot (150 C) needs the insert: the guide lists it.",
-    "Heat: J2 get hot all over while they are soldered (a very heavy joint; pin 1 on VCC_IN: joined solidly to the VCC_IN zone, a big pin (1.8 mm drill)). Their pockets have 1.0 mm of room all round: line each with 1.0 mm of heat-resistant material (silicone sheet, PTFE, FR-4) before the part goes in, so the hot part never touches the print (jig.heat_insert_mm, jig.hot_parts).",
+    "Heat warning: J2: the jig's PETG softens at 70 C (HDT), below the 170 C this part asks for.",
+    "Heat: J2 get hot while soldered. Their pockets have 1.0 mm of room around them and touch them on thin ribs (0.5 mm air gap elsewhere, no material within 1.5 mm of their hot pins), in PA-CF (carbon nylon); let them cool 27 s before lifting the board out (jig.needs heat).",
     "Trim the soldered leads of the bottom-side parts to at most 1.5 mm before this pass (lead reliefs 2.5 mm deep).",
     "the frame was widened to 202.8 x 122.8 mm so the locating pins fit beside the board",
     "Matched pair: both jigs are 202.8 x 122.8 mm; the holding jig's lip slides over the placement jig's frame and two tapered pins find their sockets (one round, one slot), so the stack closes in one position only (jig.pair matched).",
     "Two-jig workflow: put the PCB top side up in the placement jig, fit the parts, put this holding jig on top (pockets down), turn the stack over, lift off the placement jig and solder from above.",
-    "Fit check (997 parts, their 3D shapes): nothing touches on the way in; all 2 hand-soldered parts touch their pockets (or their inserts) as the board lands on the support (within 0.01 mm) and are held on all four sides (0.19 to 0.41 mm of play, inserts in place); held by the part beside it, too close for a jig wall between them: J19 -y against R66 (0.19 mm); room: J2 1.0 mm around, 1.0 mm deeper; the holding jig closes over the placement jig without touching it. Estimated (box) shapes: BT1, C1, C2, C3, C4, C5, C6, C7, C9, C10."
+    "Fit check (997 parts, their 3D shapes): nothing touches on the way in; all 2 hand-soldered parts touch their pockets as the board lands on the support (within 0.01 mm) and are held on all four sides (0.19 to 0.41 mm of play, inserts in place); held by the part beside it, too close for a jig wall between them: J19 -y against R66 (0.19 mm); room: J2 1.0 mm around; the holding jig closes over the placement jig without touching it. Estimated (box) shapes: BT1, C1, C2, C3, C4, C5, C6, C7, C9, C10.",
+    "Hinged pair: a slotted hinge on the west edge (9 knuckles, a 3.0 mm pin, a 8.6 mm slot) and a briefcase latches; the holding jig folds over the placement jig, the latch makes the stack rigid for turning it over.",
+    "Hinge: one piece refused: the unfolded pair (203 x 266 mm) does not fit the 220 x 220 mm printer bed (batch.bed_mm) on any edge; the jigs are printed apart and joined by a pin",
+    "Hinge: slotted hinge: a plain hinge would sweep C157, C164, C166 on the west edge; the pin runs in a 5.1 mm slot, so the holding jig comes straight down for the last 5.1 mm",
+    "Hinge: slotted hinge: after the flip the leads stand 9.5 mm into the placement jig; the pin runs in a 8.6 mm slot, so the placement jig lifts straight off them before it swings away",
+    "Hinge: the hinge has room for 8.6 mm of travel, less than the 9.5 mm the leads stand out: trim them to 8.1 mm before you swing the placement jig away (jig.lead_trim_mm)"
   ],
   "preview_png": "jetson-agx-thor-baseboard-jig.png",
+  "materials": {
+    "strategy": "multi_tool",
+    "allowed": true,
+    "printer": "default",
+    "rigid": "petg",
+    "parts": {
+      "J2": {
+        "needs": [
+          "heat"
+        ],
+        "done": [
+          "heat: a PA-CF (carbon nylon) zone 3.0 mm around the pocket"
+        ],
+        "lost": []
+      }
+    },
+    "ok": true,
+    "interlocks": [],
+    "lost": [],
+    "bodies": [
+      {
+        "material": "petg",
+        "name": "PETG",
+        "kind": "rigid",
+        "how": "print",
+        "volume_mm3": 306291.3,
+        "grams": 389.0,
+        "cost": 8.56,
+        "hints": "3 walls, 25 % infill",
+        "mesh": {
+          "triangles": 168958,
+          "unmatched_edges": 0,
+          "volume_mm3": 306276.4,
+          "watertight": true
+        },
+        "needs": [],
+        "stl": "jetson-agx-thor-baseboard-jig.stl",
+        "tool": 1
+      },
+      {
+        "material": "pa-cf",
+        "name": "PA-CF (carbon nylon)",
+        "kind": "rigid",
+        "how": "print",
+        "volume_mm3": 3414.9,
+        "grams": 3.9,
+        "cost": 0.31,
+        "hints": "5 or more walls, 50 % infill or more",
+        "mesh": {
+          "triangles": 20332,
+          "unmatched_edges": 0,
+          "volume_mm3": 3414.2,
+          "watertight": true
+        },
+        "needs": [],
+        "stl": "jetson-agx-thor-baseboard-jig-pa-cf.stl",
+        "tool": 2
+      }
+    ],
+    "files": {
+      "3mf": "jetson-agx-thor-baseboard-jig.3mf",
+      "materials_json": "jetson-agx-thor-baseboard-jig-materials.json"
+    },
+    "purge": null,
+    "steps": [
+      "Open the 3MF in your slicer: every body is a part of one object with its material in its name; give each the tool shown (PETG: tool 1, PA-CF (carbon nylon): tool 2).",
+      "Slice with the hints per body (walls, infill, slow flexible), then print in one go."
+    ],
+    "liners": []
+  },
   "mesh": {
-    "triangles": 170646,
+    "triangles": 181186,
     "unmatched_edges": 0,
-    "volume_mm3": 297118.7,
+    "volume_mm3": 319214.2,
     "watertight": true
   },
   "stl": "jetson-agx-thor-baseboard-jig.stl",
@@ -10162,20 +10228,10 @@
       "Y3",
       "Y5"
     ],
-    "engraved": {
-      "label": {
-        "text": "JETSON-AGX-THO R1.1. P",
-        "at_cells": [
-          538,
-          456
-        ],
-        "size_mm": [
-          65.5,
-          3.5
-        ],
-        "cells": 1008,
-        "level_mm": 12.0
-      }
+    "engraved": {},
+    "smooth": {
+      "corners_moved": 2341,
+      "max_shift_mm": 0.113
     },
     "notes": [
       "only 2 locating stop(s) fit around this outline; place the PCB carefully",
@@ -10183,9 +10239,9 @@
     ],
     "preview_png": "jetson-agx-thor-baseboard-jig-placement.png",
     "mesh": {
-      "triangles": 231854,
+      "triangles": 231422,
       "unmatched_edges": 0,
-      "volume_mm3": 264945.9,
+      "volume_mm3": 276437.8,
       "watertight": true
     },
     "stl": "jetson-agx-thor-baseboard-jig-placement.stl"
@@ -10200,9 +10256,7 @@
       "box (default for THT (set a 'Height' field to override) height)": 2,
       "box (typical for 1206 height)": 1
     },
-    "room": {
-      "J2": 1.0
-    },
+    "room": {},
     "room_xy": {
       "J2": [
         1.0,
@@ -10215,6 +10269,11 @@
       "J2"
     ],
     "loose": {},
+    "smooth": {
+      "corners_moved": 305,
+      "touching_kept": true,
+      "max_shift_mm": 0.113
+    },
     "side_play": {
       "J2": {
         "+x": 1.375,
@@ -10255,24 +10314,2519 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 8.5
         },
         "J2": {
-          "min_gap_mm": 1.0,
-          "max_gap_mm": 1.0,
+          "min_gap_mm": 0.0,
+          "max_gap_mm": 1.5,
           "cells": 5015,
           "share_pct": [
+            20.8,
+            39.2,
             0.0,
-            0.0,
-            100.0,
-            0.0
+            40.0
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "intentional room"
+          "verdict": "intentional room",
+          "side_band": "snug"
         }
       },
       "loose": [],
+      "sections": [
+        {
+          "row": 410,
+          "y_mm": 145.035,
+          "res": 0.25,
+          "t": 1.711,
+          "x0_mm": 187.381,
+          "base": 15.211,
+          "jig": [
+            1.711,
+            1.711,
+            1.711,
+            1.711,
+            1.711,
+            1.711,
+            1.711,
+            1.711,
+            1.711,
+            1.711,
+            1.711,
+            1.711,
+            1.711,
+            1.711,
+            1.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            0.511,
+            0.511,
+            0.511,
+            0.511,
+            0.511,
+            0.511,
+            0.511,
+            0.511,
+            0.511,
+            0.511,
+            0.511,
+            0.511,
+            0.511,
+            0.511,
+            0.511
+          ],
+          "parts": {
+            "J19": [
+              [
+                16,
+                1.711,
+                11.711
+              ],
+              [
+                17,
+                11.711,
+                11.711
+              ],
+              [
+                18,
+                11.711,
+                11.711
+              ],
+              [
+                19,
+                11.711,
+                11.711
+              ],
+              [
+                20,
+                11.711,
+                11.711
+              ],
+              [
+                21,
+                11.711,
+                11.711
+              ],
+              [
+                22,
+                11.711,
+                11.711
+              ],
+              [
+                23,
+                11.711,
+                11.711
+              ],
+              [
+                24,
+                11.711,
+                11.711
+              ],
+              [
+                25,
+                11.711,
+                11.711
+              ],
+              [
+                26,
+                11.711,
+                11.711
+              ],
+              [
+                27,
+                11.711,
+                11.711
+              ],
+              [
+                28,
+                11.711,
+                11.711
+              ],
+              [
+                29,
+                11.711,
+                11.711
+              ],
+              [
+                30,
+                11.711,
+                11.711
+              ],
+              [
+                31,
+                11.711,
+                11.711
+              ],
+              [
+                32,
+                11.711,
+                11.711
+              ],
+              [
+                33,
+                11.711,
+                11.711
+              ],
+              [
+                34,
+                11.711,
+                11.711
+              ],
+              [
+                35,
+                11.711,
+                11.711
+              ],
+              [
+                36,
+                11.711,
+                11.711
+              ],
+              [
+                37,
+                11.711,
+                11.711
+              ],
+              [
+                38,
+                11.711,
+                11.711
+              ],
+              [
+                39,
+                11.711,
+                11.711
+              ],
+              [
+                40,
+                11.711,
+                11.711
+              ],
+              [
+                41,
+                11.711,
+                11.711
+              ],
+              [
+                42,
+                11.711,
+                11.711
+              ],
+              [
+                43,
+                11.711,
+                11.711
+              ],
+              [
+                44,
+                11.711,
+                11.711
+              ],
+              [
+                45,
+                11.711,
+                11.711
+              ],
+              [
+                46,
+                11.711,
+                11.711
+              ],
+              [
+                47,
+                11.711,
+                11.711
+              ],
+              [
+                48,
+                11.711,
+                11.711
+              ],
+              [
+                49,
+                11.711,
+                11.711
+              ],
+              [
+                50,
+                11.711,
+                11.711
+              ],
+              [
+                51,
+                11.711,
+                11.711
+              ],
+              [
+                52,
+                11.711,
+                11.711
+              ],
+              [
+                53,
+                11.711,
+                11.711
+              ],
+              [
+                54,
+                11.711,
+                11.711
+              ],
+              [
+                55,
+                11.711,
+                11.711
+              ],
+              [
+                56,
+                11.711,
+                11.711
+              ],
+              [
+                57,
+                11.711,
+                11.711
+              ],
+              [
+                58,
+                11.711,
+                11.711
+              ],
+              [
+                59,
+                11.711,
+                11.711
+              ],
+              [
+                60,
+                11.711,
+                11.711
+              ],
+              [
+                61,
+                11.711,
+                11.711
+              ],
+              [
+                62,
+                11.711,
+                11.711
+              ],
+              [
+                63,
+                11.711,
+                11.711
+              ],
+              [
+                64,
+                11.711,
+                11.711
+              ],
+              [
+                65,
+                11.711,
+                11.711
+              ],
+              [
+                66,
+                11.711,
+                11.711
+              ],
+              [
+                67,
+                11.711,
+                11.711
+              ],
+              [
+                68,
+                11.711,
+                11.711
+              ],
+              [
+                69,
+                11.711,
+                11.711
+              ],
+              [
+                70,
+                11.711,
+                11.711
+              ],
+              [
+                71,
+                11.711,
+                11.711
+              ],
+              [
+                72,
+                11.711,
+                11.711
+              ],
+              [
+                73,
+                11.711,
+                11.711
+              ],
+              [
+                74,
+                11.711,
+                11.711
+              ],
+              [
+                75,
+                11.711,
+                11.711
+              ],
+              [
+                76,
+                11.711,
+                11.711
+              ],
+              [
+                77,
+                11.711,
+                11.711
+              ],
+              [
+                78,
+                11.711,
+                11.711
+              ],
+              [
+                79,
+                11.711,
+                11.711
+              ],
+              [
+                80,
+                11.711,
+                11.711
+              ],
+              [
+                81,
+                11.711,
+                11.711
+              ],
+              [
+                82,
+                11.711,
+                11.711
+              ],
+              [
+                83,
+                11.711,
+                11.711
+              ],
+              [
+                84,
+                11.711,
+                11.711
+              ],
+              [
+                85,
+                11.711,
+                11.711
+              ],
+              [
+                86,
+                11.711,
+                11.711
+              ],
+              [
+                87,
+                11.711,
+                11.711
+              ],
+              [
+                88,
+                11.711,
+                11.711
+              ],
+              [
+                89,
+                11.711,
+                11.711
+              ],
+              [
+                90,
+                11.711,
+                11.711
+              ],
+              [
+                91,
+                11.711,
+                11.711
+              ],
+              [
+                92,
+                11.711,
+                11.711
+              ],
+              [
+                93,
+                11.711,
+                11.711
+              ],
+              [
+                94,
+                11.711,
+                11.711
+              ],
+              [
+                95,
+                11.711,
+                11.711
+              ],
+              [
+                96,
+                11.711,
+                11.711
+              ],
+              [
+                97,
+                11.711,
+                11.711
+              ],
+              [
+                98,
+                11.711,
+                11.711
+              ],
+              [
+                99,
+                11.711,
+                11.711
+              ],
+              [
+                100,
+                11.711,
+                11.711
+              ],
+              [
+                101,
+                11.711,
+                11.711
+              ],
+              [
+                102,
+                11.711,
+                11.711
+              ],
+              [
+                103,
+                11.711,
+                11.711
+              ],
+              [
+                104,
+                11.711,
+                11.711
+              ],
+              [
+                105,
+                11.711,
+                11.711
+              ],
+              [
+                106,
+                11.711,
+                11.711
+              ],
+              [
+                107,
+                11.711,
+                11.711
+              ],
+              [
+                108,
+                11.711,
+                11.711
+              ],
+              [
+                109,
+                11.711,
+                11.711
+              ],
+              [
+                110,
+                11.711,
+                11.711
+              ],
+              [
+                111,
+                11.711,
+                11.711
+              ],
+              [
+                112,
+                11.711,
+                11.711
+              ],
+              [
+                113,
+                11.711,
+                11.711
+              ],
+              [
+                114,
+                11.711,
+                11.711
+              ],
+              [
+                115,
+                11.711,
+                11.711
+              ],
+              [
+                116,
+                11.711,
+                11.711
+              ],
+              [
+                117,
+                11.711,
+                11.711
+              ],
+              [
+                118,
+                11.711,
+                11.711
+              ],
+              [
+                119,
+                11.711,
+                11.711
+              ],
+              [
+                120,
+                11.711,
+                11.711
+              ],
+              [
+                121,
+                11.711,
+                11.711
+              ],
+              [
+                122,
+                11.711,
+                11.711
+              ],
+              [
+                123,
+                11.711,
+                11.711
+              ],
+              [
+                124,
+                11.711,
+                11.711
+              ],
+              [
+                125,
+                11.711,
+                11.711
+              ],
+              [
+                126,
+                11.711,
+                11.711
+              ],
+              [
+                127,
+                11.711,
+                11.711
+              ],
+              [
+                128,
+                11.711,
+                11.711
+              ],
+              [
+                129,
+                11.711,
+                11.711
+              ],
+              [
+                130,
+                11.711,
+                11.711
+              ],
+              [
+                131,
+                11.711,
+                11.711
+              ],
+              [
+                132,
+                11.711,
+                11.711
+              ],
+              [
+                133,
+                11.711,
+                11.711
+              ],
+              [
+                134,
+                11.711,
+                11.711
+              ],
+              [
+                135,
+                11.711,
+                11.711
+              ],
+              [
+                136,
+                11.711,
+                11.711
+              ],
+              [
+                137,
+                11.711,
+                11.711
+              ],
+              [
+                138,
+                11.711,
+                11.711
+              ],
+              [
+                139,
+                11.711,
+                11.711
+              ],
+              [
+                140,
+                11.711,
+                11.711
+              ],
+              [
+                141,
+                11.711,
+                11.711
+              ],
+              [
+                142,
+                11.711,
+                11.711
+              ],
+              [
+                143,
+                11.711,
+                11.711
+              ],
+              [
+                144,
+                11.711,
+                11.711
+              ],
+              [
+                145,
+                11.711,
+                11.711
+              ],
+              [
+                146,
+                11.711,
+                11.711
+              ],
+              [
+                147,
+                11.711,
+                11.711
+              ],
+              [
+                148,
+                11.711,
+                11.711
+              ],
+              [
+                149,
+                11.711,
+                11.711
+              ],
+              [
+                150,
+                11.711,
+                11.711
+              ],
+              [
+                151,
+                11.711,
+                11.711
+              ],
+              [
+                152,
+                11.711,
+                11.711
+              ],
+              [
+                153,
+                11.711,
+                11.711
+              ],
+              [
+                154,
+                11.711,
+                11.711
+              ],
+              [
+                155,
+                11.711,
+                11.711
+              ],
+              [
+                156,
+                11.711,
+                11.711
+              ],
+              [
+                157,
+                11.711,
+                11.711
+              ],
+              [
+                158,
+                11.711,
+                11.711
+              ],
+              [
+                159,
+                11.711,
+                11.711
+              ],
+              [
+                160,
+                11.711,
+                11.711
+              ],
+              [
+                161,
+                11.711,
+                11.711
+              ],
+              [
+                162,
+                11.711,
+                11.711
+              ],
+              [
+                163,
+                11.711,
+                11.711
+              ],
+              [
+                164,
+                11.711,
+                11.711
+              ],
+              [
+                165,
+                11.711,
+                11.711
+              ],
+              [
+                166,
+                11.711,
+                11.711
+              ],
+              [
+                167,
+                11.711,
+                11.711
+              ],
+              [
+                168,
+                11.711,
+                11.711
+              ],
+              [
+                169,
+                11.711,
+                11.711
+              ],
+              [
+                170,
+                11.711,
+                11.711
+              ],
+              [
+                171,
+                11.711,
+                11.711
+              ],
+              [
+                172,
+                11.711,
+                11.711
+              ],
+              [
+                173,
+                11.711,
+                11.711
+              ],
+              [
+                174,
+                11.711,
+                11.711
+              ],
+              [
+                175,
+                11.711,
+                11.711
+              ],
+              [
+                176,
+                11.711,
+                11.711
+              ],
+              [
+                177,
+                11.711,
+                11.711
+              ],
+              [
+                178,
+                11.711,
+                11.711
+              ],
+              [
+                179,
+                11.711,
+                11.711
+              ],
+              [
+                180,
+                11.711,
+                11.711
+              ],
+              [
+                181,
+                11.711,
+                11.711
+              ],
+              [
+                182,
+                11.711,
+                11.711
+              ],
+              [
+                183,
+                11.711,
+                11.711
+              ],
+              [
+                184,
+                11.711,
+                11.711
+              ],
+              [
+                185,
+                11.711,
+                11.711
+              ],
+              [
+                186,
+                11.711,
+                11.711
+              ],
+              [
+                187,
+                11.711,
+                11.711
+              ],
+              [
+                188,
+                11.711,
+                11.711
+              ],
+              [
+                189,
+                11.711,
+                11.711
+              ],
+              [
+                190,
+                11.711,
+                11.711
+              ],
+              [
+                191,
+                11.711,
+                11.711
+              ],
+              [
+                192,
+                11.711,
+                11.711
+              ],
+              [
+                193,
+                11.711,
+                11.711
+              ],
+              [
+                194,
+                11.711,
+                11.711
+              ],
+              [
+                195,
+                11.711,
+                11.711
+              ],
+              [
+                196,
+                11.711,
+                11.711
+              ],
+              [
+                197,
+                11.711,
+                11.711
+              ],
+              [
+                198,
+                11.711,
+                11.711
+              ],
+              [
+                199,
+                11.711,
+                11.711
+              ],
+              [
+                200,
+                11.711,
+                11.711
+              ],
+              [
+                201,
+                11.711,
+                11.711
+              ],
+              [
+                202,
+                11.711,
+                11.711
+              ],
+              [
+                203,
+                11.711,
+                11.711
+              ],
+              [
+                204,
+                11.711,
+                11.711
+              ],
+              [
+                205,
+                11.711,
+                11.711
+              ],
+              [
+                206,
+                11.711,
+                11.711
+              ],
+              [
+                207,
+                11.711,
+                11.711
+              ],
+              [
+                208,
+                11.711,
+                11.711
+              ],
+              [
+                209,
+                11.711,
+                11.711
+              ],
+              [
+                210,
+                11.711,
+                11.711
+              ],
+              [
+                211,
+                11.711,
+                11.711
+              ],
+              [
+                212,
+                11.711,
+                11.711
+              ],
+              [
+                213,
+                11.711,
+                11.711
+              ],
+              [
+                214,
+                11.711,
+                11.711
+              ],
+              [
+                215,
+                11.711,
+                11.711
+              ],
+              [
+                216,
+                11.711,
+                11.711
+              ],
+              [
+                217,
+                11.711,
+                11.711
+              ],
+              [
+                218,
+                1.711,
+                11.711
+              ]
+            ]
+          },
+          "gaps": [
+            {
+              "ref": "J19",
+              "vertical_min_mm": 0.0,
+              "x_mm": 191.506,
+              "side_min_mm": [
+                0.269,
+                0.381
+              ]
+            }
+          ],
+          "why": "through J19, the part with the least room",
+          "focus": "J19"
+        },
+        {
+          "row": 54,
+          "y_mm": 56.035,
+          "res": 0.25,
+          "t": 1.711,
+          "x0_mm": 215.631,
+          "base": 15.211,
+          "jig": [
+            3.711,
+            3.711,
+            1.711,
+            1.711,
+            1.711,
+            1.711,
+            1.711,
+            1.711,
+            1.711,
+            1.711,
+            1.711,
+            1.711,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            12.211,
+            0.511,
+            0.511,
+            0.511,
+            0.511,
+            0.511,
+            0.511,
+            0.511,
+            0.511,
+            0.511,
+            0.511,
+            0.511
+          ],
+          "parts": {
+            "J2": [
+              [
+                16,
+                1.711,
+                11.711
+              ],
+              [
+                17,
+                1.711,
+                11.711
+              ],
+              [
+                18,
+                1.711,
+                11.711
+              ],
+              [
+                19,
+                1.711,
+                11.711
+              ],
+              [
+                20,
+                1.711,
+                11.711
+              ],
+              [
+                21,
+                1.711,
+                11.711
+              ],
+              [
+                22,
+                1.711,
+                11.711
+              ],
+              [
+                23,
+                1.711,
+                11.711
+              ],
+              [
+                24,
+                1.711,
+                11.711
+              ],
+              [
+                25,
+                1.711,
+                11.711
+              ],
+              [
+                26,
+                1.711,
+                11.711
+              ],
+              [
+                27,
+                1.711,
+                11.711
+              ],
+              [
+                28,
+                1.711,
+                11.711
+              ],
+              [
+                29,
+                1.711,
+                11.711
+              ],
+              [
+                30,
+                1.711,
+                11.711
+              ],
+              [
+                31,
+                1.711,
+                11.711
+              ],
+              [
+                32,
+                1.711,
+                11.711
+              ],
+              [
+                33,
+                1.711,
+                11.711
+              ],
+              [
+                34,
+                1.711,
+                11.711
+              ],
+              [
+                35,
+                1.711,
+                11.711
+              ],
+              [
+                36,
+                1.711,
+                11.711
+              ],
+              [
+                37,
+                1.711,
+                11.711
+              ],
+              [
+                38,
+                1.711,
+                11.711
+              ],
+              [
+                39,
+                1.711,
+                11.711
+              ],
+              [
+                40,
+                1.711,
+                11.711
+              ],
+              [
+                41,
+                1.711,
+                11.711
+              ],
+              [
+                42,
+                1.711,
+                11.711
+              ],
+              [
+                43,
+                1.711,
+                11.711
+              ],
+              [
+                44,
+                1.711,
+                11.711
+              ],
+              [
+                45,
+                1.711,
+                11.711
+              ],
+              [
+                46,
+                1.711,
+                11.711
+              ],
+              [
+                47,
+                1.711,
+                11.711
+              ],
+              [
+                48,
+                1.711,
+                11.711
+              ],
+              [
+                49,
+                1.711,
+                11.711
+              ],
+              [
+                50,
+                1.711,
+                11.711
+              ],
+              [
+                51,
+                1.711,
+                11.711
+              ],
+              [
+                52,
+                1.711,
+                11.711
+              ],
+              [
+                53,
+                1.711,
+                11.711
+              ],
+              [
+                54,
+                1.711,
+                11.711
+              ],
+              [
+                55,
+                1.711,
+                11.711
+              ],
+              [
+                56,
+                1.711,
+                11.711
+              ],
+              [
+                57,
+                1.711,
+                11.711
+              ],
+              [
+                58,
+                1.711,
+                11.711
+              ],
+              [
+                59,
+                1.711,
+                11.711
+              ],
+              [
+                60,
+                1.711,
+                11.711
+              ],
+              [
+                61,
+                1.711,
+                11.711
+              ],
+              [
+                62,
+                1.711,
+                11.711
+              ],
+              [
+                63,
+                1.711,
+                11.711
+              ],
+              [
+                64,
+                1.711,
+                11.711
+              ],
+              [
+                65,
+                1.711,
+                11.711
+              ],
+              [
+                66,
+                1.711,
+                11.711
+              ],
+              [
+                67,
+                1.711,
+                11.711
+              ],
+              [
+                68,
+                1.711,
+                11.711
+              ],
+              [
+                69,
+                1.711,
+                11.711
+              ],
+              [
+                70,
+                1.711,
+                11.711
+              ],
+              [
+                71,
+                1.711,
+                11.711
+              ],
+              [
+                72,
+                1.711,
+                11.711
+              ],
+              [
+                73,
+                1.711,
+                11.711
+              ],
+              [
+                74,
+                1.711,
+                11.711
+              ],
+              [
+                75,
+                1.711,
+                11.711
+              ],
+              [
+                76,
+                1.711,
+                11.711
+              ],
+              [
+                77,
+                1.711,
+                11.711
+              ],
+              [
+                78,
+                1.711,
+                11.711
+              ],
+              [
+                79,
+                1.711,
+                11.711
+              ],
+              [
+                80,
+                1.711,
+                11.711
+              ],
+              [
+                81,
+                1.711,
+                11.711
+              ],
+              [
+                82,
+                1.711,
+                11.711
+              ],
+              [
+                83,
+                1.711,
+                11.711
+              ],
+              [
+                84,
+                1.711,
+                11.711
+              ],
+              [
+                85,
+                1.711,
+                11.711
+              ],
+              [
+                86,
+                1.711,
+                11.711
+              ],
+              [
+                87,
+                1.711,
+                11.711
+              ],
+              [
+                88,
+                1.711,
+                11.711
+              ],
+              [
+                89,
+                1.711,
+                11.711
+              ],
+              [
+                90,
+                1.711,
+                11.711
+              ],
+              [
+                91,
+                1.711,
+                11.711
+              ],
+              [
+                92,
+                1.711,
+                11.711
+              ],
+              [
+                93,
+                1.711,
+                11.711
+              ],
+              [
+                94,
+                1.711,
+                11.711
+              ],
+              [
+                95,
+                1.711,
+                11.711
+              ],
+              [
+                96,
+                1.711,
+                11.711
+              ],
+              [
+                97,
+                1.711,
+                11.711
+              ],
+              [
+                98,
+                1.711,
+                11.711
+              ],
+              [
+                99,
+                1.711,
+                11.711
+              ],
+              [
+                100,
+                1.711,
+                11.711
+              ],
+              [
+                101,
+                1.711,
+                11.711
+              ],
+              [
+                102,
+                1.711,
+                11.711
+              ]
+            ]
+          },
+          "gaps": [
+            {
+              "ref": "J2",
+              "vertical_min_mm": 0.5,
+              "x_mm": 219.756,
+              "side_min_mm": [
+                1.229,
+                1.371
+              ]
+            }
+          ],
+          "why": "across J2"
+        },
+        {
+          "row": 62,
+          "y_mm": 58.035,
+          "res": 0.25,
+          "t": 1.711,
+          "x0_mm": 215.631,
+          "base": 15.211,
+          "jig": [
+            1.711,
+            1.711,
+            1.711,
+            1.711,
+            1.711,
+            1.711,
+            1.711,
+            1.711,
+            1.711,
+            1.711,
+            1.711,
+            1.711,
+            11.711,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            11.711,
+            11.711,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            13.211,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            11.711,
+            0.511,
+            0.511,
+            0.511,
+            0.511,
+            0.511,
+            0.511,
+            0.511,
+            0.511,
+            0.511,
+            0.511,
+            0.511
+          ],
+          "parts": {
+            "J2": [
+              [
+                16,
+                1.711,
+                11.711
+              ],
+              [
+                17,
+                11.711,
+                11.711
+              ],
+              [
+                18,
+                11.711,
+                11.711
+              ],
+              [
+                19,
+                11.711,
+                11.711
+              ],
+              [
+                20,
+                11.711,
+                11.711
+              ],
+              [
+                21,
+                11.711,
+                11.711
+              ],
+              [
+                22,
+                11.711,
+                11.711
+              ],
+              [
+                23,
+                11.711,
+                11.711
+              ],
+              [
+                24,
+                11.711,
+                11.711
+              ],
+              [
+                25,
+                11.711,
+                11.711
+              ],
+              [
+                26,
+                11.711,
+                11.711
+              ],
+              [
+                27,
+                11.711,
+                11.711
+              ],
+              [
+                28,
+                11.711,
+                11.711
+              ],
+              [
+                29,
+                11.711,
+                11.711
+              ],
+              [
+                30,
+                11.711,
+                11.711
+              ],
+              [
+                31,
+                11.711,
+                11.711
+              ],
+              [
+                32,
+                11.711,
+                11.711
+              ],
+              [
+                33,
+                11.711,
+                11.711
+              ],
+              [
+                34,
+                11.711,
+                11.711
+              ],
+              [
+                35,
+                11.711,
+                11.711
+              ],
+              [
+                36,
+                11.711,
+                11.711
+              ],
+              [
+                37,
+                11.711,
+                11.711
+              ],
+              [
+                38,
+                11.711,
+                11.711
+              ],
+              [
+                39,
+                11.711,
+                11.711
+              ],
+              [
+                40,
+                11.711,
+                11.711
+              ],
+              [
+                41,
+                11.711,
+                11.711
+              ],
+              [
+                42,
+                11.711,
+                11.711
+              ],
+              [
+                43,
+                11.711,
+                11.711
+              ],
+              [
+                44,
+                11.711,
+                11.711
+              ],
+              [
+                45,
+                11.711,
+                11.711
+              ],
+              [
+                46,
+                11.711,
+                11.711
+              ],
+              [
+                47,
+                11.711,
+                11.711
+              ],
+              [
+                48,
+                11.711,
+                11.711
+              ],
+              [
+                49,
+                11.711,
+                11.711
+              ],
+              [
+                50,
+                11.711,
+                11.711
+              ],
+              [
+                51,
+                11.711,
+                11.711
+              ],
+              [
+                52,
+                11.711,
+                11.711
+              ],
+              [
+                53,
+                11.711,
+                11.711
+              ],
+              [
+                54,
+                11.711,
+                11.711
+              ],
+              [
+                55,
+                11.711,
+                11.711
+              ],
+              [
+                56,
+                11.711,
+                11.711
+              ],
+              [
+                57,
+                11.711,
+                11.711
+              ],
+              [
+                58,
+                11.711,
+                11.711
+              ],
+              [
+                59,
+                11.711,
+                11.711
+              ],
+              [
+                60,
+                11.711,
+                11.711
+              ],
+              [
+                61,
+                11.711,
+                11.711
+              ],
+              [
+                62,
+                11.711,
+                11.711
+              ],
+              [
+                63,
+                11.711,
+                11.711
+              ],
+              [
+                64,
+                11.711,
+                11.711
+              ],
+              [
+                65,
+                11.711,
+                11.711
+              ],
+              [
+                66,
+                11.711,
+                11.711
+              ],
+              [
+                67,
+                11.711,
+                11.711
+              ],
+              [
+                68,
+                11.711,
+                11.711
+              ],
+              [
+                69,
+                11.711,
+                11.711
+              ],
+              [
+                70,
+                11.711,
+                11.711
+              ],
+              [
+                71,
+                11.711,
+                11.711
+              ],
+              [
+                72,
+                11.711,
+                11.711
+              ],
+              [
+                73,
+                11.711,
+                11.711
+              ],
+              [
+                74,
+                11.711,
+                11.711
+              ],
+              [
+                75,
+                11.711,
+                11.711
+              ],
+              [
+                76,
+                11.711,
+                11.711
+              ],
+              [
+                77,
+                11.711,
+                11.711
+              ],
+              [
+                78,
+                11.711,
+                11.711
+              ],
+              [
+                79,
+                11.711,
+                11.711
+              ],
+              [
+                80,
+                11.711,
+                11.711
+              ],
+              [
+                81,
+                11.711,
+                11.711
+              ],
+              [
+                82,
+                11.711,
+                11.711
+              ],
+              [
+                83,
+                11.711,
+                11.711
+              ],
+              [
+                84,
+                11.711,
+                11.711
+              ],
+              [
+                85,
+                11.711,
+                11.711
+              ],
+              [
+                86,
+                11.711,
+                11.711
+              ],
+              [
+                87,
+                11.711,
+                11.711
+              ],
+              [
+                88,
+                11.711,
+                11.711
+              ],
+              [
+                89,
+                11.711,
+                11.711
+              ],
+              [
+                90,
+                11.711,
+                11.711
+              ],
+              [
+                91,
+                11.711,
+                11.711
+              ],
+              [
+                92,
+                11.711,
+                11.711
+              ],
+              [
+                93,
+                11.711,
+                11.711
+              ],
+              [
+                94,
+                11.711,
+                11.711
+              ],
+              [
+                95,
+                11.711,
+                11.711
+              ],
+              [
+                96,
+                11.711,
+                11.711
+              ],
+              [
+                97,
+                11.711,
+                11.711
+              ],
+              [
+                98,
+                11.711,
+                11.711
+              ],
+              [
+                99,
+                11.711,
+                11.711
+              ],
+              [
+                100,
+                11.711,
+                11.711
+              ],
+              [
+                101,
+                11.711,
+                11.711
+              ],
+              [
+                102,
+                1.711,
+                11.711
+              ]
+            ]
+          },
+          "gaps": [
+            {
+              "ref": "J2",
+              "vertical_min_mm": 0.0,
+              "x_mm": 224.006,
+              "side_min_mm": [
+                1.229,
+                1.371
+              ]
+            }
+          ],
+          "why": "across J2"
+        }
+      ],
+      "distance": {
+        "J2": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            241.26,
+            58.8,
+            10.0
+          ],
+          "beside_mm": 1.17,
+          "beside_at": [
+            219.86,
+            70.99,
+            5.0
+          ]
+        },
+        "J19": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            216.7,
+            153.34,
+            10.0
+          ],
+          "beside_mm": 0.269,
+          "beside_at": [
+            191.4,
+            153.34,
+            5.0
+          ]
+        }
+      },
+      "judged": "printer",
+      "tolerance": {
+        "xy_mm": 0.1,
+        "z_mm": 0.1,
+        "layer_mm": 0.2,
+        "shrink_pct": 0.4,
+        "material": "petg",
+        "printer": "default",
+        "why": [
+          "walls +-0.10 mm (corexy)",
+          "floors +-0.10 mm (half a 0.20 mm layer)",
+          "PETG shrinks up to 0.4 %"
+        ]
+      },
+      "side_bands": [
+        0.1,
+        0.3,
+        0.6
+      ],
+      "tight": [],
       "placement": {
         "min_gap_mm": 0.0,
         "max_gap_mm": 0.0,
@@ -10287,6 +12841,9 @@
       "png": {
         "holding": "jetson-agx-thor-baseboard-jig-fit-top.png",
         "placement": "jetson-agx-thor-baseboard-jig-fit-top-placement.png"
+      },
+      "stills": {
+        "J19": "jetson-agx-thor-baseboard-fit-3d-J19.png"
       }
     },
     "placement_collisions": {},
@@ -11295,8 +13852,9 @@
       "Y5"
     ],
     "ok": true,
-    "summary": "Fit check (997 parts, their 3D shapes): nothing touches on the way in; all 2 hand-soldered parts touch their pockets (or their inserts) as the board lands on the support (within 0.01 mm) and are held on all four sides (0.19 to 0.41 mm of play, inserts in place); held by the part beside it, too close for a jig wall between them: J19 -y against R66 (0.19 mm); room: J2 1.0 mm around, 1.0 mm deeper; the holding jig closes over the placement jig without touching it. Estimated (box) shapes: BT1, C1, C2, C3, C4, C5, C6, C7, C9, C10."
+    "summary": "Fit check (997 parts, their 3D shapes): nothing touches on the way in; all 2 hand-soldered parts touch their pockets as the board lands on the support (within 0.01 mm) and are held on all four sides (0.19 to 0.41 mm of play, inserts in place); held by the part beside it, too close for a jig wall between them: J19 -y against R66 (0.19 mm); room: J2 1.0 mm around; the holding jig closes over the placement jig without touching it. Estimated (box) shapes: BT1, C1, C2, C3, C4, C5, C6, C7, C9, C10."
   },
+  "cut_view": "jetson-agx-thor-baseboard-cut-view.json",
   "key": "hand_top",
   "passes": [
     {
@@ -11343,20 +13901,10 @@
       ],
       "orientation": "PCB top side up; jig X = board X, jig Y = -board Y (the view from above matches KiCad)",
       "stops": [],
-      "engraved": {
-        "label": {
-          "text": "JETSON-AGX-THO R1.1. N",
-          "at_cells": [
-            2,
-            2
-          ],
-          "size_mm": [
-            65.5,
-            3.5
-          ],
-          "cells": 1016,
-          "level_mm": 7.01
-        }
+      "engraved": {},
+      "smooth": {
+        "corners_moved": 0,
+        "max_shift_mm": 0.0
       },
       "notes": [
         "Rest the PCB top side up in the nest; the frame is flush with the board, so the stencil lies flat. Print it in PLA or PETG: it does not go into the reflow oven.",
@@ -11720,9 +14268,9 @@
       ],
       "preview_png": "jetson-agx-thor-baseboard-paste-nest-top.png",
       "mesh": {
-        "triangles": 116238,
+        "triangles": 99142,
         "unmatched_edges": 0,
-        "volume_mm3": 141079.1,
+        "volume_mm3": 141104.5,
         "watertight": true
       },
       "stl": "jetson-agx-thor-baseboard-paste-nest-top.stl",
@@ -12099,6 +14647,170 @@
       }
     }
   },
+  "badge_sides": [
+    {
+      "side": "south",
+      "letters_mm": 5.0,
+      "split": false
+    },
+    {
+      "side": "north",
+      "letters_mm": 5.0,
+      "split": false
+    },
+    {
+      "side": "east",
+      "letters_mm": 5.0,
+      "split": true
+    }
+  ],
+  "hinge": {
+    "hinge": "slotted",
+    "latch": "briefcase",
+    "notes": [
+      "one piece refused: the unfolded pair (203 x 266 mm) does not fit the 220 x 220 mm printer bed (batch.bed_mm) on any edge; the jigs are printed apart and joined by a pin",
+      "slotted hinge: a plain hinge would sweep C157, C164, C166 on the west edge; the pin runs in a 5.1 mm slot, so the holding jig comes straight down for the last 5.1 mm",
+      "slotted hinge: after the flip the leads stand 9.5 mm into the placement jig; the pin runs in a 8.6 mm slot, so the placement jig lifts straight off them before it swings away",
+      "the hinge has room for 8.6 mm of travel, less than the 9.5 mm the leads stand out: trim them to 8.1 mm before you swing the placement jig away (jig.lead_trim_mm)"
+    ],
+    "one_piece": false,
+    "edge": "x0",
+    "edge_word": "west",
+    "axis": {
+      "edge": "x0",
+      "along": "y",
+      "at": 41.917,
+      "z": 1.606
+    },
+    "z_axis": 1.606,
+    "knuckle_r": 4.5,
+    "pin_d": 3.0,
+    "hole_d": 3.3,
+    "clearance_mm": 0.35,
+    "slot_mm": 8.6,
+    "knuckles": [
+      {
+        "from": 42.41,
+        "to": 55.738,
+        "jig": "placement"
+      },
+      {
+        "from": 56.088,
+        "to": 69.416,
+        "jig": "holding"
+      },
+      {
+        "from": 69.766,
+        "to": 83.093,
+        "jig": "placement"
+      },
+      {
+        "from": 83.443,
+        "to": 96.771,
+        "jig": "holding"
+      },
+      {
+        "from": 97.121,
+        "to": 110.449,
+        "jig": "placement"
+      },
+      {
+        "from": 110.799,
+        "to": 124.127,
+        "jig": "holding"
+      },
+      {
+        "from": 124.477,
+        "to": 137.804,
+        "jig": "placement"
+      },
+      {
+        "from": 138.154,
+        "to": 151.482,
+        "jig": "holding"
+      },
+      {
+        "from": 151.832,
+        "to": 165.16,
+        "jig": "placement"
+      }
+    ],
+    "fold": {
+      "ok": true,
+      "hits": 0,
+      "parts": [
+        "C157",
+        "C164",
+        "C166",
+        "J1",
+        "J19",
+        "J2",
+        "PCB",
+        "R162",
+        "TP111",
+        "TP21",
+        "TP24"
+      ],
+      "step_deg": 2.0
+    },
+    "swing": {
+      "lead_mm": 9.5,
+      "lift_mm": 8.6
+    },
+    "tried": [
+      {
+        "edge": "north",
+        "ok": false,
+        "slot": 0.0,
+        "hits": 553
+      },
+      {
+        "edge": "south",
+        "ok": false,
+        "slot": 0.0,
+        "hits": 1008
+      },
+      {
+        "edge": "west",
+        "ok": true,
+        "slot": 5.1,
+        "hits": 0
+      }
+    ],
+    "latch_edge": "x1",
+    "latches": [
+      {
+        "edge": "east",
+        "along": 83.33
+      },
+      {
+        "edge": "east",
+        "along": 124.24
+      }
+    ],
+    "wall_mm": 2.16,
+    "web_mm": [
+      9.7,
+      17.2,
+      9.7,
+      9.4,
+      8.0,
+      9.4,
+      9.7,
+      17.2,
+      9.7
+    ],
+    "files": {
+      "lever": "jetson-agx-thor-baseboard-jig-latch-lever.stl",
+      "pin": "jetson-agx-thor-baseboard-jig-pin.stl"
+    },
+    "shells": {
+      "holding": 364,
+      "placement": 339,
+      "lever": 6,
+      "pin": 1
+    }
+  },
   "needs": [
     {
       "ref": "J2",
@@ -12110,5 +14822,32 @@
       "confidence": 0.9,
       "reason": "a very heavy joint; pin 1 on VCC_IN: joined solidly to the VCC_IN zone, a big pin (1.8 mm drill)"
     }
-  ]
+  ],
+  "printer": {
+    "id": "default",
+    "name": "Prusa CORE One+ with INDX (4 tools), hardened nozzles",
+    "summary": "4 x 0.4 mm hardened/high_flow nozzles to 300 C; tool changer; bed 248 x 205 x 270 mm to 120 C, enclosed (chamber to 55 C)",
+    "how": "the default setup (no printers in your catalog yet: Printers... in the KiCad window)",
+    "why": [
+      "hot parts (J2) get a PA-CF (carbon nylon) zone woven into the jig (HDT 180 C, 170 C needed)"
+    ],
+    "lacks": [
+      "the hinged pair does not fit its 248 x 205 mm bed unfolded: two pieces on a pin"
+    ],
+    "materials": {
+      "rigid": "petg",
+      "heat": "pa-cf"
+    },
+    "tools": {
+      "petg": "T0",
+      "pa-cf": "T1"
+    },
+    "inventory": [
+      "petg",
+      "pa-cf",
+      "tpu-95a",
+      "esd-petg",
+      "pc"
+    ]
+  }
 }

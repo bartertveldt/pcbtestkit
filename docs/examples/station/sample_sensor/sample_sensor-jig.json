@@ -2,9 +2,9 @@
   "jig_size_mm": [
     177.5,
     73.75,
-    25.38
+    25.88
   ],
-  "support_height_mm": 21.78,
+  "support_height_mm": 22.28,
   "floor_mm": 2.0,
   "resolution_mm": 0.25,
   "board_bbox_in_jig_mm": [
@@ -103,7 +103,7 @@
         7.0
       ],
       "rotation_deg": 0.0,
-      "depth_mm": 19.77,
+      "depth_mm": 20.27,
       "part_height_mm": 18.77,
       "height_source": "3D shape (KiCad 3D export)",
       "cells": 1428,
@@ -111,9 +111,9 @@
       "room_xyz_mm": [
         1.0,
         1.0,
-        1.0
+        0.0
       ],
-      "room_for": "heat insert",
+      "room_for": "heat",
       "hot": [
         "metal body (to-220)",
         "pin 2 on GND: joined solidly to the GND zone"
@@ -427,13 +427,17 @@
     }
   ],
   "pocket_floor": "shaped",
+  "smooth": {
+    "corners_moved": 684,
+    "max_shift_mm": 0.113
+  },
   "room": {
     "U1": {
       "x_mm": 1.0,
       "y_mm": 1.0,
-      "z_mm": 1.0,
+      "z_mm": 0.0,
       "mm": 1.0,
-      "why": "heat insert",
+      "why": "heat",
       "hot": [
         "metal body (to-220)",
         "pin 2 on GND: joined solidly to the GND zone"
@@ -445,29 +449,29 @@
         "working_c": 347,
         "duration_s": 12,
         "cooldown_s": 27,
-        "method": "insert",
-        "material": null,
-        "material_name": null,
-        "rigid": "pla",
-        "insert": "silicone",
-        "insert_thickness_mm": 1.0,
-        "insert_retention": "lip",
+        "method": "material",
+        "material": "pa-cf",
+        "material_name": "PA-CF (carbon nylon)",
+        "rigid": "petg",
+        "insert": null,
+        "insert_thickness_mm": 0.0,
+        "insert_retention": null,
         "room_xy_mm": 1.0,
-        "room_z_mm": 1.0,
-        "contact": "full",
+        "room_z_mm": 0.0,
+        "contact": "ribs",
         "contact_area_pct": 30.0,
-        "standoff_mm": 0.0,
-        "keepout_mm": 0.0,
+        "standoff_mm": 0.5,
+        "keepout_mm": 1.5,
         "zone_mm": 3.0,
         "wall_min_mm": 1.6,
         "strength": "strong",
         "vent": false,
-        "max_cycles": 5000,
+        "max_cycles": 500,
         "why": [
           "metal body (to-220)",
           "pin 2 on GND: joined solidly to the GND zone"
         ],
-        "warning": "U1: a PLA jig next to a part this hot (150 C) needs the insert: the guide lists it",
+        "warning": "U1: the jig's PETG softens at 70 C (HDT), below the 170 C this part asks for",
         "notes": [],
         "process": "iron",
         "solder": "sac305",
@@ -478,19 +482,6 @@
     }
   },
   "engraved": {
-    "label": {
-      "text": "SAMPLE_SENSOR H",
-      "at_cells": [
-        40,
-        30
-      ],
-      "size_mm": [
-        44.5,
-        3.5
-      ],
-      "cells": 864,
-      "level_mm": 22.98
-    },
     "marks": [
       {
         "ref": "J3",
@@ -518,14 +509,87 @@
   "notes": [
     "Shape estimated as a box for 5 part(s): J1, TP1, TP2, TP3, TP4. Their fit can't be guaranteed: add a 3D model, set jig.heights, or leave them out with jig.ignore.",
     "Pockets follow each part's 3D shape; a hold pocket's floor is the part's own top, so every part touches its pocket as the board lands (jig.hold_depth_offset_mm +0.00 mm).",
-    "Heat warning: U1: a PLA jig next to a part this hot (150 C) needs the insert: the guide lists it.",
-    "Heat: U1 get hot all over while they are soldered (metal body (to-220); pin 2 on GND: joined solidly to the GND zone). Their pockets have 1.0 mm of room all round: line each with 1.0 mm of heat-resistant material (silicone sheet, PTFE, FR-4) before the part goes in, so the hot part never touches the print (jig.heat_insert_mm, jig.hot_parts).",
+    "Heat warning: U1: the jig's PETG softens at 70 C (HDT), below the 170 C this part asks for.",
+    "Heat: U1 get hot while soldered. Their pockets have 1.0 mm of room around them and touch them on thin ribs (0.5 mm air gap elsewhere, no material within 1.5 mm of their hot pins), in PA-CF (carbon nylon); let them cool 27 s before lifting the board out (jig.needs heat).",
     "the frame was widened to 88.8 x 73.8 mm so the locating pins fit beside the board",
     "Matched pair: both jigs are 88.8 x 73.8 mm; the holding jig's lip slides over the placement jig's frame and two tapered pins find their sockets (one round, one slot), so the stack closes in one position only (jig.pair matched).",
     "Two-jig workflow: put the PCB top side up in the placement jig, fit the parts, put this holding jig on top (pockets down), turn the stack over, lift off the placement jig and solder from above.",
-    "Fit check (26 parts, their 3D shapes): nothing touches on the way in; all 5 hand-soldered parts touch their pockets (or their inserts) as the board lands on the support (within 0.01 mm) and are held on all four sides (0.19 to 0.41 mm of play, inserts in place); held by the part beside it, too close for a jig wall between them: C1 -x against U1 (0.19 mm), U1 +x against C1 (1.19 mm); room: U1 1.0 mm around, 1.0 mm deeper; the holding jig closes over the placement jig without touching it. Estimated (box) shapes: J1, TP1, TP2, TP3, TP4.",
-    "Batch of 2 boards: every jig holds all of them (2 x 1)."
+    "Fit check (26 parts, their 3D shapes): nothing touches on the way in; all 5 hand-soldered parts touch their pockets as the board lands on the support (within 0.01 mm) and are held on all four sides (0.19 to 0.41 mm of play, inserts in place); held by the part beside it, too close for a jig wall between them: C1 -x against U1 (0.19 mm), U1 +x against C1 (1.19 mm); room: U1 1.0 mm around; the holding jig closes over the placement jig without touching it. Estimated (box) shapes: J1, TP1, TP2, TP3, TP4.",
+    "Batch of 2 boards: every jig holds all of them (2 x 1).",
+    "Hinged pair: one piece printed unfolded, sample_sensor-jig-hinged.3mf: the hinge comes off the printer working and cannot come apart (one print in petg, pa-cf, a tool each) on the south edge (9 knuckles, a 4.0 mm pin, a 12.4 mm slot) and a briefcase latches; the holding jig folds over the placement jig, the latch makes the stack rigid for turning it over.",
+    "Hinge: sliding hinge: a plain hinge would sweep C1, C1_b2, C2 on the south edge; the holding jig rides on a 12.4 mm slide in its hinge leaf, so the holding jig comes straight down for the last 12.4 mm",
+    "Hinge: sliding hinge: after the flip the leads stand 9.5 mm into the placement jig; the holding jig rides on a 12.4 mm slide in its hinge leaf, so the placement jig lifts straight off them before it swings away"
   ],
+  "materials": {
+    "strategy": "multi_tool",
+    "allowed": true,
+    "printer": "default",
+    "rigid": "petg",
+    "parts": {
+      "U1": {
+        "needs": [
+          "heat"
+        ],
+        "done": [
+          "heat: a PA-CF (carbon nylon) zone 3.0 mm around the pocket"
+        ],
+        "lost": []
+      }
+    },
+    "ok": true,
+    "interlocks": [],
+    "lost": [],
+    "bodies": [
+      {
+        "material": "petg",
+        "name": "PETG",
+        "kind": "rigid",
+        "how": "print",
+        "volume_mm3": 263113.1,
+        "grams": 334.2,
+        "cost": 7.35,
+        "hints": "3 walls, 25 % infill",
+        "mesh": {
+          "triangles": 156876,
+          "unmatched_edges": 0,
+          "volume_mm3": 263087.1,
+          "watertight": true
+        },
+        "needs": [],
+        "stl": "sample_sensor-jig.stl",
+        "tool": 1
+      },
+      {
+        "material": "pa-cf",
+        "name": "PA-CF (carbon nylon)",
+        "kind": "rigid",
+        "how": "print",
+        "volume_mm3": 4915.8,
+        "grams": 5.7,
+        "cost": 0.45,
+        "hints": "5 or more walls, 50 % infill or more",
+        "mesh": {
+          "triangles": 15052,
+          "unmatched_edges": 0,
+          "volume_mm3": 4915.8,
+          "watertight": true
+        },
+        "needs": [],
+        "stl": "sample_sensor-jig-pa-cf.stl",
+        "tool": 2
+      }
+    ],
+    "files": {
+      "3mf": "sample_sensor-jig.3mf",
+      "materials_json": "sample_sensor-jig-materials.json"
+    },
+    "purge": null,
+    "steps": [
+      "Open the 3MF in your slicer: every body is a part of one object with its material in its name; give each the tool shown (PETG: tool 1, PA-CF (carbon nylon): tool 2).",
+      "Slice with the hints per body (walls, infill, slow flexible), then print in one go."
+    ],
+    "liners": []
+  },
   "scad": "sample_sensor-jig.scad",
   "pair": {
     "mode": "matched",
@@ -616,20 +680,10 @@
       "TP3",
       "TP4"
     ],
-    "engraved": {
-      "label": {
-        "text": "SAMPLE_SENSOR P",
-        "at_cells": [
-          166,
-          240
-        ],
-        "size_mm": [
-          44.5,
-          3.5
-        ],
-        "cells": 856,
-        "level_mm": 12.0
-      }
+    "engraved": {},
+    "smooth": {
+      "corners_moved": 864,
+      "max_shift_mm": 0.113
     },
     "notes": [
       "Trim the leads to at most 10 mm below the board, or raise jig.placement_clearance_mm."
@@ -657,9 +711,9 @@
     },
     "preview_png": "sample_sensor-jig-placement.png",
     "mesh": {
-      "triangles": 124468,
+      "triangles": 117372,
       "unmatched_edges": 0,
-      "volume_mm3": 146172.8,
+      "volume_mm3": 175546.5,
       "watertight": true
     },
     "stl": "sample_sensor-jig-placement.stl"
@@ -670,9 +724,7 @@
       "kicad": 21,
       "box (default for SMD height)": 5
     },
-    "room": {
-      "U1": 1.0
-    },
+    "room": {},
     "room_xy": {
       "U1": [
         1.0,
@@ -688,6 +740,11 @@
       "U1"
     ],
     "loose": {},
+    "smooth": {
+      "corners_moved": 342,
+      "touching_kept": true,
+      "max_shift_mm": 0.113
+    },
     "side_play": {
       "J3": {
         "+x": 0.225,
@@ -739,7 +796,7 @@
       "holding": {
         "C1": {
           "min_gap_mm": 0.0,
-          "max_gap_mm": 11.78,
+          "max_gap_mm": 11.28,
           "cells": 773,
           "share_pct": [
             92.6,
@@ -749,7 +806,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 11.5
         },
         "C2": {
           "min_gap_mm": -0.0,
@@ -763,7 +823,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 21.5
         },
         "J2": {
           "min_gap_mm": -0.0,
@@ -777,7 +840,10 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 16.5
         },
         "J3": {
           "min_gap_mm": -0.0,
@@ -791,24 +857,2539 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 16.5
         },
         "U1": {
-          "min_gap_mm": 1.005,
-          "max_gap_mm": 6.905,
+          "min_gap_mm": 0.005,
+          "max_gap_mm": 8.06,
           "cells": 680,
           "share_pct": [
+            15.0,
             0.0,
-            0.0,
-            0.0,
-            100.0
+            28.7,
+            56.3
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "intentional room"
+          "verdict": "intentional room",
+          "side_band": "snug"
         }
       },
       "loose": [],
+      "sections": [
+        {
+          "row": 93,
+          "y_mm": 89.075,
+          "res": 0.25,
+          "t": 1.6,
+          "x0_mm": 103.45,
+          "base": 23.88,
+          "jig": [
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.9,
+            1.9,
+            1.9,
+            1.9,
+            1.9,
+            1.6,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.2,
+            15.2,
+            15.2,
+            15.2,
+            15.2,
+            15.2,
+            15.2,
+            15.2,
+            15.2,
+            15.2,
+            15.2,
+            15.2,
+            15.2,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.2,
+            15.2,
+            15.2,
+            15.2,
+            15.2,
+            15.2,
+            14.5,
+            15.2,
+            15.2,
+            15.2,
+            15.2,
+            15.2,
+            15.2,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            1.6,
+            1.6,
+            14.48,
+            14.48,
+            14.48,
+            14.48,
+            14.48,
+            14.48,
+            14.48,
+            14.48,
+            14.48,
+            14.48,
+            14.48,
+            14.48,
+            14.48,
+            14.48,
+            14.48,
+            14.48,
+            21.88,
+            21.88,
+            21.88,
+            21.88,
+            21.88,
+            21.88,
+            21.88,
+            21.88,
+            21.88,
+            21.88,
+            21.88,
+            21.88,
+            21.88,
+            21.88,
+            21.88,
+            21.88,
+            21.88,
+            21.88,
+            21.88,
+            14.48,
+            14.48,
+            14.48,
+            14.48,
+            14.48,
+            14.48,
+            14.48,
+            14.48,
+            14.48,
+            14.48,
+            14.48,
+            14.48,
+            14.48,
+            14.48,
+            14.48,
+            14.48,
+            9.6,
+            9.5,
+            9.5,
+            9.5,
+            9.5,
+            9.5,
+            9.5,
+            9.5,
+            9.5,
+            9.5,
+            9.5,
+            9.5,
+            9.5,
+            9.5,
+            9.5,
+            9.5,
+            9.5,
+            9.5,
+            9.5,
+            9.5,
+            9.5,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            1.6,
+            1.6,
+            1.6,
+            1.9,
+            1.9,
+            1.9,
+            1.9,
+            1.9,
+            1.6,
+            6.56,
+            6.6,
+            6.6,
+            6.6,
+            6.6,
+            6.5,
+            6.5,
+            6.5,
+            6.5,
+            6.5,
+            6.5,
+            6.5,
+            6.5,
+            6.5,
+            6.5,
+            6.5,
+            6.5,
+            6.6,
+            6.6,
+            6.6,
+            6.6,
+            6.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6
+          ],
+          "parts": {
+            "J3": [
+              [
+                16,
+                1.6,
+                15.4
+              ],
+              [
+                17,
+                15.4,
+                15.4
+              ],
+              [
+                18,
+                4.0,
+                15.4
+              ],
+              [
+                19,
+                4.0,
+                15.2
+              ],
+              [
+                20,
+                4.0,
+                15.2
+              ],
+              [
+                21,
+                4.1,
+                15.2
+              ],
+              [
+                22,
+                4.1,
+                15.2
+              ],
+              [
+                23,
+                4.1,
+                15.2
+              ],
+              [
+                24,
+                4.1,
+                15.2
+              ],
+              [
+                25,
+                4.1,
+                14.5
+              ],
+              [
+                26,
+                4.1,
+                14.5
+              ],
+              [
+                27,
+                4.1,
+                15.2
+              ],
+              [
+                28,
+                4.1,
+                15.2
+              ],
+              [
+                29,
+                4.1,
+                15.2
+              ],
+              [
+                30,
+                4.1,
+                15.2
+              ],
+              [
+                31,
+                4.0,
+                15.2
+              ],
+              [
+                32,
+                4.0,
+                15.2
+              ],
+              [
+                33,
+                4.0,
+                15.2
+              ],
+              [
+                34,
+                4.0,
+                15.4
+              ],
+              [
+                35,
+                15.4,
+                15.4
+              ],
+              [
+                36,
+                15.4,
+                15.4
+              ],
+              [
+                37,
+                15.4,
+                15.4
+              ],
+              [
+                38,
+                4.0,
+                15.4
+              ],
+              [
+                39,
+                4.0,
+                15.2
+              ],
+              [
+                40,
+                4.0,
+                15.2
+              ],
+              [
+                41,
+                4.1,
+                15.2
+              ],
+              [
+                42,
+                4.1,
+                15.2
+              ],
+              [
+                43,
+                4.1,
+                15.2
+              ],
+              [
+                44,
+                4.1,
+                15.2
+              ],
+              [
+                45,
+                4.1,
+                14.5
+              ],
+              [
+                46,
+                4.1,
+                14.5
+              ],
+              [
+                47,
+                4.1,
+                15.2
+              ],
+              [
+                48,
+                4.1,
+                15.2
+              ],
+              [
+                49,
+                4.1,
+                15.2
+              ],
+              [
+                50,
+                4.1,
+                15.2
+              ],
+              [
+                51,
+                4.0,
+                15.2
+              ],
+              [
+                52,
+                4.0,
+                15.2
+              ],
+              [
+                53,
+                4.0,
+                15.2
+              ],
+              [
+                54,
+                4.0,
+                15.4
+              ],
+              [
+                55,
+                15.4,
+                15.4
+              ],
+              [
+                56,
+                1.6,
+                15.4
+              ]
+            ],
+            "U1": [
+              [
+                63,
+                5.285,
+                14.475
+              ],
+              [
+                64,
+                5.652,
+                13.82
+              ],
+              [
+                65,
+                5.652,
+                13.82
+              ],
+              [
+                66,
+                5.652,
+                13.82
+              ],
+              [
+                67,
+                5.652,
+                13.82
+              ],
+              [
+                68,
+                5.652,
+                13.82
+              ],
+              [
+                69,
+                5.652,
+                13.82
+              ],
+              [
+                70,
+                5.652,
+                13.82
+              ],
+              [
+                71,
+                5.652,
+                13.82
+              ],
+              [
+                72,
+                5.652,
+                13.82
+              ],
+              [
+                73,
+                5.652,
+                13.82
+              ],
+              [
+                74,
+                5.652,
+                13.82
+              ],
+              [
+                75,
+                5.652,
+                13.82
+              ],
+              [
+                76,
+                5.652,
+                13.82
+              ],
+              [
+                77,
+                5.652,
+                13.82
+              ],
+              [
+                78,
+                5.652,
+                13.82
+              ],
+              [
+                79,
+                5.652,
+                13.82
+              ],
+              [
+                80,
+                5.652,
+                13.82
+              ],
+              [
+                81,
+                5.652,
+                13.82
+              ],
+              [
+                82,
+                5.652,
+                13.82
+              ],
+              [
+                83,
+                5.652,
+                13.82
+              ],
+              [
+                84,
+                5.652,
+                13.82
+              ],
+              [
+                85,
+                5.652,
+                13.82
+              ],
+              [
+                86,
+                5.652,
+                13.82
+              ],
+              [
+                87,
+                5.652,
+                13.82
+              ],
+              [
+                88,
+                5.652,
+                13.82
+              ],
+              [
+                89,
+                5.652,
+                13.82
+              ],
+              [
+                90,
+                5.652,
+                13.82
+              ],
+              [
+                91,
+                5.652,
+                13.82
+              ],
+              [
+                92,
+                5.652,
+                13.82
+              ],
+              [
+                93,
+                5.652,
+                13.82
+              ],
+              [
+                94,
+                5.652,
+                13.82
+              ],
+              [
+                95,
+                5.652,
+                13.82
+              ],
+              [
+                96,
+                5.652,
+                13.82
+              ],
+              [
+                97,
+                5.652,
+                13.82
+              ],
+              [
+                98,
+                5.652,
+                13.82
+              ],
+              [
+                99,
+                5.652,
+                13.82
+              ],
+              [
+                100,
+                5.652,
+                13.82
+              ],
+              [
+                101,
+                5.652,
+                13.82
+              ],
+              [
+                102,
+                5.652,
+                13.82
+              ],
+              [
+                103,
+                5.652,
+                13.82
+              ],
+              [
+                104,
+                5.285,
+                14.475
+              ]
+            ],
+            "C1": [
+              [
+                105,
+                1.6,
+                9.6
+              ],
+              [
+                106,
+                1.6,
+                9.6
+              ],
+              [
+                107,
+                9.6,
+                9.6
+              ],
+              [
+                108,
+                9.6,
+                9.6
+              ],
+              [
+                109,
+                9.6,
+                9.6
+              ],
+              [
+                110,
+                1.6,
+                9.6
+              ],
+              [
+                111,
+                1.8,
+                9.5
+              ],
+              [
+                112,
+                1.8,
+                9.5
+              ],
+              [
+                113,
+                1.6,
+                9.5
+              ],
+              [
+                114,
+                1.6,
+                9.5
+              ],
+              [
+                115,
+                1.6,
+                9.5
+              ],
+              [
+                116,
+                1.8,
+                9.5
+              ],
+              [
+                117,
+                1.8,
+                9.5
+              ],
+              [
+                118,
+                1.8,
+                9.5
+              ],
+              [
+                119,
+                1.8,
+                9.5
+              ],
+              [
+                120,
+                1.8,
+                9.5
+              ],
+              [
+                121,
+                1.8,
+                9.5
+              ],
+              [
+                122,
+                1.8,
+                9.5
+              ],
+              [
+                123,
+                1.8,
+                9.5
+              ],
+              [
+                124,
+                1.8,
+                9.5
+              ],
+              [
+                125,
+                1.8,
+                9.5
+              ],
+              [
+                126,
+                1.8,
+                9.5
+              ],
+              [
+                127,
+                1.6,
+                9.5
+              ],
+              [
+                128,
+                1.6,
+                9.5
+              ],
+              [
+                129,
+                1.6,
+                9.5
+              ],
+              [
+                130,
+                1.8,
+                9.5
+              ],
+              [
+                131,
+                1.8,
+                9.5
+              ],
+              [
+                132,
+                1.6,
+                9.6
+              ],
+              [
+                133,
+                9.6,
+                9.6
+              ],
+              [
+                134,
+                9.6,
+                9.6
+              ],
+              [
+                135,
+                9.6,
+                9.6
+              ],
+              [
+                136,
+                1.6,
+                9.6
+              ],
+              [
+                137,
+                1.684,
+                9.476
+              ]
+            ],
+            "C2": [
+              [
+                148,
+                1.61,
+                6.598
+              ],
+              [
+                149,
+                1.6,
+                6.6
+              ],
+              [
+                150,
+                6.6,
+                6.6
+              ],
+              [
+                151,
+                1.6,
+                6.6
+              ],
+              [
+                152,
+                1.8,
+                6.5
+              ],
+              [
+                153,
+                1.6,
+                6.5
+              ],
+              [
+                154,
+                1.6,
+                6.5
+              ],
+              [
+                155,
+                1.6,
+                6.5
+              ],
+              [
+                156,
+                1.8,
+                6.5
+              ],
+              [
+                157,
+                1.8,
+                6.5
+              ],
+              [
+                158,
+                1.8,
+                6.5
+              ],
+              [
+                159,
+                1.8,
+                6.5
+              ],
+              [
+                160,
+                1.8,
+                6.5
+              ],
+              [
+                161,
+                1.6,
+                6.5
+              ],
+              [
+                162,
+                1.6,
+                6.5
+              ],
+              [
+                163,
+                1.6,
+                6.5
+              ],
+              [
+                164,
+                1.8,
+                6.5
+              ],
+              [
+                165,
+                1.6,
+                6.6
+              ],
+              [
+                166,
+                6.6,
+                6.6
+              ],
+              [
+                167,
+                1.6,
+                6.6
+              ],
+              [
+                168,
+                1.677,
+                6.531
+              ]
+            ]
+          },
+          "gaps": [
+            {
+              "ref": "C1",
+              "vertical_min_mm": 0.0,
+              "x_mm": 131.075,
+              "side_min_mm": [
+                null,
+                0.201
+              ]
+            },
+            {
+              "ref": "C2",
+              "vertical_min_mm": 0.0,
+              "x_mm": 141.575,
+              "side_min_mm": [
+                0.318,
+                0.201
+              ]
+            },
+            {
+              "ref": "J3",
+              "vertical_min_mm": 0.0,
+              "x_mm": 115.075,
+              "side_min_mm": [
+                0.3,
+                0.2
+              ]
+            },
+            {
+              "ref": "U1",
+              "vertical_min_mm": 0.005,
+              "x_mm": 119.325,
+              "side_min_mm": [
+                1.215,
+                null
+              ]
+            }
+          ],
+          "why": "through C1, the part with the least room",
+          "focus": "C1"
+        },
+        {
+          "row": 83,
+          "y_mm": 86.575,
+          "res": 0.25,
+          "t": 1.6,
+          "x0_mm": 103.45,
+          "base": 23.88,
+          "jig": [
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            1.6,
+            1.6,
+            20.88,
+            20.88,
+            20.88,
+            20.88,
+            20.88,
+            20.88,
+            20.88,
+            20.88,
+            20.88,
+            20.88,
+            20.88,
+            20.88,
+            20.88,
+            20.88,
+            20.88,
+            20.88,
+            21.88,
+            21.88,
+            21.88,
+            21.88,
+            21.88,
+            21.88,
+            21.88,
+            21.88,
+            21.88,
+            21.88,
+            21.88,
+            21.88,
+            21.88,
+            21.88,
+            21.88,
+            21.88,
+            21.88,
+            21.88,
+            20.88,
+            20.88,
+            20.88,
+            20.88,
+            20.88,
+            20.88,
+            20.88,
+            20.88,
+            20.88,
+            20.88,
+            20.88,
+            20.88,
+            20.88,
+            20.88,
+            20.88,
+            20.88,
+            20.88,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            9.5,
+            9.5,
+            9.5,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            9.52,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            6.53,
+            6.6,
+            6.6,
+            6.6,
+            6.6,
+            6.6,
+            6.6,
+            6.6,
+            6.6,
+            6.6,
+            6.6,
+            6.57,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6
+          ],
+          "parts": {
+            "J3": [
+              [
+                16,
+                1.6,
+                15.4
+              ],
+              [
+                17,
+                14.323,
+                15.092
+              ],
+              [
+                18,
+                14.323,
+                15.092
+              ],
+              [
+                19,
+                14.323,
+                15.092
+              ],
+              [
+                20,
+                14.323,
+                15.092
+              ],
+              [
+                21,
+                14.323,
+                15.092
+              ],
+              [
+                22,
+                14.323,
+                15.092
+              ],
+              [
+                23,
+                14.323,
+                15.092
+              ],
+              [
+                24,
+                14.323,
+                15.092
+              ],
+              [
+                25,
+                14.323,
+                15.092
+              ],
+              [
+                26,
+                14.323,
+                15.092
+              ],
+              [
+                27,
+                14.323,
+                15.092
+              ],
+              [
+                28,
+                14.323,
+                15.092
+              ],
+              [
+                29,
+                14.323,
+                15.092
+              ],
+              [
+                30,
+                14.323,
+                15.092
+              ],
+              [
+                31,
+                14.323,
+                15.092
+              ],
+              [
+                32,
+                14.323,
+                15.092
+              ],
+              [
+                33,
+                14.323,
+                15.092
+              ],
+              [
+                34,
+                14.323,
+                15.092
+              ],
+              [
+                35,
+                14.323,
+                15.092
+              ],
+              [
+                36,
+                14.323,
+                15.092
+              ],
+              [
+                37,
+                14.323,
+                15.092
+              ],
+              [
+                38,
+                14.323,
+                15.092
+              ],
+              [
+                39,
+                14.323,
+                15.092
+              ],
+              [
+                40,
+                14.323,
+                15.092
+              ],
+              [
+                41,
+                14.323,
+                15.092
+              ],
+              [
+                42,
+                14.323,
+                15.092
+              ],
+              [
+                43,
+                14.323,
+                15.092
+              ],
+              [
+                44,
+                14.323,
+                15.092
+              ],
+              [
+                45,
+                14.323,
+                15.092
+              ],
+              [
+                46,
+                14.323,
+                15.092
+              ],
+              [
+                47,
+                14.323,
+                15.092
+              ],
+              [
+                48,
+                14.323,
+                15.092
+              ],
+              [
+                49,
+                14.323,
+                15.092
+              ],
+              [
+                50,
+                14.323,
+                15.092
+              ],
+              [
+                51,
+                14.323,
+                15.092
+              ],
+              [
+                52,
+                14.323,
+                15.092
+              ],
+              [
+                53,
+                14.323,
+                15.092
+              ],
+              [
+                54,
+                14.323,
+                15.092
+              ],
+              [
+                55,
+                14.323,
+                15.092
+              ],
+              [
+                56,
+                1.6,
+                15.4
+              ]
+            ],
+            "U1": [
+              [
+                63,
+                5.285,
+                14.475
+              ],
+              [
+                64,
+                5.491,
+                14.475
+              ],
+              [
+                65,
+                5.491,
+                14.475
+              ],
+              [
+                66,
+                5.491,
+                14.475
+              ],
+              [
+                67,
+                5.491,
+                14.475
+              ],
+              [
+                68,
+                5.491,
+                14.475
+              ],
+              [
+                69,
+                5.491,
+                14.475
+              ],
+              [
+                70,
+                5.491,
+                14.475
+              ],
+              [
+                71,
+                5.491,
+                14.475
+              ],
+              [
+                72,
+                5.491,
+                14.475
+              ],
+              [
+                73,
+                5.491,
+                14.475
+              ],
+              [
+                74,
+                5.491,
+                14.475
+              ],
+              [
+                75,
+                5.491,
+                14.475
+              ],
+              [
+                76,
+                5.491,
+                14.475
+              ],
+              [
+                77,
+                5.491,
+                14.475
+              ],
+              [
+                78,
+                5.491,
+                14.475
+              ],
+              [
+                79,
+                5.491,
+                14.475
+              ],
+              [
+                80,
+                5.491,
+                14.475
+              ],
+              [
+                81,
+                5.491,
+                14.475
+              ],
+              [
+                82,
+                5.491,
+                14.475
+              ],
+              [
+                83,
+                5.491,
+                14.475
+              ],
+              [
+                84,
+                5.491,
+                14.475
+              ],
+              [
+                85,
+                5.491,
+                14.475
+              ],
+              [
+                86,
+                5.491,
+                14.475
+              ],
+              [
+                87,
+                5.491,
+                14.475
+              ],
+              [
+                88,
+                5.491,
+                14.475
+              ],
+              [
+                89,
+                5.491,
+                14.475
+              ],
+              [
+                90,
+                5.491,
+                14.475
+              ],
+              [
+                91,
+                5.491,
+                14.475
+              ],
+              [
+                92,
+                5.491,
+                14.475
+              ],
+              [
+                93,
+                5.491,
+                14.475
+              ],
+              [
+                94,
+                5.491,
+                14.475
+              ],
+              [
+                95,
+                5.491,
+                14.475
+              ],
+              [
+                96,
+                5.491,
+                14.475
+              ],
+              [
+                97,
+                5.491,
+                14.475
+              ],
+              [
+                98,
+                5.491,
+                14.475
+              ],
+              [
+                99,
+                5.491,
+                14.475
+              ],
+              [
+                100,
+                5.491,
+                14.475
+              ],
+              [
+                101,
+                5.491,
+                14.475
+              ],
+              [
+                102,
+                5.491,
+                14.475
+              ],
+              [
+                103,
+                5.491,
+                14.475
+              ],
+              [
+                104,
+                5.285,
+                14.475
+              ]
+            ],
+            "C1": [
+              [
+                108,
+                1.615,
+                9.593
+              ],
+              [
+                109,
+                1.616,
+                9.6
+              ],
+              [
+                110,
+                9.6,
+                9.6
+              ],
+              [
+                111,
+                9.6,
+                9.6
+              ],
+              [
+                112,
+                9.6,
+                9.6
+              ],
+              [
+                113,
+                9.6,
+                9.6
+              ],
+              [
+                114,
+                1.6,
+                9.6
+              ],
+              [
+                115,
+                1.6,
+                9.6
+              ],
+              [
+                116,
+                1.6,
+                9.6
+              ],
+              [
+                117,
+                1.8,
+                9.5
+              ],
+              [
+                118,
+                1.8,
+                9.5
+              ],
+              [
+                119,
+                1.8,
+                9.5
+              ],
+              [
+                120,
+                1.8,
+                9.5
+              ],
+              [
+                121,
+                1.8,
+                9.5
+              ],
+              [
+                122,
+                1.8,
+                9.5
+              ],
+              [
+                123,
+                1.8,
+                9.5
+              ],
+              [
+                124,
+                1.8,
+                9.5
+              ],
+              [
+                125,
+                1.6,
+                9.6
+              ],
+              [
+                126,
+                1.6,
+                9.6
+              ],
+              [
+                127,
+                1.6,
+                9.6
+              ],
+              [
+                128,
+                9.6,
+                9.6
+              ],
+              [
+                129,
+                9.6,
+                9.6
+              ],
+              [
+                130,
+                9.6,
+                9.6
+              ],
+              [
+                131,
+                9.6,
+                9.6
+              ],
+              [
+                132,
+                1.6,
+                9.6
+              ],
+              [
+                133,
+                1.6,
+                9.6
+              ],
+              [
+                134,
+                1.676,
+                9.531
+              ]
+            ],
+            "C2": [
+              [
+                154,
+                1.671,
+                6.531
+              ],
+              [
+                155,
+                1.626,
+                6.581
+              ],
+              [
+                156,
+                1.605,
+                6.598
+              ],
+              [
+                157,
+                1.606,
+                6.598
+              ],
+              [
+                158,
+                1.61,
+                6.598
+              ],
+              [
+                159,
+                1.608,
+                6.598
+              ],
+              [
+                160,
+                1.621,
+                6.59
+              ],
+              [
+                161,
+                1.647,
+                6.557
+              ],
+              [
+                162,
+                1.758,
+                6.462
+              ]
+            ]
+          },
+          "gaps": [
+            {
+              "ref": "C1",
+              "vertical_min_mm": 0.0,
+              "x_mm": 131.075,
+              "side_min_mm": [
+                null,
+                0.52
+              ]
+            },
+            {
+              "ref": "C2",
+              "vertical_min_mm": 0.002,
+              "x_mm": 142.575,
+              "side_min_mm": [
+                0.956,
+                0.863
+              ]
+            },
+            {
+              "ref": "J3",
+              "vertical_min_mm": 0.0,
+              "x_mm": 107.575,
+              "side_min_mm": [
+                0.3,
+                0.2
+              ]
+            },
+            {
+              "ref": "U1",
+              "vertical_min_mm": 6.405,
+              "x_mm": 119.325,
+              "side_min_mm": [
+                1.215,
+                null
+              ]
+            }
+          ],
+          "why": "across C1, C2, J3, U1"
+        },
+        {
+          "row": 101,
+          "y_mm": 91.075,
+          "res": 0.25,
+          "t": 1.6,
+          "x0_mm": 103.45,
+          "base": 23.88,
+          "jig": [
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            15.4,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.9,
+            1.9,
+            1.9,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            9.5,
+            9.5,
+            9.5,
+            9.5,
+            9.5,
+            9.5,
+            9.5,
+            9.5,
+            9.5,
+            9.5,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            9.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            6.52,
+            6.6,
+            6.6,
+            6.6,
+            6.6,
+            6.6,
+            6.6,
+            6.6,
+            6.6,
+            6.6,
+            6.6,
+            6.6,
+            6.6,
+            6.6,
+            6.6,
+            6.58,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6
+          ],
+          "parts": {
+            "J3": [
+              [
+                16,
+                1.6,
+                15.4
+              ],
+              [
+                17,
+                15.4,
+                15.4
+              ],
+              [
+                18,
+                15.4,
+                15.4
+              ],
+              [
+                19,
+                15.4,
+                15.4
+              ],
+              [
+                20,
+                4.0,
+                15.4
+              ],
+              [
+                21,
+                4.0,
+                15.4
+              ],
+              [
+                22,
+                4.0,
+                15.4
+              ],
+              [
+                23,
+                4.0,
+                15.4
+              ],
+              [
+                24,
+                4.0,
+                15.4
+              ],
+              [
+                25,
+                4.0,
+                15.4
+              ],
+              [
+                26,
+                4.0,
+                15.4
+              ],
+              [
+                27,
+                4.0,
+                15.4
+              ],
+              [
+                28,
+                4.0,
+                15.4
+              ],
+              [
+                29,
+                4.0,
+                15.4
+              ],
+              [
+                30,
+                4.0,
+                15.4
+              ],
+              [
+                31,
+                4.0,
+                15.4
+              ],
+              [
+                32,
+                15.4,
+                15.4
+              ],
+              [
+                33,
+                15.4,
+                15.4
+              ],
+              [
+                34,
+                15.4,
+                15.4
+              ],
+              [
+                35,
+                15.4,
+                15.4
+              ],
+              [
+                36,
+                15.4,
+                15.4
+              ],
+              [
+                37,
+                15.4,
+                15.4
+              ],
+              [
+                38,
+                15.4,
+                15.4
+              ],
+              [
+                39,
+                15.4,
+                15.4
+              ],
+              [
+                40,
+                4.0,
+                15.4
+              ],
+              [
+                41,
+                4.0,
+                15.4
+              ],
+              [
+                42,
+                4.0,
+                15.4
+              ],
+              [
+                43,
+                4.0,
+                15.4
+              ],
+              [
+                44,
+                4.0,
+                15.4
+              ],
+              [
+                45,
+                4.0,
+                15.4
+              ],
+              [
+                46,
+                4.0,
+                15.4
+              ],
+              [
+                47,
+                4.0,
+                15.4
+              ],
+              [
+                48,
+                4.0,
+                15.4
+              ],
+              [
+                49,
+                4.0,
+                15.4
+              ],
+              [
+                50,
+                4.0,
+                15.4
+              ],
+              [
+                51,
+                4.0,
+                15.4
+              ],
+              [
+                52,
+                15.4,
+                15.4
+              ],
+              [
+                53,
+                15.4,
+                15.4
+              ],
+              [
+                54,
+                15.4,
+                15.4
+              ],
+              [
+                55,
+                15.4,
+                15.4
+              ],
+              [
+                56,
+                1.6,
+                15.4
+              ]
+            ],
+            "C1": [
+              [
+                107,
+                1.623,
+                9.594
+              ],
+              [
+                108,
+                1.6,
+                9.6
+              ],
+              [
+                109,
+                9.6,
+                9.6
+              ],
+              [
+                110,
+                9.6,
+                9.6
+              ],
+              [
+                111,
+                9.6,
+                9.6
+              ],
+              [
+                112,
+                9.6,
+                9.6
+              ],
+              [
+                113,
+                1.6,
+                9.6
+              ],
+              [
+                114,
+                1.6,
+                9.6
+              ],
+              [
+                115,
+                1.8,
+                9.5
+              ],
+              [
+                116,
+                1.8,
+                9.5
+              ],
+              [
+                117,
+                1.8,
+                9.5
+              ],
+              [
+                118,
+                1.8,
+                9.5
+              ],
+              [
+                119,
+                1.8,
+                9.5
+              ],
+              [
+                120,
+                1.8,
+                9.5
+              ],
+              [
+                121,
+                1.8,
+                9.5
+              ],
+              [
+                122,
+                1.8,
+                9.5
+              ],
+              [
+                123,
+                1.8,
+                9.5
+              ],
+              [
+                124,
+                1.8,
+                9.5
+              ],
+              [
+                125,
+                1.8,
+                9.5
+              ],
+              [
+                126,
+                1.8,
+                9.5
+              ],
+              [
+                127,
+                1.8,
+                9.5
+              ],
+              [
+                128,
+                1.6,
+                9.6
+              ],
+              [
+                129,
+                1.6,
+                9.6
+              ],
+              [
+                130,
+                9.6,
+                9.6
+              ],
+              [
+                131,
+                9.6,
+                9.6
+              ],
+              [
+                132,
+                9.6,
+                9.6
+              ],
+              [
+                133,
+                1.601,
+                9.6
+              ],
+              [
+                134,
+                1.602,
+                9.6
+              ],
+              [
+                135,
+                1.768,
+                9.447
+              ]
+            ],
+            "C2": [
+              [
+                151,
+                1.789,
+                6.433
+              ],
+              [
+                152,
+                1.63,
+                6.59
+              ],
+              [
+                153,
+                1.6,
+                6.6
+              ],
+              [
+                154,
+                1.6,
+                6.6
+              ],
+              [
+                155,
+                2.987,
+                6.6
+              ],
+              [
+                156,
+                6.6,
+                6.6
+              ],
+              [
+                157,
+                6.6,
+                6.6
+              ],
+              [
+                158,
+                6.6,
+                6.6
+              ],
+              [
+                159,
+                6.6,
+                6.6
+              ],
+              [
+                160,
+                3.061,
+                6.6
+              ],
+              [
+                161,
+                1.6,
+                6.6
+              ],
+              [
+                162,
+                1.6,
+                6.6
+              ],
+              [
+                163,
+                1.604,
+                6.599
+              ],
+              [
+                164,
+                1.659,
+                6.546
+              ]
+            ]
+          },
+          "gaps": [
+            {
+              "ref": "C1",
+              "vertical_min_mm": 0.0,
+              "x_mm": 130.575,
+              "side_min_mm": [
+                0.391,
+                0.313
+              ]
+            },
+            {
+              "ref": "C2",
+              "vertical_min_mm": 0.0,
+              "x_mm": 141.825,
+              "side_min_mm": [
+                0.67,
+                0.575
+              ]
+            },
+            {
+              "ref": "J3",
+              "vertical_min_mm": 0.0,
+              "x_mm": 107.575,
+              "side_min_mm": [
+                0.3,
+                0.2
+              ]
+            }
+          ],
+          "why": "across C1, C2, J3"
+        }
+      ],
+      "distance": {
+        "J3": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            115.17,
+            88.25,
+            12.9
+          ],
+          "beside_mm": 0.15,
+          "beside_at": [
+            115.35,
+            87.8,
+            13.16
+          ]
+        },
+        "U1": {
+          "min_mm": 0.005,
+          "where": "above",
+          "at": [
+            129.66,
+            88.3,
+            12.88
+          ],
+          "beside_mm": 1.155,
+          "beside_at": [
+            129.66,
+            89.3,
+            8.03
+          ]
+        },
+        "C1": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            136.34,
+            90.07,
+            8.0
+          ],
+          "beside_mm": 0.2,
+          "beside_at": [
+            137.75,
+            89.0,
+            7.0
+          ]
+        },
+        "C2": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            143.05,
+            89.05,
+            4.9
+          ],
+          "beside_mm": 0.185,
+          "beside_at": [
+            140.62,
+            88.27,
+            2.8
+          ]
+        },
+        "J2": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            111.27,
+            121.64,
+            2.54
+          ],
+          "beside_mm": 0.18,
+          "beside_at": [
+            111.27,
+            121.64,
+            1.27
+          ]
+        }
+      },
+      "judged": "printer",
+      "tolerance": {
+        "xy_mm": 0.1,
+        "z_mm": 0.1,
+        "layer_mm": 0.2,
+        "shrink_pct": 0.4,
+        "material": "petg",
+        "printer": "default",
+        "why": [
+          "walls +-0.10 mm (corexy)",
+          "floors +-0.10 mm (half a 0.20 mm layer)",
+          "PETG shrinks up to 0.4 %"
+        ]
+      },
+      "side_bands": [
+        0.1,
+        0.3,
+        0.6
+      ],
+      "tight": [],
       "placement": {
         "min_gap_mm": 0.0,
         "max_gap_mm": 0.0,
@@ -823,6 +3404,12 @@
       "png": {
         "holding": "sample_sensor-jig-fit-top.png",
         "placement": "sample_sensor-jig-fit-top-placement.png"
+      },
+      "stills": {
+        "J3": "sample_sensor-fit-3d-J3.png",
+        "J2": "sample_sensor-fit-3d-J2.png",
+        "C2": "sample_sensor-fit-3d-C2.png",
+        "C1": "sample_sensor-fit-3d-C1.png"
       }
     },
     "placement_collisions": {},
@@ -839,8 +3426,9 @@
       "TP4"
     ],
     "ok": true,
-    "summary": "Fit check (26 parts, their 3D shapes): nothing touches on the way in; all 5 hand-soldered parts touch their pockets (or their inserts) as the board lands on the support (within 0.01 mm) and are held on all four sides (0.19 to 0.41 mm of play, inserts in place); held by the part beside it, too close for a jig wall between them: C1 -x against U1 (0.19 mm), U1 +x against C1 (1.19 mm); room: U1 1.0 mm around, 1.0 mm deeper; the holding jig closes over the placement jig without touching it. Estimated (box) shapes: J1, TP1, TP2, TP3, TP4."
+    "summary": "Fit check (26 parts, their 3D shapes): nothing touches on the way in; all 5 hand-soldered parts touch their pockets as the board lands on the support (within 0.01 mm) and are held on all four sides (0.19 to 0.41 mm of play, inserts in place); held by the part beside it, too close for a jig wall between them: C1 -x against U1 (0.19 mm), U1 +x against C1 (1.19 mm); room: U1 1.0 mm around; the holding jig closes over the placement jig without touching it. Estimated (box) shapes: J1, TP1, TP2, TP3, TP4."
   },
+  "cut_view": "sample_sensor-cut-view.json",
   "key": "hand_top",
   "passes": [
     {
@@ -890,20 +3478,10 @@
       ],
       "orientation": "PCB top side up; jig X = board X, jig Y = -board Y (the view from above matches KiCad)",
       "stops": [],
-      "engraved": {
-        "label": {
-          "text": "SAMPLE_SENSOR N",
-          "at_cells": [
-            2,
-            2
-          ],
-          "size_mm": [
-            44.5,
-            3.5
-          ],
-          "cells": 864,
-          "level_mm": 4.9
-        }
+      "engraved": {},
+      "smooth": {
+        "corners_moved": 0,
+        "max_shift_mm": 0.0
       },
       "notes": [
         "Rest the PCB top side up in the nest; the frame is flush with the board, so the stencil lies flat. Print it in PLA or PETG: it does not go into the reflow oven.",
@@ -951,9 +3529,9 @@
       },
       "preview_png": "sample_sensor-paste-nest-top.png",
       "mesh": {
-        "triangles": 56484,
+        "triangles": 33800,
         "unmatched_edges": 0,
-        "volume_mm3": 54955.2,
+        "volume_mm3": 55000.8,
         "watertight": true
       },
       "stl": "sample_sensor-paste-nest-top.stl"
@@ -972,12 +3550,199 @@
   },
   "preview_png": "sample_sensor-jig.png",
   "mesh": {
-    "triangles": 173736,
+    "triangles": 167484,
     "unmatched_edges": 0,
-    "volume_mm3": 262034.8,
+    "volume_mm3": 286167.5,
     "watertight": true
   },
   "stl": "sample_sensor-jig.stl",
+  "badge_sides": [
+    {
+      "side": "north",
+      "letters_mm": 5.0,
+      "split": false
+    },
+    {
+      "side": "west",
+      "letters_mm": 5.0,
+      "split": true
+    },
+    {
+      "side": "east",
+      "letters_mm": 5.0,
+      "split": true
+    }
+  ],
+  "hinge": {
+    "hinge": "print_in_place",
+    "latch": "briefcase",
+    "notes": [
+      "sliding hinge: a plain hinge would sweep C1, C1_b2, C2 on the south edge; the holding jig rides on a 12.4 mm slide in its hinge leaf, so the holding jig comes straight down for the last 12.4 mm",
+      "sliding hinge: after the flip the leads stand 9.5 mm into the placement jig; the holding jig rides on a 12.4 mm slide in its hinge leaf, so the placement jig lifts straight off them before it swings away"
+    ],
+    "one_piece": true,
+    "edge": "y1",
+    "edge_word": "south",
+    "axis": {
+      "edge": "y1",
+      "along": "x",
+      "at": 149.803,
+      "z": 5.94
+    },
+    "z_axis": 5.94,
+    "knuckle_r": 4.853,
+    "pin_d": 4.0,
+    "hole_d": 4.6,
+    "clearance_mm": 0.3,
+    "slot_mm": 12.4,
+    "knuckles": [
+      {
+        "from": 85.7,
+        "to": 105.156,
+        "jig": "placement"
+      },
+      {
+        "from": 105.456,
+        "to": 124.911,
+        "jig": "holding"
+      },
+      {
+        "from": 125.211,
+        "to": 144.667,
+        "jig": "placement"
+      },
+      {
+        "from": 144.967,
+        "to": 164.422,
+        "jig": "holding"
+      },
+      {
+        "from": 164.722,
+        "to": 184.178,
+        "jig": "placement"
+      },
+      {
+        "from": 184.478,
+        "to": 203.933,
+        "jig": "holding"
+      },
+      {
+        "from": 204.233,
+        "to": 223.689,
+        "jig": "placement"
+      },
+      {
+        "from": 223.989,
+        "to": 243.444,
+        "jig": "holding"
+      },
+      {
+        "from": 243.744,
+        "to": 263.2,
+        "jig": "placement"
+      }
+    ],
+    "fold": {
+      "ok": true,
+      "hits": 0,
+      "parts": [
+        "C1",
+        "C1_b2",
+        "C2",
+        "C2_b2",
+        "C7",
+        "D2_b2",
+        "J1",
+        "J1_b2",
+        "J2",
+        "J2_b2",
+        "J3",
+        "J3_b2",
+        "PCB",
+        "U1",
+        "U1_b2",
+        "U2",
+        "U2_b2"
+      ],
+      "step_deg": 2.0
+    },
+    "swing": {
+      "lead_mm": 9.5,
+      "lift_mm": 10.0
+    },
+    "tried": [
+      {
+        "edge": "south",
+        "ok": true,
+        "slot": 12.4,
+        "hits": 0
+      }
+    ],
+    "print_in_place": true,
+    "slide": {
+      "mouth": 5.453,
+      "rail": 4.9,
+      "travel_mm": 12.4
+    },
+    "unfolded_mm": [
+      178.1,
+      180.2
+    ],
+    "latch_edge": "y0",
+    "latches": [
+      {
+        "edge": "north",
+        "along": 144.87
+      },
+      {
+        "edge": "north",
+        "along": 204.03
+      }
+    ],
+    "wall_mm": 1.59,
+    "web_mm": [
+      9.7,
+      22.4,
+      9.7,
+      22.4,
+      9.7,
+      22.4,
+      9.7,
+      22.4,
+      9.7
+    ],
+    "one_piece_materials": [
+      "petg",
+      "pa-cf"
+    ],
+    "one_piece_mesh": {
+      "triangles": 284856,
+      "unmatched_edges": 0,
+      "volume_mm3": 461714.0,
+      "watertight": true,
+      "size_mm": [
+        178.1,
+        180.2,
+        25.9
+      ]
+    },
+    "files": {
+      "one_piece": "sample_sensor-jig-hinged.stl",
+      "one_piece_bodies": [
+        "sample_sensor-jig-hinged-pa-cf.stl"
+      ],
+      "one_piece_3mf": "sample_sensor-jig-hinged.3mf",
+      "lever": "sample_sensor-jig-latch-lever.stl"
+    },
+    "shells": {
+      "holding": 356,
+      "placement": 342,
+      "leaf": 8,
+      "tongue": 8,
+      "rail": 24,
+      "lever": 6
+    }
+  },
   "needs": [
     {
       "ref": "C1",
@@ -1059,5 +3824,31 @@
       "confidence": 0.6,
       "reason": "tall parts fall out when the stack is turned over"
     }
-  ]
+  ],
+  "printer": {
+    "id": "default",
+    "name": "Prusa CORE One+ with INDX (4 tools), hardened nozzles",
+    "summary": "4 x 0.4 mm hardened/high_flow nozzles to 300 C; tool changer; bed 248 x 205 x 270 mm to 120 C, enclosed (chamber to 55 C)",
+    "how": "the default setup (no printers in your catalog yet: Printers... in the KiCad window)",
+    "why": [
+      "the hinged pair prints in one piece on its 248 x 205 mm bed",
+      "hot parts (U1) get a PA-CF (carbon nylon) zone woven into the jig (HDT 180 C, 170 C needed)"
+    ],
+    "lacks": [],
+    "materials": {
+      "rigid": "petg",
+      "heat": "pa-cf"
+    },
+    "tools": {
+      "petg": "T0",
+      "pa-cf": "T1"
+    },
+    "inventory": [
+      "petg",
+      "pa-cf",
+      "tpu-95a",
+      "esd-petg",
+      "pc"
+    ]
+  }
 }

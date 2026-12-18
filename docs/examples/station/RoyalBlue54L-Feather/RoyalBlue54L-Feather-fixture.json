@@ -367,7 +367,7 @@
     "unrouted": {},
     "track_mm": 0.25,
     "power_track_mm": 0.5,
-    "reused": true
+    "reused": false
   },
   "batch": {
     "count": 4,

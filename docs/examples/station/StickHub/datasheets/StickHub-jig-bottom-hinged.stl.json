@@ -1,0 +1,113 @@
+{
+ "board": "StickHub",
+ "facts": {
+  "layer_mm": 0.2,
+  "material": "petg",
+  "size_mm": [
+   189.71,
+   130.1,
+   17.65
+  ],
+  "volume_mm3": 251116.0
+ },
+ "file": "StickHub-jig-bottom-hinged.stl",
+ "files": [
+  "StickHub-jig-bottom-hinged.stl"
+ ],
+ "generator": "PCB TestKit 1.4.0",
+ "id": "StickHub-jig-bottom-hinged.stl",
+ "image": null,
+ "kind": "printed",
+ "pdf": "StickHub-jig-bottom-hinged.stl.pdf",
+ "rev": 2,
+ "revision": "",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Used for",
+     "Hand-soldering: placing the parts, covering them and turning the board over"
+    ],
+    [
+     "File",
+     "StickHub-jig-bottom-hinged.stl"
+    ]
+   ],
+   "text": "The placement jig, the holding jig and the hinge between them as one print, lying unfolded: the knuckles come off the printer already around the pin printed with them, so the pair folds at once and cannot come apart. Print it flat as it lies, without supports.",
+   "title": "What it is"
+  },
+  {
+   "rows": [
+    [
+     "Size (X x Y x Z, as printed)",
+     "189.7 x 130.1 x 17.6 mm"
+    ],
+    [
+     "Volume",
+     "251.1 cm3"
+    ],
+    [
+     "Triangles",
+     "231172"
+    ]
+   ],
+   "title": "Dimensions"
+  },
+  {
+   "rows": [
+    [
+     "Material",
+     "PETG (or any rigid filament that holds 65 C)"
+    ],
+    [
+     "Mass",
+     "160 g (112 to 255 g with the walls and infill a slicer chooses)"
+    ],
+    [
+     "Print time",
+     "about 7.9 h (4.1 to 17.4 h)"
+    ],
+    [
+     "Cost",
+     "\u20ac15.4 (5.75 to 57.7)"
+    ],
+    [
+     "Layer height",
+     "0.20 mm"
+    ],
+    [
+     "Walls / infill",
+     "4 walls, 40 % infill"
+    ],
+    [
+     "Orientation",
+     "as in the file: its flat face on the bed"
+    ],
+    [
+     "Nozzle / bed",
+     "240 C / 80 C"
+    ],
+    [
+     "Supports",
+     "about 2715 mm2 faces down above the bed (up to 16.1 mm): bridges or supports as the slicer decides"
+    ]
+   ],
+   "title": "Material and printing"
+  },
+  {
+   "rows": [
+    [
+     "Rated life",
+     "about 8000 cycles in PETG (wear counter in the runner)"
+    ],
+    [
+     "Care",
+     "keep it below 65 C; clean flux and paste off with isopropyl alcohol"
+    ]
+   ],
+   "title": "Life and care"
+  }
+ ],
+ "summary": "The placement jig, the holding jig and the hinge between them as one print, lying unfolded.",
+ "title": "Hinged jig pair, one piece (bottom side)"
+}

@@ -1,6 +1,6 @@
 {
  "schema": "pcbtestkit-environment/1",
- "generator": "PCB TestKit 1.3.0",
+ "generator": "PCB TestKit 1.4.0",
  "name": "PCB TestKit catalog",
  "spec": {
   "schema": "pcbtestkit-environment-spec/1",
@@ -12456,7 +12456,7 @@
   }
  ],
  "warnings": [],
- "seconds": 129.5,
+ "seconds": 67.8,
  "added": [
   "CM5_MINIMA_3",
   "complex_hierarchy",
@@ -12981,7 +12981,7 @@
  "layout": "general",
  "layouts_note": "compared when the stations were designed; boards added or upgrades since are not compared again",
  "video": "test-environment.mp4",
- "id": "29b20a83-13a0-4655-a2a4-2927b5624ba9",
+ "id": "ceb6e493-dfdc-4e20-b9d7-65905f48030c",
  "interfaces": {
   "summary": "88 analog in, 8 digital I/O, 8 supplies, 4 CAN, 2 Ethernet, 2 USB, 4 UART, 2 RS-485, 4 I2C, 4 AVR_ISP, 4 JTAG, 3 PIC_ICSP, 8 SWD",
   "derived": true,

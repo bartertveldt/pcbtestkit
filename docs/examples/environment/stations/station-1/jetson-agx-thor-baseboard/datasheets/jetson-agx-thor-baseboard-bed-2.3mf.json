@@ -1,14 +1,14 @@
 {
  "board": "jetson-agx-thor-baseboard",
  "facts": {
-  "grams": 6.0,
-  "print_h": 0.4
+  "grams": 187.0,
+  "print_h": 9.7
  },
  "file": "jetson-agx-thor-baseboard-bed-2.3mf",
  "files": [
   "jetson-agx-thor-baseboard-bed-2.3mf"
  ],
- "generator": "PCB TestKit 1.3.0",
+ "generator": "PCB TestKit 1.4.0",
  "id": "jetson-agx-thor-baseboard-bed-2.3mf",
  "image": null,
  "kind": "bed",
@@ -20,23 +20,23 @@
    "rows": [
     [
      "Printer",
-     "generic-single"
+     "default"
     ],
     [
      "Bed",
-     "220 x 220 mm"
+     "248 x 205 mm"
     ],
     [
      "Materials",
-     "PLA"
+     "PETG"
     ],
     [
      "Mass",
-     "6 g"
+     "187 g"
     ],
     [
      "Print time",
-     "about 0.4 h"
+     "about 9.7 h"
     ],
     [
      "Too big for the bed",
@@ -53,13 +53,22 @@
     ],
     "rows": [
      [
-      "Fixture nest (turned)"
+      "Placement jig (top side)"
+     ],
+     [
+      "Hinge pin"
+     ],
+     [
+      "Fixture clamp adapter"
+     ],
+     [
+      "Hinge lever"
      ]
     ]
    },
    "title": "Parts on it"
   }
  ],
- "summary": "One printer bed, ready to slice: Fixture nest (turned).",
+ "summary": "One printer bed, ready to slice: Placement jig (top side), Hinge pin, Fixture clamp adapter, Hinge lever.",
  "title": "Printer bed 2"
 }

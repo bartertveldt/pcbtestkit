@@ -1,7 +1,7 @@
 {
   "schema": "pcbtestkit/spec@1",
-  "generator": "PCB TestKit 1.3.0",
-  "generated": "2026-12-10T21:34:06",
+  "generator": "PCB TestKit 1.4.0",
+  "generated": "2026-12-18T21:25:09",
   "source": {
     "board": "tinytapeout-demo.kicad_pcb",
     "schematic": "tinytapeout-demo.kicad_sch",

@@ -2,13 +2,13 @@
  "board": "CM5_MINIMA_3",
  "facts": {
   "layer_mm": 0.2,
-  "material": "pla",
+  "material": "petg",
   "size_mm": [
-   167.5,
-   173.5,
-   17.13
+   184.72,
+   174.1,
+   26.67
   ],
-  "volume_mm3": 285763.0
+  "volume_mm3": 303063.0
  },
  "file": "CM5_MINIMA_3-jig.stl",
  "files": [
@@ -17,7 +17,7 @@
   "CM5_MINIMA_3-jig.png",
   "CM5_MINIMA_3-jig.json"
  ],
- "generator": "PCB TestKit 1.3.0",
+ "generator": "PCB TestKit 1.4.0",
  "id": "CM5_MINIMA_3-jig.stl",
  "image": "../CM5_MINIMA_3-jig.png",
  "kind": "printed",
@@ -43,15 +43,15 @@
    "rows": [
     [
      "Size (X x Y x Z, as printed)",
-     "167.5 x 173.5 x 17.1 mm"
+     "184.7 x 174.1 x 26.7 mm"
     ],
     [
      "Volume",
-     "285.8 cm3"
+     "303.1 cm3"
     ],
     [
      "Triangles",
-     "234498"
+     "253594"
     ],
     [
      "Jig size (from the jig plan)",
@@ -97,19 +97,19 @@
    "rows": [
     [
      "Material",
-     "PLA (or any rigid filament that holds 50 C)"
+     "PETG (or any rigid filament that holds 65 C)"
     ],
     [
      "Mass",
-     "177 g (124 to 284 g with the walls and infill a slicer chooses)"
+     "192 g (135 to 308 g with the walls and infill a slicer chooses)"
     ],
     [
      "Print time",
-     "about 7.2 h (3.8 to 15.8 h)"
+     "about 9.5 h (5.0 to 20.9 h)"
     ],
     [
      "Cost",
-     "\u20ac14.3 (5.48 to 53.1)"
+     "\u20ac18.5 (6.93 to 69.4)"
     ],
     [
      "Layer height",
@@ -125,11 +125,11 @@
     ],
     [
      "Nozzle / bed",
-     "210 C / 60 C"
+     "240 C / 80 C"
     ],
     [
      "Supports",
-     "none needed"
+     "about 741 mm2 faces down above the bed (up to 24.5 mm): bridges or supports as the slicer decides"
     ]
    ],
    "title": "Material and printing"
@@ -599,11 +599,11 @@
    "rows": [
     [
      "Rated life",
-     "about 3000 cycles in PLA (wear counter in the runner)"
+     "about 8000 cycles in PETG (wear counter in the runner)"
     ],
     [
      "Care",
-     "keep it below 50 C; clean flux and paste off with isopropyl alcohol"
+     "keep it below 65 C; clean flux and paste off with isopropyl alcohol"
     ]
    ],
    "title": "Life and care"

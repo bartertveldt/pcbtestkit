@@ -2,19 +2,19 @@
  "board": "sample_sensor",
  "facts": {
   "layer_mm": 0.2,
-  "material": "pla",
+  "material": "petg",
   "size_mm": [
    12.0,
    11.0,
-   38.3
+   38.7
   ],
-  "volume_mm3": 5889.0
+  "volume_mm3": 5946.0
  },
  "file": "sample_sensor-jig-latch-lever.stl",
  "files": [
   "sample_sensor-jig-latch-lever.stl"
  ],
- "generator": "PCB TestKit 1.3.3",
+ "generator": "PCB TestKit 1.4.0",
  "id": "sample_sensor-jig-latch-lever.stl",
  "image": null,
  "kind": "printed",
@@ -40,7 +40,7 @@
    "rows": [
     [
      "Size (X x Y x Z, as printed)",
-     "12.0 x 11.0 x 38.3 mm"
+     "12.0 x 11.0 x 38.7 mm"
     ],
     [
      "Volume",
@@ -57,7 +57,7 @@
    "rows": [
     [
      "Material",
-     "PLA (or any rigid filament that holds 50 C)"
+     "PETG (or any rigid filament that holds 65 C)"
     ],
     [
      "Mass",
@@ -65,11 +65,11 @@
     ],
     [
      "Print time",
-     "about 0.3 h (0.1 to 0.6 h)"
+     "about 0.3 h (0.1 to 0.7 h)"
     ],
     [
      "Cost",
-     "\u20ac0.52 (0.15 to 1.98)"
+     "\u20ac0.58 (0.18 to 2.24)"
     ],
     [
      "Layer height",
@@ -85,11 +85,11 @@
     ],
     [
      "Nozzle / bed",
-     "210 C / 60 C"
+     "240 C / 80 C"
     ],
     [
      "Supports",
-     "about 446 mm2 faces down above the bed (up to 36.3 mm): bridges or supports as the slicer decides"
+     "about 446 mm2 faces down above the bed (up to 36.7 mm): bridges or supports as the slicer decides"
     ]
    ],
    "title": "Material and printing"
@@ -98,11 +98,11 @@
    "rows": [
     [
      "Rated life",
-     "about 3000 cycles in PLA (wear counter in the runner)"
+     "about 8000 cycles in PETG (wear counter in the runner)"
     ],
     [
      "Care",
-     "keep it below 50 C; clean flux and paste off with isopropyl alcohol"
+     "keep it below 65 C; clean flux and paste off with isopropyl alcohol"
     ]
    ],
    "title": "Life and care"

@@ -2,34 +2,64 @@
  "schema": "pcbtestkit-manifest/1",
  "files": [
   {
-   "path": ".regen-stamp",
-   "kind": "file",
-   "bytes": 64,
-   "sha256": "2532e4139a5576afa925f4c744b152aea74a202aeae6943bc6779c5fd79f4c31"
-  },
-  {
    "path": "pic_programmer-beds.json",
    "kind": "data",
-   "bytes": 957,
-   "sha256": "eb034272398a818f6e023f1b760298706a9cdf3e1277fa627e5e2b40b1417451"
+   "bytes": 990,
+   "sha256": "700494413df3e193ad46dbcd291c2910e05209ad8da28f30f73ff79b635657a7"
   },
   {
    "path": "pic_programmer-costs.csv",
    "kind": "table",
-   "bytes": 2059,
-   "sha256": "888c53eea348e3d3fb8dc388cf0815bf7e1b1759c0653e34bc943c438e504350"
+   "bytes": 2068,
+   "sha256": "ac3a9f448493c372e992597a280777fe50e08bf2f77ef9a99a303606b052ab0a"
   },
   {
    "path": "pic_programmer-costs.json",
    "kind": "data",
-   "bytes": 6290,
-   "sha256": "3b1c4f7e5df92825aa260a9ce22896dfa564b1eb18cafbc59b1c0c02a001d60d"
+   "bytes": 6306,
+   "sha256": "bdd9995fa06810aaeca363588d1e6898a42918cf0cc28567545630d1282c0c96"
+  },
+  {
+   "path": "pic_programmer-cut-view.json",
+   "kind": "data",
+   "bytes": 6254233,
+   "sha256": "a29263ca9cdc7d6077e30a0893ca5a41e6b1ae20d0ba4e814873bcb66b315003"
   },
   {
    "path": "pic_programmer-explainer.mp4",
    "kind": "video",
-   "bytes": 11727582,
-   "sha256": "0aeb67fe6a7d4fbf85f38f68db36a3f7c94463f9b51efcc21747a4703fc94c8d"
+   "bytes": 10550481,
+   "sha256": "c3c9b681003c103a040ce4e8825bde27e062aa7d3a0bf4e163b6b4a51d1f67d2"
+  },
+  {
+   "path": "pic_programmer-fit-3d-J1.png",
+   "kind": "image",
+   "bytes": 15013,
+   "sha256": "868e860e635878a121180010926b1f0db04e71993860ccaac54cd63267a45da0"
+  },
+  {
+   "path": "pic_programmer-fit-3d-P3.png",
+   "kind": "image",
+   "bytes": 10873,
+   "sha256": "731599e656a721129de43b87903559b24ad5da54a01dd05160c5c97da0e8fbd6"
+  },
+  {
+   "path": "pic_programmer-fit-3d-R1.png",
+   "kind": "image",
+   "bytes": 22018,
+   "sha256": "1ac4af9c10d532eeeb3dcf225eaf48885c17626a23de6622327cd146c1084dee"
+  },
+  {
+   "path": "pic_programmer-fit-3d-R2.png",
+   "kind": "image",
+   "bytes": 22780,
+   "sha256": "e9091cfd99c56ea3d9a9c4731f1f530c2e65fcbaaf40c27ba7bab582d1a941d1"
+  },
+  {
+   "path": "pic_programmer-fit-3d-R3.png",
+   "kind": "image",
+   "bytes": 23056,
+   "sha256": "1cf6655470be7b09cfc5370bbe8272aa0529809ab329ab0da8b3ee89fd0328e2"
   },
   {
    "path": "pic_programmer-fixture-clamp-adapter.png",
@@ -104,207 +134,257 @@
   {
    "path": "pic_programmer-guide.html",
    "kind": "page",
-   "bytes": 5779223,
-   "sha256": "5c859b2fa230ceae5934cc7ea2dea0eb3022eedc9241ed48363d9883895a8095"
+   "bytes": 11825462,
+   "sha256": "755eb71155713a0a74946b97f16e3545e107e4c3968173814ca236f2c08a4e75"
   },
   {
    "path": "pic_programmer-jig-fit-top-placement.png",
    "kind": "image",
-   "bytes": 11716,
-   "sha256": "d3958980441d5367e88c9fd29c1e55faae7addd284e0631b1ce4b4271e122790"
+   "bytes": 11546,
+   "sha256": "a72306cd7d6f605adf29f0c1f1bc465d36663bade59e7dead6289e9f1f768fa2"
   },
   {
    "path": "pic_programmer-jig-fit-top.png",
    "kind": "image",
-   "bytes": 13538,
-   "sha256": "1d590ef95a08501a51efce734d37ac56104e14aa412637626faec4ad55d407e9"
+   "bytes": 13352,
+   "sha256": "7badda8d871640f46e41914f6670ba8c67d6b30bb50ce94a52ce666f2581ca27"
   },
   {
    "path": "pic_programmer-jig-fit.json",
    "kind": "data",
-   "bytes": 18520,
-   "sha256": "8ea6300603a566e163cfec891aebb14bcf63dd2c1623300d6c37ce401791708f"
+   "bytes": 155032,
+   "sha256": "0f8bb4510ec583d5ad7c9a5febb9ae50c1181a56f1a0e988ac50e9a7381c4c77"
+  },
+  {
+   "path": "pic_programmer-jig-latch-lever.stl",
+   "kind": "stl",
+   "bytes": 21684,
+   "sha256": "92dcb00ca65fcfd6b1e013526f5c68554f839a1be7e59c85ed65e0bd66b2bb6c",
+   "datasheet": "datasheets/pic_programmer-jig-latch-lever.stl.html"
+  },
+  {
+   "path": "pic_programmer-jig-pin.stl",
+   "kind": "stl",
+   "bytes": 3284,
+   "sha256": "4777c5385d0a0b752925af9c618a42817d11588a25b04d51d8e852dacf82c50c",
+   "datasheet": "datasheets/pic_programmer-jig-pin.stl.html"
   },
   {
    "path": "pic_programmer-jig-placement.png",
    "kind": "image",
-   "bytes": 12706,
-   "sha256": "3c9b16579dd783ba54536cf4d40ca1dabdc8b74167bdd13b3f0f27e7eafce6f1",
+   "bytes": 12234,
+   "sha256": "87a292c55da35580eb219e063c0ea687105c3d0df4ee24898189b85eecb39029",
    "datasheet": "datasheets/pic_programmer-jig-placement.stl.html"
   },
   {
    "path": "pic_programmer-jig-placement.stl",
    "kind": "stl",
-   "bytes": 15502584,
-   "sha256": "f4ab0df18acf071308c1a8c732aa394921fbbe0c6ee3a2039645a958c4cbcbab",
+   "bytes": 15009484,
+   "sha256": "cc959aca17c7b4849714d6871f2e300db4e00adf18e0766968ce2a0c2566cb3e",
    "datasheet": "datasheets/pic_programmer-jig-placement.stl.html"
   },
   {
    "path": "pic_programmer-jig.json",
    "kind": "data",
-   "bytes": 66273,
-   "sha256": "3f57b30c4819ddd17ae2083dfbd50675740ff4a067c4a77bf61d48cabab31b84",
+   "bytes": 207809,
+   "sha256": "86589e534726d0ab4e9e9e07508ecff9a10f7ca9ae71a10c078576ff8f421a58",
    "datasheet": "datasheets/pic_programmer-jig.stl.html"
   },
   {
    "path": "pic_programmer-jig.png",
    "kind": "image",
-   "bytes": 36289,
-   "sha256": "8d920cc1ec00faebe402f629dc0490ab38703b9e342deb7aee1c4c41f9defe48",
+   "bytes": 35788,
+   "sha256": "f4e4e2548872246b96e62fd0dd7793558a9596246f210b6850a6332c88053cac",
    "datasheet": "datasheets/pic_programmer-jig.stl.html"
   },
   {
    "path": "pic_programmer-jig.scad",
    "kind": "openscad",
-   "bytes": 268849,
-   "sha256": "28c48b69927b2a5a3a1d12dcb63a53cf49f45b61237271b82c9f42f7aab0f723",
+   "bytes": 264060,
+   "sha256": "5965fe794361cd7d8b3d0513fd882a2256e4884d3df9374d5db1b5fa40a4c138",
    "datasheet": "datasheets/pic_programmer-jig.stl.html"
   },
   {
    "path": "pic_programmer-jig.stl",
    "kind": "stl",
-   "bytes": 19579484,
-   "sha256": "3cb188df6b7c1f8362540ac6d28fd065bb96fe716601848338959cd4c9d51c15",
+   "bytes": 20278684,
+   "sha256": "65ef18a41e65a2afdf2939658e8d9fe1a367641c02af4446d0a120f71adef83b",
    "datasheet": "datasheets/pic_programmer-jig.stl.html"
   },
   {
    "path": "pic_programmer-report.html",
    "kind": "page",
-   "bytes": 166388,
-   "sha256": "1dbe75c18d2e5cca9680bf68bc6c4cf2476cfc7f8a4987b48fd96a0338aabdbb"
+   "bytes": 165531,
+   "sha256": "86df5dd84cda2e260cf375f7c4855cfc22b1bf27e59e993f9120c86e8128f31d"
   },
   {
    "path": "pic_programmer-spec.json",
    "kind": "data",
    "bytes": 65111,
-   "sha256": "e98aa0bfb4da60f5c3ae3e73f0faaf9a72786cca6c18dd711d9273c79b5ce133"
+   "sha256": "8f5a1c3633421d78a8a2160eccc99fa379963183b6d3d0a8d4ddfc9b550c92a0"
   },
   {
    "path": "pic_programmer-testplan.json",
    "kind": "data",
-   "bytes": 19582,
-   "sha256": "7313ecec17c896114e49735d10d42d69d67ff994b3d0a07ac411222488e1dd2f",
+   "bytes": 19583,
+   "sha256": "e7497320f328808eb2104994c1135691cc25e32eb8b6722dd2778eeaeaf3e2dc",
    "datasheet": "datasheets/pic_programmer-fixture.kicad_pcb.html"
   },
   {
    "path": "datasheets/index.html",
    "kind": "page",
-   "bytes": 19703,
-   "sha256": "77cebe32e6a9396f402c542ab5b0e9308c90ff209f5c1450a01a107a9ad9753d"
+   "bytes": 20285,
+   "sha256": "6deb2a6639de2ec8478d1f9dedcb1b8611a3a7d039f45c955d741fd81a29905f"
   },
   {
    "path": "datasheets/pic_programmer-datasheets.pdf",
    "kind": "pdf",
-   "bytes": 1092011,
-   "sha256": "97838f8b4c77409aedd22db0ade6cecdfe0bb3ec3d1c7c3defe06bb1abe74feb"
+   "bytes": 1013918,
+   "sha256": "2da4378aa1bb72fb6b10a035fc4103b7ded039a0cf69467600f86d02aea90458"
   },
   {
    "path": "datasheets/pic_programmer-fixture-clamp-adapter.stl.html",
    "kind": "page",
-   "bytes": 19665,
-   "sha256": "6928cdae089214f3e2a0c37b8c30e22b8a1a14242aff634da6bdcd00ad56eccd"
+   "bytes": 19667,
+   "sha256": "82c5e426c1159be00a1bf9937b7d6669716505e46ca04adce933c3acf83757dc"
   },
   {
    "path": "datasheets/pic_programmer-fixture-clamp-adapter.stl.json",
    "kind": "data",
-   "bytes": 2488,
-   "sha256": "75cfb4a10def0a123f2c42d4b0d147085b27b1373e6bb2bac2fa73f2bb02c443"
+   "bytes": 2491,
+   "sha256": "01d78fd64e1a9486b0b64f095347131188951e3753fa53ed48983eb1f3513023"
   },
   {
    "path": "datasheets/pic_programmer-fixture-clamp-adapter.stl.pdf",
    "kind": "pdf",
    "bytes": 5382,
-   "sha256": "e9a9bf6d14ef14766e234fee27e11dd3c9f81b2421cd527ab2ec8a3c86f6a5cc"
+   "sha256": "9a24d49a40873131e1241df9049c7a9346a085d87b2701a26912734781671d64"
   },
   {
    "path": "datasheets/pic_programmer-fixture-nest.stl.html",
    "kind": "page",
-   "bytes": 19527,
-   "sha256": "5e089108bdae53312c0b1e40ae7d64939b50a36f8884a4e0042ec374fd4a2790"
+   "bytes": 19529,
+   "sha256": "63a7abe41bfd1bdfdf71da6b5192183f2b7197f5b480a47d82627fb00bcc304e"
   },
   {
    "path": "datasheets/pic_programmer-fixture-nest.stl.json",
    "kind": "data",
-   "bytes": 2423,
-   "sha256": "00621461c3da81b1e622c9b3e44e24dc17e741fabd9622b9533f3828c3a00338"
+   "bytes": 2426,
+   "sha256": "fddd4353b8291c3f4af94f793e65263c04288117440d365ebc041ed520e8c658"
   },
   {
    "path": "datasheets/pic_programmer-fixture-nest.stl.pdf",
    "kind": "pdf",
-   "bytes": 8780,
-   "sha256": "b7c79870fb03e727624e80c1e318f42c9c97584914c54fef1f12e6256a654625"
+   "bytes": 8781,
+   "sha256": "21f0b6c56db17f313b9606029f9e439fa1d1d8e78e68ee599918029155002834"
   },
   {
    "path": "datasheets/pic_programmer-fixture-press-plate.stl.html",
    "kind": "page",
-   "bytes": 19651,
-   "sha256": "4a034322b5044b6fe732967307a8b78a627728e9478d62386c2b1bdfdd4f49d0"
+   "bytes": 19653,
+   "sha256": "6f617340d7946cf83ac2653073107493d3a166064af56298a51c8ecac46ee1c9"
   },
   {
    "path": "datasheets/pic_programmer-fixture-press-plate.stl.json",
    "kind": "data",
-   "bytes": 2470,
-   "sha256": "2561d9d546ac060f8a79b421c7e7b342e92947a12209c0f074057c5110d49c10"
+   "bytes": 2473,
+   "sha256": "73fd2583f0ed1712b4d166ead6bb937acbd32adb7ebd9b2b26ab96d7b9f56bf1"
   },
   {
    "path": "datasheets/pic_programmer-fixture-press-plate.stl.pdf",
    "kind": "pdf",
    "bytes": 7199,
-   "sha256": "64582d8146271f6a375adcff0231840ef0d42d69037843ff8e2397db0567155c"
+   "sha256": "13568debe9b37658f8a54f013f90f84ce870eff2b9502961decfabbc4a0c473a"
   },
   {
    "path": "datasheets/pic_programmer-fixture.kicad_pcb.html",
    "kind": "page",
    "bytes": 33577,
-   "sha256": "e658e1d94b2958fffca278d8068f10a43cf9a5fddf848246bc79c0a0ca903c4b"
+   "sha256": "e5bbc5f6683ba89d93c133e07847a1a344ac75140fdcaf0252623afa1a90fc6d"
   },
   {
    "path": "datasheets/pic_programmer-fixture.kicad_pcb.json",
    "kind": "data",
    "bytes": 15805,
-   "sha256": "a70ddbd661f3db899c8ddef2e79bd5ba789722b08369717c0ed6b5c273e4fe95"
+   "sha256": "874b4996d43afb965d2e7bb526bc1039a9327f9c2be1564eeb65465d51007cba"
   },
   {
    "path": "datasheets/pic_programmer-fixture.kicad_pcb.pdf",
    "kind": "pdf",
-   "bytes": 570506,
-   "sha256": "3a8b0c92ee2b0a156b0e0ddf811cb1526feed8830110b229443828a262f6c9fa"
+   "bytes": 470051,
+   "sha256": "8b44bdecdc6235d6bcb7d796e3ce5f581649211375769d34dd17dba06b09ebbb"
+  },
+  {
+   "path": "datasheets/pic_programmer-jig-latch-lever.stl.html",
+   "kind": "page",
+   "bytes": 18918,
+   "sha256": "b211f5e0597ae1c2117b0d5a40f3f8fdc06b71fc2d81cd5620b50c4a8ce2d030"
+  },
+  {
+   "path": "datasheets/pic_programmer-jig-latch-lever.stl.json",
+   "kind": "data",
+   "bytes": 2086,
+   "sha256": "40e24f35f956b172094ed6f73bbc865a7ef800af1921708fa9d7f10bd24df970"
+  },
+  {
+   "path": "datasheets/pic_programmer-jig-latch-lever.stl.pdf",
+   "kind": "pdf",
+   "bytes": 3390,
+   "sha256": "27cc8c943413fa2a13d02e235b21b434853c0032740290861ecd036a99a0cfea"
+  },
+  {
+   "path": "datasheets/pic_programmer-jig-pin.stl.html",
+   "kind": "page",
+   "bytes": 18912,
+   "sha256": "f80f84187819aa837bcfd8ed2d1ff8dc0e7933b24a2220b59a4e895f0a7f8067"
+  },
+  {
+   "path": "datasheets/pic_programmer-jig-pin.stl.json",
+   "kind": "data",
+   "bytes": 2010,
+   "sha256": "c535ee1624c22822c4d051ba444d481a0463d00979b6795e1ae6459dc173bd6f"
+  },
+  {
+   "path": "datasheets/pic_programmer-jig-pin.stl.pdf",
+   "kind": "pdf",
+   "bytes": 3396,
+   "sha256": "306bd4c27bce824f1e48a16239ffbfea72b31d6c310766912cb33ad76cced7b5"
   },
   {
    "path": "datasheets/pic_programmer-jig-placement.stl.html",
    "kind": "page",
-   "bytes": 20007,
-   "sha256": "e36a477d7798dfdeccf1971e5558059c489f4e8b07df10ac406de9174dc7784e"
+   "bytes": 20095,
+   "sha256": "d8794add58ce348196a57d8d55ad4fdac01fc5f77a4e14b3a53f10ea69f0d26f"
   },
   {
    "path": "datasheets/pic_programmer-jig-placement.stl.json",
    "kind": "data",
-   "bytes": 2757,
-   "sha256": "dd33d427ee715672cd98f6ae9508f9d60207d912ffdfb54c0bf99bf71065c476"
+   "bytes": 2846,
+   "sha256": "1d50f73ccfd17adb161d496088fa99ddb4cb0ca828ddb21236c78afa44cd98a4"
   },
   {
    "path": "datasheets/pic_programmer-jig-placement.stl.pdf",
    "kind": "pdf",
-   "bytes": 17679,
-   "sha256": "1c29caa6d13dd6f24a641ab97f571d88e4e60cbf3886910f524ad20f0a563e39"
+   "bytes": 17287,
+   "sha256": "6e9658ef56093428806f98b176012dfb328e29df0d4d470eadf91e309eec801f"
   },
   {
    "path": "datasheets/pic_programmer-jig.stl.html",
    "kind": "page",
-   "bytes": 24929,
-   "sha256": "a7e9bc749c110648f4d31de765a481351cb5304623e3cb973b8364b92ff723d8"
+   "bytes": 25018,
+   "sha256": "e45b8e2684d79d14cb09802097d0c2a24c384c5730efe99deb5c5d8ac754de78"
   },
   {
    "path": "datasheets/pic_programmer-jig.stl.json",
    "kind": "data",
-   "bytes": 8009,
-   "sha256": "7a974165b058bd338e441289217dfb7596153da3cf165c27b6e5135cb68ebe0c"
+   "bytes": 8100,
+   "sha256": "64268193deb9506e6cc241414b7a98fb4734c18464d8402467e4f99e248e6a92"
   },
   {
    "path": "datasheets/pic_programmer-jig.stl.pdf",
    "kind": "pdf",
-   "bytes": 44803,
-   "sha256": "c9b58d1e227fbe3b76c8f2816bf35f93f92b99c999705e4c6f80ccd6d44f1f67"
+   "bytes": 44850,
+   "sha256": "fce32b28019a5e1a11347bb1d1bff6840ea442643ef079b04446d565be87ba62"
   },
   {
    "path": "pcbtestkit-models/clamp_pic_programmer.wrl",
@@ -368,8 +448,8 @@
   {
    "path": "runner/testplan.json",
    "kind": "data",
-   "bytes": 19582,
-   "sha256": "7313ecec17c896114e49735d10d42d69d67ff994b3d0a07ac411222488e1dd2f"
+   "bytes": 19583,
+   "sha256": "e7497320f328808eb2104994c1135691cc25e32eb8b6722dd2778eeaeaf3e2dc"
   },
   {
    "path": "runner/firmware/probe_fw.py",
@@ -380,104 +460,104 @@
   {
    "path": "visuals/.render-hashes.json",
    "kind": "data",
-   "bytes": 1138,
-   "sha256": "54190401f496d4b6b12ed5fc0a8f378778499537ded09d9a22e561fdfe0c968b"
+   "bytes": 1315,
+   "sha256": "b80ad16543cce4ba0a814916787b07c542c305ca801c52813eb8a7f29a146761"
   },
   {
    "path": "visuals/dut_bottom.png",
    "kind": "image",
-   "bytes": 263704,
-   "sha256": "93aa1a496a9dda76f0287cc1ee67e5612727069d7450b2904f88fdd6824bcfa6"
+   "bytes": 226946,
+   "sha256": "05112da088f70324cff8292b570b2821416cb9270d1ca769e49f2b4928d4f7b5"
   },
   {
    "path": "visuals/dut_iso.png",
    "kind": "image",
-   "bytes": 483518,
-   "sha256": "e87f561db4426690bbdc23bc45032d1f52cfe716f251472801ac40ee4dfd891c"
+   "bytes": 464667,
+   "sha256": "557826dc722ef398ba02ca49267f5f5b25884fb427fd955dcc6995c6e55274f7"
   },
   {
    "path": "visuals/dut_top.png",
    "kind": "image",
-   "bytes": 360777,
-   "sha256": "e1bd0a471b50e610dca3ca8f4e414d3c5728cc579e7e890557281bcd32067c3a"
+   "bytes": 452370,
+   "sha256": "86579e923b2fcb974bd3834aa4f92451720419fa9d5e9697046cd3cfeb6a629a"
   },
   {
    "path": "visuals/fixture_dut_exploded.png",
    "kind": "image",
-   "bytes": 320522,
-   "sha256": "203cf2173e191e5a35a5b52146f3caabb9f47fd5384aeadb793b65c042b3b6b5"
+   "bytes": 315107,
+   "sha256": "63ef4800da8ae9c712528bccd530fd4edf5077e15eca4f5ae665f8fc061cded9"
   },
   {
    "path": "visuals/fixture_dut_loaded.png",
    "kind": "image",
-   "bytes": 549484,
-   "sha256": "cb5f8c1ceb9c4f0a37aaefd3dc13b167a5ecc96ceeaf7bb75828299efb8f3b56"
+   "bytes": 466150,
+   "sha256": "d4e2ad6082b58caf8687525d84b0298f408363abdf40f327fd3f15f3100ac038"
   },
   {
    "path": "visuals/fixture_dut_seated.png",
    "kind": "image",
-   "bytes": 272142,
-   "sha256": "26b343b4b27640d2ba6df0653a081a7eaa0cae361b4f02f4c9f46f222b4b340c"
+   "bytes": 210302,
+   "sha256": "861c530b4b9bee703aa635dae25cc0c510032b5031dc16681f33e89c31ace2d9"
   },
   {
    "path": "visuals/fixture_iso.png",
    "kind": "image",
-   "bytes": 583023,
-   "sha256": "305b93c8bef33e754a6c4bda10f3b715943e1ed5a29b0aa9b665580be296095e"
+   "bytes": 453352,
+   "sha256": "bfa61b2f50a8e87fdabd7db042a8756c6b2e47ced6718f5a13b55dae3ccb891c"
   },
   {
    "path": "visuals/jig2_cover.png",
    "kind": "image",
-   "bytes": 110938,
-   "sha256": "4e7719aa462dbf115c437ce4fbc42648095e73edf9b6d27b2c21e8fcad9b4c5a"
+   "bytes": 177757,
+   "sha256": "6f9fbf6c76a6e84520ce49befb8f637dce03658629539c5225700d212430c3f6"
   },
   {
    "path": "visuals/jig2_fit.png",
    "kind": "image",
-   "bytes": 408581,
-   "sha256": "56f48f6d45fb398f45ac297b747a2fa037230a5b294b0ad79956b0902d0a1314"
+   "bytes": 396009,
+   "sha256": "fd6b580233aae0f1f2dca9bbc7d59b3b2ad42dbdc97f4a057b158df91f8289d3"
   },
   {
    "path": "visuals/jig2_print.png",
    "kind": "image",
-   "bytes": 255172,
-   "sha256": "2885ed40a5be8b3f1b19d9de55f829101730c8ae8ce3008a75abafe460a52172"
+   "bytes": 299275,
+   "sha256": "95ed1c2dc8d666b8302ca77d366fba251cb212380caea06cea66025529de9695"
   },
   {
    "path": "visuals/jig2_solder.png",
    "kind": "image",
-   "bytes": 737830,
-   "sha256": "2255e2e0eb833a5341ed5d592fdc9610048edabe67b6665e6d394cb776f167f2"
+   "bytes": 544407,
+   "sha256": "3110200be7e1f4bf6374c371fac2fbc494219f6f5fc1313b612297ee8f753b2e"
   },
   {
    "path": "visuals/jig2_unload.png",
    "kind": "image",
-   "bytes": 196316,
-   "sha256": "867a1a318e3ad24b5fab5058831b8d13e55b4ae364b895ab1489059c674857bc"
+   "bytes": 187550,
+   "sha256": "dd82e37492ae15bb3a86e466c5f2d2d689f5b38779c64fa63331baa81e824225"
   },
   {
    "path": "visuals/jig_assembled.png",
    "kind": "image",
-   "bytes": 220521,
-   "sha256": "bba2e6794989f14d7d9634e027258e5bb52647610c1c89acd5dcf807d7ba089e"
+   "bytes": 329827,
+   "sha256": "acf551f5c3b8de695fcd15d940daac94d067785e50c94dd7131be52ebdadf0dc"
   },
   {
    "path": "visuals/jig_exploded.png",
    "kind": "image",
-   "bytes": 236532,
-   "sha256": "b9ea05f2a20717956b790aefb8df2f9aaa10b2a70708771e83ad750039eb3d9b"
+   "bytes": 321486,
+   "sha256": "db820d8bebb88a00335279c0d3ca829e0f28b161f732db5a687fa718c7ef0beb"
   },
   {
    "path": "visuals/jig_iso.png",
    "kind": "image",
-   "bytes": 327246,
-   "sha256": "783f57e3cc4ec3b15c42fa846b58d67e5631d33fc135c85727418bb3b6cb8e0b"
+   "bytes": 390116,
+   "sha256": "adc0b0cda859d318f5ae5595447b99b0de598b3b4926f2f8b2fadca6311d37d3"
   },
   {
    "path": "visuals/render.log",
    "kind": "file",
-   "bytes": 91,
-   "sha256": "c81d5f89c798d305cc01a09b4f7677552e00d1c8028d4b9ebe65162846fde39c"
+   "bytes": 465,
+   "sha256": "f50c6f550fcb595732ea69d886ff74c1ff2b1ffd884dacefac3ad565e31da492"
   }
  ]
 }

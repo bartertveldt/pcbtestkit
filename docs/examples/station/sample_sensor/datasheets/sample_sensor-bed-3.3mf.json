@@ -1,0 +1,65 @@
+{
+ "board": "sample_sensor",
+ "facts": {
+  "grams": 4.0,
+  "print_h": 0.3
+ },
+ "file": "sample_sensor-bed-3.3mf",
+ "files": [
+  "sample_sensor-bed-3.3mf"
+ ],
+ "generator": "PCB TestKit 1.4.0",
+ "id": "sample_sensor-bed-3.3mf",
+ "image": null,
+ "kind": "bed",
+ "pdf": "sample_sensor-bed-3.3mf.pdf",
+ "rev": 2,
+ "revision": "",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Printer",
+     "default"
+    ],
+    [
+     "Bed",
+     "248 x 205 mm"
+    ],
+    [
+     "Materials",
+     "PETG"
+    ],
+    [
+     "Mass",
+     "4 g"
+    ],
+    [
+     "Print time",
+     "about 0.3 h"
+    ],
+    [
+     "Too big for the bed",
+     "no"
+    ]
+   ],
+   "text": "A 3MF with these parts placed on one bed of your printer, grouped by material; open it in your slicer.",
+   "title": "What it is"
+  },
+  {
+   "table": {
+    "head": [
+     "Part"
+    ],
+    "rows": [
+     [
+      "Hinge lever"
+     ]
+    ]
+   },
+   "title": "Parts on it"
+  }
+ ],
+ "summary": "One printer bed, ready to slice: Hinge lever.",
+ "title": "Printer bed 3"
+}

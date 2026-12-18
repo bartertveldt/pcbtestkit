@@ -1,20 +1,15 @@
 {
  "currency": "EUR",
  "one_off": [
-  208.87,
-  453.77,
-  1163.06
+  218.71,
+  482.13,
+  1279.25
  ],
  "groups": {
   "printed": [
-   53.47,
-   141.65,
-   525.38
-  ],
-  "bought": [
-   0.5,
-   2.0,
-   5.0
+   63.81,
+   172.01,
+   646.57
   ],
   "smd": [
    10.0,
@@ -38,151 +33,135 @@
    "group": "printed",
    "qty": 1,
    "unit": [
-    10.41,
-    27.15,
-    100.44
+    12.56,
+    33.41,
+    125.37
    ],
    "total": [
-    10.41,
-    27.15,
-    100.44
+    12.56,
+    33.41,
+    125.37
    ],
-   "how": "545 cm3, PLA, about 338 g and 13.6 h to print",
+   "how": "551 cm3, PETG, about 350 g and 17.1 h to print",
    "grams": [
-    236.3,
-    337.6,
-    540.2
+    244.7,
+    349.6,
+    559.4
    ],
    "print_h": [
-    7.11,
-    13.6,
-    29.88
+    8.97,
+    17.14,
+    37.69
    ],
-   "material": "pla"
+   "material": "petg"
   },
   {
    "item": "Top side placement jig",
    "group": "printed",
    "qty": 1,
    "unit": [
-    5.92,
-    15.48,
-    57.32
+    7.12,
+    18.98,
+    71.25
    ],
    "total": [
-    5.92,
-    15.48,
-    57.32
+    7.12,
+    18.98,
+    71.25
    ],
-   "how": "309 cm3, PLA, about 191 g and 7.8 h to print",
+   "how": "311 cm3, PETG, about 198 g and 9.8 h to print",
    "grams": [
-    134.0,
-    191.4,
-    306.2
+    138.3,
+    197.6,
+    316.2
    ],
    "print_h": [
-    4.05,
-    7.77,
-    17.07
+    5.09,
+    9.76,
+    21.43
    ],
-   "material": "pla"
+   "material": "petg"
   },
   {
    "item": "Paste-print nest, bottom side",
    "group": "printed",
    "qty": 1,
    "unit": [
-    1.99,
-    5.29,
-    19.64
+    2.37,
+    6.41,
+    24.1
    ],
    "total": [
-    1.99,
-    5.29,
-    19.64
+    2.37,
+    6.41,
+    24.1
    ],
-   "how": "103 cm3, PLA, about 64 g and 2.7 h to print",
+   "how": "103 cm3, PETG, about 65 g and 3.3 h to print",
    "grams": [
-    44.5,
-    63.6,
-    101.7
+    45.6,
+    65.2,
+    104.3
    ],
    "print_h": [
-    1.38,
-    2.68,
-    5.87
+    1.71,
+    3.32,
+    7.27
    ],
-   "material": "pla"
+   "material": "petg"
   },
   {
    "item": "Paste-print nest, top side",
    "group": "printed",
    "qty": 1,
    "unit": [
-    2.14,
-    5.66,
-    21.01
+    2.54,
+    6.86,
+    25.79
    ],
    "total": [
-    2.14,
-    5.66,
-    21.01
+    2.54,
+    6.86,
+    25.79
    ],
-   "how": "110 cm3, PLA, about 68 g and 2.9 h to print",
+   "how": "110 cm3, PETG, about 70 g and 3.5 h to print",
    "grams": [
-    47.7,
-    68.2,
-    109.1
+    48.9,
+    69.9,
+    111.9
    ],
    "print_h": [
-    1.48,
-    2.87,
-    6.28
+    1.83,
+    3.55,
+    7.78
    ],
-   "material": "pla"
-  },
-  {
-   "item": "Heat-resistant inserts (U1)",
-   "group": "bought",
-   "qty": 1,
-   "unit": [
-    0.5,
-    2.0,
-    5.0
-   ],
-   "total": [
-    0.5,
-    2.0,
-    5.0
-   ],
-   "how": "silicone, PTFE or FR-4 sheet cut to the pocket"
+   "material": "petg"
   },
   {
    "item": "Drop-in placer magazines, SMD top",
    "group": "printed",
    "qty": 1,
    "unit": [
-    0.4,
-    1.16,
-    4.36
+    0.47,
+    1.37,
+    5.18
    ],
    "total": [
-    0.4,
-    1.16,
-    4.36
+    0.47,
+    1.37,
+    5.18
    ],
-   "how": "19 cm3, PLA, about 12 g and 0.6 h to print",
+   "how": "19 cm3, PETG, about 12 g and 0.7 h to print",
    "grams": [
-    8.2,
-    11.7,
-    18.8
+    8.4,
+    12.0,
+    19.3
    ],
    "print_h": [
-    0.3,
-    0.62,
-    1.33
+    0.36,
+    0.73,
+    1.59
    ],
-   "material": "pla"
+   "material": "petg"
   },
   {
    "item": "Drop-in placer rod, SMD top",
@@ -191,14 +170,14 @@
    "unit": [
     0.06,
     0.27,
-    1.05
+    1.09
    ],
    "total": [
     0.06,
     0.27,
-    1.05
+    1.09
    ],
-   "how": "1 cm3, PLA, about 1 g and 0.2 h to print",
+   "how": "1 cm3, PETG, about 1 g and 0.2 h to print",
    "grams": [
     0.4,
     0.5,
@@ -206,91 +185,91 @@
    ],
    "print_h": [
     0.06,
-    0.17,
-    0.34
+    0.18,
+    0.36
    ],
-   "material": "pla"
+   "material": "petg"
   },
   {
    "item": "Drop-in placer shuttle, SMD top",
    "group": "printed",
    "qty": 1,
    "unit": [
-    0.45,
-    1.28,
-    4.8
+    0.52,
+    1.51,
+    5.72
    ],
    "total": [
-    0.45,
-    1.28,
-    4.8
+    0.52,
+    1.51,
+    5.72
    ],
-   "how": "21 cm3, PLA, about 13 g and 0.7 h to print",
+   "how": "21 cm3, PETG, about 14 g and 0.8 h to print",
    "grams": [
-    9.2,
-    13.2,
-    21.1
+    9.5,
+    13.5,
+    21.7
    ],
    "print_h": [
-    0.33,
-    0.68,
-    1.46
+    0.4,
+    0.81,
+    1.75
    ],
-   "material": "pla"
+   "material": "petg"
   },
   {
    "item": "Drop-in placer slides, SMD top",
    "group": "printed",
    "qty": 1,
    "unit": [
-    3.36,
-    8.84,
-    32.75
+    4.0,
+    10.72,
+    40.28
    ],
    "total": [
-    3.36,
-    8.84,
-    32.75
+    4.0,
+    10.72,
+    40.28
    ],
-   "how": "174 cm3, PLA, about 108 g and 4.5 h to print",
+   "how": "174 cm3, PETG, about 111 g and 5.5 h to print",
    "grams": [
-    75.6,
-    108.0,
-    172.8
+    77.4,
+    110.6,
+    177.0
    ],
    "print_h": [
-    2.31,
-    4.45,
-    9.76
+    2.87,
+    5.53,
+    12.13
    ],
-   "material": "pla"
+   "material": "petg"
   },
   {
    "item": "Drop-in placer gate, THT top",
    "group": "printed",
    "qty": 1,
    "unit": [
-    1.45,
-    3.89,
-    14.43
+    1.72,
+    4.69,
+    17.64
    ],
    "total": [
-    1.45,
-    3.89,
-    14.43
+    1.72,
+    4.69,
+    17.64
    ],
-   "how": "74 cm3, PLA, about 46 g and 2.0 h to print",
+   "how": "74 cm3, PETG, about 47 g and 2.4 h to print",
    "grams": [
-    32.1,
-    45.9,
-    73.4
+    32.9,
+    47.0,
+    75.2
    ],
    "print_h": [
-    1.01,
-    1.98,
-    4.32
+    1.25,
+    2.44,
+    5.33
    ],
-   "material": "pla"
+   "material": "petg"
   },
   {
    "item": "Drop-in placer rod, THT top",
@@ -298,15 +277,15 @@
    "qty": 1,
    "unit": [
     0.06,
-    0.27,
-    1.06
+    0.28,
+    1.1
    ],
    "total": [
     0.06,
-    0.27,
-    1.06
+    0.28,
+    1.1
    ],
-   "how": "1 cm3, PLA, about 1 g and 0.2 h to print",
+   "how": "1 cm3, PETG, about 1 g and 0.2 h to print",
    "grams": [
     0.4,
     0.6,
@@ -314,64 +293,64 @@
    ],
    "print_h": [
     0.06,
-    0.17,
-    0.35
+    0.18,
+    0.36
    ],
-   "material": "pla"
+   "material": "petg"
   },
   {
    "item": "Drop-in placer slides, THT top",
    "group": "printed",
    "qty": 1,
    "unit": [
-    21.66,
-    56.34,
-    208.4
+    25.85,
+    68.63,
+    257.48
    ],
    "total": [
-    21.66,
-    56.34,
-    208.4
+    25.85,
+    68.63,
+    257.48
    ],
-   "how": "1135 cm3, PLA, about 704 g and 28.2 h to print",
+   "how": "1135 cm3, PETG, about 721 g and 35.2 h to print",
    "grams": [
-    492.6,
-    703.8,
-    1126.0
+    504.5,
+    720.7,
+    1153.2
    ],
    "print_h": [
-    14.76,
-    28.18,
-    61.96
+    18.44,
+    35.18,
+    77.37
    ],
-   "material": "pla"
+   "material": "petg"
   },
   {
    "item": "Drop-in placer tray, THT top",
    "group": "printed",
    "qty": 1,
    "unit": [
-    1.61,
-    4.3,
-    15.97
+    1.91,
+    5.19,
+    19.53
    ],
    "total": [
-    1.61,
-    4.3,
-    15.97
+    1.91,
+    5.19,
+    19.53
    ],
-   "how": "82 cm3, PLA, about 51 g and 2.2 h to print",
+   "how": "82 cm3, PETG, about 52 g and 2.7 h to print",
    "grams": [
-    35.8,
-    51.1,
-    81.8
+    36.6,
+    52.3,
+    83.7
    ],
    "print_h": [
-    1.12,
-    2.19,
-    4.78
+    1.39,
+    2.69,
+    5.9
    ],
-   "material": "pla"
+   "material": "petg"
   },
   {
    "item": "Stencil, bottom side (0.10 mm)",
@@ -474,81 +453,81 @@
    "group": "printed",
    "qty": 4,
    "unit": [
-    0.16,
-    0.53,
-    2.02
+    0.18,
+    0.59,
+    2.28
    ],
    "total": [
-    0.63,
-    2.11,
-    8.07
+    0.72,
+    2.37,
+    9.13
    ],
-   "how": "6 cm3, PLA, about 4 g and 0.3 h to print",
+   "how": "6 cm3, PETG, about 4 g and 0.3 h to print",
    "grams": [
     2.7,
-    3.8,
-    6.1
+    3.9,
+    6.2
    ],
    "print_h": [
-    0.13,
-    0.3,
-    0.63
+    0.15,
+    0.34,
+    0.71
    ],
-   "material": "pla"
+   "material": "petg"
   },
   {
    "item": "Press plate (fixture)",
    "group": "printed",
    "qty": 4,
    "unit": [
-    0.37,
-    1.09,
-    4.1
+    0.44,
+    1.28,
+    4.86
    ],
    "total": [
-    1.49,
-    4.36,
-    16.4
+    1.75,
+    5.12,
+    19.43
    ],
-   "how": "18 cm3, PLA, about 11 g and 0.6 h to print",
+   "how": "18 cm3, PETG, about 11 g and 0.7 h to print",
    "grams": [
-    7.6,
-    10.9,
-    17.4
+    7.8,
+    11.1,
+    17.8
    ],
    "print_h": [
-    0.28,
-    0.58,
-    1.25
+    0.33,
+    0.69,
+    1.49
    ],
-   "material": "pla"
+   "material": "petg"
   },
   {
    "item": "Clamp adapter (fixture)",
    "group": "printed",
    "qty": 4,
    "unit": [
-    0.46,
-    1.31,
-    4.92
+    0.54,
+    1.55,
+    5.87
    ],
    "total": [
-    1.84,
-    5.25,
-    19.68
+    2.16,
+    6.2,
+    23.48
    ],
-   "how": "22 cm3, PLA, about 14 g and 0.7 h to print",
+   "how": "22 cm3, PETG, about 14 g and 0.8 h to print",
    "grams": [
-    9.5,
-    13.6,
-    21.8
+    9.8,
+    14.0,
+    22.3
    ],
    "print_h": [
-    0.34,
-    0.69,
-    1.49
+    0.41,
+    0.83,
+    1.79
    ],
-   "material": "pla"
+   "material": "petg"
   },
   {
    "item": "M3 hex standoff, female-female, 15 mm",
@@ -748,19 +727,19 @@
   "per_board": null,
   "examples": {
    "10": [
-    24.06,
-    50.19,
-    123.74
+    25.05,
+    53.02,
+    135.36
    ],
    "100": [
-    5.27,
-    9.35,
-    19.07
+    5.36,
+    9.63,
+    20.23
    ],
    "1000": [
-    3.39,
-    5.27,
-    8.6
+    3.4,
+    5.29,
+    8.72
    ]
   },
   "running": [

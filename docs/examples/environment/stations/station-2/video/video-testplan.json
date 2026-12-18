@@ -3062,9 +3062,9 @@
       "replace": "about EUR 34 for 34 P75 pins per site"
     },
     "jigs": {
-      "rated_cycles": 3000,
-      "why": "PLA jigs",
-      "replace": "about EUR 55 to print the set again"
+      "rated_cycles": 500,
+      "why": "PETG next to hot P1",
+      "replace": "about EUR 66 to print the set again"
     }
   }
 }

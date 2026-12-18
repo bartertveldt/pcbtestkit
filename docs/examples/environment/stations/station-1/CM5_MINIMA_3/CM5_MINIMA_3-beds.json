@@ -1,83 +1,85 @@
 {
  "bed_mm": [
-  220.0,
-  220.0
+  248.0,
+  205.0
  ],
- "printer": "generic-single",
+ "printer": "default",
  "beds": [
   {
    "bed": 1,
    "materials": [
-    "PLA"
+    "PETG"
    ],
    "parts": [
-    "Paste-print nest (top side) (turned)"
+    "Paste-print nest (top side) (turned)",
+    "Hinge pin",
+    "Hinge lever"
    ],
-   "grams": 131.0,
-   "print_h": 5.3,
+   "grams": 138.0,
+   "print_h": 7.1,
    "too_big": false,
    "file": "CM5_MINIMA_3-bed-1.3mf"
   },
   {
    "bed": 2,
    "materials": [
-    "PLA"
+    "PETG"
    ],
    "parts": [
-    "Holding jig (top side) (turned)",
-    "Fixture clamp adapter",
-    "Fixture clamp adapter",
+    "Holding jig (top side)",
     "Fixture clamp adapter"
    ],
-   "grams": 190.0,
-   "print_h": 8.2,
+   "grams": 197.0,
+   "print_h": 9.9,
    "too_big": false,
    "file": "CM5_MINIMA_3-bed-2.3mf"
   },
   {
    "bed": 3,
    "materials": [
-    "PLA"
+    "PETG"
    ],
    "parts": [
-    "Placement jig (top side) (turned)"
+    "Placement jig (top side)",
+    "Fixture clamp adapter"
    ],
-   "grams": 156.0,
-   "print_h": 6.4,
+   "grams": 174.0,
+   "print_h": 8.8,
    "too_big": false,
    "file": "CM5_MINIMA_3-bed-3.3mf"
   },
   {
    "bed": 4,
    "materials": [
-    "PLA"
+    "PETG"
    ],
    "parts": [
     "Fixture nest (turned)",
     "Fixture nest (turned)",
     "Fixture nest (turned)",
-    "Fixture press plate (turned)"
+    "Fixture press plate (turned)",
+    "Fixture press plate (turned)",
+    "Fixture clamp adapter"
    ],
-   "grams": 29.0,
-   "print_h": 1.8,
+   "grams": 49.0,
+   "print_h": 3.3,
    "too_big": false,
    "file": "CM5_MINIMA_3-bed-4.3mf"
   },
   {
    "bed": 5,
    "materials": [
-    "PLA"
+    "PETG"
    ],
    "parts": [
-    "Fixture press plate (turned)",
     "Fixture press plate (turned)"
    ],
-   "grams": 29.0,
-   "print_h": 1.4,
+   "grams": 15.0,
+   "print_h": 0.9,
    "too_big": false,
    "file": "CM5_MINIMA_3-bed-5.3mf"
   }
  ],
- "parts": 6,
+ "parts": 8,
  "note": "grams and hours are the cost model's middle values (pricing tables); the slicer has the real ones"
 }

@@ -1,9 +1,9 @@
 {
  "currency": "EUR",
  "one_off": [
-  214.39,
-  449.48,
-  960.47
+  214.9,
+  450.95,
+  966.36
  ],
  "groups": {
   "smd": [
@@ -17,9 +17,9 @@
    731.6
   ],
   "printed": [
-   3.79,
-   13.48,
-   51.87
+   4.3,
+   14.95,
+   57.76
   ],
   "tester": [
    56.0,
@@ -113,81 +113,81 @@
    "group": "printed",
    "qty": 10,
    "unit": [
-    0.11,
-    0.4,
-    1.56
+    0.12,
+    0.44,
+    1.72
    ],
    "total": [
-    1.09,
-    4.05,
-    15.64
+    1.23,
+    4.44,
+    17.21
    ],
-   "how": "4 cm3, PLA, about 2 g and 0.2 h to print",
+   "how": "4 cm3, PETG, about 2 g and 0.3 h to print",
    "grams": [
     1.6,
     2.3,
-    3.6
+    3.7
    ],
    "print_h": [
-    0.1,
-    0.24,
-    0.5
+    0.11,
+    0.26,
+    0.55
    ],
-   "material": "pla"
+   "material": "petg"
   },
   {
    "item": "Press plate (fixture)",
    "group": "printed",
    "qty": 10,
    "unit": [
-    0.09,
-    0.36,
-    1.4
+    0.1,
+    0.39,
+    1.51
    ],
    "total": [
-    0.92,
-    3.59,
-    13.95
+    1.02,
+    3.88,
+    15.13
    ],
-   "how": "3 cm3, PLA, about 2 g and 0.2 h to print",
+   "how": "3 cm3, PETG, about 2 g and 0.2 h to print",
    "grams": [
     1.2,
     1.7,
-    2.7
+    2.8
    ],
    "print_h": [
     0.09,
-    0.22,
-    0.45
+    0.23,
+    0.48
    ],
-   "material": "pla"
+   "material": "petg"
   },
   {
    "item": "Clamp adapter (fixture)",
    "group": "printed",
    "qty": 10,
    "unit": [
-    0.18,
-    0.58,
-    2.23
+    0.21,
+    0.66,
+    2.54
    ],
    "total": [
-    1.78,
-    5.84,
-    22.28
+    2.05,
+    6.63,
+    25.42
    ],
-   "how": "7 cm3, PLA, about 5 g and 0.3 h to print",
+   "how": "7 cm3, PETG, about 5 g and 0.4 h to print",
    "grams": [
     3.2,
-    4.5,
-    7.2
+    4.6,
+    7.4
    ],
    "print_h": [
-    0.14,
-    0.33,
-    0.69
+    0.17,
+    0.37,
+    0.79
    ],
-   "material": "pla"
+   "material": "petg"
   },
   {
    "item": "M3 hex standoff, female-female, 15 mm",
@@ -371,19 +371,19 @@
   "per_board": null,
   "examples": {
    "10": [
-    23.8,
-    48.54,
-    101.65
+    23.85,
+    48.68,
+    102.24
    ],
    "100": [
     4.51,
-    8.08,
-    15.21
+    8.1,
+    15.27
    ],
    "1000": [
     2.58,
     4.04,
-    6.56
+    6.57
    ]
   },
   "running": [

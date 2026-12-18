@@ -1,42 +1,55 @@
 {
  "bed_mm": [
-  220.0,
-  220.0
+  248.0,
+  205.0
  ],
- "printer": "generic-single",
+ "printer": "default",
  "beds": [
   {
    "bed": 1,
    "materials": [
-    "PLA"
+    "PA-CF (carbon nylon)",
+    "PETG"
    ],
    "parts": [
-    "Paste-print nest (top side)",
-    "Holding jig (top side)",
-    "Fixture nest (turned)",
-    "Fixture nest (turned)"
+    "Hinged jig pair, one piece (top side) (turned)"
    ],
-   "grams": 204.0,
-   "print_h": 8.7,
+   "grams": 296.0,
+   "print_h": 14.8,
    "too_big": false,
    "file": "sample_sensor-bed-1.3mf"
   },
   {
    "bed": 2,
    "materials": [
-    "PLA"
+    "PETG"
    ],
    "parts": [
-    "Placement jig (top side)",
+    "Paste-print nest (top side)",
+    "Fixture nest (turned)",
+    "Fixture nest (turned)",
     "Fixture press plate (turned)",
     "Fixture press plate (turned)",
     "Fixture clamp adapter",
     "Fixture clamp adapter"
    ],
-   "grams": 140.0,
-   "print_h": 6.3,
+   "grams": 93.0,
+   "print_h": 5.6,
    "too_big": false,
    "file": "sample_sensor-bed-2.3mf"
+  },
+  {
+   "bed": 3,
+   "materials": [
+    "PETG"
+   ],
+   "parts": [
+    "Hinge lever"
+   ],
+   "grams": 4.0,
+   "print_h": 0.3,
+   "too_big": false,
+   "file": "sample_sensor-bed-3.3mf"
   }
  ],
  "parts": 6,

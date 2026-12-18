@@ -1,14 +1,14 @@
 {
  "board": "sample_sensor",
  "facts": {
-  "grams": 204.0,
-  "print_h": 8.7
+  "grams": 296.0,
+  "print_h": 14.8
  },
  "file": "sample_sensor-bed-1.3mf",
  "files": [
   "sample_sensor-bed-1.3mf"
  ],
- "generator": "PCB TestKit 1.3.0",
+ "generator": "PCB TestKit 1.4.0",
  "id": "sample_sensor-bed-1.3mf",
  "image": null,
  "kind": "bed",
@@ -20,23 +20,23 @@
    "rows": [
     [
      "Printer",
-     "generic-single"
+     "default"
     ],
     [
      "Bed",
-     "220 x 220 mm"
+     "248 x 205 mm"
     ],
     [
      "Materials",
-     "PLA"
+     "PA-CF (carbon nylon), PETG"
     ],
     [
      "Mass",
-     "204 g"
+     "296 g"
     ],
     [
      "Print time",
-     "about 8.7 h"
+     "about 14.8 h"
     ],
     [
      "Too big for the bed",
@@ -53,22 +53,13 @@
     ],
     "rows": [
      [
-      "Paste-print nest (top side)"
-     ],
-     [
-      "Holding jig (top side)"
-     ],
-     [
-      "Fixture nest (turned)"
-     ],
-     [
-      "Fixture nest (turned)"
+      "Hinged jig pair, one piece (top side) (turned)"
      ]
     ]
    },
    "title": "Parts on it"
   }
  ],
- "summary": "One printer bed, ready to slice: Paste-print nest (top side), Holding jig (top side), Fixture nest (turned), Fixture nest (turned).",
+ "summary": "One printer bed, ready to slice: Hinged jig pair, one piece (top side) (turned).",
  "title": "Printer bed 1"
 }

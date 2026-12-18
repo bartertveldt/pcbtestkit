@@ -1,14 +1,14 @@
 {
  "board": "sensor_20",
  "facts": {
-  "grams": 91.0,
-  "print_h": 5.3
+  "grams": 104.0,
+  "print_h": 7.2
  },
  "file": "sensor_20-bed-3.3mf",
  "files": [
   "sensor_20-bed-3.3mf"
  ],
- "generator": "PCB TestKit 1.3.0",
+ "generator": "PCB TestKit 1.4.0",
  "id": "sensor_20-bed-3.3mf",
  "image": null,
  "kind": "bed",
@@ -20,23 +20,23 @@
    "rows": [
     [
      "Printer",
-     "generic-single"
+     "default"
     ],
     [
      "Bed",
-     "220 x 220 mm"
+     "248 x 205 mm"
     ],
     [
      "Materials",
-     "PLA"
+     "PETG"
     ],
     [
      "Mass",
-     "91 g"
+     "104 g"
     ],
     [
      "Print time",
-     "about 5.3 h"
+     "about 7.2 h"
     ],
     [
      "Too big for the bed",
@@ -52,6 +52,15 @@
      "Part"
     ],
     "rows": [
+     [
+      "Fixture press plate (turned)"
+     ],
+     [
+      "Fixture press plate (turned)"
+     ],
+     [
+      "Fixture press plate (turned)"
+     ],
      [
       "Fixture press plate (turned)"
      ],
@@ -90,6 +99,6 @@
    "title": "Parts on it"
   }
  ],
- "summary": "One printer bed, ready to slice: Fixture press plate (turned), Fixture press plate (turned), Fixture press plate (turned), Fixture clamp adapter, Fixture clamp adapter, Fixture clamp adapter, Fixture clamp adapter, Fixture clamp adap.",
+ "summary": "One printer bed, ready to slice: Fixture press plate (turned), Fixture press plate (turned), Fixture press plate (turned), Fixture press plate (turned), Fixture press plate (turned), Fixture press plate (turned), Fixture clamp adapte.",
  "title": "Printer bed 3"
 }

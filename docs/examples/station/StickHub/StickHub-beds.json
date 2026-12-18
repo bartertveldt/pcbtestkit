@@ -1,46 +1,46 @@
 {
  "bed_mm": [
-  220.0,
-  220.0
+  248.0,
+  205.0
  ],
- "printer": "generic-single",
+ "printer": "default",
  "beds": [
   {
    "bed": 1,
    "materials": [
-    "PLA"
+    "PETG"
    ],
    "parts": [
-    "Paste-print nest (bottom side) (turned)",
-    "Holding jig (bottom side) (turned)",
+    "Hinged jig pair, one piece (bottom side)",
     "Fixture nest (turned)",
     "Fixture nest (turned)",
     "Fixture nest (turned)",
-    "Fixture nest (turned)"
+    "Fixture nest (turned)",
+    "Fixture press plate (turned)",
+    "Fixture press plate (turned)",
+    "Fixture press plate (turned)",
+    "Hinge lever"
    ],
-   "grams": 132.0,
-   "print_h": 6.2,
+   "grams": 181.0,
+   "print_h": 10.1,
    "too_big": false,
    "file": "StickHub-bed-1.3mf"
   },
   {
    "bed": 2,
    "materials": [
-    "PLA"
+    "PETG"
    ],
    "parts": [
-    "Placement jig (bottom side) (turned)",
-    "Fixture press plate (turned)",
-    "Fixture press plate (turned)",
-    "Fixture press plate (turned)",
+    "Paste-print nest (bottom side) (turned)",
     "Fixture press plate (turned)",
     "Fixture clamp adapter",
     "Fixture clamp adapter",
     "Fixture clamp adapter",
     "Fixture clamp adapter"
    ],
-   "grams": 94.0,
-   "print_h": 5.1,
+   "grams": 73.0,
+   "print_h": 4.5,
    "too_big": false,
    "file": "StickHub-bed-2.3mf"
   }

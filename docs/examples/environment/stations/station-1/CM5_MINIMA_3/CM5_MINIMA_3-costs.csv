@@ -1,16 +1,16 @@
 group,item,qty,unit_low,unit_typical,unit_high,total_typical,currency,how
-printed,Top side holding jig,1,5.48,14.35,53.14,14.35,EUR,"286 cm3, PLA, about 177 g and 7.2 h to print"
-printed,Top side placement jig,1,4.85,12.7,47.04,12.7,EUR,"252 cm3, PLA, about 157 g and 6.4 h to print"
-printed,"Paste-print nest, top side",1,4.05,10.64,39.41,10.64,EUR,"211 cm3, PLA, about 131 g and 5.4 h to print"
+printed,Top side holding jig,1,6.93,18.49,69.41,18.49,EUR,"303 cm3, PETG, about 192 g and 9.5 h to print"
+printed,Top side placement jig,1,6.11,16.31,61.24,16.31,EUR,"267 cm3, PETG, about 169 g and 8.4 h to print"
+printed,"Paste-print nest, top side",1,4.83,12.92,48.54,12.92,EUR,"211 cm3, PETG, about 134 g and 6.7 h to print"
 smd,"Stencil, bottom side (0.10 mm)",1,5.0,15.0,40.0,15.0,EUR,"laser-cut, from the fab with the boards"
 smd,"Stencil, top side (0.10 mm)",1,5.0,15.0,40.0,15.0,EUR,"laser-cut, from the fab with the boards"
 fixture,"Fixture board (300 x 220 mm, 2 layers)",1,28.4,57.8,117.6,57.8,EUR,"pool price curve, 660 cm2, shared setup over the minimum order"
 fixture,Pogo pins P75,24,0.5,1.0,2.5,24.0,EUR,one per probe
 fixture,Pogo receptacles P75,24,0.3,0.6,1.2,14.4,EUR,pins are swapped without soldering
 fixture,Wiring,24,0.05,0.1,0.2,2.4,EUR,per connection
-printed,Nest (fixture),3,0.19,0.63,2.38,1.88,EUR,"8 cm3, PLA, about 5 g and 0.4 h to print"
-printed,Press plate (fixture),3,0.48,1.37,5.13,4.11,EUR,"23 cm3, PLA, about 14 g and 0.7 h to print"
-printed,Clamp adapter (fixture),3,0.18,0.58,2.21,1.74,EUR,"7 cm3, PLA, about 4 g and 0.3 h to print"
+printed,Nest (fixture),3,0.22,0.71,2.73,2.14,EUR,"8 cm3, PETG, about 5 g and 0.4 h to print"
+printed,Press plate (fixture),3,0.57,1.62,6.13,4.86,EUR,"23 cm3, PETG, about 15 g and 0.9 h to print"
+printed,Clamp adapter (fixture),3,0.2,0.66,2.52,1.97,EUR,"7 cm3, PETG, about 5 g and 0.4 h to print"
 fixture,"M3 hex standoff, female-female, 15 mm",12,0.1,0.25,0.6,3.0,EUR,nest and clamp
 fixture,"M3 x 6 screw + M3 large washer (DIN 9021, 9 mm), on top of e",12,0.1,0.25,0.6,3.0,EUR,nest and clamp
 fixture,"M3 x 6 screw + M3 nylon washer, standoff to fixture board (f",12,0.1,0.25,0.6,3.0,EUR,nest and clamp

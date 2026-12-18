@@ -4,61 +4,73 @@
   {
    "path": "jetson-agx-thor-baseboard-bed-1.3mf",
    "kind": "3mf",
-   "bytes": 974127,
-   "sha256": "4955b75693f346227ef57af25f4e2b773fac3d27ed7ed8677d016316023d774a",
+   "bytes": 1506242,
+   "sha256": "8236d22b7c0e7c13a20a900bec46ced52d1dab3dbd504f1d1f2798f4a71256ac",
    "datasheet": "datasheets/jetson-agx-thor-baseboard-bed-1.3mf.html"
   },
   {
    "path": "jetson-agx-thor-baseboard-bed-2.3mf",
    "kind": "3mf",
-   "bytes": 627581,
-   "sha256": "168ca55d713f9daecabc63f976ec8d6ad9805f4239d112f09bbc9485acb2bf93",
+   "bytes": 1893610,
+   "sha256": "f468a2322d3cbb3d7b8b963172079d65b012185984d5721a1f9fd975b2cb0d31",
    "datasheet": "datasheets/jetson-agx-thor-baseboard-bed-2.3mf.html"
   },
   {
    "path": "jetson-agx-thor-baseboard-bed-3.3mf",
    "kind": "3mf",
-   "bytes": 1289091,
-   "sha256": "64b254b2f65ce224148afa416789033991ed62189c0eab11e2c5d7e9c9d858a4",
+   "bytes": 748932,
+   "sha256": "bde1234888cbe3605f0e2c2e9e63351542c7dcc631a61fcf48ccc428a0d9b7a7",
    "datasheet": "datasheets/jetson-agx-thor-baseboard-bed-3.3mf.html"
   },
   {
    "path": "jetson-agx-thor-baseboard-bed-4.3mf",
    "kind": "3mf",
-   "bytes": 1744258,
-   "sha256": "02c5eb479ff60eac4caa37a3d180074f27e5c98e92f74d7dc04bbe7ee1a3d016",
+   "bytes": 627582,
+   "sha256": "7a264611297b7db47352b7bf31aa5104034f2954b409b77e51a8e7181608ad50",
    "datasheet": "datasheets/jetson-agx-thor-baseboard-bed-4.3mf.html"
   },
   {
    "path": "jetson-agx-thor-baseboard-bed-5.3mf",
    "kind": "3mf",
-   "bytes": 435825,
-   "sha256": "4d9aac4b0c4208144dc42703986e2ad8186f547dd0606ded6a4f19651a255033",
+   "bytes": 435827,
+   "sha256": "f934b0bb06d182d0f511cb7893dd1dc98c82ea65754dd196d8e4977d3ac94d57",
    "datasheet": "datasheets/jetson-agx-thor-baseboard-bed-5.3mf.html"
   },
   {
    "path": "jetson-agx-thor-baseboard-beds.json",
    "kind": "data",
-   "bytes": 1305,
-   "sha256": "3d1aa5c291a54afc7b26039af6ad8dd34173dbbb6c1ede998987ad4a3c0b911f"
+   "bytes": 1368,
+   "sha256": "0e7aa595e27ebe8ef9c17aa601ea6a24c5eb12532470a3f5ffd13e36680b93fd"
   },
   {
    "path": "jetson-agx-thor-baseboard-costs.csv",
    "kind": "table",
-   "bytes": 2650,
-   "sha256": "e01fe716a9c04f6a66ff87de20d5a96c9ff8409b5292d1b93f420e1b7f55c1fe"
+   "bytes": 2550,
+   "sha256": "714bd8ad938185da3cdfe0313ff50c3fba9da6b097973ac1024cf2de6b284c38"
   },
   {
    "path": "jetson-agx-thor-baseboard-costs.json",
    "kind": "data",
-   "bytes": 7879,
-   "sha256": "49f828f70fbcd283720a333ad785d83a0d546dcee5f6631b1164a1704919a334"
+   "bytes": 7615,
+   "sha256": "b5655b16537fe273f3fd6c5663733d0d75f2426ed76185bd1cd3c5e5b5490da5"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-cut-view.json",
+   "kind": "data",
+   "bytes": 1256425,
+   "sha256": "12ff5683dd134550bbf4fd84a0c0a06ba4e20d8afabed252445fc6c04f071eae"
   },
   {
    "path": "jetson-agx-thor-baseboard-explainer.mp4",
    "kind": "video",
-   "bytes": 18484056,
-   "sha256": "f759174bb2d2409bd1184dd61399631e3a2b67174658976289683a50b7f66556"
+   "bytes": 19533465,
+   "sha256": "1e9bd084645c576bf01f64818a2907da400b1e211dcfec6b7718058bbb5fd13c"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-fit-3d-J19.png",
+   "kind": "image",
+   "bytes": 11752,
+   "sha256": "d9bdc45aa583cb6c583ae14546bc8c7b40b1a9556c47de625c460899639d97e6"
   },
   {
    "path": "jetson-agx-thor-baseboard-fixture-clamp-adapter.png",
@@ -133,81 +145,115 @@
   {
    "path": "jetson-agx-thor-baseboard-guide.html",
    "kind": "page",
-   "bytes": 7754705,
-   "sha256": "3fa7762b8958192fa2c868f337fda2a8b20b65513904310f1a5bf609049e4656"
+   "bytes": 8515358,
+   "sha256": "ba0c8e4468165cc67666c99331a72ab367ff2b567f2aa2b90dd519a0c9cf830a"
   },
   {
    "path": "jetson-agx-thor-baseboard-jig-fit-top-placement.png",
    "kind": "image",
-   "bytes": 11932,
-   "sha256": "b52694a5025920a93bd6bc37fe2bc32f89283d79b25ecc7c4b7b8017a7cd2895"
+   "bytes": 11713,
+   "sha256": "734aceffbd0c2cc6a7c005ff751670f95be24802453ee42011e8d7f914bc469f"
   },
   {
    "path": "jetson-agx-thor-baseboard-jig-fit-top.png",
    "kind": "image",
-   "bytes": 7505,
-   "sha256": "c5846a3e699ebd7c63c3c7e6e42c5dbd97e9c7eb9b96688d473d7f3bf3f0826d"
+   "bytes": 7358,
+   "sha256": "ccda89ad3b48600d29abde55a326ced0f7f5f06dc2e0d66e4e49e7e912bdb6cf"
   },
   {
    "path": "jetson-agx-thor-baseboard-jig-fit.json",
    "kind": "data",
-   "bytes": 1383,
-   "sha256": "6337729e4fd1bf15df8e3478d4946a868f1a3da23c480c36328ae8c63137f95a"
+   "bytes": 51482,
+   "sha256": "c53270a08f50203425bc5f5cbe34a7c1105eb9927d67ca259e6882ea2d4d44fb"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-jig-latch-lever.stl",
+   "kind": "stl",
+   "bytes": 21684,
+   "sha256": "264e03fe1fba2634378904ddf82f332c0044506e2ee0b312a9e9271974c6a0f7",
+   "datasheet": "datasheets/jetson-agx-thor-baseboard-jig-latch-lever.stl.html"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-jig-materials.json",
+   "kind": "data",
+   "bytes": 1478,
+   "sha256": "d26b7d99795748f8d3b2be5c8aaf8b64d7cd3ecd7190b51b9116e012c0b74059"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-jig-pa-cf.stl",
+   "kind": "stl",
+   "bytes": 1016684,
+   "sha256": "89ec1caec7e21f9526fb70a77cc2a0963d750d0f7f4d38940da92df0a06dc6d9",
+   "datasheet": "datasheets/jetson-agx-thor-baseboard-jig-pa-cf.stl.html"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-jig-pin.stl",
+   "kind": "stl",
+   "bytes": 3284,
+   "sha256": "d29d565430556c14243af31347c2002343bf750085dc4384702acdfa85e806a8",
+   "datasheet": "datasheets/jetson-agx-thor-baseboard-jig-pin.stl.html"
   },
   {
    "path": "jetson-agx-thor-baseboard-jig-placement.png",
    "kind": "image",
-   "bytes": 16641,
-   "sha256": "cf542d855de32ffd13df25c37d41c2be14e5ddf7e5b39bc08a777b061de6ab69",
+   "bytes": 16024,
+   "sha256": "c25f2a15cd03dd00436306bf88cdd9cd25657acd0496e17f742b70c3f815b4a7",
    "datasheet": "datasheets/jetson-agx-thor-baseboard-jig-placement.stl.html"
   },
   {
    "path": "jetson-agx-thor-baseboard-jig-placement.stl",
    "kind": "stl",
-   "bytes": 11592784,
-   "sha256": "77a8d6243b0c835618296af05290d8375ae4543dee9f7ef41d4443151caf8fc5",
+   "bytes": 11571184,
+   "sha256": "e63043eb1919f191ee0ed63623918681449a18d7bbae003b055c016c1c298782",
    "datasheet": "datasheets/jetson-agx-thor-baseboard-jig-placement.stl.html"
+  },
+  {
+   "path": "jetson-agx-thor-baseboard-jig.3mf",
+   "kind": "3mf",
+   "bytes": 1404226,
+   "sha256": "ab6cc67e32a89d2d25500cbe53ee3e8f6562ea83b4c56026bf603e8f7d54aa56",
+   "datasheet": "datasheets/jetson-agx-thor-baseboard-jig.stl.html"
   },
   {
    "path": "jetson-agx-thor-baseboard-jig.json",
    "kind": "data",
-   "bytes": 226178,
-   "sha256": "503a120316bd45b55cace241a822fef5daad9dc7502ca466327910ef19cf6f2c",
+   "bytes": 282796,
+   "sha256": "05a3fafc2813115636d32c377e1e1ce0b69510f881446019eac29f997b65c013",
    "datasheet": "datasheets/jetson-agx-thor-baseboard-jig.stl.html"
   },
   {
    "path": "jetson-agx-thor-baseboard-jig.png",
    "kind": "image",
-   "bytes": 11558,
-   "sha256": "dd5262b4c0c137181bbfca7b9aad07e439f8d6377044c9569263b256e199feaf",
+   "bytes": 11540,
+   "sha256": "4f896b24e2022905300ad6a693dfdea517789120bb80e72b26dec811113acb32",
    "datasheet": "datasheets/jetson-agx-thor-baseboard-jig.stl.html"
   },
   {
    "path": "jetson-agx-thor-baseboard-jig.scad",
    "kind": "openscad",
-   "bytes": 45809,
-   "sha256": "fc27ef25988504ffcaf675f7ea019e5a3996cfe04e9898c7cb7ca55ae6c5f897",
+   "bytes": 45297,
+   "sha256": "7b89c45cd457bbd1558f0699dc8620085a1ced6af5b797aaecd6a6bef029feb3",
    "datasheet": "datasheets/jetson-agx-thor-baseboard-jig.stl.html"
   },
   {
    "path": "jetson-agx-thor-baseboard-jig.stl",
    "kind": "stl",
-   "bytes": 8532384,
-   "sha256": "2fa05ddae5da6ee6903422e593aa6eed427484ebd084874dad3aec83b8cac28c",
+   "bytes": 9059384,
+   "sha256": "29dfc4bc9f6a1819d6857e5968029c171320bbaf589afbd7fe95c2371b9c9183",
    "datasheet": "datasheets/jetson-agx-thor-baseboard-jig.stl.html"
   },
   {
    "path": "jetson-agx-thor-baseboard-paste-nest-top.png",
    "kind": "image",
-   "bytes": 9351,
-   "sha256": "07529405f4507b0b472fe16a47b9b455b6733a2ede852ccdf38cd4340783762b",
+   "bytes": 8690,
+   "sha256": "4ee6b8e7a5025646f18be5d99693b5628cc6e2b94d829e240e3b0d4c83a6c922",
    "datasheet": "datasheets/jetson-agx-thor-baseboard-paste-nest-top.stl.html"
   },
   {
    "path": "jetson-agx-thor-baseboard-paste-nest-top.stl",
    "kind": "stl",
-   "bytes": 5811984,
-   "sha256": "fd2f68ad2686e4c0b3f7f4718c39ee83951c5d2a6c1bd8e5066dfb7c1c76a2a4",
+   "bytes": 4957184,
+   "sha256": "b8c9a9048ff55d50578d04825f5543badefec91154af35bef7a4e4593027cf03",
    "datasheet": "datasheets/jetson-agx-thor-baseboard-paste-nest-top.stl.html"
   },
   {
@@ -225,249 +271,303 @@
   {
    "path": "jetson-agx-thor-baseboard-report.html",
    "kind": "page",
-   "bytes": 1166037,
-   "sha256": "f4abb8ade52f32c6d836bb66d6675f15a220b12ac387467d4daf5a925a9d97b3"
+   "bytes": 1166148,
+   "sha256": "cf5fe52ea6dbc259866900b579682b52a6bd80334f65cbf1a3be581532484ab5"
   },
   {
    "path": "jetson-agx-thor-baseboard-spec.json",
    "kind": "data",
    "bytes": 1064872,
-   "sha256": "17ce1f899b9055ffcc5628ecb07eaf1214f87d8269520e5c57940a3744c931e4"
+   "sha256": "ae4300665fb5f518a2d1c611e9921431f5e4f770437773d50406b3babc525329"
   },
   {
    "path": "jetson-agx-thor-baseboard-testplan.json",
    "kind": "data",
-   "bytes": 275092,
-   "sha256": "3ac5f213862a8294a867298503636fee1d46ce2bf97d2a4a76d0ce9af6213f5c",
+   "bytes": 275102,
+   "sha256": "b6d4c52dbca38f299d7527929a6cdf33002e6eeadef08800c78f42cc652005af",
    "datasheet": "datasheets/jetson-agx-thor-baseboard-fixture.kicad_pcb.html"
   },
   {
    "path": "datasheets/index.html",
    "kind": "page",
-   "bytes": 21764,
-   "sha256": "fe19bc731bd3371388045dd5beb5177c88a564ded96d59f50916abe33137144e"
+   "bytes": 22752,
+   "sha256": "ad1530a47c1ce9aeb052d0aadb372384ad885d93d5f3aead3bb6024320a50ad7"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-bed-1.3mf.html",
    "kind": "page",
-   "bytes": 18022,
-   "sha256": "566f28801e3c7158e61879d27569ac103319fb633f040e9a9c34bc37ca20f067"
+   "bytes": 17940,
+   "sha256": "55cfe4dead419857a55337ce447c7b40a0cbb5653795cccc4dbfed18295bb3b8"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-bed-1.3mf.json",
    "kind": "data",
-   "bytes": 1187,
-   "sha256": "cad6f52b64d90e91d31fdfb18cbce448f27aaec415ee03c0d2e2b59a10d2299a"
+   "bytes": 1129,
+   "sha256": "ad78397bd9b7032f96be45c9f68366913b52720d4ec3f42f8dba2d0f5110fb72"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-bed-1.3mf.pdf",
    "kind": "pdf",
-   "bytes": 2592,
-   "sha256": "2ae12e1fe4a82280714b6dfb0ccbd1e9169658af2fcb0cfc0314aa901f79d4a3"
+   "bytes": 2533,
+   "sha256": "1cd647aac0edf60482bc673a1421bd3dbd58509a19b5c669eb793b1d40a4e375"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-bed-2.3mf.html",
    "kind": "page",
-   "bytes": 17918,
-   "sha256": "4a391b72bfe748c25370ffc16f29c10d5bf14fadaed4b33b3fd370988c41ddf1"
+   "bytes": 18112,
+   "sha256": "1cfe0c981a9ab479598be86d45c2309a5d8b3313248df16bc0b24bba0b832ece"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-bed-2.3mf.json",
    "kind": "data",
-   "bytes": 1105,
-   "sha256": "76c2b0732f7ae0627a2f4a94bb3503117c9dab2b49ad526c7c4b33cde9087e02"
+   "bytes": 1269,
+   "sha256": "4e6e94296d794b480f83292c47f7f4eefa1fd510f94ae6b3dbe117e155c6da0b"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-bed-2.3mf.pdf",
    "kind": "pdf",
-   "bytes": 2511,
-   "sha256": "634717ad6dc70d9541b5beff0739602ae538c14dd188cf2281e78b31c08c2b28"
+   "bytes": 2679,
+   "sha256": "e86553a0ad1f4c21868132490f52b72b263a7aa7b5f6092c29ab989c4d48c54a"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-bed-3.3mf.html",
    "kind": "page",
-   "bytes": 17923,
-   "sha256": "8efffa7251d0de808ef621930d9698acb941193a18a09488642e0afad6360951"
+   "bytes": 17931,
+   "sha256": "af67f81ae80b6738cb81ceeac87fa394e79f760bcdd8cc04053bb4734715e6f6"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-bed-3.3mf.json",
    "kind": "data",
-   "bytes": 1111,
-   "sha256": "87d29ef4093bc1f927f5cda20cb3d3c59018c4f265ee8c1fa2169700ee0864d9"
+   "bytes": 1113,
+   "sha256": "ca1aa4b34e048a3e924df96455a9b7fc6d8d42dcfd266097b52ad10dd878d1a9"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-bed-3.3mf.pdf",
    "kind": "pdf",
-   "bytes": 2515,
-   "sha256": "193bb4f957859fadf9b59b22aaa2364fb53dbe81566e4aea6e8ec1bfb43679c2"
+   "bytes": 2514,
+   "sha256": "eafad24fbbcb1978c9c24a3370886e8babaeb896be7ea7596d858eedecca77b5"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-bed-4.3mf.html",
    "kind": "page",
-   "bytes": 17929,
-   "sha256": "7d0f19c8cdbf1753581e1bf809406af0b25eb17fd97078450afc40abd4bf6a2f"
+   "bytes": 17912,
+   "sha256": "87bc8f025d330f952b03c98bbbecee6477c5f7f17a2ce915b3766a9821bdd18f"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-bed-4.3mf.json",
    "kind": "data",
-   "bytes": 1115,
-   "sha256": "f0a856e2de457bd99cd0c48b7c65458ed3c6c58d22d631e9896ae9086124d81b"
+   "bytes": 1099,
+   "sha256": "a0cf9eabdd1405725a142c74faa6625395bcfb738171714fb58140c6dc55d9a6"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-bed-4.3mf.pdf",
    "kind": "pdf",
-   "bytes": 2517,
-   "sha256": "0de586f344d5f7b0f05b785bdc10c0c4a851fc47e6f741014afb4693cb77742f"
+   "bytes": 2505,
+   "sha256": "ef52e7c40a4af647918fc8f1d4fceec0d3c04a50251f92f43d2d0f829187b349"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-bed-5.3mf.html",
    "kind": "page",
-   "bytes": 17940,
-   "sha256": "4b80074c8f6c48106b35cc71a0d7d8bc24eb759a2417c0f06c16c100dc8bc996"
+   "bytes": 17934,
+   "sha256": "2ae2686f0a57b8d7d8334759c4456583575c366a56d994a3b459406b139ec757"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-bed-5.3mf.json",
    "kind": "data",
-   "bytes": 1121,
-   "sha256": "e85556ca63a7634d1d72ba49d36f41d0755d7af69d1e2e31973aadcad5dcf222"
+   "bytes": 1115,
+   "sha256": "09f51c35a7bf67c315bbb3fbb7093c9dd6c63d9f14197d6d96bbe2acb8646c6a"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-bed-5.3mf.pdf",
    "kind": "pdf",
-   "bytes": 2522,
-   "sha256": "52fbb1b7426497afb4b0a454322710262f223c614073ccfb0addfc67895e3d37"
+   "bytes": 2517,
+   "sha256": "17fcc3715d6f67480929c70e00dea71dc001d523ae319a815b4a5575ed53799b"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-datasheets.pdf",
    "kind": "pdf",
-   "bytes": 1189019,
-   "sha256": "375e19e64797303a41517571b278ea2603f25171d7650b0891c645ee48056e38"
+   "bytes": 907000,
+   "sha256": "7c2a0bf83c35dc6ca62e18daedf477cd0581f9beadf599fd75f5633846d3c3be"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-fixture-clamp-adapter.stl.html",
    "kind": "page",
-   "bytes": 19775,
-   "sha256": "d93cac73f26c3fc81529db7532ee9e1f6d4c90ae6df33495f5810d4472280512"
+   "bytes": 19777,
+   "sha256": "946786b14bab8bb881aee40a3a3f03e7e66184966e097f59bd95b0eeec863644"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-fixture-clamp-adapter.stl.json",
    "kind": "data",
-   "bytes": 2581,
-   "sha256": "0304804dd10712614f7cd8ceeb5f3d807aa9fb8d045e49a70ce7d0b45e9c0337"
+   "bytes": 2584,
+   "sha256": "61096c388832426596c3d9953c2574a94ef778d7dffdcc45f580cd6672da29fb"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-fixture-clamp-adapter.stl.pdf",
    "kind": "pdf",
-   "bytes": 5394,
-   "sha256": "502be3bd8817b5585134e14cca6625185af205bc8d78061ca9256fa7a5d28e7b"
+   "bytes": 5395,
+   "sha256": "f95335fbac5332e3f14d3d705a14d0a05403fceeaec6d8032601b2f7ca527266"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-fixture-nest.stl.html",
    "kind": "page",
-   "bytes": 19638,
-   "sha256": "b064655aac1dcbeedac686026817b3619f33e3f8ffdf4904bfbcfde93f5a8507"
+   "bytes": 19640,
+   "sha256": "5291fc3f7f3d5081c2096c9ba733bddf5eac9fdca314fa68cef9f847c26c7159"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-fixture-nest.stl.json",
    "kind": "data",
-   "bytes": 2517,
-   "sha256": "92a5a04cc11ba4ceeb85431d4bd181ea2bb9fb4098b978d8e92cc379cacb070e"
+   "bytes": 2520,
+   "sha256": "57c19ecc8e8f93c0b61d32c2bbfc2a608533caf9dcd4aaf7bbf5dd264dab7f7a"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-fixture-nest.stl.pdf",
    "kind": "pdf",
    "bytes": 9169,
-   "sha256": "70642e44eb93222ddc65538cf7deb9690ccf3a0d22839862049a98926ae78a0c"
+   "sha256": "13fb7df939f3a501394f856c5d0d626d214b3fb4d643d2f7b0840ec7423629a4"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-fixture-press-plate.stl.html",
    "kind": "page",
-   "bytes": 19762,
-   "sha256": "fbea83b9944db19b5a9a6a43a80f4e781c898d8d7759874424022e333b28c02e"
+   "bytes": 19765,
+   "sha256": "83515bbf335d5f81b5a3dacb565721b2e8fe2db4ab0430254478b934630745e4"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-fixture-press-plate.stl.json",
    "kind": "data",
-   "bytes": 2564,
-   "sha256": "27914f7a606cf368ad95569c444e9dca86d6adbd0fa1d85dabc5dfc257dfa608"
+   "bytes": 2568,
+   "sha256": "33fbfae4dae00efe1eba1868a4cf129244bda706791115902d141dc63596a445"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-fixture-press-plate.stl.pdf",
    "kind": "pdf",
-   "bytes": 7406,
-   "sha256": "e60e9b43a07775072a9ebabab51ff9628522214e4f75590ff913aa230c865eda"
+   "bytes": 7407,
+   "sha256": "348b0b228a0a1577554b349a95724e019466763c0a00c24f002446f93adea930"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-fixture.kicad_pcb.html",
    "kind": "page",
    "bytes": 35185,
-   "sha256": "520e77b420cd8d766cf48a09b81250ddfef13d536b411593b3d7b1713e6f425f"
+   "sha256": "43b7dbf344973c48f063a37c4ac72a19c4290ab6c0f430a0da892948b1749c14"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-fixture.kicad_pcb.json",
    "kind": "data",
    "bytes": 17379,
-   "sha256": "f64534ea536fca6f36832505d8f7dc4a902e3628607d3ad3cfa5ccf12b7dd470"
+   "sha256": "b2cc2c026f77193a8467918b2cb8bb50d50dd1e24b794b5c6b1f78bde14a68ea"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-fixture.kicad_pcb.pdf",
    "kind": "pdf",
-   "bytes": 510323,
-   "sha256": "e3e01ac39e21fd22df85cec87c63d23ab38cc4e606654f3ade5740884603cc91"
+   "bytes": 407643,
+   "sha256": "8e4da9721d541e3c750e7f2f77b8bf99f7c80b569cb0b358746dc00b14a6954b"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-jig-latch-lever.stl.html",
+   "kind": "page",
+   "bytes": 18984,
+   "sha256": "29c2c31cb5e31e9afc390440088b4ad1254b5f451c0db0796d1463ed4d6fc411"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-jig-latch-lever.stl.json",
+   "kind": "data",
+   "bytes": 2157,
+   "sha256": "eb55bb00bc13edcb4acbf739d8b1cf53e232f8c69ce6863db946c36faf510429"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-jig-latch-lever.stl.pdf",
+   "kind": "pdf",
+   "bytes": 3400,
+   "sha256": "1ee8e2ed6b245d732c5e1ce322a155e23fdd0fe4def1cce37be4db43bebe7497"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-jig-pa-cf.stl.html",
+   "kind": "page",
+   "bytes": 18932,
+   "sha256": "0d4bc24a2f792ed64842ae1aff8c7eb80ada74a0de35a929b7c9c5cad546115a"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-jig-pa-cf.stl.json",
+   "kind": "data",
+   "bytes": 2070,
+   "sha256": "950e979d69ffc118957b29160c93602ed84b4bada36a5a472e598e54b2cf3c3c"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-jig-pa-cf.stl.pdf",
+   "kind": "pdf",
+   "bytes": 3392,
+   "sha256": "85ee08a6dd63e6c922d2567567385a168277898b81584a43cc49bf9afcda5a03"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-jig-pin.stl.html",
+   "kind": "page",
+   "bytes": 18978,
+   "sha256": "9420dcac98546c4fc5ca261aa931f6a4cab73b4de22f44890ff3c810fef0ad10"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-jig-pin.stl.json",
+   "kind": "data",
+   "bytes": 2082,
+   "sha256": "ef43f23f614a7a261ec59daf6e0525bb17bd9f876b279fff9f14cd3ddf54daf6"
+  },
+  {
+   "path": "datasheets/jetson-agx-thor-baseboard-jig-pin.stl.pdf",
+   "kind": "pdf",
+   "bytes": 3406,
+   "sha256": "a2a1a629f755a8ce8aefc0a3ee0b6ab2bd4a5f6c7a37d13973ce2d8498584a10"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-jig-placement.stl.html",
    "kind": "page",
-   "bytes": 20098,
-   "sha256": "d36e66bcfb1dad8d4c9db559758feeb877bb58dc926cc873073900981652fdcc"
+   "bytes": 20186,
+   "sha256": "7088e9528f10fef53a57db47f7ff30e016e8b7aa92209ffb393a42fdd5cf29ca"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-jig-placement.stl.json",
    "kind": "data",
-   "bytes": 2842,
-   "sha256": "ea986defb9f5ed01dde0dcf0a57aca0fbaf1867037b152cd25cf1f47a2aa2fcd"
+   "bytes": 2932,
+   "sha256": "d6803a63181c316924b518a8e1e95b7d1d5b3d188e86e3b744e0797109c97747"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-jig-placement.stl.pdf",
    "kind": "pdf",
-   "bytes": 21615,
-   "sha256": "c531f00b2d8b0bf91d1cfdf09ca2ecf6a7e0a3d3a162ab705fa14863152ec7cc"
+   "bytes": 21082,
+   "sha256": "9826d69079bcb578fd51d411a409d5d17123e4b0585168bd26fa986e44ca7bf4"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-jig.stl.html",
    "kind": "page",
-   "bytes": 65517,
-   "sha256": "4e3f50a56d5caf9b1ec32505a4108db67898156c7cbd9bda5ea63479415a7fc3"
+   "bytes": 65711,
+   "sha256": "fc1ef5178b011e5481becd0dd8e9e2c618d30c585999593663c3b160e884f300"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-jig.stl.json",
    "kind": "data",
-   "bytes": 53528,
-   "sha256": "577e352c058600792ae1552a9c46ab95714d3dd5ca5d45a4038be200b9e9a59d"
+   "bytes": 53657,
+   "sha256": "c790e44d2f069fa4bc9b79349a80aeb73d7192294f117c5b6df6a36b2ead4c45"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-jig.stl.pdf",
    "kind": "pdf",
-   "bytes": 48522,
-   "sha256": "1ab56dc3eb65f219ba3ba32f6e081712cfdee9ebda3908cb3e7668488ac36a2d"
+   "bytes": 48659,
+   "sha256": "ca82d5bec3da3afb9c810b4f449e6e0314580107e2da1ea37fc029896592203e"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-paste-nest-top.stl.html",
    "kind": "page",
-   "bytes": 19788,
-   "sha256": "63be2a82d8529b0824cca8547a40893fca5e9aedf9a9c09e10c0630cea59bfad"
+   "bytes": 19789,
+   "sha256": "f95f2d226f97e8327d788d617f17a2902eb2813b6fd79b5d396cbeb2e83bcf62"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-paste-nest-top.stl.json",
    "kind": "data",
-   "bytes": 2601,
-   "sha256": "b658588f97564888843691ac0ffa86d9439b80fbab40fae88c873d13a71d422b"
+   "bytes": 2603,
+   "sha256": "143751e3378ed5d5092e0127ec87273dce17bf766cf95fa1e3c47b52ca5460be"
   },
   {
    "path": "datasheets/jetson-agx-thor-baseboard-paste-nest-top.stl.pdf",
    "kind": "pdf",
-   "bytes": 14138,
-   "sha256": "ca1508b7d5c026b76f167c97a5b172c7ad28d7ce0d3d90b9782ec6d1b3db196e"
+   "bytes": 13474,
+   "sha256": "c3e74de4cf31db231af963c34febcaf885bdd647431339ae4f7664b447e10a06"
   },
   {
    "path": "pcbtestkit-models/clamp_jetson-agx-thor-baseboard.wrl",
@@ -531,8 +631,8 @@
   {
    "path": "runner/testplan.json",
    "kind": "data",
-   "bytes": 275092,
-   "sha256": "3ac5f213862a8294a867298503636fee1d46ce2bf97d2a4a76d0ce9af6213f5c"
+   "bytes": 275102,
+   "sha256": "b6d4c52dbca38f299d7527929a6cdf33002e6eeadef08800c78f42cc652005af"
   },
   {
    "path": "runner/firmware/probe_fw.py",
@@ -543,92 +643,104 @@
   {
    "path": "visuals/.render-hashes.json",
    "kind": "data",
-   "bytes": 1138,
-   "sha256": "215aa284f8503f5f8b5b6fd6ea29da150ae22f08eebff0251a6044c6a3b08ba4"
+   "bytes": 1315,
+   "sha256": "60ff258c343613e1053e43ed73177d9677dd45dfad3b7b76d74e7b679cb64b27"
   },
   {
    "path": "visuals/dut_bottom.png",
    "kind": "image",
-   "bytes": 356318,
-   "sha256": "e7256a4e59bfad2ac7036b52a2e460787e7d021c2615041a66ce30b0c045ff2d"
+   "bytes": 287752,
+   "sha256": "60267f6d55a8d513002314fb51e174a8ec171aa3d53f1f7b2853c6de76ccb323"
   },
   {
    "path": "visuals/dut_iso.png",
    "kind": "image",
-   "bytes": 584829,
-   "sha256": "a3820c7796f74dab8a0cad51281ee618acf38d9b4e17bea0a0f01b1e84ad8962"
+   "bytes": 390261,
+   "sha256": "0446141a5fe47b3beded6da701e94d0eb2a31218510c2bec48026a7b3d6fdd74"
   },
   {
    "path": "visuals/dut_top.png",
    "kind": "image",
-   "bytes": 394709,
-   "sha256": "5ad38479a2839ff556f9ce80f8dc4fa83ee011cb8503dd698458f12247499a81"
+   "bytes": 310516,
+   "sha256": "bba3a16afd5dab7d36d00eeec6de647aea4fd5b4434c9683cf064ebef2c7fc19"
   },
   {
    "path": "visuals/fixture_dut_exploded.png",
    "kind": "image",
-   "bytes": 275545,
-   "sha256": "ba832e73d98c19d491db69ad186c5010d94f86ac7efdc0a370ead44816540c64"
+   "bytes": 261651,
+   "sha256": "78d20c490f22bb7d7ab194df184e52eac214234ac154b5cbb6410086cf1e33a1"
   },
   {
    "path": "visuals/fixture_dut_loaded.png",
    "kind": "image",
-   "bytes": 468830,
-   "sha256": "a9d59581d925b2d5a312174a6fd91442eb11a9b47ef5c13497dcd37e74b2b1c8"
+   "bytes": 362257,
+   "sha256": "7f6f8f593a890c77565bbbdfc8f89151fbdeef74decc26002a56e83409f12ebc"
   },
   {
    "path": "visuals/fixture_dut_seated.png",
    "kind": "image",
-   "bytes": 268253,
-   "sha256": "d7362234bb3a93d53fc81f80f1740130317bac8c64b81d95317b59c894b95992"
+   "bytes": 186128,
+   "sha256": "42b2bf372fae1a9f2bf1c71dbc48336a918a921061a24786800379028f53b3d3"
   },
   {
    "path": "visuals/fixture_iso.png",
    "kind": "image",
-   "bytes": 521714,
-   "sha256": "5a761902f0e4de45e48149a7025dc742df31d2dc016633750109857ae21e16c9"
+   "bytes": 389652,
+   "sha256": "abcecfa42e8d13e36e1c54d0868233daaf0721408eeaf691a08775bf013821ca"
   },
   {
    "path": "visuals/jig2_cover.png",
    "kind": "image",
-   "bytes": 107103,
-   "sha256": "6616d23b811bcef3899b25a6ab5668becc6d0b94f19c1a7ca1668b648e901df5"
+   "bytes": 192500,
+   "sha256": "10495e88db707bec6d673b3996cbf160af3fe358dd402cd46dfd3b65e79ac8f7"
   },
   {
    "path": "visuals/jig2_fit.png",
    "kind": "image",
-   "bytes": 270916,
-   "sha256": "52cb9d1ac0da62dc32d69306a85796db9044b7d2381e290a22e995d40c193da8"
+   "bytes": 249473,
+   "sha256": "ce7007eefcac77f7911ebc952d23357c88261c11ca8a69c996c5e7637a70a391"
   },
   {
    "path": "visuals/jig2_print.png",
    "kind": "image",
-   "bytes": 241659,
-   "sha256": "7b255122441a0351f88998cbe7a3e36964e722fcb0155a29574455a5322339ce"
+   "bytes": 282400,
+   "sha256": "3e3104c8d423cbc46b00d9f744ecda4fb26326f5f7d25c3f663d0695e513ea46"
   },
   {
    "path": "visuals/jig2_solder.png",
    "kind": "image",
-   "bytes": 581432,
-   "sha256": "66771417ea1834978851ef0b8a22905a49dafb790f9bccf6a547f94dce2a8a9d"
+   "bytes": 535414,
+   "sha256": "5caaf156d041183783ba3acd20808a56df50c4d73d331b911e32d8401de2166b"
   },
   {
    "path": "visuals/jig2_unload.png",
    "kind": "image",
-   "bytes": 177543,
-   "sha256": "dd38b147a274bebd0b59ea89f69b82b8530febfc08ef2ce9d70d8b1d77282243"
+   "bytes": 197513,
+   "sha256": "15293ffea9f3f7829fb5a1e302606d1b70aa1e6cdfde2ca26e59028e5c36eb49"
+  },
+  {
+   "path": "visuals/jig_assembled.png",
+   "kind": "image",
+   "bytes": 409923,
+   "sha256": "b327f8abdeccb0ec84a80e465831096875eda65e612473d61f5c4f52dc709579"
+  },
+  {
+   "path": "visuals/jig_exploded.png",
+   "kind": "image",
+   "bytes": 435755,
+   "sha256": "1d5856d6bda93e7bb27f8316eb09fc93d16d41b2dfaaf247f70fa796f8a3e577"
   },
   {
    "path": "visuals/jig_iso.png",
    "kind": "image",
-   "bytes": 312393,
-   "sha256": "6cb2eb96cfd5f4a15fc423d8327342e1c5f9037c0bcd138d45dcb93ab5653310"
+   "bytes": 394829,
+   "sha256": "352e28af11e4eade310f839287cde3ff4ac439590134270787598ff74dd350bc"
   },
   {
    "path": "visuals/render.log",
    "kind": "file",
-   "bytes": 746,
-   "sha256": "9a6577870168805eff17f9a480614dc81cda62aaa8723881a429c8bed73ec73d"
+   "bytes": 912,
+   "sha256": "632104fe85a2ac38ce03b972891f0900d5862c13848f3a6f54f3f77f331324c4"
   }
  ]
 }

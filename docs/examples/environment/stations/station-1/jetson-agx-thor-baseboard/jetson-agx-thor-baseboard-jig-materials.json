@@ -1,0 +1,67 @@
+{
+ "jig": "solder jig jetson-agx-thor-baseboard",
+ "strategy": "multi_tool",
+ "printer": "default",
+ "bodies": [
+  {
+   "material": "petg",
+   "name": "PETG",
+   "kind": "rigid",
+   "how": "print",
+   "volume_mm3": 306291.3,
+   "grams": 389.0,
+   "cost": 8.56,
+   "hints": "3 walls, 25 % infill",
+   "mesh": {
+    "triangles": 168958,
+    "unmatched_edges": 0,
+    "volume_mm3": 306276.4,
+    "watertight": true
+   },
+   "needs": [],
+   "stl": "jetson-agx-thor-baseboard-jig.stl",
+   "tool": 1
+  },
+  {
+   "material": "pa-cf",
+   "name": "PA-CF (carbon nylon)",
+   "kind": "rigid",
+   "how": "print",
+   "volume_mm3": 3414.9,
+   "grams": 3.9,
+   "cost": 0.31,
+   "hints": "5 or more walls, 50 % infill or more",
+   "mesh": {
+    "triangles": 20332,
+    "unmatched_edges": 0,
+    "volume_mm3": 3414.2,
+    "watertight": true
+   },
+   "needs": [],
+   "stl": "jetson-agx-thor-baseboard-jig-pa-cf.stl",
+   "tool": 2
+  }
+ ],
+ "files": {
+  "3mf": "jetson-agx-thor-baseboard-jig.3mf"
+ },
+ "interlocks": [],
+ "liners": [],
+ "purge": null,
+ "parts": {
+  "J2": {
+   "needs": [
+    "heat"
+   ],
+   "done": [
+    "heat: a PA-CF (carbon nylon) zone 3.0 mm around the pocket"
+   ],
+   "lost": []
+  }
+ },
+ "lost": [],
+ "steps": [
+  "Open the 3MF in your slicer: every body is a part of one object with its material in its name; give each the tool shown (PETG: tool 1, PA-CF (carbon nylon): tool 2).",
+  "Slice with the hints per body (walls, infill, slow flexible), then print in one go."
+ ]
+}

@@ -1,9 +1,9 @@
 {
-"dut_bottom.png": "b8aef91dfe75a570406f382762b56ea35dcd0dada3e083cc1a4e5373d5378955",
-"dut_iso.png": "1dcf49313478c5a3dd087fa06bc31024a0dbc31de079e6d61ac039c1987e4c9e",
-"dut_top.png": "b072b469fce18fdcb71d18bc239901e2515ac5177b36fdfe2fff90681f0e873a",
-"fixture_dut_exploded.png": "9785925843e2251674b080c761b58927dd6bb661a41afc982788740d4ee5ef2c",
-"fixture_dut_loaded.png": "c048a3e8b5faea501422747f7783aeb87fbb5c2f0aebc44c6ac0434211b8d48a",
-"fixture_dut_seated.png": "08ca972e4999d93f81b7e9f934164e62e4b93c01b448bd5d72dcb625e173dbcb",
-"fixture_iso.png": "e59f4c31c4261b3aad1eadb68c120b2934815d2e4f8c19d76c6cb07c381afb12"
+"dut_bottom.png": "e21a9972ad2fd01a14ff4c9eb8cd5e716672000f72314afc0dc04797a14e21b1",
+"dut_iso.png": "bcad8899d41a8a83450d27260973acb64a50716d716b9d034cf2364d541a5715",
+"dut_top.png": "89743cfca6afb6e535cf6a7212bb95ed484fb93c50e44c693e7d9bab4fa8e06d",
+"fixture_dut_exploded.png": "0468a31fd38031a492e4630eb128f4e67ec8eb778a54892f2b24bee44558c295",
+"fixture_dut_loaded.png": "25172e073fec41a6a5bd1848adc6194bb72d8857a7365a02f33de5fd5282097c",
+"fixture_dut_seated.png": "958f556f55ef6a6c2f18b988031304ff09b668f0488b73428e84028ae27d92a9",
+"fixture_iso.png": "15ad8b2bcb786e5e5297c3816459e4fc402b713a04ca669a2fe99dd06a51636b"
 }

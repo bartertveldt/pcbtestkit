@@ -1,6 +1,6 @@
 {
   "schema": "pcbtestkit-station/1",
-  "generator": "PCB TestKit 1.3.0",
+  "generator": "PCB TestKit 1.4.0",
   "station": {
     "id": "station-1",
     "name": "PCB TestKit catalog station 1",
@@ -320,7 +320,7 @@
       "supplies_used": 0,
       "supplies_total": 8,
       "buses": {},
-      "seconds": 2.1,
+      "seconds": 0.7,
       "station": "station-1",
       "project": "usb_dongle_09",
       "folder": "usb_dongle_09",
@@ -2100,7 +2100,7 @@
       "supplies_used": 0,
       "supplies_total": 8,
       "buses": {},
-      "seconds": 2.0,
+      "seconds": 0.8,
       "station": "station-1",
       "project": "usb_dongle_11",
       "folder": "usb_dongle_11",
@@ -3848,7 +3848,7 @@
       "supplies_used": 8,
       "supplies_total": 8,
       "buses": {},
-      "seconds": 1.2,
+      "seconds": 0.3,
       "station": "station-1",
       "project": "sensor_20",
       "folder": "sensor_20",
@@ -3872,9 +3872,12 @@
         "jig_preview": "sensor_20/sensor_20-jig.png",
         "jig_place_stl": "sensor_20/sensor_20-jig-placement.stl",
         "jig_place_preview": "sensor_20/sensor_20-jig-placement.png",
+        "cut_view": "sensor_20/sensor_20-cut-view.json",
         "jig_meta": "sensor_20/sensor_20-jig.json",
         "jig_fit_hand_top_holding_png": "sensor_20/sensor_20-jig-fit-top.png",
         "jig_fit_hand_top_placement_png": "sensor_20/sensor_20-jig-fit-top-placement.png",
+        "jig_fit_hand_top_3d_J1": "sensor_20/sensor_20-fit-3d-J1.png",
+        "jig_fit_hand_top_3d_J2": "sensor_20/sensor_20-fit-3d-J2.png",
         "jig_fit": "sensor_20/sensor_20-jig-fit.json",
         "costs_json": "sensor_20/sensor_20-costs.json",
         "costs_csv": "sensor_20/sensor_20-costs.csv",
@@ -5628,7 +5631,7 @@
       "supplies_used": 8,
       "supplies_total": 8,
       "buses": {},
-      "seconds": 1.1,
+      "seconds": 0.3,
       "station": "station-1",
       "project": "usb_dongle_07",
       "folder": "usb_dongle_07",
@@ -7369,7 +7372,7 @@
       "supplies_used": 8,
       "supplies_total": 8,
       "buses": {},
-      "seconds": 1.1,
+      "seconds": 0.3,
       "station": "station-1",
       "project": "sensor_11",
       "folder": "sensor_11",
@@ -9110,7 +9113,7 @@
       "supplies_used": 8,
       "supplies_total": 8,
       "buses": {},
-      "seconds": 1.2,
+      "seconds": 0.3,
       "station": "station-1",
       "project": "sensor_12",
       "folder": "sensor_12",
@@ -10851,7 +10854,7 @@
       "supplies_used": 6,
       "supplies_total": 8,
       "buses": {},
-      "seconds": 7.3,
+      "seconds": 2.5,
       "station": "station-1",
       "project": "stickhub",
       "folder": "StickHub",
@@ -12579,7 +12582,7 @@
       "supplies_used": 6,
       "supplies_total": 8,
       "buses": {},
-      "seconds": 13.4,
+      "seconds": 5.4,
       "station": "station-1",
       "project": "royalblue54L_feather",
       "folder": "RoyalBlue54L-Feather",
@@ -14307,7 +14310,7 @@
       "supplies_used": 6,
       "supplies_total": 8,
       "buses": {},
-      "seconds": 2.5,
+      "seconds": 0.7,
       "station": "station-1",
       "project": "sensor_07",
       "folder": "sensor_07",
@@ -16038,7 +16041,7 @@
       "supplies_used": 6,
       "supplies_total": 8,
       "buses": {},
-      "seconds": 3.0,
+      "seconds": 1.0,
       "station": "station-1",
       "project": "sensor_08",
       "folder": "sensor_08",
@@ -17767,7 +17770,7 @@
       "supplies_used": 6,
       "supplies_total": 8,
       "buses": {},
-      "seconds": 3.3,
+      "seconds": 1.0,
       "station": "station-1",
       "project": "sensor_18",
       "folder": "sensor_18",
@@ -19500,7 +19503,7 @@
       "supplies_used": 6,
       "supplies_total": 8,
       "buses": {},
-      "seconds": 3.3,
+      "seconds": 1.0,
       "station": "station-1",
       "project": "sensor_22",
       "folder": "sensor_22",
@@ -21236,7 +21239,7 @@
       "supplies_used": 6,
       "supplies_total": 8,
       "buses": {},
-      "seconds": 2.8,
+      "seconds": 0.9,
       "station": "station-1",
       "project": "usb_dongle_05",
       "folder": "usb_dongle_05",
@@ -22965,7 +22968,7 @@
       "supplies_used": 0,
       "supplies_total": 8,
       "buses": {},
-      "seconds": 2.1,
+      "seconds": 0.9,
       "station": "station-1",
       "project": "ecc83",
       "folder": "ecc83-pp",
@@ -24676,7 +24679,7 @@
       "supplies_used": 0,
       "supplies_total": 8,
       "buses": {},
-      "seconds": 2.0,
+      "seconds": 0.8,
       "station": "station-1",
       "project": "ecc83",
       "folder": "ecc83-pp_v2",
@@ -26388,7 +26391,7 @@
       "supplies_used": 4,
       "supplies_total": 8,
       "buses": {},
-      "seconds": 1.8,
+      "seconds": 0.5,
       "station": "station-1",
       "project": "sensor_04",
       "folder": "sensor_04",
@@ -28102,7 +28105,7 @@
       "supplies_used": 4,
       "supplies_total": 8,
       "buses": {},
-      "seconds": 2.1,
+      "seconds": 0.6,
       "station": "station-1",
       "project": "sensor_24",
       "folder": "sensor_24",
@@ -29816,7 +29819,7 @@
       "supplies_used": 4,
       "supplies_total": 8,
       "buses": {},
-      "seconds": 2.0,
+      "seconds": 0.5,
       "station": "station-1",
       "project": "sensor_25",
       "folder": "sensor_25",
@@ -31534,7 +31537,7 @@
       "buses": {
         "i2c": 4
       },
-      "seconds": 0.5,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "sensor_05",
       "folder": "sensor_05",
@@ -33252,7 +33255,7 @@
         "i2c": 4,
         "uart": 4
       },
-      "seconds": 0.2,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "sensor_10",
       "folder": "sensor_10",
@@ -34969,7 +34972,7 @@
       "buses": {
         "i2c": 4
       },
-      "seconds": 0.2,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "sensor_17",
       "folder": "sensor_17",
@@ -36689,7 +36692,7 @@
       "buses": {
         "uart": 4
       },
-      "seconds": 0.2,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "sensor_23",
       "folder": "sensor_23",
@@ -38405,7 +38408,7 @@
       "buses": {
         "can": 4
       },
-      "seconds": 0.4,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "can_node_16",
       "folder": "can_node_16",
@@ -40121,7 +40124,7 @@
       "buses": {
         "uart": 4
       },
-      "seconds": 0.3,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "sensor_03",
       "folder": "sensor_03",
@@ -41839,7 +41842,7 @@
       "buses": {
         "uart": 4
       },
-      "seconds": 0.5,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "sensor_13",
       "folder": "sensor_13",
@@ -43557,7 +43560,7 @@
       "buses": {
         "i2c": 4
       },
-      "seconds": 0.4,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "sensor_14",
       "folder": "sensor_14",
@@ -45275,7 +45278,7 @@
       "buses": {
         "i2c": 4
       },
-      "seconds": 0.5,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "sensor_15",
       "folder": "sensor_15",
@@ -46993,7 +46996,7 @@
       "buses": {
         "uart": 4
       },
-      "seconds": 0.4,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "sensor_19",
       "folder": "sensor_19",
@@ -48711,7 +48714,7 @@
       "buses": {
         "uart": 4
       },
-      "seconds": 0.3,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "sensor_21",
       "folder": "sensor_21",
@@ -50429,7 +50432,7 @@
       "buses": {
         "uart": 4
       },
-      "seconds": 0.3,
+      "seconds": 0.2,
       "station": "station-1",
       "project": "avr_board_02",
       "folder": "avr_board_02",
@@ -52147,7 +52150,7 @@
       "buses": {
         "uart": 4
       },
-      "seconds": 0.3,
+      "seconds": 0.2,
       "station": "station-1",
       "project": "avr_board_03",
       "folder": "avr_board_03",
@@ -53865,7 +53868,7 @@
       "buses": {
         "can": 4
       },
-      "seconds": 0.6,
+      "seconds": 0.2,
       "station": "station-1",
       "project": "can_node_03",
       "folder": "can_node_03",
@@ -55583,7 +55586,7 @@
       "buses": {
         "can": 4
       },
-      "seconds": 0.4,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "can_node_08",
       "folder": "can_node_08",
@@ -57301,7 +57304,7 @@
       "buses": {
         "can": 4
       },
-      "seconds": 0.4,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "can_node_13",
       "folder": "can_node_13",
@@ -59022,7 +59025,7 @@
         "i2c": 4,
         "uart": 4
       },
-      "seconds": 0.6,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "sensor_06",
       "folder": "sensor_06",
@@ -60741,7 +60744,7 @@
         "i2c": 4,
         "uart": 4
       },
-      "seconds": 0.4,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "sensor_01",
       "folder": "sensor_01",
@@ -62462,7 +62465,7 @@
         "i2c": 4,
         "uart": 4
       },
-      "seconds": 0.4,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "sensor_02",
       "folder": "sensor_02",
@@ -64188,7 +64191,7 @@
         "i2c": 4,
         "uart": 4
       },
-      "seconds": 0.4,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "sensor_09",
       "folder": "sensor_09",
@@ -65909,7 +65912,7 @@
         "i2c": 4,
         "uart": 4
       },
-      "seconds": 0.4,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "sensor_16",
       "folder": "sensor_16",
@@ -67628,7 +67631,7 @@
         "i2c": 4,
         "uart": 4
       },
-      "seconds": 0.3,
+      "seconds": 0.2,
       "station": "station-1",
       "project": "avr_board_01",
       "folder": "avr_board_01",
@@ -69349,7 +69352,7 @@
         "i2c": 4,
         "uart": 4
       },
-      "seconds": 0.3,
+      "seconds": 0.2,
       "station": "station-1",
       "project": "avr_board_06",
       "folder": "avr_board_06",
@@ -71075,7 +71078,7 @@
         "i2c": 4,
         "uart": 4
       },
-      "seconds": 0.3,
+      "seconds": 0.2,
       "station": "station-1",
       "project": "avr_board_07",
       "folder": "avr_board_07",
@@ -72796,7 +72799,7 @@
         "can": 4,
         "uart": 4
       },
-      "seconds": 0.6,
+      "seconds": 0.2,
       "station": "station-1",
       "project": "can_node_04",
       "folder": "can_node_04",
@@ -74522,7 +74525,7 @@
         "can": 4,
         "uart": 4
       },
-      "seconds": 0.4,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "can_node_06",
       "folder": "can_node_06",
@@ -76243,7 +76246,7 @@
         "can": 4,
         "uart": 4
       },
-      "seconds": 0.7,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "can_node_11",
       "folder": "can_node_11",
@@ -77964,7 +77967,7 @@
         "can": 4,
         "uart": 4
       },
-      "seconds": 0.4,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "can_node_12",
       "folder": "can_node_12",
@@ -79690,7 +79693,7 @@
         "can": 4,
         "uart": 4
       },
-      "seconds": 0.5,
+      "seconds": 0.2,
       "station": "station-1",
       "project": "can_node_14",
       "folder": "can_node_14",
@@ -81411,7 +81414,7 @@
         "can": 4,
         "uart": 4
       },
-      "seconds": 0.5,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "can_node_15",
       "folder": "can_node_15",
@@ -83137,7 +83140,7 @@
         "can": 4,
         "uart": 4
       },
-      "seconds": 0.6,
+      "seconds": 0.2,
       "station": "station-1",
       "project": "can_node_17",
       "folder": "can_node_17",
@@ -84858,7 +84861,7 @@
         "can": 4,
         "uart": 4
       },
-      "seconds": 0.5,
+      "seconds": 0.2,
       "station": "station-1",
       "project": "can_node_18",
       "folder": "can_node_18",
@@ -86584,7 +86587,7 @@
         "can": 4,
         "uart": 4
       },
-      "seconds": 0.5,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "can_node_19",
       "folder": "can_node_19",
@@ -88297,7 +88300,7 @@
       "supplies_used": 4,
       "supplies_total": 8,
       "buses": {},
-      "seconds": 0.8,
+      "seconds": 0.4,
       "station": "station-1",
       "project": "sonde xilinx",
       "folder": "sonde_xilinx",
@@ -90018,7 +90021,7 @@
       "supplies_used": 3,
       "supplies_total": 8,
       "buses": {},
-      "seconds": 19.4,
+      "seconds": 8.1,
       "station": "station-1",
       "project": "cm5_minima",
       "folder": "CM5_MINIMA_3",
@@ -90042,11 +90045,14 @@
         "jig_preview": "CM5_MINIMA_3/CM5_MINIMA_3-jig.png",
         "jig_place_stl": "CM5_MINIMA_3/CM5_MINIMA_3-jig-placement.stl",
         "jig_place_preview": "CM5_MINIMA_3/CM5_MINIMA_3-jig-placement.png",
+        "cut_view": "CM5_MINIMA_3/CM5_MINIMA_3-cut-view.json",
         "jig_nest_top_stl": "CM5_MINIMA_3/CM5_MINIMA_3-paste-nest-top.stl",
         "jig_nest_top_preview": "CM5_MINIMA_3/CM5_MINIMA_3-paste-nest-top.png",
         "jig_meta": "CM5_MINIMA_3/CM5_MINIMA_3-jig.json",
         "jig_fit_hand_top_holding_png": "CM5_MINIMA_3/CM5_MINIMA_3-jig-fit-top.png",
         "jig_fit_hand_top_placement_png": "CM5_MINIMA_3/CM5_MINIMA_3-jig-fit-top-placement.png",
+        "jig_fit_hand_top_3d_J501": "CM5_MINIMA_3/CM5_MINIMA_3-fit-3d-J501.png",
+        "jig_fit_hand_top_3d_J1": "CM5_MINIMA_3/CM5_MINIMA_3-fit-3d-J1.png",
         "jig_fit": "CM5_MINIMA_3/CM5_MINIMA_3-jig-fit.json",
         "costs_json": "CM5_MINIMA_3/CM5_MINIMA_3-costs.json",
         "costs_csv": "CM5_MINIMA_3/CM5_MINIMA_3-costs.csv",
@@ -91771,7 +91777,7 @@
       "buses": {
         "uart": 3
       },
-      "seconds": 2.4,
+      "seconds": 0.9,
       "station": "station-1",
       "project": "avr_board_04",
       "folder": "avr_board_04",
@@ -93483,7 +93489,7 @@
       "buses": {
         "uart": 3
       },
-      "seconds": 2.6,
+      "seconds": 0.9,
       "station": "station-1",
       "project": "avr_board_05",
       "folder": "avr_board_05",
@@ -95195,7 +95201,7 @@
       "buses": {
         "can": 3
       },
-      "seconds": 3.2,
+      "seconds": 0.9,
       "station": "station-1",
       "project": "can_node_02",
       "folder": "can_node_02",
@@ -96907,7 +96913,7 @@
       "buses": {
         "can": 3
       },
-      "seconds": 3.0,
+      "seconds": 0.9,
       "station": "station-1",
       "project": "can_node_09",
       "folder": "can_node_09",
@@ -98619,7 +98625,7 @@
       "buses": {
         "can": 3
       },
-      "seconds": 3.1,
+      "seconds": 0.9,
       "station": "station-1",
       "project": "can_node_10",
       "folder": "can_node_10",
@@ -100334,7 +100340,7 @@
         "can": 3,
         "uart": 3
       },
-      "seconds": 3.2,
+      "seconds": 1.0,
       "station": "station-1",
       "project": "can_node_01",
       "folder": "can_node_01",
@@ -102049,7 +102055,7 @@
         "can": 3,
         "uart": 3
       },
-      "seconds": 3.3,
+      "seconds": 1.0,
       "station": "station-1",
       "project": "can_node_05",
       "folder": "can_node_05",
@@ -103764,7 +103770,7 @@
         "can": 3,
         "uart": 3
       },
-      "seconds": 3.4,
+      "seconds": 0.9,
       "station": "station-1",
       "project": "can_node_07",
       "folder": "can_node_07",
@@ -105476,7 +105482,7 @@
       "buses": {
         "i2c": 3
       },
-      "seconds": 3.0,
+      "seconds": 1.0,
       "station": "station-1",
       "project": "power_09",
       "folder": "power_09",
@@ -107185,7 +107191,7 @@
       "buses": {
         "i2c": 3
       },
-      "seconds": 1.4,
+      "seconds": 0.5,
       "station": "station-1",
       "project": "power_08",
       "folder": "power_08",
@@ -108891,7 +108897,7 @@
       "supplies_used": 3,
       "supplies_total": 8,
       "buses": {},
-      "seconds": 1.5,
+      "seconds": 0.5,
       "station": "station-1",
       "project": "power_02",
       "folder": "power_02",
@@ -110605,7 +110611,7 @@
       "buses": {
         "usb": 2
       },
-      "seconds": 0.2,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "usb_dongle_01",
       "folder": "usb_dongle_01",
@@ -112306,7 +112312,7 @@
       "buses": {
         "usb": 2
       },
-      "seconds": 0.2,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "usb_dongle_04",
       "folder": "usb_dongle_04",
@@ -114009,7 +114015,7 @@
       "buses": {
         "usb": 2
       },
-      "seconds": 0.2,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "usb_dongle_06",
       "folder": "usb_dongle_06",
@@ -115710,7 +115716,7 @@
       "buses": {
         "usb": 2
       },
-      "seconds": 0.2,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "usb_dongle_13",
       "folder": "usb_dongle_13",
@@ -117411,7 +117417,7 @@
       "buses": {
         "usb": 2
       },
-      "seconds": 0.3,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "usb_dongle_02",
       "folder": "usb_dongle_02",
@@ -119114,7 +119120,7 @@
       "buses": {
         "usb": 2
       },
-      "seconds": 0.2,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "usb_dongle_03",
       "folder": "usb_dongle_03",
@@ -120817,7 +120823,7 @@
       "buses": {
         "usb": 2
       },
-      "seconds": 0.4,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "usb_dongle_08",
       "folder": "usb_dongle_08",
@@ -122520,7 +122526,7 @@
       "buses": {
         "usb": 2
       },
-      "seconds": 0.3,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "usb_dongle_10",
       "folder": "usb_dongle_10",
@@ -124223,7 +124229,7 @@
       "buses": {
         "usb": 2
       },
-      "seconds": 0.2,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "usb_dongle_12",
       "folder": "usb_dongle_12",
@@ -125922,7 +125928,7 @@
       "supplies_used": 2,
       "supplies_total": 8,
       "buses": {},
-      "seconds": 6.4,
+      "seconds": 2.7,
       "station": "station-1",
       "project": "multichannel",
       "folder": "multichannel_mixer",
@@ -127624,7 +127630,7 @@
       "buses": {
         "rs485": 2
       },
-      "seconds": 0.6,
+      "seconds": 0.3,
       "station": "station-1",
       "project": "rs485_io_04",
       "folder": "rs485_io_04",
@@ -129327,7 +129333,7 @@
       "buses": {
         "rs485": 2
       },
-      "seconds": 0.2,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "rs485_io_05",
       "folder": "rs485_io_05",
@@ -131031,7 +131037,7 @@
       "buses": {
         "rs485": 2
       },
-      "seconds": 0.3,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "rs485_io_07",
       "folder": "rs485_io_07",
@@ -132735,7 +132741,7 @@
       "buses": {
         "rs485": 2
       },
-      "seconds": 0.3,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "rs485_io_09",
       "folder": "rs485_io_09",
@@ -134440,7 +134446,7 @@
       "buses": {
         "can": 2
       },
-      "seconds": 3.5,
+      "seconds": 1.3,
       "station": "station-1",
       "project": "gateway_01",
       "folder": "gateway_01",
@@ -136145,7 +136151,7 @@
       "buses": {
         "can": 2
       },
-      "seconds": 3.7,
+      "seconds": 1.2,
       "station": "station-1",
       "project": "gateway_08",
       "folder": "gateway_08",
@@ -137845,7 +137851,7 @@
       "supplies_used": 2,
       "supplies_total": 8,
       "buses": {},
-      "seconds": 3.7,
+      "seconds": 1.3,
       "station": "station-1",
       "project": "power_07",
       "folder": "power_07",
@@ -139547,7 +139553,7 @@
       "buses": {
         "rs485": 2
       },
-      "seconds": 0.3,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "rs485_io_01",
       "folder": "rs485_io_01",
@@ -141251,7 +141257,7 @@
       "buses": {
         "rs485": 2
       },
-      "seconds": 0.7,
+      "seconds": 0.2,
       "station": "station-1",
       "project": "rs485_io_03",
       "folder": "rs485_io_03",
@@ -142951,7 +142957,7 @@
       "supplies_used": 2,
       "supplies_total": 8,
       "buses": {},
-      "seconds": 3.1,
+      "seconds": 1.0,
       "station": "station-1",
       "project": "power_06",
       "folder": "power_06",
@@ -144649,7 +144655,7 @@
       "supplies_used": 2,
       "supplies_total": 8,
       "buses": {},
-      "seconds": 2.9,
+      "seconds": 0.9,
       "station": "station-1",
       "project": "power_10",
       "folder": "power_10",
@@ -146354,7 +146360,7 @@
         "rs485": 2,
         "uart": 2
       },
-      "seconds": 0.3,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "rs485_io_06",
       "folder": "rs485_io_06",
@@ -148061,7 +148067,7 @@
         "rs485": 2,
         "uart": 2
       },
-      "seconds": 0.3,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "rs485_io_08",
       "folder": "rs485_io_08",
@@ -149768,7 +149774,7 @@
         "rs485": 2,
         "uart": 2
       },
-      "seconds": 0.3,
+      "seconds": 0.1,
       "station": "station-1",
       "project": "rs485_io_10",
       "folder": "rs485_io_10",
@@ -151475,7 +151481,7 @@
         "rs485": 2,
         "uart": 2
       },
-      "seconds": 0.8,
+      "seconds": 0.3,
       "station": "station-1",
       "project": "rs485_io_11",
       "folder": "rs485_io_11",
@@ -153179,7 +153185,7 @@
       "buses": {
         "ethernet": 2
       },
-      "seconds": 1.1,
+      "seconds": 0.4,
       "station": "station-1",
       "project": "gateway_05",
       "folder": "gateway_05",
@@ -154879,7 +154885,7 @@
       "supplies_used": 2,
       "supplies_total": 8,
       "buses": {},
-      "seconds": 3.3,
+      "seconds": 1.1,
       "station": "station-1",
       "project": "power_05",
       "folder": "power_05",
@@ -156577,7 +156583,7 @@
       "supplies_used": 2,
       "supplies_total": 8,
       "buses": {},
-      "seconds": 3.2,
+      "seconds": 1.1,
       "station": "station-1",
       "project": "power_11",
       "folder": "power_11",
@@ -158282,7 +158288,7 @@
         "rs485": 2,
         "uart": 2
       },
-      "seconds": 0.7,
+      "seconds": 0.3,
       "station": "station-1",
       "project": "rs485_io_02",
       "folder": "rs485_io_02",
@@ -159989,7 +159995,7 @@
         "can": 2,
         "usb": 2
       },
-      "seconds": 1.3,
+      "seconds": 0.4,
       "station": "station-1",
       "project": "gateway_07",
       "folder": "gateway_07",
@@ -161693,7 +161699,7 @@
       "buses": {
         "ethernet": 2
       },
-      "seconds": 1.3,
+      "seconds": 0.4,
       "station": "station-1",
       "project": "gateway_10",
       "folder": "gateway_10",
@@ -163398,7 +163404,7 @@
       "buses": {
         "i2c": 2
       },
-      "seconds": 3.2,
+      "seconds": 1.0,
       "station": "station-1",
       "project": "power_04",
       "folder": "power_04",
@@ -165096,7 +165102,7 @@
       "supplies_used": 2,
       "supplies_total": 8,
       "buses": {},
-      "seconds": 6.1,
+      "seconds": 2.2,
       "station": "station-1",
       "project": "complex_hierarchy",
       "folder": "complex_hierarchy",
@@ -166801,7 +166807,7 @@
         "can": 2,
         "usb": 2
       },
-      "seconds": 1.5,
+      "seconds": 0.5,
       "station": "station-1",
       "project": "gateway_06",
       "folder": "gateway_06",
@@ -168505,7 +168511,7 @@
       "buses": {
         "ethernet": 2
       },
-      "seconds": 1.2,
+      "seconds": 0.4,
       "station": "station-1",
       "project": "gateway_11",
       "folder": "gateway_11",
@@ -170212,7 +170218,7 @@
         "ethernet": 2,
         "usb": 2
       },
-      "seconds": 1.3,
+      "seconds": 0.4,
       "station": "station-1",
       "project": "gateway_09",
       "folder": "gateway_09",
@@ -171922,7 +171928,7 @@
         "ethernet": 2,
         "rs485": 2
       },
-      "seconds": 1.3,
+      "seconds": 0.5,
       "station": "station-1",
       "project": "gateway_02",
       "folder": "gateway_02",
@@ -173632,7 +173638,7 @@
         "ethernet": 2,
         "rs485": 2
       },
-      "seconds": 1.1,
+      "seconds": 0.4,
       "station": "station-1",
       "project": "gateway_03",
       "folder": "gateway_03",
@@ -175342,7 +175348,7 @@
         "ethernet": 2,
         "rs485": 2
       },
-      "seconds": 1.3,
+      "seconds": 0.5,
       "station": "station-1",
       "project": "gateway_04",
       "folder": "gateway_04",
@@ -177047,7 +177053,7 @@
       "buses": {
         "i2c": 2
       },
-      "seconds": 4.0,
+      "seconds": 1.3,
       "station": "station-1",
       "project": "power_01",
       "folder": "power_01",
@@ -178745,7 +178751,7 @@
       "supplies_used": 2,
       "supplies_total": 8,
       "buses": {},
-      "seconds": 3.6,
+      "seconds": 1.2,
       "station": "station-1",
       "project": "power_03",
       "folder": "power_03",
@@ -180449,7 +180455,7 @@
       "buses": {
         "i2c": 2
       },
-      "seconds": 14.7,
+      "seconds": 5.9,
       "station": "station-1",
       "project": "openair-max",
       "folder": "One-Air-Max",
@@ -182146,7 +182152,7 @@
       "supplies_used": 1,
       "supplies_total": 8,
       "buses": {},
-      "seconds": 6.0,
+      "seconds": 2.5,
       "station": "station-1",
       "project": "pic_programmer",
       "folder": "pic_programmer",
@@ -183836,7 +183842,7 @@
       "supplies_used": 1,
       "supplies_total": 8,
       "buses": {},
-      "seconds": 82.9,
+      "seconds": 42.4,
       "station": "station-1",
       "project": "jetson-agx-thor-baseboard",
       "folder": "jetson-agx-thor-baseboard",
@@ -183860,11 +183866,16 @@
         "jig_preview": "jetson-agx-thor-baseboard/jetson-agx-thor-baseboard-jig.png",
         "jig_place_stl": "jetson-agx-thor-baseboard/jetson-agx-thor-baseboard-jig-placement.stl",
         "jig_place_preview": "jetson-agx-thor-baseboard/jetson-agx-thor-baseboard-jig-placement.png",
+        "cut_view": "jetson-agx-thor-baseboard/jetson-agx-thor-baseboard-cut-view.json",
         "jig_nest_top_stl": "jetson-agx-thor-baseboard/jetson-agx-thor-baseboard-paste-nest-top.stl",
         "jig_nest_top_preview": "jetson-agx-thor-baseboard/jetson-agx-thor-baseboard-paste-nest-top.png",
+        "jig_hand_top_3mf": "jetson-agx-thor-baseboard/jetson-agx-thor-baseboard-jig.3mf",
+        "jig_hand_top_materials_json": "jetson-agx-thor-baseboard/jetson-agx-thor-baseboard-jig-materials.json",
+        "jig_hand_top_pa-cf_stl": "jetson-agx-thor-baseboard/jetson-agx-thor-baseboard-jig-pa-cf.stl",
         "jig_meta": "jetson-agx-thor-baseboard/jetson-agx-thor-baseboard-jig.json",
         "jig_fit_hand_top_holding_png": "jetson-agx-thor-baseboard/jetson-agx-thor-baseboard-jig-fit-top.png",
         "jig_fit_hand_top_placement_png": "jetson-agx-thor-baseboard/jetson-agx-thor-baseboard-jig-fit-top-placement.png",
+        "jig_fit_hand_top_3d_J19": "jetson-agx-thor-baseboard/jetson-agx-thor-baseboard-fit-3d-J19.png",
         "jig_fit": "jetson-agx-thor-baseboard/jetson-agx-thor-baseboard-jig-fit.json",
         "costs_json": "jetson-agx-thor-baseboard/jetson-agx-thor-baseboard-costs.json",
         "costs_csv": "jetson-agx-thor-baseboard/jetson-agx-thor-baseboard-costs.csv",
@@ -185582,7 +185593,7 @@
         "can": 1,
         "ethernet": 1
       },
-      "seconds": 5.8,
+      "seconds": 2.0,
       "station": "station-1",
       "project": "controller_03",
       "folder": "controller_03",
@@ -187282,7 +187293,7 @@
         "can": 1,
         "ethernet": 1
       },
-      "seconds": 4.7,
+      "seconds": 1.7,
       "station": "station-1",
       "project": "controller_06",
       "folder": "controller_06",
@@ -188988,7 +188999,7 @@
         "uart": 1,
         "usb": 1
       },
-      "seconds": 5.7,
+      "seconds": 2.0,
       "station": "station-1",
       "project": "controller_05",
       "folder": "controller_05",
@@ -190694,7 +190705,7 @@
         "uart": 1,
         "usb": 1
       },
-      "seconds": 5.2,
+      "seconds": 1.9,
       "station": "station-1",
       "project": "controller_04",
       "folder": "controller_04",
@@ -192400,7 +192411,7 @@
         "uart": 1,
         "usb": 1
       },
-      "seconds": 5.6,
+      "seconds": 2.1,
       "station": "station-1",
       "project": "controller_02",
       "folder": "controller_02",
@@ -194107,7 +194118,7 @@
         "uart": 1,
         "usb": 1
       },
-      "seconds": 7.0,
+      "seconds": 2.6,
       "station": "station-1",
       "project": "controller_07",
       "folder": "controller_07",
@@ -195814,7 +195825,7 @@
         "uart": 1,
         "usb": 1
       },
-      "seconds": 5.7,
+      "seconds": 2.0,
       "station": "station-1",
       "project": "controller_01",
       "folder": "controller_01",
@@ -197504,7 +197515,7 @@
       "supplies_used": 0,
       "supplies_total": 8,
       "buses": {},
-      "seconds": 1.6,
+      "seconds": 0.6,
       "station": "station-1",
       "project": "interf_u",
       "folder": "interf_u",
@@ -199198,7 +199209,7 @@
       "supplies_used": 1,
       "supplies_total": 8,
       "buses": {},
-      "seconds": 7.7,
+      "seconds": 2.8,
       "station": "station-1",
       "project": "tiny_tapeout",
       "folder": "tinytapeout-demo",
@@ -200899,7 +200910,7 @@
         "can": 1,
         "uart": 1
       },
-      "seconds": 4.8,
+      "seconds": 2.0,
       "station": "station-1",
       "project": "kit-dev-coldfire-xilinx_5213",
       "folder": "kit-dev-coldfire-xilinx_5213",

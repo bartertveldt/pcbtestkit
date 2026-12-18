@@ -4,9 +4,9 @@ fixture,"Fixture board (260 x 190 mm, 2 layers)",1,21.76,44.52,91.04,44.52,EUR,"
 fixture,Pogo pins P75,24,0.5,1.0,2.5,24.0,EUR,one per probe
 fixture,Pogo receptacles P75,24,0.3,0.6,1.2,14.4,EUR,pins are swapped without soldering
 fixture,Wiring,24,0.05,0.1,0.2,2.4,EUR,per connection
-printed,Nest (fixture),4,0.13,0.46,1.78,1.85,EUR,"5 cm3, PLA, about 3 g and 0.3 h to print"
-printed,Press plate (fixture),4,0.21,0.67,2.55,2.68,EUR,"9 cm3, PLA, about 6 g and 0.4 h to print"
-printed,Clamp adapter (fixture),4,0.18,0.58,2.23,2.34,EUR,"7 cm3, PLA, about 5 g and 0.3 h to print"
+printed,Nest (fixture),4,0.15,0.51,1.99,2.06,EUR,"5 cm3, PETG, about 3 g and 0.3 h to print"
+printed,Press plate (fixture),4,0.24,0.77,2.94,3.07,EUR,"9 cm3, PETG, about 6 g and 0.4 h to print"
+printed,Clamp adapter (fixture),4,0.21,0.66,2.54,2.65,EUR,"7 cm3, PETG, about 5 g and 0.4 h to print"
 fixture,"M3 hex standoff, female-female, 15 mm",16,0.1,0.25,0.6,4.0,EUR,nest and clamp
 fixture,"M3 x 6 screw + M3 large washer (DIN 9021, 9 mm), on top of e",16,0.1,0.25,0.6,4.0,EUR,nest and clamp
 fixture,"M3 x 6 screw + M3 nylon washer, standoff to fixture board (f",16,0.1,0.25,0.6,4.0,EUR,nest and clamp

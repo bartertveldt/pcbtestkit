@@ -1,14 +1,14 @@
 {
  "board": "CM5_MINIMA_3",
  "facts": {
-  "grams": 29.0,
-  "print_h": 1.4
+  "grams": 15.0,
+  "print_h": 0.9
  },
  "file": "CM5_MINIMA_3-bed-5.3mf",
  "files": [
   "CM5_MINIMA_3-bed-5.3mf"
  ],
- "generator": "PCB TestKit 1.3.0",
+ "generator": "PCB TestKit 1.4.0",
  "id": "CM5_MINIMA_3-bed-5.3mf",
  "image": null,
  "kind": "bed",
@@ -20,23 +20,23 @@
    "rows": [
     [
      "Printer",
-     "generic-single"
+     "default"
     ],
     [
      "Bed",
-     "220 x 220 mm"
+     "248 x 205 mm"
     ],
     [
      "Materials",
-     "PLA"
+     "PETG"
     ],
     [
      "Mass",
-     "29 g"
+     "15 g"
     ],
     [
      "Print time",
-     "about 1.4 h"
+     "about 0.9 h"
     ],
     [
      "Too big for the bed",
@@ -54,15 +54,12 @@
     "rows": [
      [
       "Fixture press plate (turned)"
-     ],
-     [
-      "Fixture press plate (turned)"
      ]
     ]
    },
    "title": "Parts on it"
   }
  ],
- "summary": "One printer bed, ready to slice: Fixture press plate (turned), Fixture press plate (turned).",
+ "summary": "One printer bed, ready to slice: Fixture press plate (turned).",
  "title": "Printer bed 5"
 }

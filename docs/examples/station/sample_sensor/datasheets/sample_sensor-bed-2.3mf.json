@@ -1,14 +1,14 @@
 {
  "board": "sample_sensor",
  "facts": {
-  "grams": 140.0,
-  "print_h": 6.3
+  "grams": 93.0,
+  "print_h": 5.6
  },
  "file": "sample_sensor-bed-2.3mf",
  "files": [
   "sample_sensor-bed-2.3mf"
  ],
- "generator": "PCB TestKit 1.3.0",
+ "generator": "PCB TestKit 1.4.0",
  "id": "sample_sensor-bed-2.3mf",
  "image": null,
  "kind": "bed",
@@ -20,23 +20,23 @@
    "rows": [
     [
      "Printer",
-     "generic-single"
+     "default"
     ],
     [
      "Bed",
-     "220 x 220 mm"
+     "248 x 205 mm"
     ],
     [
      "Materials",
-     "PLA"
+     "PETG"
     ],
     [
      "Mass",
-     "140 g"
+     "93 g"
     ],
     [
      "Print time",
-     "about 6.3 h"
+     "about 5.6 h"
     ],
     [
      "Too big for the bed",
@@ -53,7 +53,13 @@
     ],
     "rows": [
      [
-      "Placement jig (top side)"
+      "Paste-print nest (top side)"
+     ],
+     [
+      "Fixture nest (turned)"
+     ],
+     [
+      "Fixture nest (turned)"
      ],
      [
       "Fixture press plate (turned)"
@@ -72,6 +78,6 @@
    "title": "Parts on it"
   }
  ],
- "summary": "One printer bed, ready to slice: Placement jig (top side), Fixture press plate (turned), Fixture press plate (turned), Fixture clamp adapter, Fixture clamp adapter.",
+ "summary": "One printer bed, ready to slice: Paste-print nest (top side), Fixture nest (turned), Fixture nest (turned), Fixture press plate (turned), Fixture press plate (turned), Fixture clamp adapter, Fixture clamp adapter.",
  "title": "Printer bed 2"
 }

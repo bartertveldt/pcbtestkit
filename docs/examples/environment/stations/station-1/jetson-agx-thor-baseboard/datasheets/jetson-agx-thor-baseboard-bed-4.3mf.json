@@ -1,14 +1,14 @@
 {
  "board": "jetson-agx-thor-baseboard",
  "facts": {
-  "grams": 164.0,
-  "print_h": 6.7
+  "grams": 7.0,
+  "print_h": 0.5
  },
  "file": "jetson-agx-thor-baseboard-bed-4.3mf",
  "files": [
   "jetson-agx-thor-baseboard-bed-4.3mf"
  ],
- "generator": "PCB TestKit 1.3.0",
+ "generator": "PCB TestKit 1.4.0",
  "id": "jetson-agx-thor-baseboard-bed-4.3mf",
  "image": null,
  "kind": "bed",
@@ -20,23 +20,23 @@
    "rows": [
     [
      "Printer",
-     "generic-single"
+     "default"
     ],
     [
      "Bed",
-     "220 x 220 mm"
+     "248 x 205 mm"
     ],
     [
      "Materials",
-     "PLA"
+     "PETG"
     ],
     [
      "Mass",
-     "164 g"
+     "7 g"
     ],
     [
      "Print time",
-     "about 6.7 h"
+     "about 0.5 h"
     ],
     [
      "Too big for the bed",
@@ -53,13 +53,13 @@
     ],
     "rows": [
      [
-      "Placement jig (top side)"
+      "Fixture nest (turned)"
      ]
     ]
    },
    "title": "Parts on it"
   }
  ],
- "summary": "One printer bed, ready to slice: Placement jig (top side).",
+ "summary": "One printer bed, ready to slice: Fixture nest (turned).",
  "title": "Printer bed 4"
 }

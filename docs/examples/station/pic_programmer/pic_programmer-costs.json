@@ -1,15 +1,15 @@
 {
  "currency": "EUR",
  "one_off": [
-  121.7,
-  234.92,
-  501.42
+  124.81,
+  243.82,
+  536.54
  ],
  "groups": {
   "printed": [
-   13.12,
-   34.68,
-   128.58
+   16.23,
+   43.58,
+   163.7
   ],
   "fixture": [
    41.58,
@@ -28,54 +28,54 @@
    "group": "printed",
    "qty": 1,
    "unit": [
-    6.16,
-    16.12,
-    59.67
+    7.68,
+    20.46,
+    76.79
    ],
    "total": [
-    6.16,
-    16.12,
-    59.67
+    7.68,
+    20.46,
+    76.79
    ],
-   "how": "322 cm3, PLA, about 199 g and 8.1 h to print",
+   "how": "336 cm3, PETG, about 213 g and 10.5 h to print",
    "grams": [
-    139.5,
-    199.3,
-    318.9
+    149.2,
+    213.2,
+    341.1
    ],
    "print_h": [
-    4.22,
-    8.09,
-    17.76
+    5.49,
+    10.51,
+    23.1
    ],
-   "material": "pla"
+   "material": "petg"
   },
   {
    "item": "Top side placement jig",
    "group": "printed",
    "qty": 1,
    "unit": [
-    4.62,
-    12.12,
-    44.88
+    5.77,
+    15.41,
+    57.84
    ],
    "total": [
-    4.62,
-    12.12,
-    44.88
+    5.77,
+    15.41,
+    57.84
    ],
-   "how": "241 cm3, PLA, about 149 g and 6.1 h to print",
+   "how": "252 cm3, PETG, about 160 g and 7.9 h to print",
    "grams": [
-    104.4,
-    149.2,
-    238.7
+    112.0,
+    159.9,
+    255.9
    ],
    "print_h": [
-    3.17,
-    6.09,
-    13.37
+    4.13,
+    7.92,
+    17.4
    ],
-   "material": "pla"
+   "material": "petg"
   },
   {
    "item": "Fixture board (260 x 190 mm, 2 layers)",
@@ -146,81 +146,81 @@
    "group": "printed",
    "qty": 1,
    "unit": [
-    0.28,
-    0.85,
-    3.22
+    0.33,
+    0.99,
+    3.77
    ],
    "total": [
-    0.28,
-    0.85,
-    3.22
+    0.33,
+    0.99,
+    3.77
    ],
-   "how": "13 cm3, PLA, about 8 g and 0.5 h to print",
+   "how": "13 cm3, PETG, about 8 g and 0.5 h to print",
    "grams": [
-    5.5,
-    7.9,
-    12.6
+    5.6,
+    8.1,
+    12.9
    ],
    "print_h": [
-    0.21,
-    0.46,
-    0.99
+    0.26,
+    0.54,
+    1.16
    ],
-   "material": "pla"
+   "material": "petg"
   },
   {
    "item": "Press plate (fixture)",
    "group": "printed",
    "qty": 1,
    "unit": [
-    1.73,
-    4.61,
-    17.11
+    2.06,
+    5.57,
+    20.94
    ],
    "total": [
-    1.73,
-    4.61,
-    17.11
+    2.06,
+    5.57,
+    20.94
    ],
-   "how": "89 cm3, PLA, about 55 g and 2.3 h to print",
+   "how": "89 cm3, PETG, about 56 g and 2.9 h to print",
    "grams": [
-    38.5,
-    55.0,
-    88.0
+    39.4,
+    56.3,
+    90.1
    ],
    "print_h": [
-    1.2,
-    2.34,
-    5.12
+    1.49,
+    2.89,
+    6.32
    ],
-   "material": "pla"
+   "material": "petg"
   },
   {
    "item": "Clamp adapter (fixture)",
    "group": "printed",
    "qty": 1,
    "unit": [
-    0.33,
-    0.98,
-    3.7
+    0.39,
+    1.15,
+    4.36
    ],
    "total": [
-    0.33,
-    0.98,
-    3.7
+    0.39,
+    1.15,
+    4.36
    ],
-   "how": "15 cm3, PLA, about 9 g and 0.5 h to print",
+   "how": "15 cm3, PETG, about 10 g and 0.6 h to print",
    "grams": [
-    6.6,
-    9.5,
-    15.2
+    6.8,
+    9.7,
+    15.6
    ],
    "print_h": [
-    0.25,
-    0.53,
-    1.13
+    0.3,
+    0.62,
+    1.34
    ],
-   "material": "pla"
+   "material": "petg"
   },
   {
    "item": "M3 hex standoff, female-female, 15 mm",
@@ -420,27 +420,27 @@
   "per_board": null,
   "examples": {
    "10": [
-    17.82,
-    32.01,
-    63.14
+    18.15,
+    32.94,
+    66.7
    ],
    "100": [
-    6.87,
-    10.87,
-    18.01
+    6.92,
+    10.99,
+    18.42
    ],
    "1000": [
-    5.77,
-    8.75,
-    13.5
+    5.8,
+    8.8,
+    13.59
    ]
   },
   "running": [
-   5.65,
-   8.52,
-   13.0
+   5.67,
+   8.55,
+   13.05
   ],
-  "how": "one-off costs over the volume, plus 1008 s of assembly and test at the operator rate, plus consumables"
+  "how": "one-off costs over the volume, plus 1012 s of assembly and test at the operator rate, plus consumables"
  },
  "on_environment": false,
  "prices": {

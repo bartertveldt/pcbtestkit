@@ -1,3 +1,7 @@
 PCB TestKit render log
 kicad-cli: /Volumes/KiCad/KiCad/KiCad.app/Contents/MacOS/kicad-cli
+renderer: auto
 
+drawn by PCB TestKit's own renderer on the GPU: dut_bottom.png, dut_iso.png, dut_top.png, fixture_dut_exploded.png, fixture_dut_loaded.png, fixture_dut_seated.png, fixture_iso.png, jig2_cover.png, jig2_fit.png, jig2_print.png, jig2_solder.png, jig2_unload.png, jig_assembled.png, jig_exploded.png, jig_iso.png
+
+GPU renderer: Apple M3, OpenGL 4.1 Metal - 91.7

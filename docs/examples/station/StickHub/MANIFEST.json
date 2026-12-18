@@ -4,40 +4,52 @@
   {
    "path": "StickHub-bed-1.3mf",
    "kind": "3mf",
-   "bytes": 2108164,
-   "sha256": "45c879d04fd450904b5f52636ae2c2e1fbb71ccb087ceb13d91cf8806dd91470",
+   "bytes": 2072592,
+   "sha256": "716cb97abd52a02ce592eee01eeda57b466e2dcb931e1c4ee508f9395bf2e484",
    "datasheet": "datasheets/StickHub-bed-1.3mf.html"
   },
   {
    "path": "StickHub-bed-2.3mf",
    "kind": "3mf",
-   "bytes": 858123,
-   "sha256": "94609f79eedfd890a114359ca41a93d532ac34903b088b9bd11daafc4fc28a38",
+   "bytes": 518902,
+   "sha256": "1f7df432a66c943dfe4e25b6c61aca764a2d0835bf58046e46ffc7001cf0ad57",
    "datasheet": "datasheets/StickHub-bed-2.3mf.html"
   },
   {
    "path": "StickHub-beds.json",
    "kind": "data",
-   "bytes": 1043,
-   "sha256": "c66b558079f6f8bb7201be1a743efcb1177b1f884451f33cbe708cc5f7141915"
+   "bytes": 1020,
+   "sha256": "4f7af8a5c07057500c37897a8921877d302a5afb55f8fe183e33bd436d50503c"
   },
   {
    "path": "StickHub-costs.csv",
    "kind": "table",
-   "bytes": 2374,
-   "sha256": "62fe3097678d373016d7c88ed97c272faac4ae75be70d800d6a81ba449c98bc3"
+   "bytes": 2379,
+   "sha256": "89ac27260dfc7d6e8d175eb79ff3aa708a427395f82dae0f75e8633d900b4d39"
   },
   {
    "path": "StickHub-costs.json",
    "kind": "data",
-   "bytes": 7144,
-   "sha256": "c9c0b7fd75526292ac78018e3034afe330174f7613e4e137f67935b97dc13960"
+   "bytes": 7155,
+   "sha256": "2bae0c35a920baa084a90809634c973cff7be2a0fb86435ad27cb089545e579f"
+  },
+  {
+   "path": "StickHub-cut-view.json",
+   "kind": "data",
+   "bytes": 421121,
+   "sha256": "79c6715d29e9fe5d8f69cd6d47b728c344a6ec3c55d73be59b98c8c3d728b8fd"
   },
   {
    "path": "StickHub-explainer.mp4",
    "kind": "video",
-   "bytes": 8600428,
-   "sha256": "b5ad46f0a6cfafed636eaf2ac8f9ae18403e6aae856ae641d7e83231ad01b2d2"
+   "bytes": 10404626,
+   "sha256": "034fc1ec6ee7ef45db9b9b05c6c09c19347daf6dfd5690a6b2b2a53068d5702f"
+  },
+  {
+   "path": "StickHub-fit-3d-J9.png",
+   "kind": "image",
+   "bytes": 11129,
+   "sha256": "0a12d0afab6ab4ff57f73d4737778a64787fd8ce01a3904b8f1907685707ccf5"
   },
   {
    "path": "StickHub-fixture-clamp-adapter.png",
@@ -91,8 +103,8 @@
   {
    "path": "StickHub-fixture.json",
    "kind": "data",
-   "bytes": 7038,
-   "sha256": "fe16b0a7bf03e541ca44063917468a2998d36715c9a24dbcdc121a5fd9059cc5",
+   "bytes": 7039,
+   "sha256": "63f8a233c2c87052b9cf38daef09b74db2853799e5ec29d22a4850d6e583b0db",
    "datasheet": "datasheets/StickHub-fixture.kicad_pcb.html"
   },
   {
@@ -112,81 +124,95 @@
   {
    "path": "StickHub-guide.html",
    "kind": "page",
-   "bytes": 4876254,
-   "sha256": "c83de4e824e2dde0f8c575eaa82a1717835744b303c7465d7654b2c0c36272b5"
+   "bytes": 7445925,
+   "sha256": "77a07ab64eed6ebf77888072ce1c7b78faf2087f8bd612cdab4aca309b9dafa3"
+  },
+  {
+   "path": "StickHub-jig-bottom-hinged.stl",
+   "kind": "stl",
+   "bytes": 11558684,
+   "sha256": "cb12fa9e8465590f527b3a1f15c11c39edff12248bff43ce30a3e0f3f5061065",
+   "datasheet": "datasheets/StickHub-jig-bottom-hinged.stl.html"
+  },
+  {
+   "path": "StickHub-jig-bottom-latch-lever.stl",
+   "kind": "stl",
+   "bytes": 21684,
+   "sha256": "868ae0f944e785f5b556415f97aa01906456d8b990cd6aa2572e2cd6ca91c34d",
+   "datasheet": "datasheets/StickHub-jig-bottom-latch-lever.stl.html"
   },
   {
    "path": "StickHub-jig-fit-bottom-placement.png",
    "kind": "image",
-   "bytes": 5969,
-   "sha256": "2abaf89195fe0923c704f98054fd0d208392b866387428d3956d5e54af7b5e2b"
+   "bytes": 5827,
+   "sha256": "f324817179309e552b08d6afa09d821bbf4c5c3e9ae7772e97374e9a63451091"
   },
   {
    "path": "StickHub-jig-fit-bottom.png",
    "kind": "image",
-   "bytes": 5166,
-   "sha256": "93917db14af37c08bc5982d8f7e37f8ec43967f7486eeb4af2f16a3877e68b0d"
+   "bytes": 5022,
+   "sha256": "0594055b6e0585afe4219b1cc12f2b5fab4b3d26924e6936c7eaf8e25a615db2"
   },
   {
    "path": "StickHub-jig-fit.json",
    "kind": "data",
-   "bytes": 1022,
-   "sha256": "3cbe01b83ed54e470cd8c28a17471ef83a1f3f013afdb783f22314b9444513a9"
+   "bytes": 4134,
+   "sha256": "1d3bd38e7c40fa9f0883c092e46ef842dccb98c70bfe4b8eded290f61d62a028"
   },
   {
    "path": "StickHub-jig-placement.png",
    "kind": "image",
-   "bytes": 5609,
-   "sha256": "552b718babae459d566cabc5b485586167637c7ebf906a02e23f9f3df9657442",
+   "bytes": 4763,
+   "sha256": "b18392adc2a3a3e162ec6e25a8d12e722fae935366c34b4f0043b5275e37194b",
    "datasheet": "datasheets/StickHub-jig-placement.stl.html"
   },
   {
    "path": "StickHub-jig-placement.stl",
    "kind": "stl",
-   "bytes": 4719884,
-   "sha256": "2825d0d5b006296ece094c84954e58eeb4193ec0df1b07fd8c43cf5618f1baed",
+   "bytes": 4028084,
+   "sha256": "46ebe9105ed7f094e872ccb18d592b8429c1f1dd661ed46158c06e8b9538ab8c",
    "datasheet": "datasheets/StickHub-jig-placement.stl.html"
   },
   {
    "path": "StickHub-jig.json",
    "kind": "data",
-   "bytes": 27594,
-   "sha256": "2a1f5361ef8ecef388f34ed84b17ba8714d3605fa59f701a83386c8bb631722e",
+   "bytes": 34833,
+   "sha256": "a557ea433df436382bcdfc8a9a3f2f47238c97e3b65c2c8f61b30242c296378e",
    "datasheet": "datasheets/StickHub-jig.stl.html"
   },
   {
    "path": "StickHub-jig.png",
    "kind": "image",
-   "bytes": 8221,
-   "sha256": "0d21e6540ee6d5c7c50cfd2431052ffb9af3cb831d099304918551401c9416a4",
+   "bytes": 7427,
+   "sha256": "45b9baa6e95c50d2f5bf1372c6640462262d19e5c086dd501b91769268e3d060",
    "datasheet": "datasheets/StickHub-jig.stl.html"
   },
   {
    "path": "StickHub-jig.scad",
    "kind": "openscad",
-   "bytes": 28584,
-   "sha256": "43000228ab4035c3b46ea811fe10c87e42e43fce52ac6c4576efdb28ed77d137",
+   "bytes": 25171,
+   "sha256": "36b08f07c3f2ddc278c7d7c65691e3014c59fc710d829b22db3251c0c307755c",
    "datasheet": "datasheets/StickHub-jig.stl.html"
   },
   {
    "path": "StickHub-jig.stl",
    "kind": "stl",
-   "bytes": 8118484,
-   "sha256": "5a23aa4ae33e4470f89305f713312e9a535cbf2654b59ec935674717cd01cacf",
+   "bytes": 7530684,
+   "sha256": "ca7911374382eb5bb1495dfeafe5557202ba5a4773782b12d31f1a3e9cb3c399",
    "datasheet": "datasheets/StickHub-jig.stl.html"
   },
   {
    "path": "StickHub-paste-nest-bottom.png",
    "kind": "image",
-   "bytes": 4949,
-   "sha256": "bbf66626d4be2723ecbf566a0fe2c0ad51b6cbe4e04328371f272ba164161c8b",
+   "bytes": 3845,
+   "sha256": "e1fde15d8136b8849755b5378c7447c2c7367c8e6ee343edc4eac33165b23625",
    "datasheet": "datasheets/StickHub-paste-nest-bottom.stl.html"
   },
   {
    "path": "StickHub-paste-nest-bottom.stl",
    "kind": "stl",
-   "bytes": 4282284,
-   "sha256": "422d98cb8a2d716cd3683d7a117e160be4cda2af0a2b833c700d56d5433de6c1",
+   "bytes": 2598284,
+   "sha256": "3731feeedcf511c55d568eff2166192d61d1a92dff4215246a3ae64fbe7c37a9",
    "datasheet": "datasheets/StickHub-paste-nest-bottom.stl.html"
   },
   {
@@ -204,195 +230,231 @@
   {
    "path": "StickHub-report.html",
    "kind": "page",
-   "bytes": 143614,
-   "sha256": "173c9589a7aa0fa5d345bdab156f0d1e4ce265a7266b4c0f339075bd74a331df"
+   "bytes": 141658,
+   "sha256": "0d5fd5bd8382bb4d563460915005d4e0ce9f1cc4cd6c5b50da47d3fe8c20baf8"
   },
   {
    "path": "StickHub-spec.json",
    "kind": "data",
    "bytes": 104226,
-   "sha256": "62d2cf604aca0861352ff86218d618597d351c7f664b688a4df138d070cdbe30"
+   "sha256": "ccbe84e38d265f5fe0427fcbcfb8a450d6633b63a01ce9fa4d8f44c3b1692799"
   },
   {
    "path": "StickHub-testplan.json",
    "kind": "data",
-   "bytes": 23229,
-   "sha256": "705851712b908efaecc99bd88dc39ecccd2dc0b35f70cbd3a11b7aafb0d9afa6",
+   "bytes": 23230,
+   "sha256": "45172b40dd23059bd8f2a8c1d260b38f26f5a62e9c2dc771fbaaa4101ead5363",
    "datasheet": "datasheets/StickHub-fixture.kicad_pcb.html"
   },
   {
    "path": "datasheets/StickHub-bed-1.3mf.html",
    "kind": "page",
-   "bytes": 18353,
-   "sha256": "ddde57e9a2b62bde6e23eb30c996c64e0f31993da6ffdf3c791a1975313bbe81"
+   "bytes": 18530,
+   "sha256": "7b2244c9a92af354c4e0e331ac9b96e592e35e2016f8f39f23419eb5a9e5631f"
   },
   {
    "path": "datasheets/StickHub-bed-1.3mf.json",
    "kind": "data",
-   "bytes": 1421,
-   "sha256": "dc5c7e4f6e9dadff5f3d2f0bc26c66f30fa9e7a6dd18eaa5a72054d1dc33f59c"
+   "bytes": 1584,
+   "sha256": "82184ff47d8f5021301ee4c65cdcadfd52368a165aae52367b69dd27bf2493e6"
   },
   {
    "path": "datasheets/StickHub-bed-1.3mf.pdf",
    "kind": "pdf",
-   "bytes": 2828,
-   "sha256": "ea683cbf605da2f534607aa23a4dbf93bfa61c438d7f7ca581cfe3baf5cf84af"
+   "bytes": 2929,
+   "sha256": "aee0d9e300bd70126fddbb1869e508bc1796de729f86aa858c4796e66f129404"
   },
   {
    "path": "datasheets/StickHub-bed-2.3mf.html",
    "kind": "page",
-   "bytes": 18547,
-   "sha256": "90db50f3440ac5836263242b56f27d0710e6692f7ce49630ef4b7285665848b8"
+   "bytes": 18328,
+   "sha256": "12f48439a299a0b69bbaeb74970e707be45cbd1b81c64e2ec32b87da06e428ff"
   },
   {
    "path": "datasheets/StickHub-bed-2.3mf.json",
    "kind": "data",
-   "bytes": 1599,
-   "sha256": "e6ada9ede78aedca49c4ab031eea08723487e6c6758f52330a8af1aac1743e8f"
+   "bytes": 1401,
+   "sha256": "5de657b16dfe21373794acc64abcf00a0be8943cca408e80a9da047a436fe11c"
   },
   {
    "path": "datasheets/StickHub-bed-2.3mf.pdf",
    "kind": "pdf",
-   "bytes": 2925,
-   "sha256": "478c52d803916538705a39b59779a50c84d1c989c85b194f89b2005a1682f17d"
+   "bytes": 2810,
+   "sha256": "a834c37f706fad4aac757d09216453225811e4ae93d147b0cd9489f16843fb8f"
   },
   {
    "path": "datasheets/StickHub-datasheets.pdf",
    "kind": "pdf",
-   "bytes": 891273,
-   "sha256": "ffd94b79c02a8a251db1416493bc60ca0080a110399b9ace1d9cd60604a58595"
+   "bytes": 850277,
+   "sha256": "ae18076f3d01809b0ef8357956921d96f31cc42b828e9fc1efd6b82c8fa66cb9"
   },
   {
    "path": "datasheets/StickHub-fixture-clamp-adapter.stl.html",
    "kind": "page",
-   "bytes": 19601,
-   "sha256": "462f1089884abe885d91e229f8b83a566f459502b65a4abf43027c9cce2d07ba"
+   "bytes": 19603,
+   "sha256": "c87f2f437a2d44cc9f881262422bebe12ba82e8634de3c7c9e939e1d21a717b4"
   },
   {
    "path": "datasheets/StickHub-fixture-clamp-adapter.stl.json",
    "kind": "data",
-   "bytes": 2434,
-   "sha256": "18caf4c0a74fc7e4fe7d26c0d369d6734a4036d331ad356b8d1cfbf98c410e69"
+   "bytes": 2437,
+   "sha256": "b92d1c7bcd865c9077a2c20379c97d56935adb91c86bbe1e6c6251a707c479e2"
   },
   {
    "path": "datasheets/StickHub-fixture-clamp-adapter.stl.pdf",
    "kind": "pdf",
    "bytes": 5374,
-   "sha256": "8bdac1fd9575bc081fbf74d635fcc96f745951e1985b2dcb1698428abc4073d2"
+   "sha256": "192b7bd5b776062c8ab0e14ef9eeeba48e172870ea3dc189780b5450d3afd841"
   },
   {
    "path": "datasheets/StickHub-fixture-nest.stl.html",
    "kind": "page",
-   "bytes": 19463,
-   "sha256": "0fd6b6561f8409d9d5058def3a95049701dd5c5c88ffef780625468afb2518e9"
+   "bytes": 19465,
+   "sha256": "9038133e76a98089b0b2b6a979132d210cd57fdad1bbd966e6f75d2a5439c0b4"
   },
   {
    "path": "datasheets/StickHub-fixture-nest.stl.json",
    "kind": "data",
-   "bytes": 2368,
-   "sha256": "822f28ccad17996cc501f86f88c1efeb47a94c8a1eee9165a52d7d987992a825"
+   "bytes": 2371,
+   "sha256": "3626d674c1737be02dd05fc03864816af22e5791302ae4b2ee9420c4623f0a9d"
   },
   {
    "path": "datasheets/StickHub-fixture-nest.stl.pdf",
    "kind": "pdf",
-   "bytes": 6315,
-   "sha256": "4145b0dca24bce54afcd06c84e608d393df4a404409e485dfa70ce1a54a90876"
+   "bytes": 6317,
+   "sha256": "66ee513f0e146e4ef4f0409f513ea0faaefbc1acbbee82423ef73b8ce406b773"
   },
   {
    "path": "datasheets/StickHub-fixture-press-plate.stl.html",
    "kind": "page",
-   "bytes": 19583,
-   "sha256": "01a9818bed66d0b3c84b2dfd9615b2d4b811d62619f68acc88654693cf85c44c"
+   "bytes": 19585,
+   "sha256": "f4a42dc6b62867d4395c265c8f270bfd6a2101a864ab62b9a1191d1264e4a960"
   },
   {
    "path": "datasheets/StickHub-fixture-press-plate.stl.json",
    "kind": "data",
-   "bytes": 2410,
-   "sha256": "f91e022472784176afc8e0d9e57dfa328db8729dfe1604b689507bf12339a781"
+   "bytes": 2413,
+   "sha256": "a9192e4d11f6f6be56030d47f0f986396ec9fb599275e5076a39c41cb3663a1b"
   },
   {
    "path": "datasheets/StickHub-fixture-press-plate.stl.pdf",
    "kind": "pdf",
-   "bytes": 4905,
-   "sha256": "8daf0947abc36d2f6889c92ea54349112a0caa92a4f7dbb584a3edf344de9a18"
+   "bytes": 4908,
+   "sha256": "94119ede0de4ee340549f9bb3c818cb6fbbadefd204bd2726757db8bc58a3540"
   },
   {
    "path": "datasheets/StickHub-fixture.kicad_pcb.html",
    "kind": "page",
    "bytes": 30187,
-   "sha256": "4fc2d2ad647f82fc2e3ff3fee3d10f144dcca8a94760a2da7e62b09ce232b8db"
+   "sha256": "7092473c6221c7e857c4a3f21f3784010ff28096c15f974d59a9205ebc2682b0"
   },
   {
    "path": "datasheets/StickHub-fixture.kicad_pcb.json",
    "kind": "data",
    "bytes": 12258,
-   "sha256": "0c85b551e4398b4c555ea8587f0942a351ee185266d87c4136f1886d8f62df58"
+   "sha256": "555fcc60fee835407e35702e4e0abcea37a18a06011190f8657b6fb1f8880ff0"
   },
   {
    "path": "datasheets/StickHub-fixture.kicad_pcb.pdf",
    "kind": "pdf",
-   "bytes": 530778,
-   "sha256": "7628f3de94121b0fe2a53a27157dbcda3ceeace6a1664adae5d6c99357a1530d"
+   "bytes": 473020,
+   "sha256": "c29b090390fbfb5367bc5677f9273b2a34ec0f0831c88e3dab873fd880216b7f"
+  },
+  {
+   "path": "datasheets/StickHub-jig-bottom-hinged.stl.html",
+   "kind": "page",
+   "bytes": 19243,
+   "sha256": "41f679455ed830b5ab2b32f0a464019fbf7a54d64b7fce86b1910a9ca427127e"
+  },
+  {
+   "path": "datasheets/StickHub-jig-bottom-hinged.stl.json",
+   "kind": "data",
+   "bytes": 2344,
+   "sha256": "9042300526449f54800a8bf96e2607e08b83a1949dfddd0ba40d3794447d6dc1"
+  },
+  {
+   "path": "datasheets/StickHub-jig-bottom-hinged.stl.pdf",
+   "kind": "pdf",
+   "bytes": 3617,
+   "sha256": "cb03edf5118661e2db16d67da7f0f18f52319ffe85764104bd511874bddf480d"
+  },
+  {
+   "path": "datasheets/StickHub-jig-bottom-latch-lever.stl.html",
+   "kind": "page",
+   "bytes": 18945,
+   "sha256": "b43eef44593db0569e8c88e4793ae19e676cce852a5228e25523d3dd056e9bec"
+  },
+  {
+   "path": "datasheets/StickHub-jig-bottom-latch-lever.stl.json",
+   "kind": "data",
+   "bytes": 2099,
+   "sha256": "613a06a9da10cf8863ccdf064573d28f8cb7f677fb8527302c2f4ab9e20a4618"
+  },
+  {
+   "path": "datasheets/StickHub-jig-bottom-latch-lever.stl.pdf",
+   "kind": "pdf",
+   "bytes": 3416,
+   "sha256": "c84e4d2bd1e86f426275ae9af3d2eb5d322ad2eaffba9d3094f47f45875a1ee0"
   },
   {
    "path": "datasheets/StickHub-jig-placement.stl.html",
    "kind": "page",
-   "bytes": 19921,
-   "sha256": "4eaae6af2560981b51328540a5459f15fa416b20458a7db87ae6fe597c2f84c7"
+   "bytes": 20010,
+   "sha256": "2ff0e64fdd3741444b1be47dfe62a75a8fa8df88e09a042c10adee814c91aeed"
   },
   {
    "path": "datasheets/StickHub-jig-placement.stl.json",
    "kind": "data",
-   "bytes": 2691,
-   "sha256": "652b9390483a137776c07b6064f0c514d12ec3b5466330fc98181a5c8fb08ee5"
+   "bytes": 2783,
+   "sha256": "4229196585febdec6a93c4c61516cef254925eec15d44d5d9053d35515730d8f"
   },
   {
    "path": "datasheets/StickHub-jig-placement.stl.pdf",
    "kind": "pdf",
-   "bytes": 10554,
-   "sha256": "e939989b051497d9b26887f527d261844fd5724f1877b92f2868c101e189f263"
+   "bytes": 9787,
+   "sha256": "784c5bfa4b879848c5c9374ec5ff917b9bd33b285e1675a840fb990c1a2e4bf9"
   },
   {
    "path": "datasheets/StickHub-jig.stl.html",
    "kind": "page",
-   "bytes": 24631,
-   "sha256": "c69f37eb7359ad4740cb13f0a19ef6e76bc60f23b8cae5afe08294f6c4fb9941"
+   "bytes": 24720,
+   "sha256": "1de1bbb11f2ba3aeca6591dbc55c8855ed35569e7d37c2ca439bbaa9ac11b4f4"
   },
   {
    "path": "datasheets/StickHub-jig.stl.json",
    "kind": "data",
-   "bytes": 7725,
-   "sha256": "4ee22aa7b9d1aab4390e2f57c1dbf965093b2623937340af3a23d94ea6f3f603"
+   "bytes": 7817,
+   "sha256": "cf2947ddbde22e985bcd46d693360872468cedfe759dbd6b81db96d47dd974ec"
   },
   {
    "path": "datasheets/StickHub-jig.stl.pdf",
    "kind": "pdf",
-   "bytes": 16585,
-   "sha256": "4de707c9c166d3a0754a63a3718698d3fcbf9e53bf50b949ed6834d66881c1e9"
+   "bytes": 15862,
+   "sha256": "406a3f3d728c5edf6269e80baa8e33d5dfcf47adc302071544d455b9b60684af"
   },
   {
    "path": "datasheets/StickHub-paste-nest-bottom.stl.html",
    "kind": "page",
-   "bytes": 19649,
-   "sha256": "d0a3305d72b31bb34e64f19e8dbe294fc4fa57b68bae760cd3b90126495644df"
+   "bytes": 19651,
+   "sha256": "53f7cb3c8c1617dfafc5df5a239727c0ae948a230d2f3d5c3e626cd13f3b259a"
   },
   {
    "path": "datasheets/StickHub-paste-nest-bottom.stl.json",
    "kind": "data",
-   "bytes": 2477,
-   "sha256": "a93e931a7bef754a9a7fe88fdbd8c9f179304f95cdc5b39df486780b6ab42776"
+   "bytes": 2480,
+   "sha256": "cd3a9e2bec8027af0a85d0e077fe26619cb3e92186e0195e2d7e7f2c1e6b2e75"
   },
   {
    "path": "datasheets/StickHub-paste-nest-bottom.stl.pdf",
    "kind": "pdf",
-   "bytes": 9713,
-   "sha256": "d4d545642710388863a7a78a873c9be6607364cd4a32f3800a61b15852af42fb"
+   "bytes": 8612,
+   "sha256": "6b71f29edcc022fbb3adc1975e8f55cbf0109e24957bdc00ab32652d6bb9023c"
   },
   {
    "path": "datasheets/index.html",
    "kind": "page",
-   "bytes": 20679,
-   "sha256": "423902be8b3fec1e2e2a55beacc02fbb6990e57ece7f761bb08eedd6f447cfe7"
+   "bytes": 21289,
+   "sha256": "095fe66f3151e4022e78b6abf1e705925f4836bab1689a7e78f30fb2c558c0d6"
   },
   {
    "path": "pcbtestkit-models/clamp_StickHub.wrl",
@@ -456,8 +518,8 @@
   {
    "path": "runner/testplan.json",
    "kind": "data",
-   "bytes": 23229,
-   "sha256": "705851712b908efaecc99bd88dc39ecccd2dc0b35f70cbd3a11b7aafb0d9afa6"
+   "bytes": 23230,
+   "sha256": "45172b40dd23059bd8f2a8c1d260b38f26f5a62e9c2dc771fbaaa4101ead5363"
   },
   {
    "path": "runner/firmware/probe_fw.py",
@@ -468,86 +530,98 @@
   {
    "path": "visuals/.render-hashes.json",
    "kind": "data",
-   "bytes": 871,
-   "sha256": "f1c8072b72b4db553772f41caf094958acc20e920c6c6788b29e37f13cd8572c"
+   "bytes": 1228,
+   "sha256": "403fa60b6f5a79146bf974fadd4c385e4a489548c75e0a8ad5aa335c1b3e0f97"
   },
   {
    "path": "visuals/dut_bottom.png",
    "kind": "image",
-   "bytes": 302951,
-   "sha256": "0a308133080df479adbc1410166ea073c6ebcb4474f8af31a3ac5e9c54fbe5d1"
+   "bytes": 340843,
+   "sha256": "6c61e3845b929be2389eb6444d3f438f6206cf6620eb2c2ffdd00db542f1de78"
   },
   {
    "path": "visuals/dut_iso.png",
    "kind": "image",
-   "bytes": 347687,
-   "sha256": "5254a657c3916389ca7cf690284421a5197b7d7f3e91f5cebd212c1e1cbd127e"
+   "bytes": 328509,
+   "sha256": "237b0735556fbc6773f8932fcc9ba2d520eba4b3b76ecb6942994c9c453bb796"
   },
   {
    "path": "visuals/dut_top.png",
    "kind": "image",
-   "bytes": 201714,
-   "sha256": "f55803d89abf8cdade0444c0a3a69c71aeb8707b1c8b6e41d4ad4194585c0ba8"
+   "bytes": 330092,
+   "sha256": "e04b6d5cfeaad3978af2663a1d2fc7a31d16933bb08f7eb014b8a7ced67a27a1"
   },
   {
    "path": "visuals/fixture_dut_exploded.png",
    "kind": "image",
-   "bytes": 242340,
-   "sha256": "057957e5f026d5c4894c0e077edf41f4254779817340268f1e6d7d41ac02e42b"
+   "bytes": 244255,
+   "sha256": "4bfce8c7eae3f6c842ecf6a85251d8381c454a279186be99dbeffa91a8983404"
   },
   {
    "path": "visuals/fixture_dut_loaded.png",
    "kind": "image",
-   "bytes": 420995,
-   "sha256": "f4c3dcc575b7e003f39654cb54b07b119e55e60c1604322a8e0a61b4da11b223"
+   "bytes": 350534,
+   "sha256": "55113fc5991a4c0fd9e3b79b003fe83d1348c0ea8596c80840c4afb1970a02d6"
   },
   {
    "path": "visuals/fixture_dut_seated.png",
    "kind": "image",
-   "bytes": 352768,
-   "sha256": "b6a2941d2fd7acbe88610f3559c578f9937ed42aecdb337ff63307a80bf3da6a"
+   "bytes": 305868,
+   "sha256": "3a69893b3516c16783a68b6d47f7d97d1cff12f1feefecf401edb4b97b4611fb"
   },
   {
    "path": "visuals/fixture_iso.png",
    "kind": "image",
-   "bytes": 559363,
-   "sha256": "3b92143845636ffc8e6763e5b7fddd37c72a43ff7a10fc51157d370b4bc4fa6b"
+   "bytes": 458909,
+   "sha256": "a4ece02fc74974dadefcc4f283c7b8c8b8ecc619024d5c8b21300c04406b4e9c"
   },
   {
    "path": "visuals/jig2_cover.png",
    "kind": "image",
-   "bytes": 126461,
-   "sha256": "0d1347a882b13a82044488c534d4b95776900504b460423a0cf623e99a49102a"
+   "bytes": 224206,
+   "sha256": "b75c4fae4e6643569b432389c707126ba194bc99ca32760874bf4de195b8366a"
   },
   {
    "path": "visuals/jig2_fit.png",
    "kind": "image",
-   "bytes": 326058,
-   "sha256": "5dcdf0f58e3e189fb64bb5a714692e52e9e5a049d758c7a55c5a0d27a0609e1f"
+   "bytes": 396147,
+   "sha256": "35d6e87bb16bf7ecd9bdc6e073118a9248b6b22f5fed3b57601a1868efc8c26d"
   },
   {
    "path": "visuals/jig2_print.png",
    "kind": "image",
-   "bytes": 487008,
-   "sha256": "6727937aa2f324e43cd68881ca9c0d5955e54d48a60cce009adaa53318f87a80"
+   "bytes": 668258,
+   "sha256": "d9f41cdba790ee7986aab610741fbbc3fbbde5e79dc4afc03cbe6017cacda803"
   },
   {
    "path": "visuals/jig2_unload.png",
    "kind": "image",
-   "bytes": 208865,
-   "sha256": "167cd4244fa57589b701cf286cb8f6cfda438215803fe9fa35c4339df792d003"
+   "bytes": 302983,
+   "sha256": "fb12b22453a94019672ed031872a3e75f4039febace7e7b7873d1be31d464719"
+  },
+  {
+   "path": "visuals/jig_assembled.png",
+   "kind": "image",
+   "bytes": 1195992,
+   "sha256": "9d87c3c2d64e8c72aea6a90fbcc2c114c29a96c9d1b70c86846f4435a7b19de5"
+  },
+  {
+   "path": "visuals/jig_exploded.png",
+   "kind": "image",
+   "bytes": 1360392,
+   "sha256": "4cedbe119115e9b2cd6ccf1f38ca86364f19a8380a74a68353c62d0b01f8e2fc"
   },
   {
    "path": "visuals/jig_iso.png",
    "kind": "image",
-   "bytes": 312767,
-   "sha256": "b9a38da36b5c61b0d0cc34709b17908f1b8570d55fc924d6e0d386d129135cb5"
+   "bytes": 447060,
+   "sha256": "1d563e2774565d382900589d1dc9cefdf4e5f74078ae5db676cb109916c29b66"
   },
   {
    "path": "visuals/render.log",
    "kind": "file",
-   "bytes": 91,
-   "sha256": "c81d5f89c798d305cc01a09b4f7677552e00d1c8028d4b9ebe65162846fde39c"
+   "bytes": 448,
+   "sha256": "340a8605f1b26e1dfbf8275fc008382d6d0be70c0f135943adaf3467caea11ac"
   }
  ]
 }

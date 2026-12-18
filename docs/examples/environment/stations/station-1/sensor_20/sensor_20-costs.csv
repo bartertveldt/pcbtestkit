@@ -1,14 +1,14 @@
 group,item,qty,unit_low,unit_typical,unit_high,total_typical,currency,how
-printed,Top side holding jig,1,6.31,16.49,61.03,16.49,EUR,"329 cm3, PLA, about 204 g and 8.3 h to print"
-printed,Top side placement jig,1,4.4,11.54,42.74,11.54,EUR,"229 cm3, PLA, about 142 g and 5.8 h to print"
+printed,Top side holding jig,1,7.97,21.23,79.68,21.23,EUR,"348 cm3, PETG, about 221 g and 10.9 h to print"
+printed,Top side placement jig,1,5.62,15.02,56.38,15.02,EUR,"245 cm3, PETG, about 156 g and 7.7 h to print"
 smd,"Stencil, top side (0.15 mm)",1,5.0,15.0,40.0,15.0,EUR,"laser-cut, from the fab with the boards"
 fixture,"Fixture board (300 x 220 mm, 2 layers)",1,28.4,57.8,117.6,57.8,EUR,"pool price curve, 660 cm2, shared setup over the minimum order"
 fixture,Pogo pins P75,64,0.5,1.0,2.5,64.0,EUR,one per probe
 fixture,Pogo receptacles P75,64,0.3,0.6,1.2,38.4,EUR,pins are swapped without soldering
 fixture,Wiring,64,0.05,0.1,0.2,6.4,EUR,per connection
-printed,Nest (fixture),8,0.12,0.43,1.66,3.45,EUR,"4 cm3, PLA, about 3 g and 0.3 h to print"
-printed,Press plate (fixture),8,0.15,0.51,1.95,4.06,EUR,"6 cm3, PLA, about 4 g and 0.3 h to print"
-printed,Clamp adapter (fixture),8,0.35,1.03,3.87,8.22,EUR,"16 cm3, PLA, about 10 g and 0.6 h to print"
+printed,Nest (fixture),8,0.13,0.48,1.84,3.81,EUR,"4 cm3, PETG, about 3 g and 0.3 h to print"
+printed,Press plate (fixture),8,0.17,0.57,2.19,4.56,EUR,"6 cm3, PETG, about 4 g and 0.3 h to print"
+printed,Clamp adapter (fixture),8,0.41,1.2,4.57,9.63,EUR,"16 cm3, PETG, about 10 g and 0.7 h to print"
 fixture,"M3 hex standoff, female-female, 15 mm",32,0.1,0.25,0.6,8.0,EUR,nest and clamp
 fixture,"M3 x 6 screw + M3 large washer (DIN 9021, 9 mm), on top of e",32,0.1,0.25,0.6,8.0,EUR,nest and clamp
 fixture,"M3 x 6 screw + M3 nylon washer, standoff to fixture board (f",32,0.1,0.25,0.6,8.0,EUR,nest and clamp

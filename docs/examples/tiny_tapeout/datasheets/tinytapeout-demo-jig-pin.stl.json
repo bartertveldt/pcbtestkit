@@ -1,0 +1,113 @@
+{
+ "board": "tinytapeout-demo",
+ "facts": {
+  "layer_mm": 0.2,
+  "material": "petg",
+  "size_mm": [
+   131.0,
+   2.8,
+   2.8
+  ],
+  "volume_mm3": 786.0
+ },
+ "file": "tinytapeout-demo-jig-pin.stl",
+ "files": [
+  "tinytapeout-demo-jig-pin.stl"
+ ],
+ "generator": "PCB TestKit 1.4.0",
+ "id": "tinytapeout-demo-jig-pin.stl",
+ "image": null,
+ "kind": "printed",
+ "pdf": "tinytapeout-demo-jig-pin.stl.pdf",
+ "rev": 2,
+ "revision": "0.9.4",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Used for",
+     "Hand-soldering"
+    ],
+    [
+     "File",
+     "tinytapeout-demo-jig-pin.stl"
+    ]
+   ],
+   "text": "The pin that joins the two jigs on their hinge when they are printed apart (or use a steel rod of the same diameter).",
+   "title": "What it is"
+  },
+  {
+   "rows": [
+    [
+     "Size (X x Y x Z, as printed)",
+     "131.0 x 2.8 x 2.8 mm"
+    ],
+    [
+     "Volume",
+     "0.8 cm3"
+    ],
+    [
+     "Triangles",
+     "64"
+    ]
+   ],
+   "title": "Dimensions"
+  },
+  {
+   "rows": [
+    [
+     "Material",
+     "PETG (or any rigid filament that holds 65 C)"
+    ],
+    [
+     "Mass",
+     "0 g (0 to 1 g with the walls and infill a slicer chooses)"
+    ],
+    [
+     "Print time",
+     "about 0.2 h (0.1 to 0.3 h)"
+    ],
+    [
+     "Cost",
+     "\u20ac0.27 (0.06 to 1.08)"
+    ],
+    [
+     "Layer height",
+     "0.20 mm"
+    ],
+    [
+     "Walls / infill",
+     "4 walls, 40 % infill"
+    ],
+    [
+     "Orientation",
+     "as in the file: its flat face on the bed"
+    ],
+    [
+     "Nozzle / bed",
+     "240 C / 80 C"
+    ],
+    [
+     "Supports",
+     "none needed"
+    ]
+   ],
+   "title": "Material and printing"
+  },
+  {
+   "rows": [
+    [
+     "Rated life",
+     "about 8000 cycles in PETG (wear counter in the runner)"
+    ],
+    [
+     "Care",
+     "keep it below 65 C; clean flux and paste off with isopropyl alcohol"
+    ]
+   ],
+   "title": "Life and care"
+  }
+ ],
+ "summary": "The pin that joins the two jigs on their hinge when they are printed apart (or use a steel rod of the same diameter).",
+ "title": "Hinge pin"
+}

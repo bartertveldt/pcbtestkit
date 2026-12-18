@@ -2,20 +2,20 @@
  "board": "sample_sensor",
  "facts": {
   "layer_mm": 0.2,
-  "material": "pla",
+  "material": "petg",
   "size_mm": [
-   177.5,
-   73.75,
-   15.0
+   178.1,
+   94.96,
+   22.79
   ],
-  "volume_mm3": 146173.0
+  "volume_mm3": 175546.0
  },
  "file": "sample_sensor-jig-placement.stl",
  "files": [
   "sample_sensor-jig-placement.stl",
   "sample_sensor-jig-placement.png"
  ],
- "generator": "PCB TestKit 1.3.0",
+ "generator": "PCB TestKit 1.4.0",
  "id": "sample_sensor-jig-placement.stl",
  "image": "../sample_sensor-jig-placement.png",
  "kind": "printed",
@@ -41,15 +41,15 @@
    "rows": [
     [
      "Size (X x Y x Z, as printed)",
-     "177.5 x 73.8 x 15.0 mm"
+     "178.1 x 95.0 x 22.8 mm"
     ],
     [
      "Volume",
-     "146.2 cm3"
+     "175.5 cm3"
     ],
     [
      "Triangles",
-     "124468"
+     "117372"
     ],
     [
      "Jig size (from the jig plan)",
@@ -83,19 +83,19 @@
    "rows": [
     [
      "Material",
-     "PLA (or any rigid filament that holds 50 C)"
+     "PETG (or any rigid filament that holds 65 C)"
     ],
     [
      "Mass",
-     "91 g (63 to 145 g with the walls and infill a slicer chooses)"
+     "112 g (78 to 178 g with the walls and infill a slicer chooses)"
     ],
     [
      "Print time",
-     "about 3.8 h (1.9 to 8.2 h)"
+     "about 5.6 h (2.9 to 12.2 h)"
     ],
     [
      "Cost",
-     "\u20ac7.45 (2.82 to 27.6)"
+     "\u20ac10.8 (4.03 to 40.6)"
     ],
     [
      "Layer height",
@@ -111,11 +111,11 @@
     ],
     [
      "Nozzle / bed",
-     "210 C / 60 C"
+     "240 C / 80 C"
     ],
     [
      "Supports",
-     "none needed"
+     "about 2136 mm2 faces down above the bed (up to 16.5 mm): bridges or supports as the slicer decides"
     ]
    ],
    "title": "Material and printing"
@@ -137,11 +137,11 @@
    "rows": [
     [
      "Rated life",
-     "about 3000 cycles in PLA (wear counter in the runner)"
+     "about 8000 cycles in PETG (wear counter in the runner)"
     ],
     [
      "Care",
-     "keep it below 50 C; clean flux and paste off with isopropyl alcohol"
+     "keep it below 65 C; clean flux and paste off with isopropyl alcohol"
     ]
    ],
    "title": "Life and care"

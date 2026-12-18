@@ -1,14 +1,14 @@
 {
  "board": "pic_programmer",
  "facts": {
-  "grams": 149.0,
-  "print_h": 6.1
+  "grams": 160.0,
+  "print_h": 7.9
  },
  "file": "pic_programmer-bed-2.3mf",
  "files": [
   "pic_programmer-bed-2.3mf"
  ],
- "generator": "PCB TestKit 1.3.0",
+ "generator": "PCB TestKit 1.4.0",
  "id": "pic_programmer-bed-2.3mf",
  "image": null,
  "kind": "bed",
@@ -20,23 +20,23 @@
    "rows": [
     [
      "Printer",
-     "generic-single"
+     "default"
     ],
     [
      "Bed",
-     "220 x 220 mm"
+     "248 x 205 mm"
     ],
     [
      "Materials",
-     "PLA"
+     "PETG"
     ],
     [
      "Mass",
-     "149 g"
+     "160 g"
     ],
     [
      "Print time",
-     "about 6.1 h"
+     "about 7.9 h"
     ],
     [
      "Too big for the bed",

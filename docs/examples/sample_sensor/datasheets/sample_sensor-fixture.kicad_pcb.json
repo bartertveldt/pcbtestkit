@@ -25,7 +25,7 @@
   "pcbtestkit-models/pogo_P75_crown.wrl",
   "pcbtestkit-models/pogo_P75_spear.wrl"
  ],
- "generator": "PCB TestKit 1.3.3",
+ "generator": "PCB TestKit 1.4.0",
  "id": "sample_sensor-fixture.kicad_pcb",
  "image": "../visuals/fixture_iso.png",
  "kind": "pcb",
@@ -45,7 +45,7 @@
     ],
     [
      "Made by",
-     "PCB TestKit 1.3.3"
+     "PCB TestKit 1.4.0"
     ],
     [
      "Made from",

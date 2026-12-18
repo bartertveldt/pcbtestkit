@@ -1,129 +1,142 @@
 {
  "bed_mm": [
-  220.0,
-  220.0
+  248.0,
+  205.0
  ],
- "printer": "generic-single",
+ "printer": "default",
  "beds": [
   {
    "bed": 1,
    "materials": [
-    "PLA"
+    "PA-CF (carbon nylon)",
+    "PETG"
    ],
    "parts": [
-    "Drop-in placer gate (THT top) (turned)",
-    "Hinge pin",
-    "Drop-in placer rod (THT top)",
-    "Drop-in placer rod (SMD top)",
-    "Hinge lever"
+    "Holding jig (top side)"
    ],
-   "grams": 51.0,
-   "print_h": 2.8,
+   "grams": 355.0,
+   "print_h": 17.8,
    "too_big": false,
    "file": null
   },
   {
    "bed": 2,
    "materials": [
-    "PLA"
+    "PETG"
    ],
    "parts": [
-    "Holding jig (top side)",
-    "Fixture nest (turned)",
-    "Fixture nest (turned)"
+    "Drop-in placer gate (THT top) (turned)",
+    "Hinge pin",
+    "Drop-in placer rod (SMD top)"
    ],
-   "grams": 345.0,
-   "print_h": 14.2,
+   "grams": 48.0,
+   "print_h": 2.8,
    "too_big": false,
    "file": null
   },
   {
    "bed": 3,
    "materials": [
-    "PLA"
+    "PETG"
    ],
    "parts": [
-    "Placement jig (top side)",
-    "Fixture nest (turned)",
-    "Fixture nest (turned)"
+    "Drop-in placer slides (THT top)",
+    "Drop-in placer rod (THT top)",
+    "Fixture clamp adapter",
+    "Fixture clamp adapter",
+    "Fixture clamp adapter",
+    "Hinge lever"
    ],
-   "grams": 199.0,
-   "print_h": 8.4,
+   "grams": 767.0,
+   "print_h": 38.2,
    "too_big": false,
    "file": null
   },
   {
    "bed": 4,
    "materials": [
-    "PLA"
+    "PETG"
    ],
    "parts": [
-    "Drop-in placer slides (THT top)",
-    "Fixture press plate (turned)",
-    "Fixture press plate (turned)",
-    "Fixture press plate (turned)"
+    "Drop-in placer tray (THT top)",
+    "Fixture press plate",
+    "Fixture clamp adapter"
    ],
-   "grams": 736.0,
-   "print_h": 29.9,
+   "grams": 77.0,
+   "print_h": 4.2,
    "too_big": false,
    "file": null
   },
   {
    "bed": 5,
    "materials": [
-    "PLA"
+    "PETG"
    ],
    "parts": [
-    "Drop-in placer tray (THT top)",
+    "Paste-print nest (bottom side)",
+    "Fixture nest",
     "Fixture press plate (turned)",
-    "Fixture clamp adapter",
-    "Fixture clamp adapter",
-    "Fixture clamp adapter"
+    "Fixture press plate (turned)",
+    "Fixture press plate (turned)"
    ],
-   "grams": 103.0,
-   "print_h": 4.8,
+   "grams": 102.0,
+   "print_h": 5.7,
    "too_big": false,
    "file": null
   },
   {
    "bed": 6,
    "materials": [
-    "PLA"
+    "PETG"
    ],
    "parts": [
-    "Paste-print nest (bottom side)",
-    "Fixture clamp adapter"
+    "Paste-print nest (top side)",
+    "Fixture nest"
    ],
-   "grams": 77.0,
-   "print_h": 3.4,
+   "grams": 74.0,
+   "print_h": 3.9,
    "too_big": false,
    "file": null
   },
   {
    "bed": 7,
    "materials": [
-    "PLA"
+    "PETG"
    ],
    "parts": [
-    "Paste-print nest (top side)"
+    "Placement jig (top side)",
+    "Fixture nest"
    ],
-   "grams": 68.0,
-   "print_h": 2.9,
+   "grams": 202.0,
+   "print_h": 10.1,
    "too_big": false,
    "file": null
   },
   {
    "bed": 8,
    "materials": [
-    "PLA"
+    "PETG"
    ],
    "parts": [
     "Drop-in placer slides (SMD top)",
     "Drop-in placer magazines (SMD top)",
-    "Drop-in placer shuttle (SMD top)"
+    "Drop-in placer shuttle (SMD top) (turned)"
    ],
-   "grams": 133.0,
-   "print_h": 5.8,
+   "grams": 136.0,
+   "print_h": 7.1,
+   "too_big": false,
+   "file": null
+  },
+  {
+   "bed": 9,
+   "materials": [
+    "PETG"
+   ],
+   "parts": [
+    "Fixture nest (turned)"
+   ],
+   "grams": 4.0,
+   "print_h": 0.3,
    "too_big": false,
    "file": null
   }

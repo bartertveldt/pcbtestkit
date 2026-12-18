@@ -1,26 +1,25 @@
 group,item,qty,unit_low,unit_typical,unit_high,total_typical,currency,how
-printed,Top side holding jig,1,10.41,27.15,100.44,27.15,EUR,"545 cm3, PLA, about 338 g and 13.6 h to print"
-printed,Top side placement jig,1,5.92,15.48,57.32,15.48,EUR,"309 cm3, PLA, about 191 g and 7.8 h to print"
-printed,"Paste-print nest, bottom side",1,1.99,5.29,19.64,5.29,EUR,"103 cm3, PLA, about 64 g and 2.7 h to print"
-printed,"Paste-print nest, top side",1,2.14,5.66,21.01,5.66,EUR,"110 cm3, PLA, about 68 g and 2.9 h to print"
-bought,Heat-resistant inserts (U1),1,0.5,2.0,5.0,2.0,EUR,"silicone, PTFE or FR-4 sheet cut to the pocket"
-printed,"Drop-in placer magazines, SMD top",1,0.4,1.16,4.36,1.16,EUR,"19 cm3, PLA, about 12 g and 0.6 h to print"
-printed,"Drop-in placer rod, SMD top",1,0.06,0.27,1.05,0.27,EUR,"1 cm3, PLA, about 1 g and 0.2 h to print"
-printed,"Drop-in placer shuttle, SMD top",1,0.45,1.28,4.8,1.28,EUR,"21 cm3, PLA, about 13 g and 0.7 h to print"
-printed,"Drop-in placer slides, SMD top",1,3.36,8.84,32.75,8.84,EUR,"174 cm3, PLA, about 108 g and 4.5 h to print"
-printed,"Drop-in placer gate, THT top",1,1.45,3.89,14.43,3.89,EUR,"74 cm3, PLA, about 46 g and 2.0 h to print"
-printed,"Drop-in placer rod, THT top",1,0.06,0.27,1.06,0.27,EUR,"1 cm3, PLA, about 1 g and 0.2 h to print"
-printed,"Drop-in placer slides, THT top",1,21.66,56.34,208.4,56.34,EUR,"1135 cm3, PLA, about 704 g and 28.2 h to print"
-printed,"Drop-in placer tray, THT top",1,1.61,4.3,15.97,4.3,EUR,"82 cm3, PLA, about 51 g and 2.2 h to print"
+printed,Top side holding jig,1,12.56,33.41,125.37,33.41,EUR,"551 cm3, PETG, about 350 g and 17.1 h to print"
+printed,Top side placement jig,1,7.12,18.98,71.25,18.98,EUR,"311 cm3, PETG, about 198 g and 9.8 h to print"
+printed,"Paste-print nest, bottom side",1,2.37,6.41,24.1,6.41,EUR,"103 cm3, PETG, about 65 g and 3.3 h to print"
+printed,"Paste-print nest, top side",1,2.54,6.86,25.79,6.86,EUR,"110 cm3, PETG, about 70 g and 3.5 h to print"
+printed,"Drop-in placer magazines, SMD top",1,0.47,1.37,5.18,1.37,EUR,"19 cm3, PETG, about 12 g and 0.7 h to print"
+printed,"Drop-in placer rod, SMD top",1,0.06,0.27,1.09,0.27,EUR,"1 cm3, PETG, about 1 g and 0.2 h to print"
+printed,"Drop-in placer shuttle, SMD top",1,0.52,1.51,5.72,1.51,EUR,"21 cm3, PETG, about 14 g and 0.8 h to print"
+printed,"Drop-in placer slides, SMD top",1,4.0,10.72,40.28,10.72,EUR,"174 cm3, PETG, about 111 g and 5.5 h to print"
+printed,"Drop-in placer gate, THT top",1,1.72,4.69,17.64,4.69,EUR,"74 cm3, PETG, about 47 g and 2.4 h to print"
+printed,"Drop-in placer rod, THT top",1,0.06,0.28,1.1,0.28,EUR,"1 cm3, PETG, about 1 g and 0.2 h to print"
+printed,"Drop-in placer slides, THT top",1,25.85,68.63,257.48,68.63,EUR,"1135 cm3, PETG, about 721 g and 35.2 h to print"
+printed,"Drop-in placer tray, THT top",1,1.91,5.19,19.53,5.19,EUR,"82 cm3, PETG, about 52 g and 2.7 h to print"
 smd,"Stencil, bottom side (0.10 mm)",1,5.0,15.0,40.0,15.0,EUR,"laser-cut, from the fab with the boards"
 smd,"Stencil, top side (0.10 mm)",1,5.0,15.0,40.0,15.0,EUR,"laser-cut, from the fab with the boards"
 fixture,"Fixture board (191 x 301 mm, 2 layers)",1,25.02,51.04,104.08,51.04,EUR,"pool price curve, 575 cm2, shared setup over the minimum order"
 fixture,Pogo pins P75,32,0.5,1.0,2.5,32.0,EUR,one per probe
 fixture,Pogo receptacles P75,32,0.3,0.6,1.2,19.2,EUR,pins are swapped without soldering
 fixture,Wiring,32,0.05,0.1,0.2,3.2,EUR,per connection
-printed,Nest (fixture),4,0.16,0.53,2.02,2.11,EUR,"6 cm3, PLA, about 4 g and 0.3 h to print"
-printed,Press plate (fixture),4,0.37,1.09,4.1,4.36,EUR,"18 cm3, PLA, about 11 g and 0.6 h to print"
-printed,Clamp adapter (fixture),4,0.46,1.31,4.92,5.25,EUR,"22 cm3, PLA, about 14 g and 0.7 h to print"
+printed,Nest (fixture),4,0.18,0.59,2.28,2.37,EUR,"6 cm3, PETG, about 4 g and 0.3 h to print"
+printed,Press plate (fixture),4,0.44,1.28,4.86,5.12,EUR,"18 cm3, PETG, about 11 g and 0.7 h to print"
+printed,Clamp adapter (fixture),4,0.54,1.55,5.87,6.2,EUR,"22 cm3, PETG, about 14 g and 0.8 h to print"
 fixture,"M3 hex standoff, female-female, 15 mm",16,0.1,0.25,0.6,4.0,EUR,nest and clamp
 fixture,"M3 x 6 screw + M3 large washer (DIN 9021, 9 mm), on top of e",16,0.1,0.25,0.6,4.0,EUR,nest and clamp
 fixture,"M3 x 6 screw + M3 nylon washer, standoff to fixture board (f",16,0.1,0.25,0.6,4.0,EUR,nest and clamp

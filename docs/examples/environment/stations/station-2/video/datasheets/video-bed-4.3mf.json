@@ -1,14 +1,14 @@
 {
  "board": "video",
  "facts": {
-  "grams": 266.0,
-  "print_h": 10.7
+  "grams": 233.0,
+  "print_h": 11.5
  },
  "file": "video-bed-4.3mf",
  "files": [
   "video-bed-4.3mf"
  ],
- "generator": "PCB TestKit 1.3.0",
+ "generator": "PCB TestKit 1.4.0",
  "id": "video-bed-4.3mf",
  "image": null,
  "kind": "bed",
@@ -20,23 +20,23 @@
    "rows": [
     [
      "Printer",
-     "generic-single"
+     "default"
     ],
     [
      "Bed",
-     "220 x 220 mm"
+     "248 x 205 mm"
     ],
     [
      "Materials",
-     "PLA"
+     "PETG"
     ],
     [
      "Mass",
-     "266 g"
+     "233 g"
     ],
     [
      "Print time",
-     "about 10.7 h"
+     "about 11.5 h"
     ],
     [
      "Too big for the bed",
@@ -53,13 +53,13 @@
     ],
     "rows": [
      [
-      "Holding jig (top side)"
+      "Placement jig (top side)"
      ]
     ]
    },
    "title": "Parts on it"
   }
  ],
- "summary": "One printer bed, ready to slice: Holding jig (top side).",
+ "summary": "One printer bed, ready to slice: Placement jig (top side).",
  "title": "Printer bed 4"
 }

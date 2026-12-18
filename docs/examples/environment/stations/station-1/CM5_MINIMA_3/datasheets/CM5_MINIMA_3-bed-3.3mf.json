@@ -1,14 +1,14 @@
 {
  "board": "CM5_MINIMA_3",
  "facts": {
-  "grams": 156.0,
-  "print_h": 6.4
+  "grams": 174.0,
+  "print_h": 8.8
  },
  "file": "CM5_MINIMA_3-bed-3.3mf",
  "files": [
   "CM5_MINIMA_3-bed-3.3mf"
  ],
- "generator": "PCB TestKit 1.3.0",
+ "generator": "PCB TestKit 1.4.0",
  "id": "CM5_MINIMA_3-bed-3.3mf",
  "image": null,
  "kind": "bed",
@@ -20,23 +20,23 @@
    "rows": [
     [
      "Printer",
-     "generic-single"
+     "default"
     ],
     [
      "Bed",
-     "220 x 220 mm"
+     "248 x 205 mm"
     ],
     [
      "Materials",
-     "PLA"
+     "PETG"
     ],
     [
      "Mass",
-     "156 g"
+     "174 g"
     ],
     [
      "Print time",
-     "about 6.4 h"
+     "about 8.8 h"
     ],
     [
      "Too big for the bed",
@@ -53,13 +53,16 @@
     ],
     "rows": [
      [
-      "Placement jig (top side) (turned)"
+      "Placement jig (top side)"
+     ],
+     [
+      "Fixture clamp adapter"
      ]
     ]
    },
    "title": "Parts on it"
   }
  ],
- "summary": "One printer bed, ready to slice: Placement jig (top side) (turned).",
+ "summary": "One printer bed, ready to slice: Placement jig (top side), Fixture clamp adapter.",
  "title": "Printer bed 3"
 }

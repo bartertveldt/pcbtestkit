@@ -2,7 +2,7 @@
  "board": "sample_sensor",
  "facts": {
   "layer_mm": 0.1,
-  "material": "pla",
+  "material": "petg",
   "size_mm": [
    130.25,
    69.25,
@@ -14,7 +14,7 @@
  "files": [
   "sample_sensor-placer-smd-top-magazines.stl"
  ],
- "generator": "PCB TestKit 1.3.3",
+ "generator": "PCB TestKit 1.4.0",
  "id": "sample_sensor-placer-smd-top-magazines.stl",
  "image": null,
  "kind": "printed",
@@ -106,7 +106,7 @@
    "rows": [
     [
      "Material",
-     "PLA (or any rigid filament that holds 50 C)"
+     "PETG (or any rigid filament that holds 65 C)"
     ],
     [
      "Mass",
@@ -114,11 +114,11 @@
     ],
     [
      "Print time",
-     "about 0.6 h (0.3 to 1.3 h)"
+     "about 0.7 h (0.4 to 1.6 h)"
     ],
     [
      "Cost",
-     "\u20ac1.16 (0.40 to 4.36)"
+     "\u20ac1.37 (0.47 to 5.18)"
     ],
     [
      "Layer height",
@@ -134,7 +134,7 @@
     ],
     [
      "Nozzle / bed",
-     "210 C / 60 C"
+     "240 C / 80 C"
     ],
     [
      "Supports",
@@ -192,11 +192,11 @@
    "rows": [
     [
      "Rated life",
-     "about 3000 cycles in PLA (wear counter in the runner)"
+     "about 8000 cycles in PETG (wear counter in the runner)"
     ],
     [
      "Care",
-     "keep it below 50 C; clean flux and paste off with isopropyl alcohol"
+     "keep it below 65 C; clean flux and paste off with isopropyl alcohol"
     ]
    ],
    "title": "Life and care"

@@ -1,0 +1,113 @@
+{
+ "board": "video",
+ "facts": {
+  "layer_mm": 0.2,
+  "material": "petg",
+  "size_mm": [
+   21.0,
+   49.25,
+   13.9
+  ],
+  "volume_mm3": 7759.0
+ },
+ "file": "video-jig-pa-cf.stl",
+ "files": [
+  "video-jig-pa-cf.stl"
+ ],
+ "generator": "PCB TestKit 1.4.0",
+ "id": "video-jig-pa-cf.stl",
+ "image": null,
+ "kind": "printed",
+ "pdf": "video-jig-pa-cf.stl.pdf",
+ "rev": 2,
+ "revision": "1.A",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Used for",
+     "Hand-soldering"
+    ],
+    [
+     "File",
+     "video-jig-pa-cf.stl"
+    ]
+   ],
+   "text": "A body of a multi-material jig (see the jig's materials list): printed in its own material, or inserted, cast or cut as the strategy says.",
+   "title": "What it is"
+  },
+  {
+   "rows": [
+    [
+     "Size (X x Y x Z, as printed)",
+     "21.0 x 49.2 x 13.9 mm"
+    ],
+    [
+     "Volume",
+     "7.8 cm3"
+    ],
+    [
+     "Triangles",
+     "21710"
+    ]
+   ],
+   "title": "Dimensions"
+  },
+  {
+   "rows": [
+    [
+     "Material",
+     "PETG (or any rigid filament that holds 65 C)"
+    ],
+    [
+     "Mass",
+     "5 g (3 to 8 g with the walls and infill a slicer chooses)"
+    ],
+    [
+     "Print time",
+     "about 0.4 h (0.2 to 0.8 h)"
+    ],
+    [
+     "Cost",
+     "\u20ac0.69 (0.22 to 2.65)"
+    ],
+    [
+     "Layer height",
+     "0.20 mm"
+    ],
+    [
+     "Walls / infill",
+     "4 walls, 40 % infill"
+    ],
+    [
+     "Orientation",
+     "as in the file: its flat face on the bed"
+    ],
+    [
+     "Nozzle / bed",
+     "240 C / 80 C"
+    ],
+    [
+     "Supports",
+     "about 218 mm2 faces down above the bed (up to 3.2 mm): bridges or supports as the slicer decides"
+    ]
+   ],
+   "title": "Material and printing"
+  },
+  {
+   "rows": [
+    [
+     "Rated life",
+     "about 8000 cycles in PETG (wear counter in the runner)"
+    ],
+    [
+     "Care",
+     "keep it below 65 C; clean flux and paste off with isopropyl alcohol"
+    ]
+   ],
+   "title": "Life and care"
+  }
+ ],
+ "summary": "A body of a multi-material jig (see the jig's materials list).",
+ "title": "Jig body (pa-cf)"
+}

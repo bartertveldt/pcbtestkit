@@ -838,62 +838,62 @@
       }
     },
     "assembly": {
-      "per_board_s": 978.5,
-      "batch_s": 978.5,
+      "per_board_s": 982.5,
+      "batch_s": 982.5,
       "parts": 56,
       "joints": 239,
       "jig_loads": 1,
       "boards_per_jig": 1
     },
-    "per_board_s": 1008.0,
+    "per_board_s": 1012.0,
     "by_batch_size": [
       {
         "boards": 1,
         "test_per_board_s": 29.5,
-        "assembly_per_board_s": 978.5,
-        "per_board_s": 1008.0
+        "assembly_per_board_s": 982.5,
+        "per_board_s": 1012.0
       },
       {
         "boards": 2,
         "test_per_board_s": 29.5,
-        "assembly_per_board_s": 978.5,
-        "per_board_s": 1008.0
+        "assembly_per_board_s": 982.5,
+        "per_board_s": 1012.0
       },
       {
         "boards": 3,
         "test_per_board_s": 29.5,
-        "assembly_per_board_s": 978.5,
-        "per_board_s": 1008.0
+        "assembly_per_board_s": 982.5,
+        "per_board_s": 1012.0
       },
       {
         "boards": 4,
         "test_per_board_s": 29.5,
-        "assembly_per_board_s": 978.5,
-        "per_board_s": 1008.0
+        "assembly_per_board_s": 982.5,
+        "per_board_s": 1012.0
       },
       {
         "boards": 5,
         "test_per_board_s": 29.5,
-        "assembly_per_board_s": 978.5,
-        "per_board_s": 1008.0
+        "assembly_per_board_s": 982.5,
+        "per_board_s": 1012.0
       },
       {
         "boards": 6,
         "test_per_board_s": 29.5,
-        "assembly_per_board_s": 978.5,
-        "per_board_s": 1008.0
+        "assembly_per_board_s": 982.5,
+        "per_board_s": 1012.0
       },
       {
         "boards": 7,
         "test_per_board_s": 29.5,
-        "assembly_per_board_s": 978.5,
-        "per_board_s": 1008.0
+        "assembly_per_board_s": 982.5,
+        "per_board_s": 1012.0
       },
       {
         "boards": 8,
         "test_per_board_s": 29.5,
-        "assembly_per_board_s": 978.5,
-        "per_board_s": 1008.0
+        "assembly_per_board_s": 982.5,
+        "per_board_s": 1012.0
       }
     ],
     "suggested_batch": 1,
@@ -921,9 +921,9 @@
       "replace": "about EUR 14 for 14 P75 pins per site"
     },
     "jigs": {
-      "rated_cycles": 3000,
-      "why": "PLA jigs",
-      "replace": "about EUR 28 to print the set again"
+      "rated_cycles": 8000,
+      "why": "PETG jigs",
+      "replace": "about EUR 36 to print the set again"
     }
   }
 }

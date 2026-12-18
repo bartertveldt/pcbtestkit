@@ -1,14 +1,14 @@
 {
  "board": "pic_programmer",
  "facts": {
-  "grams": 209.0,
-  "print_h": 8.6
+  "grams": 227.0,
+  "print_h": 11.6
  },
  "file": "pic_programmer-bed-1.3mf",
  "files": [
   "pic_programmer-bed-1.3mf"
  ],
- "generator": "PCB TestKit 1.3.0",
+ "generator": "PCB TestKit 1.4.0",
  "id": "pic_programmer-bed-1.3mf",
  "image": null,
  "kind": "bed",
@@ -20,23 +20,23 @@
    "rows": [
     [
      "Printer",
-     "generic-single"
+     "default"
     ],
     [
      "Bed",
-     "220 x 220 mm"
+     "248 x 205 mm"
     ],
     [
      "Materials",
-     "PLA"
+     "PETG"
     ],
     [
      "Mass",
-     "209 g"
+     "227 g"
     ],
     [
      "Print time",
-     "about 8.6 h"
+     "about 11.6 h"
     ],
     [
      "Too big for the bed",
@@ -56,13 +56,19 @@
       "Holding jig (top side)"
      ],
      [
+      "Hinge pin"
+     ],
+     [
       "Fixture clamp adapter"
+     ],
+     [
+      "Hinge lever"
      ]
     ]
    },
    "title": "Parts on it"
   }
  ],
- "summary": "One printer bed, ready to slice: Holding jig (top side), Fixture clamp adapter.",
+ "summary": "One printer bed, ready to slice: Holding jig (top side), Hinge pin, Fixture clamp adapter, Hinge lever.",
  "title": "Printer bed 1"
 }

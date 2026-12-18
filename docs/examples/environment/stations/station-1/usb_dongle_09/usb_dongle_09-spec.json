@@ -1,7 +1,7 @@
 {
   "schema": "pcbtestkit/spec@1",
-  "generator": "PCB TestKit 1.3.0",
-  "generated": "2026-12-10T02:53:16",
+  "generator": "PCB TestKit 1.4.0",
+  "generated": "2026-12-18T19:17:32",
   "source": {
     "board": "usb_dongle_09.kicad_pcb",
     "schematic": null,

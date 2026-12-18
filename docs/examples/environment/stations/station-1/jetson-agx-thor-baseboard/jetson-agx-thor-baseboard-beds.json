@@ -1,77 +1,80 @@
 {
  "bed_mm": [
-  220.0,
-  220.0
+  248.0,
+  205.0
  ],
- "printer": "generic-single",
+ "printer": "default",
  "beds": [
   {
    "bed": 1,
    "materials": [
-    "PLA"
+    "PA-CF (carbon nylon)",
+    "PETG"
    ],
    "parts": [
-    "Paste-print nest (top side)",
-    "Fixture clamp adapter"
+    "Holding jig (top side)"
    ],
-   "grams": 95.0,
-   "print_h": 4.1,
+   "grams": 205.0,
+   "print_h": 10.3,
    "too_big": false,
    "file": "jetson-agx-thor-baseboard-bed-1.3mf"
   },
   {
    "bed": 2,
    "materials": [
-    "PLA"
+    "PETG"
    ],
    "parts": [
-    "Fixture nest (turned)"
+    "Placement jig (top side)",
+    "Hinge pin",
+    "Fixture clamp adapter",
+    "Hinge lever"
    ],
-   "grams": 6.0,
-   "print_h": 0.4,
+   "grams": 187.0,
+   "print_h": 9.7,
    "too_big": false,
    "file": "jetson-agx-thor-baseboard-bed-2.3mf"
   },
   {
    "bed": 3,
    "materials": [
-    "PLA"
+    "PETG"
    ],
    "parts": [
-    "Holding jig (top side)"
+    "Paste-print nest (top side)"
    ],
-   "grams": 184.0,
-   "print_h": 7.5,
+   "grams": 90.0,
+   "print_h": 4.5,
    "too_big": false,
    "file": "jetson-agx-thor-baseboard-bed-3.3mf"
   },
   {
    "bed": 4,
    "materials": [
-    "PLA"
+    "PETG"
    ],
    "parts": [
-    "Placement jig (top side)"
+    "Fixture nest (turned)"
    ],
-   "grams": 164.0,
-   "print_h": 6.7,
+   "grams": 7.0,
+   "print_h": 0.5,
    "too_big": false,
    "file": "jetson-agx-thor-baseboard-bed-4.3mf"
   },
   {
    "bed": 5,
    "materials": [
-    "PLA"
+    "PETG"
    ],
    "parts": [
     "Fixture press plate (turned)"
    ],
-   "grams": 61.0,
-   "print_h": 2.6,
+   "grams": 62.0,
+   "print_h": 3.2,
    "too_big": false,
    "file": "jetson-agx-thor-baseboard-bed-5.3mf"
   }
  ],
- "parts": 6,
+ "parts": 8,
  "note": "grams and hours are the cost model's middle values (pricing tables); the slicer has the real ones"
 }

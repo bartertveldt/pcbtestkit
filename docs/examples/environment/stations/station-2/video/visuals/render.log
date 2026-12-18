@@ -1,16 +1,20 @@
 PCB TestKit render log
 kicad-cli: /Volumes/KiCad/KiCad/KiCad.app/Contents/MacOS/kicad-cli
+renderer: auto
 
+GPU renderer: Apple M3, OpenGL 4.1 Metal - 91.7
 reused fixture_iso.png (its scene did not change)
 reused jig_iso.png (its scene did not change)
-reused dut_bottom.png (its scene did not change)
 reused dut_top.png (its scene did not change)
+reused dut_bottom.png (its scene did not change)
 reused dut_iso.png (its scene did not change)
-reused fixture_dut_exploded.png (its scene did not change)
+reused jig_assembled.png (its scene did not change)
+reused jig_exploded.png (its scene did not change)
 reused fixture_dut_loaded.png (its scene did not change)
 reused fixture_dut_seated.png (its scene did not change)
+reused fixture_dut_exploded.png (its scene did not change)
 reused jig2_print.png (its scene did not change)
 reused jig2_cover.png (its scene did not change)
-reused jig2_unload.png (its scene did not change)
 reused jig2_fit.png (its scene did not change)
+reused jig2_unload.png (its scene did not change)
 reused jig2_solder.png (its scene did not change)

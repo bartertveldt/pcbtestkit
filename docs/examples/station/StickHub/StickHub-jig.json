@@ -923,21 +923,12 @@
   ],
   "posts": [],
   "pocket_floor": "shaped",
+  "smooth": {
+    "corners_moved": 508,
+    "max_shift_mm": 0.113
+  },
   "room": {},
   "engraved": {
-    "label": {
-      "text": "STICKHUB H-B",
-      "at_cells": [
-        10,
-        10
-      ],
-      "size_mm": [
-        17.75,
-        1.75
-      ],
-      "cells": 158,
-      "level_mm": 13.2
-    },
     "marks": [
       {
         "ref": "J9",
@@ -953,7 +944,9 @@
     "Matched pair: both jigs are 39.2 x 64.8 mm; the holding jig's lip slides over the placement jig's frame and two tapered pins find their sockets (one round, one slot), so the stack closes in one position only (jig.pair matched).",
     "Two-jig workflow: put the PCB bottom side up in the placement jig, fit the parts, put this holding jig on top (pockets down), turn the stack over, lift off the placement jig and solder from above.",
     "Fit check (89 parts, their 3D shapes): nothing touches on the way in; all 1 hand-soldered parts touch their pockets as the board lands on the support (within 0.01 mm) and are held on all four sides (0.23 to 0.23 mm of play); held by the part beside it, too close for a jig wall between them: J9 -x against C8 (0.19 mm), J9 -y against C8 (0.19 mm); the holding jig closes over the placement jig without touching it. Estimated (box) shapes: J1, J9, JP1.",
-    "Batch of 4 boards: every jig holds all of them (2 x 2)."
+    "Batch of 4 boards: every jig holds all of them (2 x 2).",
+    "Hinged pair: one piece printed unfolded, StickHub-jig-bottom-hinged.stl: the hinge comes off the printer working and cannot come apart on the west edge (9 knuckles, a 4.0 mm pin) and a briefcase latches; the holding jig folds over the placement jig, the latch makes the stack rigid for turning it over.",
+    "Hinge: no edge lets the holding jig fold over without touching a part (west 373, east 623): the hinge is on the west edge; fold it slowly past C23, C23_b3, C29, C29_b3"
   ],
   "scad": "StickHub-jig.scad",
   "pair": {
@@ -1047,20 +1040,10 @@
       "J7",
       "J8"
     ],
-    "engraved": {
-      "label": {
-        "text": "STICKHUB P-B",
-        "at_cells": [
-          11,
-          11
-        ],
-        "size_mm": [
-          17.75,
-          1.75
-        ],
-        "cells": 156,
-        "level_mm": 12.0
-      }
+    "engraved": {},
+    "smooth": {
+      "corners_moved": 16,
+      "max_shift_mm": 0.113
     },
     "notes": [
       "only 0 locating stop(s) fit around this outline; place the PCB carefully",
@@ -1097,9 +1080,9 @@
     },
     "preview_png": "StickHub-jig-placement.png",
     "mesh": {
-      "triangles": 94396,
+      "triangles": 80560,
       "unmatched_edges": 0,
-      "volume_mm3": 101048.7,
+      "volume_mm3": 119086.9,
       "watertight": true
     },
     "stl": "StickHub-jig-placement.stl"
@@ -1119,6 +1102,11 @@
       "J9"
     ],
     "loose": {},
+    "smooth": {
+      "corners_moved": 127,
+      "touching_kept": true,
+      "max_shift_mm": 0.113
+    },
     "side_play": {
       "J9": {
         "+x": 0.225,
@@ -1154,10 +1142,165 @@
           ],
           "interference_pct": 0.0,
           "side_play_min_mm": 0.188,
-          "verdict": "snug"
+          "verdict": "snug",
+          "side_band": "snug",
+          "bind_pct": 0.0,
+          "rattle_pct": 17.0
         }
       },
       "loose": [],
+      "sections": [
+        {
+          "row": 124,
+          "y_mm": -100.175,
+          "res": 0.25,
+          "t": 1.6,
+          "x0_mm": 152.2,
+          "base": 13.6,
+          "jig": [
+            4.1,
+            4.1,
+            4.1,
+            4.1,
+            4.1,
+            4.1,
+            4.1,
+            4.1,
+            4.1,
+            4.1,
+            4.1,
+            4.1,
+            4.1,
+            4.1,
+            4.1,
+            11.6,
+            11.6,
+            11.6,
+            11.6,
+            11.6,
+            11.6,
+            11.6,
+            11.6,
+            11.6,
+            11.6,
+            5.6,
+            5.6,
+            5.6,
+            5.6,
+            5.6,
+            5.6,
+            5.6,
+            5.6,
+            5.6,
+            5.6,
+            5.6,
+            5.6,
+            5.6,
+            5.6,
+            5.6,
+            5.6
+          ],
+          "parts": {
+            "J9": [
+              [
+                16,
+                1.6,
+                11.6
+              ],
+              [
+                17,
+                11.6,
+                11.6
+              ],
+              [
+                18,
+                11.6,
+                11.6
+              ],
+              [
+                19,
+                11.6,
+                11.6
+              ],
+              [
+                20,
+                11.6,
+                11.6
+              ],
+              [
+                21,
+                11.6,
+                11.6
+              ],
+              [
+                22,
+                11.6,
+                11.6
+              ],
+              [
+                23,
+                11.6,
+                11.6
+              ],
+              [
+                24,
+                1.6,
+                11.6
+              ]
+            ]
+          },
+          "gaps": [
+            {
+              "ref": "J9",
+              "vertical_min_mm": 0.0,
+              "x_mm": 156.325,
+              "side_min_mm": [
+                0.3,
+                0.2
+              ]
+            }
+          ],
+          "why": "through J9, the part with the least room",
+          "focus": "J9"
+        }
+      ],
+      "distance": {
+        "J9": {
+          "min_mm": 0.0,
+          "where": "above",
+          "at": [
+            156.25,
+            101.25,
+            10.0
+          ],
+          "beside_mm": 0.2,
+          "beside_at": [
+            156.25,
+            99.25,
+            5.0
+          ]
+        }
+      },
+      "judged": "printer",
+      "tolerance": {
+        "xy_mm": 0.1,
+        "z_mm": 0.1,
+        "layer_mm": 0.2,
+        "shrink_pct": 0.4,
+        "material": "petg",
+        "printer": "default",
+        "why": [
+          "walls +-0.10 mm (corexy)",
+          "floors +-0.10 mm (half a 0.20 mm layer)",
+          "PETG shrinks up to 0.4 %"
+        ]
+      },
+      "side_bands": [
+        0.1,
+        0.3,
+        0.6
+      ],
+      "tight": [],
       "placement": {
         "min_gap_mm": 0.0,
         "max_gap_mm": 1.0,
@@ -1172,6 +1315,9 @@
       "png": {
         "holding": "StickHub-jig-fit-bottom.png",
         "placement": "StickHub-jig-fit-bottom-placement.png"
+      },
+      "stills": {
+        "J9": "StickHub-fit-3d-J9.png"
       }
     },
     "placement_collisions": {},
@@ -1188,6 +1334,7 @@
     "ok": true,
     "summary": "Fit check (89 parts, their 3D shapes): nothing touches on the way in; all 1 hand-soldered parts touch their pockets as the board lands on the support (within 0.01 mm) and are held on all four sides (0.23 to 0.23 mm of play); held by the part beside it, too close for a jig wall between them: J9 -x against C8 (0.19 mm), J9 -y against C8 (0.19 mm); the holding jig closes over the placement jig without touching it. Estimated (box) shapes: J1, J9, JP1."
   },
+  "cut_view": "StickHub-cut-view.json",
   "key": "hand_bottom",
   "passes": [
     {
@@ -1233,20 +1380,10 @@
       ],
       "orientation": "PCB bottom side up; jig X = board X, jig Y = board Y (the board turned over about its X axis)",
       "stops": [],
-      "engraved": {
-        "label": {
-          "text": "STICKHUB N-B",
-          "at_cells": [
-            2,
-            2
-          ],
-          "size_mm": [
-            35.5,
-            3.5
-          ],
-          "cells": 632,
-          "level_mm": 7.36
-        }
+      "engraved": {},
+      "smooth": {
+        "corners_moved": 0,
+        "max_shift_mm": 0.0
       },
       "notes": [
         "Rest the PCB bottom side up in the nest; the frame is flush with the board, so the stencil lies flat. Print it in PLA or PETG: it does not go into the reflow oven.",
@@ -1336,9 +1473,9 @@
       },
       "preview_png": "StickHub-paste-nest-bottom.png",
       "mesh": {
-        "triangles": 85644,
+        "triangles": 51964,
         "unmatched_edges": 0,
-        "volume_mm3": 76947.2,
+        "volume_mm3": 77015.6,
         "watertight": true
       },
       "stl": "StickHub-paste-nest-bottom.stl"
@@ -1357,11 +1494,218 @@
   },
   "preview_png": "StickHub-jig.png",
   "mesh": {
-    "triangles": 162368,
+    "triangles": 150612,
     "unmatched_edges": 0,
-    "volume_mm3": 121039.3,
+    "volume_mm3": 132029.1,
     "watertight": true
   },
   "stl": "StickHub-jig.stl",
-  "needs": []
+  "badge_sides": [
+    {
+      "side": "south",
+      "letters_mm": 5.0,
+      "split": false
+    },
+    {
+      "side": "north",
+      "letters_mm": 5.0,
+      "split": false
+    },
+    {
+      "side": "east",
+      "letters_mm": 4.5,
+      "split": true
+    }
+  ],
+  "hinge": {
+    "hinge": "print_in_place",
+    "latch": "briefcase",
+    "notes": [
+      "no edge lets the holding jig fold over without touching a part (west 373, east 623): the hinge is on the west edge; fold it slowly past C23, C23_b3, C29, C29_b3"
+    ],
+    "one_piece": true,
+    "edge": "x0",
+    "edge_word": "west",
+    "axis": {
+      "edge": "x0",
+      "along": "y",
+      "at": 120.097,
+      "z": 0.8
+    },
+    "z_axis": 0.8,
+    "knuckle_r": 4.853,
+    "pin_d": 4.0,
+    "hole_d": 4.6,
+    "clearance_mm": 0.3,
+    "slot_mm": 0.0,
+    "knuckles": [
+      {
+        "from": -131.3,
+        "to": -117.178,
+        "jig": "placement"
+      },
+      {
+        "from": -116.878,
+        "to": -102.756,
+        "jig": "holding"
+      },
+      {
+        "from": -102.456,
+        "to": -88.333,
+        "jig": "placement"
+      },
+      {
+        "from": -88.033,
+        "to": -73.911,
+        "jig": "holding"
+      },
+      {
+        "from": -73.611,
+        "to": -59.489,
+        "jig": "placement"
+      },
+      {
+        "from": -59.189,
+        "to": -45.067,
+        "jig": "holding"
+      },
+      {
+        "from": -44.767,
+        "to": -30.644,
+        "jig": "placement"
+      },
+      {
+        "from": -30.344,
+        "to": -16.222,
+        "jig": "holding"
+      },
+      {
+        "from": -15.922,
+        "to": -1.8,
+        "jig": "placement"
+      }
+    ],
+    "fold": {
+      "ok": false,
+      "hits": 373,
+      "parts": [
+        "C23",
+        "C23_b3",
+        "C29",
+        "C29_b3",
+        "C29_b4",
+        "C30_b3",
+        "C38",
+        "C38_b2",
+        "C38_b3",
+        "C38_b4",
+        "J9",
+        "J9_b2",
+        "J9_b3",
+        "J9_b4",
+        "PCB",
+        "Y1",
+        "Y1_b3"
+      ],
+      "step_deg": 2.0
+    },
+    "swing": {
+      "lead_mm": 0.0,
+      "lift_mm": 0.0
+    },
+    "tried": [
+      {
+        "edge": "west",
+        "ok": false,
+        "slot": 0.0,
+        "hits": 373
+      },
+      {
+        "edge": "east",
+        "ok": false,
+        "slot": 0.0,
+        "hits": 623
+      }
+    ],
+    "print_in_place": true,
+    "slide": {
+      "mouth": 5.453,
+      "rail": 4.9,
+      "travel_mm": 0.0
+    },
+    "unfolded_mm": [
+      189.7,
+      130.1
+    ],
+    "latch_edge": "x1",
+    "latches": [
+      {
+        "edge": "east",
+        "along": -88.13
+      },
+      {
+        "edge": "east",
+        "along": -44.97
+      }
+    ],
+    "wall_mm": 1.59,
+    "web_mm": [
+      9.7,
+      8.0,
+      8.0,
+      10.0,
+      9.7,
+      10.0,
+      8.0,
+      8.0,
+      9.7
+    ],
+    "one_piece_mesh": {
+      "triangles": 231172,
+      "unmatched_edges": 0,
+      "volume_mm3": 251116.0,
+      "watertight": true,
+      "size_mm": [
+        189.7,
+        130.1,
+        17.7
+      ]
+    },
+    "files": {
+      "one_piece": "StickHub-jig-bottom-hinged.stl",
+      "lever": "StickHub-jig-bottom-latch-lever.stl"
+    },
+    "shells": {
+      "holding": 355,
+      "placement": 342,
+      "leaf": 8,
+      "tongue": 8,
+      "rail": 24,
+      "lever": 6
+    }
+  },
+  "needs": [],
+  "printer": {
+    "id": "default",
+    "name": "Prusa CORE One+ with INDX (4 tools), hardened nozzles",
+    "summary": "4 x 0.4 mm hardened/high_flow nozzles to 300 C; tool changer; bed 248 x 205 x 270 mm to 120 C, enclosed (chamber to 55 C)",
+    "how": "the default setup (no printers in your catalog yet: Printers... in the KiCad window)",
+    "why": [
+      "the hinged pair prints in one piece on its 248 x 205 mm bed"
+    ],
+    "lacks": [],
+    "materials": {
+      "rigid": "petg"
+    },
+    "tools": {
+      "petg": "T0"
+    },
+    "inventory": [
+      "petg",
+      "pa-cf",
+      "tpu-95a",
+      "esd-petg",
+      "pc"
+    ]
+  }
 }

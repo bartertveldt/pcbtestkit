@@ -2,13 +2,13 @@
  "board": "StickHub",
  "facts": {
   "layer_mm": 0.2,
-  "material": "pla",
+  "material": "petg",
   "size_mm": [
-   78.5,
-   129.5,
-   15.6
+   99.71,
+   130.1,
+   17.65
   ],
-  "volume_mm3": 121039.0
+  "volume_mm3": 132029.0
  },
  "file": "StickHub-jig.stl",
  "files": [
@@ -17,7 +17,7 @@
   "StickHub-jig.png",
   "StickHub-jig.json"
  ],
- "generator": "PCB TestKit 1.3.0",
+ "generator": "PCB TestKit 1.4.0",
  "id": "StickHub-jig.stl",
  "image": "../StickHub-jig.png",
  "kind": "printed",
@@ -43,15 +43,15 @@
    "rows": [
     [
      "Size (X x Y x Z, as printed)",
-     "78.5 x 129.5 x 15.6 mm"
+     "99.7 x 130.1 x 17.6 mm"
     ],
     [
      "Volume",
-     "121.0 cm3"
+     "132.0 cm3"
     ],
     [
      "Triangles",
-     "162368"
+     "150612"
     ],
     [
      "Jig size (from the jig plan)",
@@ -93,19 +93,19 @@
    "rows": [
     [
      "Material",
-     "PLA (or any rigid filament that holds 50 C)"
+     "PETG (or any rigid filament that holds 65 C)"
     ],
     [
      "Mass",
-     "75 g (52 to 120 g with the walls and infill a slicer chooses)"
+     "84 g (59 to 134 g with the walls and infill a slicer chooses)"
     ],
     [
      "Print time",
-     "about 3.1 h (1.6 to 6.9 h)"
+     "about 4.2 h (2.2 to 9.3 h)"
     ],
     [
      "Cost",
-     "\u20ac6.21 (2.35 to 23.0)"
+     "\u20ac8.18 (3.04 to 30.8)"
     ],
     [
      "Layer height",
@@ -121,11 +121,11 @@
     ],
     [
      "Nozzle / bed",
-     "210 C / 60 C"
+     "240 C / 80 C"
     ],
     [
      "Supports",
-     "none needed"
+     "about 1104 mm2 faces down above the bed (up to 16.1 mm): bridges or supports as the slicer decides"
     ]
    ],
    "title": "Material and printing"
@@ -532,11 +532,11 @@
    "rows": [
     [
      "Rated life",
-     "about 3000 cycles in PLA (wear counter in the runner)"
+     "about 8000 cycles in PETG (wear counter in the runner)"
     ],
     [
      "Care",
-     "keep it below 50 C; clean flux and paste off with isopropyl alcohol"
+     "keep it below 65 C; clean flux and paste off with isopropyl alcohol"
     ]
    ],
    "title": "Life and care"

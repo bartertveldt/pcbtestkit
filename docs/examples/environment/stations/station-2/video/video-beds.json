@@ -1,85 +1,86 @@
 {
  "bed_mm": [
-  220.0,
-  220.0
+  248.0,
+  205.0
  ],
- "printer": "generic-single",
+ "printer": "default",
  "beds": [
   {
    "bed": 1,
    "materials": [
-    "PLA"
+    "PA-CF (carbon nylon)",
+    "PETG"
    ],
    "parts": [
-    "Paste-print nest (bottom side)"
+    "Holding jig (top side)"
    ],
-   "grams": 185.0,
-   "print_h": 7.5,
+   "grams": 272.0,
+   "print_h": 13.7,
    "too_big": true,
    "file": "video-bed-1.3mf"
   },
   {
    "bed": 2,
    "materials": [
-    "PLA"
+    "PETG"
    ],
    "parts": [
-    "Fixture nest"
+    "Paste-print nest (bottom side)"
    ],
-   "grams": 10.0,
-   "print_h": 0.5,
+   "grams": 190.0,
+   "print_h": 9.4,
    "too_big": true,
    "file": "video-bed-2.3mf"
   },
   {
    "bed": 3,
    "materials": [
-    "PLA"
+    "PETG"
    ],
    "parts": [
-    "Placement jig (top side)"
+    "Fixture nest"
    ],
-   "grams": 229.0,
-   "print_h": 9.3,
+   "grams": 10.0,
+   "print_h": 0.6,
    "too_big": true,
    "file": "video-bed-3.3mf"
   },
   {
    "bed": 4,
    "materials": [
-    "PLA"
+    "PETG"
    ],
    "parts": [
-    "Holding jig (top side)"
+    "Placement jig (top side)"
    ],
-   "grams": 266.0,
-   "print_h": 10.7,
+   "grams": 233.0,
+   "print_h": 11.5,
    "too_big": true,
    "file": "video-bed-4.3mf"
   },
   {
    "bed": 5,
    "materials": [
-    "PLA"
+    "PETG"
    ],
    "parts": [
     "Fixture press plate"
    ],
-   "grams": 111.0,
-   "print_h": 4.6,
+   "grams": 114.0,
+   "print_h": 5.7,
    "too_big": true,
    "file": "video-bed-5.3mf"
   },
   {
    "bed": 6,
    "materials": [
-    "PLA"
+    "PETG"
    ],
    "parts": [
     "Fixture clamp adapter"
    ],
    "grams": 10.0,
-   "print_h": 0.5,
+   "print_h": 0.6,
    "too_big": false,
    "file": "video-bed-6.3mf"
   }

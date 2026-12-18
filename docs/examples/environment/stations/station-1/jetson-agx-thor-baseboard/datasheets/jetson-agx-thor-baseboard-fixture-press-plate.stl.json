@@ -2,7 +2,7 @@
  "board": "jetson-agx-thor-baseboard",
  "facts": {
   "layer_mm": 0.2,
-  "material": "pla",
+  "material": "petg",
   "size_mm": [
    103.75,
    188.5,
@@ -15,7 +15,7 @@
   "jetson-agx-thor-baseboard-fixture-press-plate.stl",
   "jetson-agx-thor-baseboard-fixture-press-plate.png"
  ],
- "generator": "PCB TestKit 1.3.0",
+ "generator": "PCB TestKit 1.4.0",
  "id": "jetson-agx-thor-baseboard-fixture-press-plate.stl",
  "image": "../jetson-agx-thor-baseboard-fixture-press-plate.png",
  "kind": "printed",
@@ -83,19 +83,19 @@
    "rows": [
     [
      "Material",
-     "PLA (or any rigid filament that holds 50 C)"
+     "PETG (or any rigid filament that holds 65 C)"
     ],
     [
      "Mass",
-     "61 g (43 to 97 g with the walls and infill a slicer chooses)"
+     "62 g (44 to 100 g with the walls and infill a slicer chooses)"
     ],
     [
      "Print time",
-     "about 2.6 h (1.3 to 5.6 h)"
+     "about 3.2 h (1.6 to 7.0 h)"
     ],
     [
      "Cost",
-     "\u20ac5.08 (1.91 to 18.9)"
+     "\u20ac6.14 (2.27 to 23.1)"
     ],
     [
      "Layer height",
@@ -111,7 +111,7 @@
     ],
     [
      "Nozzle / bed",
-     "210 C / 60 C"
+     "240 C / 80 C"
     ],
     [
      "Supports",
@@ -124,11 +124,11 @@
    "rows": [
     [
      "Rated life",
-     "about 3000 cycles in PLA (wear counter in the runner)"
+     "about 8000 cycles in PETG (wear counter in the runner)"
     ],
     [
      "Care",
-     "keep it below 50 C; clean flux and paste off with isopropyl alcohol"
+     "keep it below 65 C; clean flux and paste off with isopropyl alcohol"
     ]
    ],
    "title": "Life and care"

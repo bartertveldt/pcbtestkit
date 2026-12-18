@@ -1,0 +1,113 @@
+{
+ "board": "sample_sensor",
+ "facts": {
+  "layer_mm": 0.2,
+  "material": "petg",
+  "size_mm": [
+   107.5,
+   13.0,
+   21.08
+  ],
+  "volume_mm3": 4916.0
+ },
+ "file": "sample_sensor-jig-pa-cf.stl",
+ "files": [
+  "sample_sensor-jig-pa-cf.stl"
+ ],
+ "generator": "PCB TestKit 1.4.0",
+ "id": "sample_sensor-jig-pa-cf.stl",
+ "image": null,
+ "kind": "printed",
+ "pdf": "sample_sensor-jig-pa-cf.stl.pdf",
+ "rev": 2,
+ "revision": "",
+ "sections": [
+  {
+   "rows": [
+    [
+     "Used for",
+     "Hand-soldering"
+    ],
+    [
+     "File",
+     "sample_sensor-jig-pa-cf.stl"
+    ]
+   ],
+   "text": "A body of a multi-material jig (see the jig's materials list): printed in its own material, or inserted, cast or cut as the strategy says.",
+   "title": "What it is"
+  },
+  {
+   "rows": [
+    [
+     "Size (X x Y x Z, as printed)",
+     "107.5 x 13.0 x 21.1 mm"
+    ],
+    [
+     "Volume",
+     "4.9 cm3"
+    ],
+    [
+     "Triangles",
+     "15052"
+    ]
+   ],
+   "title": "Dimensions"
+  },
+  {
+   "rows": [
+    [
+     "Material",
+     "PETG (or any rigid filament that holds 65 C)"
+    ],
+    [
+     "Mass",
+     "3 g (2 to 5 g with the walls and infill a slicer chooses)"
+    ],
+    [
+     "Print time",
+     "about 0.3 h (0.1 to 0.6 h)"
+    ],
+    [
+     "Cost",
+     "\u20ac0.52 (0.15 to 2.01)"
+    ],
+    [
+     "Layer height",
+     "0.20 mm"
+    ],
+    [
+     "Walls / infill",
+     "4 walls, 40 % infill"
+    ],
+    [
+     "Orientation",
+     "as in the file: its flat face on the bed"
+    ],
+    [
+     "Nozzle / bed",
+     "240 C / 80 C"
+    ],
+    [
+     "Supports",
+     "none needed"
+    ]
+   ],
+   "title": "Material and printing"
+  },
+  {
+   "rows": [
+    [
+     "Rated life",
+     "about 8000 cycles in PETG (wear counter in the runner)"
+    ],
+    [
+     "Care",
+     "keep it below 65 C; clean flux and paste off with isopropyl alcohol"
+    ]
+   ],
+   "title": "Life and care"
+  }
+ ],
+ "summary": "A body of a multi-material jig (see the jig's materials list).",
+ "title": "Jig body (pa-cf)"
+}
