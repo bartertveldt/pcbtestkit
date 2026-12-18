@@ -597,6 +597,88 @@ def _box(x0: float, y0: float, z0: float, x1: float, y1: float, z1: float, rgb, 
 Part = Tuple[str, List["Mesh"], Optional[List[float]]]   # (what the meshes are, the meshes, where they go: None = there)
 
 
+PASTE_RGB = (0.70, 0.70, 0.72)          # KiCad's solder paste: a light grey over the pads (sRGB)
+
+
+def _pad_outline(shape: str, w: float, h: float, rratio: float, seg: int = 5) -> List[Tuple[float, float]]:
+    """A pad's outline in its own frame (counter-clockwise, Y up): a rectangle with rounded corners, whose radius is
+    the shape's (none for a rectangle, a trapezoid or a custom pad's anchor; the ratio for a rounded rectangle; half
+    the short side for a circle or an oval)."""
+    short = min(w, h)
+    r = {"roundrect": max(0.0, min(0.5, rratio)) * short, "circle": short / 2.0, "oval": short / 2.0}.get(shape, 0.0)
+    if r <= 1e-6:
+        return [(w / 2, h / 2), (-w / 2, h / 2), (-w / 2, -h / 2), (w / 2, -h / 2)]
+    if shape == "circle":
+        seg = 6
+    out: List[Tuple[float, float]] = []
+    for k, (sx, sy) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+        cx, cy = sx * max(0.0, w / 2 - r), sy * max(0.0, h / 2 - r)
+        for i in range(seg + 1):
+            a = (k + i / float(seg)) * math.pi / 2.0
+            out.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    return out
+
+
+def paste_part(b: Any, board_meshes: Sequence[Mesh], t: float) -> Optional[Tuple[str, List[Mesh], None]]:
+    """KiCad's 3D view draws the solder paste on every pad that has it; its 3D export leaves it out. The paste of the
+    board's pads (each pad's own margin, else its footprint's, else the board's) as a flat light grey mesh a side,
+    just over the export's own pads. None where no pad has paste or the export has no copper."""
+    top = bot = None
+    for m in board_meshes:
+        if (m.metal or 0.0) < 0.5 or not m.v:
+            continue
+        zs = m.v[2::3]
+        hi, lo = max(zs), min(zs)
+        if hi <= t + 0.3 and hi > t / 2.0:
+            top = hi if top is None else max(top, hi)
+        if lo >= -0.3 and lo < t / 2.0:
+            bot = lo if bot is None else min(bot, lo)
+    sides: Dict[str, Tuple[List[float], List[int]]] = {"top": ([], []), "bottom": ([], [])}
+    for fp in getattr(b, "footprints", []):
+        for pd in fp.pads:
+            if pd.kind != "smd":
+                continue
+            lay = set(pd.layers)
+            on = [sd for sd, name in (("top", "F.Paste"), ("bottom", "B.Paste")) if name in lay or "*.Paste" in lay]
+            if not on:
+                continue
+            mg = next((v for v in (pd.paste_margin, fp.paste_margin, b.paste_margin) if v is not None), 0.0)
+            ra = next((v for v in (pd.paste_ratio, fp.paste_ratio, b.paste_ratio) if v is not None), 0.0)
+            grow = float(mg) + float(ra) * min(pd.w, pd.h)
+            w, h = pd.w + 2 * grow, pd.h + 2 * grow
+            if w <= 0.01 or h <= 0.01:
+                continue
+            ring = _pad_outline(pd.shape, w, h, pd.rratio)
+            c, s_ = math.cos(math.radians(pd.angle)), math.sin(math.radians(pd.angle))
+            for sd in on:
+                z = top if sd == "top" else bot
+                if z is None:
+                    continue
+                z += 0.012 if sd == "top" else -0.012
+                v, f = sides[sd]
+                i0 = len(v) // 3
+                v += [pd.x, -pd.y, z]
+                for lx, ly in ring:
+                    v += [pd.x + lx * c - ly * s_, -pd.y + lx * s_ + ly * c, z]
+                n = len(ring)
+                for k in range(n):
+                    a, b2 = i0 + 1 + k, i0 + 1 + (k + 1) % n
+                    f += [i0, a, b2] if sd == "top" else [i0, b2, a]
+    meshes = [Mesh(v, f, PASTE_RGB, 1.0, 0.0, 0.55) for v, f in sides.values() if f]
+    if not meshes:
+        return None
+    h = hashlib.sha1()
+    for m in meshes:
+        h.update(struct.pack("<%df" % len(m.v), *m.v))
+    return ("paste|" + h.hexdigest(), meshes, None)
+
+
+def _with_paste(key: str, meshes: List[Mesh], b: Any, t: float) -> Tuple[str, List[Mesh], None]:
+    """The board's part with its paste in it (one model: a ray tracer tests one model over the board, not two)."""
+    paste = paste_part(b, meshes, t)
+    return (key, meshes, None) if paste is None else (key + "|" + paste[0], meshes + paste[1], None)
+
+
 def scene_meshes(board_path: str, log: Optional[List[str]] = None, kicad: bool = True
                  ) -> Tuple[List[Mesh], Tuple[float, float, float, float], float]:
     """(meshes, board edge box (x0, y0, x1, y1) in board coordinates, thickness) of a scene board."""
@@ -676,7 +758,7 @@ def scene_parts(board_path: str, log: Optional[List[str]] = None, kicad: bool = 
             placed.append((key, ms, _compose(_affine(fp, m, t), back)))
         if bare and placed is not None:
             try:
-                return [("glb|" + bare, glb_meshes(bare), None)] + placed + parts, box, t
+                return [_with_paste("glb|" + bare, glb_meshes(bare), b, t)] + placed + parts, box, t
             except (OSError, ValueError, KeyError, IndexError, struct.error) as e:
                 if log is not None:
                     log.append("KiCad's 3D export of the bare board not read: %r" % e)
@@ -688,7 +770,7 @@ def scene_parts(board_path: str, log: Optional[List[str]] = None, kicad: bool = 
         if not glb:
             break
         try:
-            parts.insert(0, ("glb|" + glb, read_glb(glb), None))
+            parts.insert(0, _with_paste("glb|" + glb, read_glb(glb), b, t))
             break
         except (OSError, ValueError, KeyError, IndexError, struct.error) as e:
             try:                                          # a spoiled cache file: made once more

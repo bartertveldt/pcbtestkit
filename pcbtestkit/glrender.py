@@ -46,11 +46,19 @@ BG_TOP, BG_BOTTOM = (204, 204, 229), (102, 102, 127)          # KiCad's default 
 KEY_DIR = (0.5, 0.6, 0.62)       # toward the key light, seen from the camera (right, up, toward you), as KiCad's
 KEY_MIN_UP = 0.5                  # but never lower over the board than this (the sine of its height)
 SHADOW_PX = 4096
-LIGHTS = {"dir": KEY_DIR, "key": (1.15, 1.13, 1.08), "sky": (0.50, 0.52, 0.58), "ground": (0.16, 0.16, 0.17), "fill": 0.30, "exposure": 0.9}
+# KiCad lights a board with four lights high over it, one from each corner, so whichever side a part is seen from, some
+# of its shadow falls toward the camera and grounds it. Ours: the key light (its shadow the clearest) and three top
+# lights, TOP_UP high, from the key's other three corners (turning with it), each with a soft shadow of its own.
+TOP_UP = 0.82                     # the sine of the top lights' height over the board (about 55 degrees)
+# The balance measured against KiCad's pictures of the same board: the board's green, the shadows under the parts
+# (about 0.6 of the lit board), white capacitor tops and the parts' own colours as KiCad shows them.
+LIGHTS = {"dir": KEY_DIR, "key": (0.95, 0.94, 0.90), "top": (0.38, 0.38, 0.39), "sky": (0.12, 0.12, 0.14),
+          "ground": (0.04, 0.04, 0.05), "fill": 0.08, "exposure": 1.04,
+          "env_sky": (0.80, 0.82, 0.88), "env_ground": (0.28, 0.28, 0.29)}   # what metal and gloss reflect
 if os.environ.get("PCBTESTKIT_GL_LIGHTS"):                     # tuning: a JSON of the above
     LIGHTS.update(json.loads(os.environ["PCBTESTKIT_GL_LIGHTS"]))
 SAMPLER_UNITS = {"uTex": 0, "uPos": 0, "uNrm": 1, "uAlb": 2, "uShadow": 7, "uAOTex": 8, "uTri": 3, "uNode": 4,
-                 "uInst": 5, "uMat": 6, "uMatG": 9}
+                 "uInst": 5, "uMat": 6, "uMatG": 9, "uShadowT": 10}
 MAX_GEOS = 400                                                  # models kept on the GPU (the least used go first)
 GROUND_GAP = 0.06           # ray traced: the floor under the scene, as a share of its size, and its shadow's depth
 GROUND_SHADOW = 0.34
@@ -86,26 +94,36 @@ void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); vUV = p; g
 LIGHT = """
 const float PI = 3.14159265;
 uniform vec3 uKey; uniform vec3 uKeyRGB; uniform vec3 uSky; uniform vec3 uGround; uniform float uFill; uniform float uUp;
+uniform vec3 uTop[3]; uniform vec3 uTopRGB; uniform vec3 uEnvSky; uniform vec3 uEnvGround;
+// what metal reflects: a bright studio (its own, brighter than the sky light that fills the shadows; plastics'
+// gloss keeps the dim sky, or they wash out)
 vec3 env(vec3 d, float rough) {
-    vec3 c = mix(uGround, uSky, clamp(d.z * uUp * 0.5 + 0.5, 0.0, 1.0));
+    vec3 c = mix(uEnvGround, uEnvSky, clamp(d.z * uUp * 0.5 + 0.5, 0.0, 1.0));
     float sp = pow(max(dot(d, uKey), 0.0), mix(400.0, 6.0, rough)) * mix(6.0, 0.6, rough);
     return c + uKeyRGB * sp;
 }
 float ggx(float nh, float a) { float a2 = a * a; float d = nh * nh * (a2 - 1.0) + 1.0; return a2 / (PI * d * d); }
 float smith(float nv, float nl, float a) { float k = a * 0.5; return nv / (nv * (1.0 - k) + k) * nl / (nl * (1.0 - k) + k); }
 vec3 fresnel(float c, vec3 f0) { return f0 + (1.0 - f0) * pow(1.0 - c, 5.0); }
-// direct light from the key (with its shadow) and the head light; ambient from the sky (ao) and its reflection
-vec3 shade(vec3 N, vec3 V, vec3 alb, float metal, float rough, float sh, float ao, vec3 ambSpec, bool traced) {
-    rough = clamp(rough, 0.08, 1.0);
-    float a = max(0.02, rough * rough);
-    vec3 f0 = mix(vec3(0.04), alb, metal);
-    float nv = max(dot(N, V), 1e-3);
-    vec3 L = uKey; float nl = max(dot(N, L), 0.0);
+// one light from L: diffuse and its highlight (plastics and the mask: a soft sheen), times the cosine
+vec3 direct(vec3 N, vec3 V, vec3 L, vec3 alb, float metal, float rough, float a, vec3 f0, float nv) {
+    float nl = max(dot(N, L), 0.0);
+    if (nl <= 0.0) return vec3(0.0);
     vec3 H = normalize(L + V); float nh = max(dot(N, H), 0.0); float vh = max(dot(V, H), 0.0);
     vec3 F = fresnel(vh, f0);
     vec3 spec = ggx(nh, a) * smith(nv, nl, a) * F / max(4.0 * nv * nl, 1e-3);
     vec3 kd = (1.0 - F) * (1.0 - metal);
-    vec3 c = (kd * alb + spec * PI * mix(0.6 * (1.0 - rough) * (1.0 - rough), 1.0, metal)) * uKeyRGB * nl * sh;   // plastics, mask: a soft sheen
+    return (kd * alb + spec * PI * mix(0.6 * (1.0 - rough) * (1.0 - rough), 1.0, metal)) * nl;
+}
+// direct light from the key and the top lights (each with its shadow: sh, shT) and the head light; ambient from the
+// sky (ao) and its reflection
+vec3 shade(vec3 N, vec3 V, vec3 alb, float metal, float rough, float sh, vec3 shT, float ao, vec3 ambSpec, bool traced) {
+    rough = clamp(rough, 0.08, 1.0);
+    float a = max(0.02, rough * rough);
+    vec3 f0 = mix(vec3(0.04), alb, metal);
+    float nv = max(dot(N, V), 1e-3);
+    vec3 c = direct(N, V, uKey, alb, metal, rough, a, f0, nv) * uKeyRGB * sh;
+    for (int i = 0; i < 3; ++i) if (shT[i] > 0.0) c += direct(N, V, uTop[i], alb, metal, rough, a, f0, nv) * uTopRGB * shT[i];
     c += alb * (1.0 - metal) * uFill * nv * ao;                              // the head light
     vec3 Fa = fresnel(nv, f0);
     vec3 amb = mix(uGround, uSky, clamp(N.z * uUp * 0.5 + 0.5, 0.0, 1.0));
@@ -117,13 +135,38 @@ vec3 shade(vec3 N, vec3 V, vec3 alb, float metal, float rough, float sh, float a
 }
 """
 
+# the top lights' soft shadows: three tiles of one shadow map (the raster presets, and the traced ones too: soft
+# secondary shadows, the same from a map as traced, for a few milliseconds a picture instead of a ray a sample)
+SHADOW_TOP = """
+uniform sampler2DShadow uShadowT; uniform mat4 uShadowTVP[3]; uniform float uSoftT; uniform float uSpinT; uniform int uTapsT;
+float shadowTop(vec3 P, vec3 N, int i) {
+    // the top light i's shadow: tile i of the atlas (2 x 2 tiles, the fourth unused), uTapsT taps uSoftT wide
+    vec4 s = uShadowTVP[i] * vec4(P + N * 0.06, 1.0);
+    vec3 q = s.xyz / s.w * 0.5 + 0.5;
+    if (q.x < 0.0 || q.x > 1.0 || q.y < 0.0 || q.y > 1.0) return 1.0;
+    vec2 t0 = vec2(float(i % 2), float(i / 2)) * 0.5; float m = 2.0 / 4096.0;
+    const vec2 D[8] = vec2[](vec2(-0.94, -0.40), vec2(0.95, -0.77), vec2(-0.09, -0.93), vec2(0.34, 0.29),
+        vec2(-0.92, 0.46), vec2(-0.25, 0.99), vec2(0.70, 0.75), vec2(0.46, -0.24));
+    float an = (fract(sin(dot(gl_FragCoord.xy, vec2(39.3468, 11.135))) * 43758.5453) + uSpinT) * 6.2831853;
+    mat2 R = mat2(cos(an), sin(an), -sin(an), cos(an)); float sum = 0.0;
+    int n = max(1, min(8, uTapsT));
+    for (int k = 0; k < 8; ++k) {
+        if (k >= n) break;
+        vec2 uv = clamp(q.xy + R * D[k] * uSoftT, 0.0, 1.0) * 0.5 + t0;
+        uv = clamp(uv, t0 + m, t0 + 0.5 - m);
+        sum += texture(uShadowT, vec3(uv, q.z - 0.002));
+    }
+    return sum / float(n);
+}
+"""
+
 FS_FORWARD = """#version 330 core
 in vec3 vP; in vec3 vN; in vec4 vC; in vec2 vM;
 uniform vec3 uEye; uniform vec3 uViewDir; uniform int uPersp;
 uniform int uShadows; uniform sampler2DShadow uShadow; uniform mat4 uShadowVP; uniform float uShadowTexel; uniform float uSoft;
 uniform int uAO; uniform sampler2D uAOTex; uniform vec2 uScreen;
 out vec4 o;
-""" + LIGHT + """
+""" + LIGHT + SHADOW_TOP + """
 float shadowAt(vec3 P, vec3 N) {
     if (uShadows == 0) return 1.0;
     vec4 s = uShadowVP * vec4(P + N * 0.04, 1.0);
@@ -145,7 +188,8 @@ void main() {
     vec3 V = uPersp == 1 ? normalize(uEye - vP) : -uViewDir;
     if (dot(N, V) < 0.0) N = -N;
     float ao = uAO == 1 ? texture(uAOTex, gl_FragCoord.xy / uScreen).r : 1.0;
-    vec3 c = shade(N, V, vC.rgb, vM.x, vM.y, shadowAt(vP, N), ao, vec3(0.0), false);
+    vec3 shT = uShadows == 0 ? vec3(1.0) : vec3(shadowTop(vP, N, 0), shadowTop(vP, N, 1), shadowTop(vP, N, 2));
+    vec3 c = shade(N, V, vC.rgb, vM.x, vM.y, shadowAt(vP, N), shT, ao, vec3(0.0), false);
     o = vec4(c * vC.a, vC.a);                                                 // premultiplied
 }
 """
@@ -225,7 +269,7 @@ uniform samplerBuffer uTri; uniform samplerBuffer uNode; uniform samplerBuffer u
 uniform int uTopRoot; uniform int uFrame; uniform float uScene; uniform vec3 uEye; uniform vec3 uViewDir; uniform int uPersp;
 uniform float uSun; uniform mat4 uInvVP; uniform float uGroundZ; uniform float uGroundK;
 out vec4 o;
-""" + LIGHT + """
+""" + LIGHT + SHADOW_TOP + """
 uint seed; int dim;
 uint hashu(uint x) { x ^= x >> 16; x *= 0x7feb352dU; x ^= x >> 15; x *= 0x846ca68bU; x ^= x >> 16; return x; }
 // a low-discrepancy number for this sample and dimension, its offset random per pixel: the samples of a pixel
@@ -329,6 +373,8 @@ void main() {
     vec3 Ld = normalize(uKey + onb(uKey, vec3(rnd() * 2.0 - 1.0, rnd() * 2.0 - 1.0, 0.0)) * uSun);
     float sh = 1.0;
     if (dot(N, Ld) > 0.0) { float tm = 1e9; if (trace(ro, Ld, true, tm, hi, ki)) sh = 0.0; } else sh = 0.0;
+    // the top lights: their soft shadows from the maps, turned a little every sample
+    vec3 shT = vec3(shadowTop(P, N, 0), shadowTop(P, N, 1), shadowTop(P, N, 2));
     // the sky, occluded, and one bounce of the key light off what it hits
     vec3 d = cosdir(N); float tm = uScene * 0.2; float ao = 1.0; vec3 bounce = vec3(0.0);
     if (trace(ro, d, false, tm, hi, ki)) {
@@ -347,7 +393,7 @@ void main() {
         vec3 hn; vec3 ha; float hm; float hr; hitInfo(hi, ki, R, hn, ha, hm, hr);
         ambSpec = ha * (uKeyRGB * max(dot(hn, uKey), 0.0) * 0.8 + mix(uGround, uSky, clamp(hn.z * uUp * 0.5 + 0.5, 0.0, 1.0)) * 0.6);
     } else ambSpec = env(R, rough);
-    vec3 c = shade(N, V, alb, metal, rough, sh, ao, ambSpec, true);
+    vec3 c = shade(N, V, alb, metal, rough, sh, shT, ao, ambSpec, true);
     c += alb * (1.0 - metal) * bounce * 0.6;
     o = vec4(c, 1.0);
 }
@@ -393,7 +439,7 @@ def material(m: Any) -> Tuple[Tuple[float, float, float], float, float, float]:
         sat = (mx - mn) / (mx + 1e-6)
         if 0.28 < mx < 0.8 and sat < 0.22:                  # tin, nickel, steel: the leads, tabs and pins
                                                             # (brighter: a white plastic)
-            metal, rough = 1.0, 0.45
+            metal, rough = 1.0, 0.55                         # plated, matte: it shows the studio, not a mirror
         elif r > 0.3 and 0.65 * r < g < 0.95 * r and b < 0.4 * g:    # gold (an orange is a plastic)
             metal, rough = 1.0, 0.4
         else:
@@ -866,7 +912,7 @@ class Engine:
             # the same depth with one colour target: the see-through surfaces drawn over a traced sample
             col = self._tex(w, h, G.GL_RGBA16F, G.GL_RGBA, G.GL_FLOAT, G.GL_NEAREST)
             t["sample_fbo"], t["sample"] = self._fbo([col], depth=d), col
-        elif kind == "shadow":
+        elif kind in ("shadow", "shadow_tops"):
             ids = (ctypes.c_uint * 1)()
             gl.glGenTextures(1, ids)
             gl.glBindTexture(G.GL_TEXTURE_2D, ids[0])
@@ -1030,15 +1076,33 @@ class Engine:
             w = [w[0] * f, w[1] * f, KEY_MIN_UP * self.up]
         return w[0], w[1], w[2]
 
+    def _tops(self) -> List[Tuple[float, float, float]]:
+        """Toward the three top lights: TOP_UP high, from the key light's other three corners (90, 180 and 270 degrees
+        round from it), above the board (below it in a view from the bottom)."""
+        k = self._key()
+        h = math.sqrt(k[0] * k[0] + k[1] * k[1]) or 1.0
+        c, s = k[0] / h, k[1] / h
+        r = math.sqrt(1.0 - TOP_UP * TOP_UP)
+        out = []
+        for a in (1, 2, 3):
+            ca, sa = math.cos(a * math.pi / 2.0), math.sin(a * math.pi / 2.0)
+            out.append(((c * ca - s * sa) * r, (s * ca + c * sa) * r, TOP_UP * self.up))
+        return out
+
     def _lights(self, prog) -> None:
         gl = self.gl
         k = self._key()
         gl.glUniform3f(self._u(prog, "uKey"), *k)
+        tops = self._tops()
+        gl.glUniform3fv(self._u(prog, "uTop"), 3, (ctypes.c_float * 9)(*[v for t in tops for v in t]))
+        gl.glUniform3f(self._u(prog, "uTopRGB"), *LIGHTS["top"])
         gl.glUniform1f(self._u(prog, "uUp"), self.up)
         L = LIGHTS
         gl.glUniform3f(self._u(prog, "uKeyRGB"), *L["key"])
         gl.glUniform3f(self._u(prog, "uSky"), *L["sky"])
         gl.glUniform3f(self._u(prog, "uGround"), *L["ground"])
+        gl.glUniform3f(self._u(prog, "uEnvSky"), *L["env_sky"])
+        gl.glUniform3f(self._u(prog, "uEnvGround"), *L["env_ground"])
         gl.glUniform1f(self._u(prog, "uFill"), L["fill"])
 
     def _camera_uniforms(self, prog, view: View) -> None:
@@ -1048,9 +1112,12 @@ class Engine:
         gl.glUniform3f(self._u(prog, "uViewDir"), *view.dir)
         gl.glUniform1i(self._u(prog, "uPersp"), 1 if view.persp else 0)
 
-    def _shadow_map(self, inst, lo, hi) -> Tuple[int, List[float], float]:
+    def _shadow_map(self, inst, lo, hi, toward: Optional[Sequence[float]] = None,
+                    tile: Optional[int] = None) -> Tuple[int, List[float], float]:
+        """The depth seen from a light (the key's, or ``toward``): the whole map, or tile ``tile`` of the top lights'
+        atlas (2 x 2 tiles). Returns (texture, the light's view-projection, the map's width in mm)."""
         gl = self.gl
-        z = list(self._key())                                # the light looks along -z
+        z = list(toward if toward is not None else self._key())     # the light looks along -z
         up = (0.0, 0.0, 1.0) if abs(z[2]) < 0.9 else (0.0, 1.0, 0.0)
         x = [up[1] * z[2] - up[2] * z[1], up[2] * z[0] - up[0] * z[2], up[0] * z[1] - up[1] * z[0]]
         xl = math.sqrt(sum(c * c for c in x))
@@ -1065,10 +1132,17 @@ class Engine:
         proj = [2.0 / (x1 - x0), 0.0, 0.0, -(x1 + x0) / (x1 - x0), 0.0, 2.0 / (y1 - y0), 0.0, -(y1 + y0) / (y1 - y0),
                 0.0, 0.0, -2.0 / (z1 - z0), (z1 + z0) / (z1 - z0), 0.0, 0.0, 0.0, 1.0]
         vp = _mul(proj, view)
-        t = self._target("shadow", SHADOW_PX, SHADOW_PX)
+        t = self._target("shadow" if tile is None else "shadow_tops", SHADOW_PX, SHADOW_PX)
         gl.glBindFramebuffer(G.GL_FRAMEBUFFER, t["fbo"])
-        gl.glViewport(0, 0, SHADOW_PX, SHADOW_PX)
-        gl.glClear(G.GL_DEPTH_BUFFER_BIT)
+        if tile is None:
+            gl.glViewport(0, 0, SHADOW_PX, SHADOW_PX)
+            gl.glClear(G.GL_DEPTH_BUFFER_BIT)
+        else:
+            half = SHADOW_PX // 2
+            if tile == 0:
+                gl.glViewport(0, 0, SHADOW_PX, SHADOW_PX)
+                gl.glClear(G.GL_DEPTH_BUFFER_BIT)
+            gl.glViewport((tile % 2) * half, (tile // 2) * half, half, half)
         gl.glEnable(G.GL_DEPTH_TEST)
         gl.glEnable(G.GL_POLYGON_OFFSET_FILL)
         gl.glPolygonOffset(1.5, 2.0)
@@ -1077,6 +1151,18 @@ class Engine:
         self._draw(self.p_depth, inst, vp, "op")
         gl.glDisable(G.GL_POLYGON_OFFSET_FILL)
         return t["tex"], vp, max(x1 - x0, y1 - y0)
+
+    def _top_shadows(self, prog, tops: Sequence[Tuple[int, List[float], float]], soft_mm: float, spin: float,
+                     taps: int = 8) -> None:
+        """The top lights' shadow maps (one atlas) for ``prog``: their penumbra a little wider than the key's, ``taps``
+        a pixel (a traced picture: few, turned every sample, its samples averaging them)."""
+        gl = self.gl
+        self._bind(10, tops[0][0], prog, "uShadowT")
+        gl.glUniformMatrix4fv(self._u(prog, "uShadowTVP"), 3, 0,
+                              (ctypes.c_float * 48)(*[v for t in tops for v in _mat(t[1])]))
+        gl.glUniform1f(self._u(prog, "uSoftT"), 1.3 * soft_mm / max(1.0, tops[0][2]))
+        gl.glUniform1f(self._u(prog, "uSpinT"), spin)
+        gl.glUniform1i(self._u(prog, "uTapsT"), taps)
 
     def _gbuffer(self, inst, view: View, W: int, H: int) -> Dict[str, Any]:
         gl = self.gl
@@ -1122,8 +1208,10 @@ class Engine:
         view = View(cam, lo, hi)
         scene = max(hi[i] - lo[i] for i in range(3))
         shadow = None
+        tops: List[Tuple[int, List[float], float]] = []
         if pre.get("shadows"):
             shadow = self._shadow_map(inst, lo, hi)
+            tops = [self._shadow_map(inst, lo, hi, d, n) for n, d in enumerate(self._tops())]
         ao_tex = None
         if pre.get("ao"):
             gb = self._gbuffer(inst, view, W, H)
@@ -1163,6 +1251,7 @@ class Engine:
             gl.glUniform1f(self._u(p, "uShadowTexel"), 1.0 / SHADOW_PX)
             soft_mm = 0.35 if pre.get("shadows") == 1 else 0.8           # the penumbra's half width
             gl.glUniform1f(self._u(p, "uSoft"), soft_mm / max(1.0, shadow[2]))
+            self._top_shadows(p, tops, soft_mm, 0.0)
         gl.glUniform1i(self._u(p, "uShadows"), int(pre.get("shadows") or 0))
         if ao_tex:
             self._bind(8, ao_tex, p, "uAOTex")
@@ -1291,6 +1380,7 @@ class Engine:
         top, (t_tri, t_node, t_inst, t_mat) = self._scene_buffers([x for x in inst if x[0].n_op])
         self.stats["rt_upload_s"] = time.time() - t0
         scene = max(1.0, max(hi[i] - lo[i] for i in range(3)))
+        tops = [self._shadow_map(inst, lo, hi, d, n) for n, d in enumerate(self._tops())]
         acc = self._target("accum", w, h)
         gl.glBindFramebuffer(G.GL_FRAMEBUFFER, acc["fbo"])
         gl.glViewport(0, 0, w, h)
@@ -1329,6 +1419,7 @@ class Engine:
             gl.glUniform1f(self._u(p, "uGroundZ"), ground)
             gl.glUniform1f(self._u(p, "uGroundK"), GROUND_SHADOW)
             self._lights(p)
+            self._top_shadows(p, tops, 0.8, s * 0.618034, 2)
             # no single GPU job may run long: Windows resets a driver whose job takes over 2 seconds (TDR), and a
             # slow integrated GPU with a large picture comes near it. The first sample is traced in bands of rows,
             # each sent on its own, and timed; the others in one go where that was quick, else in bands of ~0.1 s

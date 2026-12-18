@@ -68,7 +68,7 @@ class StationScene:
         self.size, self.quality = size, quality
         from .visuals import render_choice
         rc = render_choice(None)                    # the engine saved as your default (R3)
-        self.rd = Renderer(work, size[0], size[1], quality=quality, renderer=rc["renderer"], blender=rc["blender"])
+        self.rd = Renderer(work, size[0], size[1], quality=quality, renderer=rc["renderer"])
         sd = self.rd.scene_dir
         self.station = fac.get("_station_path") or station_board(fac, os.path.join(sd, "station_board.kicad_pcb"))
         sb = load_board(self.station)

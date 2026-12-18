@@ -148,7 +148,7 @@ server (chat apps). See [AI assistants and automation](#ai-assistants-and-automa
 5. **Fixture:** generate a pogo-pin fixture board / design your own from a probe-point list / no fixture; pogo family and mounting, outline, routing, the nest and clamp, the test facility, boards per batch.
 6. **Test environment:** stations made earlier for many boards that this board's fixture plugs into (best match, a folder, a station board), and the way to the catalog of boards.
 7. **Solder jigs:** tick the parts you hand-solder, set a part's height, room, heat or needs. **Jig pair and hinge**, **Materials and heat**, **Drop-in placer** under it.
-8. **Printer:** the printer this board's jigs are made for (auto: the best of your printers) and why; **Printers...** opens your printers, for every project: add yours from presets by brand, model and add-ons (an INDX tool changer, an AMS, a hotend), change any parameter, import and export. **Assembly (SMD)**, **Pictures and video** (the render engine: KiCad, PCB TestKit's own or Blender, saved as your default; the quality of pictures and video; how long the renders will take on this computer), **Datasheets** (PDF in your style), **Costs and timing** (how many you make, the currency, prices and times), **AI assistant** (optional).
+8. **Printer:** the printer this board's jigs are made for (auto: the best of your printers) and why; **Printers...** opens your printers, for every project: add yours from presets by brand, model and add-ons (an INDX tool changer, an AMS, a hotend), change any parameter, import and export. **Assembly (SMD)**, **Pictures and video** (the render engine: KiCad or PCB TestKit's own, saved as your default; the quality of pictures and video; how long the renders will take on this computer), **Datasheets** (PDF in your style), **Costs and timing** (how many you make, the currency, prices and times), **AI assistant** (optional).
 9. **Generate.** *Catalog of boards...* opens the window for many boards.
 
 Settings are stored in `pcbtestkit.json` next to the project. Commit it with the design.
@@ -635,10 +635,8 @@ from a board is escaped (see [Security and privacy](#security-and-privacy)).
 the fixture and pins, the board lowering onto them, the printed jig and the parts in their pockets.
 
 `--video` (or the dialog checkbox) adds an MP4 whose motion shots are real 3D animation, rendered frame by frame
-by PCB TestKit's own renderer on the graphics card (see *The renderer* below), by KiCad's own renderer, or by
-[Blender](https://www.blender.org/download/) when it is installed and chosen (`visuals.renderer`: Eevee, or Cycles
-ray tracing; one Blender process draws the whole video from meshes KiCad exports once). Only the shots a board needs
-are made:
+by PCB TestKit's own renderer on the graphics card (see *The renderer* below) or by KiCad's own renderer
+(`visuals.renderer`). Only the shots a board needs are made:
 
 | Shot | What moves |
 |---|---|
@@ -678,8 +676,9 @@ stays there, so a video frame costs only drawing it, in KiCad's own camera and c
 `visuals.quality` pick how much: `basic` (key, fill and sky light), `standard` (default for the video: soft
 shadows and ambient occlusion), `best` (default for pictures: smoother edges and shadows), `high` (ray traced on the
 GPU: soft shadows, light bouncing between the parts, reflections on metal) and `ultra` (ray traced with four times
-the samples). On an Apple M3 a 1280 x 720 picture takes 0.017 s at standard and 0.29 s ray traced, against 0.64 s and
-3.1 s with KiCad drawing (CHANGELOG has the whole table). Where there is no graphics driver (a server, a virtual machine) the processor draws instead;
+the samples). On an Apple M3 a 1280 x 720 picture takes 0.021 s at standard and 0.34 s ray traced, against 0.64 s and
+3.1 s with KiCad drawing (CHANGELOG has the whole table). Where there is no graphics driver (a server, a virtual
+machine) the processor draws instead;
 `visuals.renderer` `kicad` makes KiCad draw (kicad-cli, about 0.5 s of every frame spent starting and loading the
 scene, so as many frames at once as the computer has cores). `--video-fps 15` cuts the frames, `--video-stills` makes
 a stills-only video in under a minute. Settings: the `video` section of `pcbtestkit.json`. `pcbtestkit doctor

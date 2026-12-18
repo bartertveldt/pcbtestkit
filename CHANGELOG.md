@@ -6,8 +6,9 @@ All notable changes. Versions follow [Semantic Versioning](https://semver.org).
 
 Your printers, described by every parameter that matters, with presets by brand and model; the best of them chosen
 for each board; multi-material jigs by default. The KiCad windows reorganised into menus and sub-menus, the one-piece
-jig pair as a real door hinge, and "PCB TestKit" on the closed pair's sides. Pictures and videos drawn from meshes
-exported once, Blender as a render engine, and how long the renders will take. It includes every fix of 1.3.3.
+jig pair as a real door hinge, and "PCB TestKit" on the closed pair's sides. Pictures and videos drawn on the
+graphics card by PCB TestKit's own renderer, 9 to 40 times faster than KiCad, and how long the renders will take. It
+includes every fix of 1.3.3.
 
 ### A native GPU renderer, ray traced at the top (R4)
 - **PCB TestKit's own renderer now draws on the graphics card:** every picture and video frame is drawn through
@@ -18,25 +19,32 @@ exported once, Blender as a render engine, and how long the renders will take. I
 
   | Quality | PCB TestKit on the GPU | KiCad | Faster |
   |---|---|---|---|
-  | draft | 0.011 s | 0.56 s | 50x |
-  | standard | 0.017 s | 0.64 s | 37x |
-  | best | 0.025 s | 0.81 s | 33x |
-  | ray traced | 0.29 s | 3.09 s | 10x |
-  | ultra | 1.1 s | - | - |
+  | draft | 0.013 s | 0.56 s | 43x |
+  | standard | 0.021 s | 0.64 s | 30x |
+  | best | 0.033 s | 0.79 s | 24x |
+  | ray traced | 0.34 s | 3.14 s | 9x |
+  | ultra | 1.3 s | - | - |
 
-  The sample board's whole run with its explainer video takes 72 s instead of 12.5 minutes with KiCad drawing.
+  The sample board's whole run with its explainer video takes 76 s instead of 12.5 minutes with KiCad drawing.
 - **The qualities, each a step up:** draft (key light, fill light and sky light, 4x multisampling); standard (adds
   soft shadows from a shadow map and ambient occlusion); best (adds twice the resolution, 16 samples a pixel, softer
   shadows); ray traced (every pixel sampled 32 times: soft shadows from an area light, ambient occlusion and a bounce
   of light between the parts traced against the real geometry, glossy reflections on metal, through a two-level
   bounding volume hierarchy built once per model); and the new **ultra** (ray traced with 128 samples). KiCad draws
-  ultra as its ray traced; Blender as Cycles with 512 samples.
+  ultra as its ray traced.
 - **Colours as KiCad's:** KiCad's board colours are sRGB and its STEP models' are linear light; both are worked in
   linear light and tone-mapped over KiCad's own background. The solder mask is a deep green with the copper under it
   just visible, as in KiCad's ray tracer, so the traces show under it as they do in KiCad; the laminate's edge is
   brown; pins and leads are metal, plastics are satin. The lights turn with the camera as KiCad's do (from the upper
   right, shadows falling to the lower left), so a view from below is lit as one from above. Ray traced pictures cast
   the board's shadow on the floor under it, as KiCad's ray tracer does.
+- **Lit from four sides, as KiCad lights a board:** the key light and three top lights from its other three corners,
+  each with a soft shadow of its own, so some of every part's shadow falls toward the camera and the part sits on the
+  board, whichever side it is seen from (ray traced too). The balance is measured against KiCad's pictures of the
+  same board: the shadows under the parts as deep as KiCad's, white capacitor tops, the parts' own colours; plated
+  metal is matte and bright, reflecting a bright studio, while plastics keep their own colour. The solder
+  paste is drawn on every pad that has it (light grey, its paste margin as set), as KiCad's 3D view does; KiCad's 3D
+  export leaves it out.
 - **Safe, on Windows, macOS and Linux:** OpenGL is reached through each system's own way (WGL, CGL, EGL); the
   renderer runs in processes of its own (about one per core, so a video's frames are drawn side by side); a driver
   that fails stops only that process and the picture is drawn on the processor instead. A ray traced picture is
@@ -49,25 +57,17 @@ exported once, Blender as a render engine, and how long the renders will take. I
   frames before is not made again: a scene board's blocks are parsed once, the models are found, exported and read
   once, each model is prepared for the GPU once and shared between the renderer's processes, the clay and the jigs
   being printed are written from what is kept. The titles and captions are drawn by several processes side by side,
-  and the pictures are written in a tenth of the time. The sample board's video frames: 86 a second.
+  and the pictures are written in a tenth of the time. The sample board's video frames: 77 a second.
 
-### Rendering: meshes exported once, Blender, the engine you choose (R2, R2.1, R3, R3.1)
+### Rendering: meshes exported once, the engine you choose (R2, R3, R3.1)
 - **Meshes exported once (R2):** where PCB TestKit's own renderer draws, KiCad exports the board alone once and every
   part's 3D model once, on its own (cached by the file and KiCad's version); every picture and video frame places
   those meshes, so KiCad no longer runs for every frame. A model KiCad cannot export on its own still works: the
   whole scene is exported then, as before. kicad-cli's version is asked once per run.
-- **Blender (R2.1):** choose Blender as the render engine and one Blender process draws all of a run's pictures and
-  frames from the same meshes, every mesh sent to it once: Eevee for draft, standard and best, Cycles (ray traced,
-  denoised) for "ray traced", on the GPU where there is one. Its camera is KiCad's, so a picture is framed the same
-  whichever engine draws it. Blender's engine, samples, denoising and device can be set (`visuals.blender`). Without
-  Blender, or if it fails, PCB TestKit's own renderer draws and the render log says why. Nothing is downloaded:
-  Blender is found where its installers put it, by the `blender` command, by `PCBTESTKIT_BLENDER`, or where you
-  pointed the window to it.
-- **The engine you choose (R3):** *Pictures and video* starts with the render engine: automatic, KiCad, PCB TestKit's
-  own or Blender. Choosing one checks at once whether this computer has it; if Blender is missing the page links to
-  its download and lets you point to its program. Blender's own settings show only when Blender draws. The engine you
-  choose is saved as your default for every board whose engine is automatic (the station video too). The qualities
-  are named draft, standard, best and ray traced.
+- **The engine you choose (R3):** *Pictures and video* starts with the render engine: automatic, KiCad or PCB
+  TestKit's own. Choosing one checks at once whether this computer has it. The engine you choose is saved as your
+  default for every board whose engine is automatic (the station video too). The qualities are named draft,
+  standard, best and ray traced.
 - **How long it will take (R3.1):** the page shows how long the pictures and the videos you chose will take with the
   engine and qualities chosen. Every run measures this computer's speed per engine and quality and every board's
   number of frames (`~/.pcbtestkit/render_times.json`); until then the estimate is a first guess and says so.

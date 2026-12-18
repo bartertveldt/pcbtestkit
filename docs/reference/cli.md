@@ -49,7 +49,7 @@ pcbtestkit run [-h] [--config CONFIG] [--probe-side {auto,bottom,top}]
                       [--slide-kinds {both,smd,tht}]
                       [--hinge {none,pin,print_in_place,lift_off,slotted,living}]
                       [--latch {auto,briefcase,snap,magnet,screw,none}]
-                      [--renderer {auto,kicad,builtin,blender}] [--datasheet-style JSON]
+                      [--renderer {auto,kicad,builtin}] [--datasheet-style JSON]
                       [--no-datasheet-pdf] [--no-fixture] [--no-route] [--no-jig] [--no-bed-files]
                       [--no-jig-fit-files] [--no-runner] [--no-visuals] [--video]
                       [--placer-video [{on,off}]] [--video-fps VIDEO_FPS] [--video-stills]
@@ -97,7 +97,7 @@ pcbtestkit run [-h] [--config CONFIG] [--probe-side {auto,bottom,top}]
 | `--slide-kinds` | which passes get a drop-in placer: both (default), smd (the SMD parts, on their paste: the printed stencil comes with it) or tht (the through-hole parts, in their holes) (one of: both, smd, tht) |
 | `--hinge` | the solder jigs as one hinged pair (default print_in_place: both jigs and the hinge in one print that cannot come apart; pin: two pieces joined by a pin; a closed slot is added by itself when a part is in the swing or the leads are long; lift_off means slotted) or none (two separate jigs) (one of: none, pin, print_in_place, lift_off, slotted, living) |
 | `--latch` | what holds the folded pair shut (default auto: a snap under 60 mm, else a briefcase latch) (one of: auto, briefcase, snap, magnet, screw, none) |
-| `--renderer` | who draws the pictures and video frames: auto (PCB TestKit's own renderer on the graphics card where there is one, else KiCad), kicad, builtin (PCB TestKit's own: the graphics card, else the processor; no KiCad 3D viewer needed), blender (one of: auto, kicad, builtin, blender) |
+| `--renderer` | who draws the pictures and video frames: auto (PCB TestKit's own renderer on the graphics card where there is one, else KiCad), kicad, builtin (PCB TestKit's own: the graphics card, else the processor; no KiCad 3D viewer needed) (one of: auto, kicad, builtin) |
 | `--datasheet-style` | the style of the PDF datasheets (page, fonts, colours, logo, letterhead, header and footer): a file from 'pcbtestkit datasheet-style init' |
 | `--no-datasheet-pdf` | the datasheets as pages and JSON only, no PDF |
 | `--no-fixture` |  |

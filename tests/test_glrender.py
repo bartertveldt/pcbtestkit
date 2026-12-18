@@ -121,6 +121,45 @@ class TestGeometry(unittest.TestCase):
             self.assertLess(data[i * 12 + 6], 0.42 ** 2.2)
         self.assertEqual(len(mats), 2)
 
+    def test_solder_paste_on_the_pads_that_have_it(self):
+        """KiCad draws the paste over the pads; its export leaves it out: made from the pads, just over the copper."""
+        from types import SimpleNamespace as NS
+        from pcbtestkit.pcb import Pad
+
+        def pad(n, kind, shape, x, y, angle, w, h, layers, **kw):
+            return Pad("U1", n, kind, shape, x, y, angle, w, h, 0.0 if kind == "smd" else 0.8, 0.0, 0.0, layers, "",
+                       **kw)
+        pads = [pad("1", "smd", "rect", 110.0, 120.0, 90.0, 2.0, 1.0, ["F.Cu", "F.Paste", "F.Mask"]),
+                pad("2", "smd", "roundrect", 115.0, 120.0, 0.0, 2.0, 1.0, ["F.Cu", "F.Paste", "F.Mask"], rratio=0.25,
+                    paste_margin=-0.1),
+                pad("3", "smd", "rect", 120.0, 120.0, 0.0, 1.0, 1.0, ["F.Cu", "F.Mask"]),          # no paste
+                pad("4", "thru_hole", "circle", 125.0, 120.0, 0.0, 1.6, 1.6, ["*.Cu", "*.Mask"]),
+                pad("5", "smd", "circle", 130.0, 120.0, 0.0, 1.0, 1.0, ["B.Cu", "B.Paste", "B.Mask"])]
+        fp = NS(pads=pads, paste_margin=None, paste_ratio=None)
+        b = NS(footprints=[fp], paste_margin=0.0, paste_ratio=0.0)
+        copper = [box_mesh(100, -140, 1.51, 160, -100, 1.55, (0.7, 0.61, 0.0), metal=1.0, rough=0.4),
+                  box_mesh(100, -140, -0.04, 160, -100, 0.0, (0.7, 0.61, 0.0), metal=1.0, rough=0.4)]
+        key, meshes, place = MR.paste_part(b, copper, 1.6)
+        self.assertTrue(key.startswith("paste|"))
+        self.assertIsNone(place)
+        top, bottom = meshes
+        tv = [top.v[i:i + 3] for i in range(0, len(top.v), 3)]
+        self.assertTrue(all(abs(z - 1.562) < 1e-6 for _x, _y, z in tv))          # just over the copper
+        one = [(x, y) for x, y, _z in tv if abs(x - 110.0) < 1.5]                  # pad 1, turned 90 degrees
+        self.assertAlmostEqual(min(x for x, _y in one), 109.5, places=6)
+        self.assertAlmostEqual(max(y for _x, y in one), -119.0, places=6)
+        two = [(x, y) for x, y, _z in tv if abs(x - 115.0) < 1.5]                  # pad 2: 0.1 mm smaller a side
+        self.assertAlmostEqual(max(x for x, _y in two), 115.9, places=6)
+        self.assertAlmostEqual(max(y for _x, y in two), -119.6, places=6)
+        self.assertFalse([1 for x, _y, _z in tv if x > 119.0])                       # pads 3 and 4: none
+        bv = [bottom.v[i:i + 3] for i in range(0, len(bottom.v), 3)]
+        self.assertTrue(all(abs(z + 0.052) < 1e-6 and abs(x - 130.0) <= 0.5 + 1e-6 for x, _y, z in bv))
+        nz = lambda m, i: ((m.v[3 * m.f[i + 1]] - m.v[3 * m.f[i]]) * (m.v[3 * m.f[i + 2] + 1] - m.v[3 * m.f[i] + 1]) -
+                           (m.v[3 * m.f[i + 1] + 1] - m.v[3 * m.f[i] + 1]) * (m.v[3 * m.f[i + 2]] - m.v[3 * m.f[i]]))
+        self.assertGreater(nz(top, 0), 0.0)                                        # facing up
+        self.assertLess(nz(bottom, 0), 0.0)                                        # facing down
+        self.assertIsNone(MR.paste_part(b, [], 1.6))                               # no copper: no paste
+
     def test_bvh_covers_every_item(self):
         rnd = random.Random(7)
         n = 300
@@ -254,6 +293,60 @@ class TestGPU(unittest.TestCase):
             self.assertGreaterEqual(k[2], GR.KEY_MIN_UP - 1e-9)
         self.picture("basic", "bottom", "-40,0,155", w=64, h=40)
         self.assertLess(self.engine._key()[2], 0.0)                 # seen from below: the light below
+
+    def test_the_top_lights_are_round_the_key_high_over_the_board(self):
+        for side, rot in (("top", None), ("top", "-45,0,30"), ("top", "-30,0,140"), ("bottom", "-40,0,155")):
+            self.picture("basic", side, rot, w=64, h=40)
+            k = self.engine._key()
+            ka = math.atan2(k[1], k[0])
+            tops = self.engine._tops()
+            self.assertEqual(len(tops), 3)
+            for n, t in enumerate(tops, 1):
+                self.assertAlmostEqual(sum(c * c for c in t), 1.0, places=6)
+                self.assertAlmostEqual(t[2], GR.TOP_UP * self.engine.up, places=6)
+                turn = (math.atan2(t[1], t[0]) - ka) % (2 * math.pi)
+                self.assertAlmostEqual(turn, n * math.pi / 2, places=6)
+
+    def test_every_side_of_a_part_casts_a_shadow(self):
+        """KiCad lights a board from four corners, so some of every part's shadow faces the camera: the top lights
+        alone shade the board beside the block on the three sides away from them."""
+        old = dict(GR.LIGHTS)
+        GR.LIGHTS.update(key=(0.0, 0.0, 0.0), sky=(0.0, 0.0, 0.0), ground=(0.0, 0.0, 0.0), fill=0.0, top=(1.0, 1.0, 1.0))
+        try:
+            for q in ("standard", "high"):
+                rows, cam = self.picture(q, rot=None, w=400, h=260)
+                xs, ys, _n, _v = cam.project([150.0, -105.0, 1.6])
+                far = sum(rows[int(ys[0])][int(xs[0])])
+                for t in self.engine._tops():
+                    h = math.hypot(t[0], t[1])
+                    p = [125.0 - 5.5 * t[0] / h, -120.0 - 5.5 * t[1] / h, 1.6]          # beside the block, away
+                    xs, ys, _n, _v = cam.project(p)
+                    self.assertLess(sum(rows[int(ys[0])][int(xs[0])]), far * 0.93, (q, t))
+        finally:
+            GR.LIGHTS.clear()
+            GR.LIGHTS.update(old)
+
+    def test_metal_reflects_a_bright_studio_and_plastic_does_not_wash_out(self):
+        """Only the studio lit: a plated (grey, matte) block's top shows it brightly, the red plastic's top barely
+        (KiCad draws plated tabs bright grey and plastics in their own colours)."""
+        old = dict(GR.LIGHTS)
+        GR.LIGHTS.update(key=(0.0, 0.0, 0.0), top=(0.0, 0.0, 0.0), sky=(0.0, 0.0, 0.0), ground=(0.0, 0.0, 0.0),
+                         fill=0.0, env_sky=(0.8, 0.82, 0.88), env_ground=(0.28, 0.28, 0.29))
+        try:
+            lum = {}
+            for name, rgb in (("plastic", (0.8, 0.1, 0.1)), ("metal", (0.65, 0.64, 0.57))):
+                parts, box, t = slab_scene()
+                parts[1] = ("block-" + name, [box_mesh(-4, -4, 0, 4, 4, 6, rgb, linear=True)], parts[1][2])
+                cam = MR.Camera(320, 200, box, t, "top", "-45,0,30")
+                img = self.engine.render(parts, cam, "basic")
+                xs, ys, _n, _v = cam.project([125.0, -120.0, 7.6])
+                i = (int(ys[0]) * 320 + int(xs[0])) * 3
+                lum[name] = sum(img[i:i + 3])
+            self.assertGreater(lum["metal"], 300, lum)
+            self.assertLess(lum["plastic"], 40, lum)                # its gloss keeps the (here unlit) sky
+        finally:
+            GR.LIGHTS.clear()
+            GR.LIGHTS.update(old)
 
     def test_ray_traced_pictures_cast_a_shadow_on_the_floor(self):
         plain, _cam = self.picture("basic", rot=None, w=400, h=260)

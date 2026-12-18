@@ -585,12 +585,6 @@ The datasheets as PDF in your own style: page, fonts, colours, logo, letterhead,
     "width": 1600,
     "height": 1000,
     "renderer": "auto",
-    "blender": {
-      "engine": "auto",
-      "samples": 0,
-      "denoise": true,
-      "device": "auto"
-    },
     "workers": 0
   }
 }

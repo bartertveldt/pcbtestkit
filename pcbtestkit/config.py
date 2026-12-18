@@ -354,13 +354,10 @@ DEFAULTS: Dict[str, Any] = {
     # the guide's 3D stills: basic | standard (shadows) | best (+ anti-aliasing: the default) | high (KiCad's own soft
     # shadows and reflections: hardly different, about 6x slower than best)
     "visuals": {"quality": "best", "width": 1600, "height": 1000,
-                # who draws the pictures and video frames: auto (the engine you saved as your default, else KiCad with
-                # PCB TestKit's own renderer for a picture KiCad does not draw, e.g. on a computer that is locked or
-                # closed), kicad, builtin (no KiCad 3D viewer), blender (when installed; else the built-in renderer)
+                # who draws the pictures and video frames: auto (the engine you saved as your default, else PCB
+                # TestKit's own renderer on the graphics card, else KiCad), kicad, builtin (PCB TestKit's own: the
+                # graphics card, else the processor; no KiCad 3D viewer)
                 "renderer": "auto",
-                # Blender's settings (renderer blender): engine auto (the quality's: Eevee, Cycles for high) | eevee |
-                # cycles (ray traced); samples 0 = the quality's; denoise (Cycles); device auto | gpu | cpu
-                "blender": {"engine": "auto", "samples": 0, "denoise": True, "device": "auto"},
                 "workers": 0},              # stills rendered at the same time; 0 = one per CPU core (max 12)
 }
 

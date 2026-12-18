@@ -1288,7 +1288,7 @@ def build_shots(design, paths: Dict[str, str], visuals_dir: str, fps: float = 24
     "log"}; ``render=False`` only builds the shots (their frames are not rendered: tests, dry runs)."""
     from .visuals import render_choice
     rc = render_choice(getattr(design, "cfg", None))
-    rd = Renderer(visuals_dir, size[0], size[1], quality=quality, renderer=rc["renderer"], blender=rc["blender"])
+    rd = Renderer(visuals_dir, size[0], size[1], quality=quality, renderer=rc["renderer"])
     res: Dict[str, Any] = {"shots": {}, "entries": [], "stats": {}, "log": rd.log}
     es = entries(design)
     if not es:

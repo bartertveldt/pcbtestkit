@@ -70,18 +70,15 @@ def main() -> int:
         d._on_printer()
         d.clay_color.SetColour(wx.Colour(255, 0, 0))              # 1.3.3: the clay's colour and see-through
         d.clay_see.SetValue(70)
-        d.renderer.SetSelection([v for v, _l in d.renderer_opts].index("blender"))   # 1.4.0 R3: Blender
+        d.renderer.SetSelection([v for v, _l in d.renderer_opts].index("builtin"))   # 1.4.0 R3: the engine
         d._on_engine()
-        d.bl_engine.SetSelection([v for v, _l in d.bl_engine_opts].index("cycles"))
-        d.bl_samples.SetValue(256)
         out["estimate"] = d.render_estimate.GetLabel()
-        out["blender_panel"] = d.blender_panel.IsShown()
+        out["engines"] = [v for v, _l in d.renderer_opts]
         u2 = d.collect()
         out.update(printer=u2.get("printer"), multi_material=u2["jig"].get("multi_material"), slide=u2.get("slide"),
                    c1=(u2["jig"].get("needs") or {}).get("C1"),
                    clay=[u2["video"].get("clay_color"), u2["video"].get("clay_transparency")],
-                   render=[u2["visuals"].get("renderer"), (u2["visuals"].get("blender") or {}).get("engine"),
-                           (u2["visuals"].get("blender") or {}).get("samples")],
+                   render=[u2["visuals"].get("renderer"), "blender" in u2["visuals"]],
                    default=(importlib.import_module("pcbtk_pkg.pcbtestkit.settings").load().get("render") or {})
                    .get("renderer"))
         dlg.Destroy()
@@ -91,8 +88,9 @@ def main() -> int:
               and "C1" in out["chips"] and out["accepted"] >= 3 and out["printer"] == "generic-idex"
               and (out["multi_material"] or {}).get("allow") is True and "flex" in (out["c1"] or {})
               and (out["slide"] or {}).get("enabled") is True and (out["slide"] or {}).get("gate") == "sequential"
-              and out["clay"] == ["#FF0000", 0.7] and out["render"] == ["blender", "cycles", 256]
-              and out["default"] == "blender" and out["blender_panel"] and "about" in out["estimate"])
+              and out["clay"] == ["#FF0000", 0.7] and out["render"] == ["builtin", False]
+              and out["engines"] == ["auto", "kicad", "builtin"]
+              and out["default"] == "builtin" and "about" in out["estimate"])
         return 0 if ok else 1
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

@@ -475,16 +475,17 @@ def strip_png_times(path: str) -> bool:
     return changed
 
 
-RENDERERS = ("auto", "kicad", "builtin", "blender")
+RENDERERS = ("auto", "kicad", "builtin")            # Blender (R2.1) is gone: the GPU renderer (R4) does it better
 
 
 def render_choice(cfg: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     """Who draws a board's pictures (R3): its ``visuals.renderer``; "auto" is the engine saved as your default
-    (``render`` in ~/.pcbtestkit/settings.json), else KiCad with the built-in renderer where KiCad does not draw.
-    Returns {"renderer", "blender" (Blender's settings), "from"} ("board", "default" or "auto")."""
+    (``render`` in ~/.pcbtestkit/settings.json), else the GPU renderer, else KiCad. An engine no longer offered
+    (Blender) is automatic. Returns {"renderer", "from"} ("board", "default" or "auto")."""
     vc = ((cfg or {}).get("visuals") or {}) if isinstance(cfg, dict) else {}
     mode = str(vc.get("renderer") or "auto").lower()
-    blender = dict(vc.get("blender") or {}) if isinstance(vc.get("blender"), dict) else {}
+    if mode not in RENDERERS:
+        mode = "auto"
     src = "board"
     if mode == "auto":
         src = "auto"
@@ -495,17 +496,15 @@ def render_choice(cfg: Optional[Dict[str, Any]]) -> Dict[str, Any]:
             saved = None
         if isinstance(saved, dict) and str(saved.get("renderer") or "") in RENDERERS[1:]:
             mode, src = str(saved["renderer"]), "default"
-            for k, v in (saved.get("blender") or {}).items():
-                blender.setdefault(k, v)
-    return {"renderer": mode if mode in RENDERERS else "auto", "blender": blender, "from": src}
+    return {"renderer": mode, "from": src}
 
 
-def remember_render_choice(renderer: str, blender: Optional[Dict[str, Any]] = None) -> None:
-    """Save the engine (and Blender's settings) as the default for every board whose renderer is "auto" (R3)."""
+def remember_render_choice(renderer: str) -> None:
+    """Save the engine as the default for every board whose renderer is "auto" (R3)."""
     from . import settings
     d = settings.load()
     if renderer in RENDERERS[1:]:
-        d["render"] = {"renderer": renderer, "blender": dict(blender or {})}
+        d["render"] = {"renderer": renderer}
     else:
         d.pop("render", None)
     settings.save(d)
@@ -523,30 +522,19 @@ def gpu_servers() -> int:
 
 
 class Renderer:
-    """Every picture of a run: ``kicad-cli pcb render`` or the toolkit's own mesh renderer (R1,
-    :mod:`pcbtestkit.meshrender`) or Blender (R2.1, :mod:`pcbtestkit.blender`). ``renderer``: auto (KiCad, the
-    built-in renderer where KiCad does not draw the toolkit's own meshes), kicad, builtin, blender (the built-in
-    renderer where Blender is not installed or fails); the PCBTESTKIT_RENDERER environment variable overrides it.
-    ``blender``: Blender's settings (``visuals.blender``). Call :meth:`close` when done (Blender keeps running)."""
+    """Every picture of a run: ``kicad-cli pcb render`` or the toolkit's own renderer: on the GPU (R4,
+    :mod:`pcbtestkit.glrender`), else on the processor (R1, :mod:`pcbtestkit.meshrender`). ``renderer``: auto (the
+    GPU renderer where there is one, else KiCad, the built-in renderer where KiCad does not draw the toolkit's own
+    meshes), kicad, builtin; the PCBTESTKIT_RENDERER environment variable overrides it. Call :meth:`close` when done
+    (the GPU renderer keeps running)."""
 
     def __init__(self, out_dir: str, width: int = 1600, height: int = 1000, quality: str = "high",
-                 renderer: str = "auto", blender: Optional[Dict[str, Any]] = None):
+                 renderer: str = "auto"):
         self.cli = find_kicad_cli()
         self.out = out_dir
         self.w, self.h, self.quality = width, height, quality
         mode = str(os.environ.get("PCBTESTKIT_RENDERER") or renderer or "auto").lower()
         self.mode = mode if mode in RENDERERS else "auto"
-        self.blender_cfg: Dict[str, Any] = dict(blender or {})
-        self._blender: Dict[str, Any] = {}                  # quality -> its Blender session (one process each)
-        self._blender_lock = threading.Lock()
-        self.blender_exe: Optional[str] = None
-        if self.mode == "blender":
-            from .blender import find_blender
-            self.blender_exe = find_blender()
-            if not self.blender_exe:
-                from .blender import DOWNLOAD_URL
-                self.log_early = ["Blender was chosen but is not installed here (%s): the built-in renderer draws "
-                                  "instead" % DOWNLOAD_URL]
         self.drawn: Dict[str, Tuple[str, str, int, int]] = {}   # picture path -> (engine, quality, w, h) (R3.1)
         self._batches: List[Tuple[str, str, int, int, int, float]] = []
         self.kicad_ok: Optional[Dict[str, bool]] = None      # the probe: does KiCad draw the toolkit's meshes here?
@@ -554,7 +542,7 @@ class Renderer:
         self.drawn_by: Dict[str, str] = {}                  # picture file -> "kicad" | "builtin"
         self.scene_dir = os.path.join(out_dir, "scenes")
         os.makedirs(self.scene_dir, exist_ok=True)
-        self.log: List[str] = list(getattr(self, "log_early", []))
+        self.log: List[str] = []
         # KiCad caches every 3D model it loads (by content). Scene meshes are throw-away, so they get a
         # private cache that is deleted with the scenes instead of filling the user's KiCad cache.
         self.env = dict(os.environ)
@@ -609,7 +597,7 @@ class Renderer:
 
     @property
     def available(self) -> bool:
-        return bool(self.cli) or self.mode in ("builtin", "blender")
+        return bool(self.cli) or self.mode == "builtin"
 
     # ------------------------------------------------------------------------------------------------------- #
     def own_meshes(self, board: str) -> bool:
@@ -664,8 +652,6 @@ class Renderer:
 
     def choose(self, board: str) -> str:
         """Which renderer draws this scene: the setting, and in auto mode what the probe found."""
-        if self.mode == "blender":
-            return "blender" if self.blender_exe and not getattr(self, "blender_broken", False) else "builtin"
         if self.mode != "auto":
             return self.mode
         if self.gpu():                                      # R4: the GPU engine is faster and draws everything
@@ -683,7 +669,7 @@ class Renderer:
                pivot: Optional[str] = None, renderer: Optional[str] = None) -> bool:
         """``pan`` moves the view in units of the board's size (useless for a close-up of a small scene board);
         ``pivot`` (cm from the board's centre, X, Y, Z) is the point the camera turns about and looks at.
-        ``renderer``: kicad, builtin or blender for this picture (default: :meth:`choose`)."""
+        ``renderer``: kicad or builtin for this picture (default: :meth:`choose`)."""
         use = renderer or self.choose(board)
         if use == "builtin" and side not in ("top", "bottom") and self.cli:
             use = "kicad"                                       # the built-in renderers draw top and bottom views
@@ -695,18 +681,12 @@ class Renderer:
             return self.scene_key(board, [side, rotate, zoom, w or self.w, h or self.h, floor, q, perspective, pan,
                                           stackup_colors, RAYTRACE_PRESETS.get(q)] + ([pivot] if pivot else []) +
                                   ([who] if who != "kicad" else []) +
-                                  ([self._builtin_engine()] if who == "builtin" else []) +
-                                  ([sorted(self.blender_cfg.items())] if who == "blender" else []))
+                                  ([self._builtin_engine()] if who == "builtin" else []))
         key = key_for(use)
         if key and not getattr(self, "no_reuse", False) and os.path.exists(png) and \
                 render_hashes(os.path.dirname(png)).get(os.path.basename(png)) == key:
             self.log.append("reused %s (its scene did not change)" % os.path.basename(png))      # A8
             return True
-        if use == "blender":
-            ok = self._render_blender(board, png, side, rotate, zoom, w, h, q, perspective, pan, pivot)
-            if ok is None:                              # Blender cannot draw this one: the next renderer
-                use = "kicad" if self.cli and side not in ("top", "bottom") else "builtin"
-                key = key and key_for(use)
         if use == "builtin":
             ok = self._render_builtin(board, png, side, rotate, zoom, w, h, q, perspective, pan, pivot)
             if ok and self._gpu_drew.pop(os.path.abspath(png), False):
@@ -721,39 +701,6 @@ class Renderer:
                 remember_render(os.path.dirname(png), os.path.basename(png), key)
         return ok
 
-    def _blender_session(self, q: str) -> Any:
-        from . import blender as B
-        with self._blender_lock:
-            s = self._blender.get(q)
-            if s is None:
-                s = B.Session(self.blender_exe or "", B.job_settings(q, self.blender_cfg), self.scene_dir, self.log)
-                self._blender[q] = s
-                import atexit
-                atexit.register(s.close)
-            return s
-
-    def _render_blender(self, board, png, side, rotate, zoom, w, h, q, perspective, pan, pivot) -> Optional[bool]:
-        """True / False, or None when Blender cannot draw this picture (a side view, Blender failed): the caller
-        draws it with another renderer. A Blender that fails is not asked again in this run."""
-        from . import blender as B
-        from . import meshrender as MR
-        if side not in ("top", "bottom"):
-            return None
-        try:
-            info: List[str] = []
-            parts, box, t = MR.scene_parts(board, info, kicad=bool(self.cli))
-            cam = MR.Camera(w or self.w, h or self.h, box, t, side, rotate, zoom, perspective, pan, pivot)
-            ans = self._blender_session(q).picture(png, w or self.w, h or self.h, cam, parts)
-            self.log.extend(info)
-            self.log.append("Blender %s: %s in %.1f s" % (ans.get("engine", "?"), os.path.basename(png),
-                                                         float(ans.get("seconds") or 0.0)))
-            return os.path.exists(png)
-        except (B.BlenderError, OSError, ValueError) as e:
-            self.blender_broken = True
-            self.log.append("Blender could not draw %s (%s): the built-in renderer draws from here on" % (
-                os.path.basename(png), e))
-            return None
-
     def note_batch(self, pngs: Sequence[str], seconds: float) -> None:
         """R3.1: ``pngs`` were rendered at the same time in ``seconds``: this computer's speed, for the engine and
         quality that drew most of them (pictures taken from the cache do not count)."""
@@ -767,13 +714,9 @@ class Renderer:
             self._batches.append((eng, q, w, h, sum(got.values()), seconds))
 
     def close(self) -> None:
-        """Stop Blender and the GPU renderer (if they were started) and save the measured render times (R3.1)."""
+        """Stop the GPU renderer (if it was started) and save the measured render times (R3.1)."""
         self.close_gpu()
         flush_hashes()
-        with self._blender_lock:
-            sessions, self._blender = list(self._blender.values()), {}
-        for s in sessions:
-            s.close()
         batches, self._batches = self._batches, []
         for eng, q, w, h, n, secs in batches:
             try:
@@ -882,7 +825,7 @@ class Renderer:
             return ok
         try:
             return MR.render(board, png, w or self.w, h or self.h, side=side, rotate=rotate, zoom=zoom,
-                             perspective=perspective, pan=pan, pivot=pivot, ss=2 if q in ("best", "high") else 1,
+                             perspective=perspective, pan=pan, pivot=pivot, ss=2 if q in ("best", "high", "ultra") else 1,
                              log=self.log, kicad=bool(self.cli))
         except Exception as e:  # noqa: BLE001 - a picture that cannot be drawn is left out, the run goes on
             self.log.append("built-in render of %s failed: %r" % (os.path.basename(png), e))
@@ -993,9 +936,6 @@ class Renderer:
                 mine = sorted(k for k, v in self.drawn_by.items() if v == "builtin")
                 if mine:
                     fh.write("drawn by PCB TestKit's own renderer on the processor: %s\n\n" % ", ".join(mine))
-                bl = sorted(k for k, v in self.drawn_by.items() if v == "blender")
-                if bl:
-                    fh.write("drawn by Blender (%s): %s\n\n" % (self.blender_exe, ", ".join(bl)))
                 for ln in self.log:
                     fh.write(ln.rstrip() + "\n")
                 if missing:
@@ -1027,8 +967,7 @@ def build_visuals(design, plan: Dict[str, Any], fixture: Optional[Dict[str, Any]
     if vc.get("width") and vc.get("height") and tuple(size) == (1600, 1000):
         size = (int(vc["width"]), int(vc["height"]))
     rc = render_choice(getattr(design, "cfg", None))
-    rd = Renderer(out_dir, size[0], size[1], quality=str(vc.get("quality") or "best"), renderer=rc["renderer"],
-                  blender=rc["blender"])
+    rd = Renderer(out_dir, size[0], size[1], quality=str(vc.get("quality") or "best"), renderer=rc["renderer"])
     res: Dict[str, Any] = {"images": {}, "log": rd.log, "available": rd.available}
     from .animate import default_workers
     workers = int(vc.get("workers") or 0) or default_workers()

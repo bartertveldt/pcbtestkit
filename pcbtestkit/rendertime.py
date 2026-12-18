@@ -1,7 +1,7 @@
 """How long the renders will take (R3.1, 1.4.0).
 
 Every run measures how fast this computer renders: pictures per second for each engine and quality, with everything
-that runs at the same time counted (several KiCad processes, one Blender), kept per megapixel in
+that runs at the same time counted (several KiCad processes, the GPU renderer's), kept per megapixel in
 ``~/.pcbtestkit/render_times.json`` and updated after every run (a running average, so it follows a new computer, a
 new KiCad or a new GPU). Each board also keeps how many pictures its scenes took last time (stills, the explainer
 video, the placer video, the station video). An estimate is pictures x seconds per picture at the size asked; before
@@ -16,13 +16,11 @@ import threading
 from typing import Any, Dict, Optional, Tuple
 
 # seconds per megapixel of picture, with a run's usual parallelism (8 cores), until this computer has measured its own.
-# KiCad: measured at 1280 x 720 (see visuals.RAYTRACE_PRESETS); built-in: one Python thread, 2x supersampled at best;
-# Blender: Eevee on an integrated GPU, Cycles on the CPU with denoising.
+# KiCad: measured at 1280 x 720 (see visuals.RAYTRACE_PRESETS); built-in: one Python thread, 2x supersampled at best.
 FIRST_GUESS: Dict[str, Dict[str, float]] = {
     "kicad": {"basic": 0.46, "standard": 0.84, "best": 1.74, "high": 5.1, "ultra": 5.1},
     "builtin": {"basic": 2.2, "standard": 2.2, "best": 7.5, "high": 7.5, "ultra": 7.5},
-    "blender": {"basic": 0.35, "standard": 0.8, "best": 1.4, "high": 9.0, "ultra": 36.0},
-    "gpu": {"basic": 0.09, "standard": 0.12, "best": 0.16, "high": 1.1, "ultra": 4.0},   # R4, Apple M3
+    "gpu": {"basic": 0.10, "standard": 0.17, "best": 0.20, "high": 1.2, "ultra": 4.2},   # R4, Apple M3
 }
 # pictures in a scene before a board has rendered it once: the sample board's (stills at 1600 x 1000, videos at 24 fps)
 FIRST_FRAMES: Dict[str, int] = {"stills": 16, "explainer": 1950, "placer": 560, "station": 320}

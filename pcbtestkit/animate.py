@@ -2322,7 +2322,7 @@ def build_shots(design, plan, fixture, jig, paths, visuals_dir: str, fps: float 
     Returns {"shots": {name: {"images", "fps", "hold", "meta"}}, "stats", "log"}.
     """
     rc = render_choice(getattr(design, "cfg", None))
-    rd = Renderer(visuals_dir, size[0], size[1], quality=quality, renderer=rc["renderer"], blender=rc["blender"])
+    rd = Renderer(visuals_dir, size[0], size[1], quality=quality, renderer=rc["renderer"])
     res: Dict[str, Any] = {"shots": {}, "log": rd.log, "stats": {}}
     if not rd.available:
         rd.log.append("animation: kicad-cli not found")
