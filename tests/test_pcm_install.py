@@ -34,11 +34,15 @@ class TestInstalledPackage(unittest.TestCase):
             n = sum(1 for i in z.infolist() if i.filename.startswith("plugins/") and not i.is_dir())
         name = ident.replace(".", "_")
         self.assertEqual(self.plug, os.path.join(self.third, "plugins", name))
-        self.assertTrue(os.path.isfile(os.path.join(self.third, "resources", name, "icon.png")))
-        got = sum(len(fs) for _d, _s, fs in os.walk(self.plug))
-        self.assertEqual(got, n)
-        pcm_install.install(self.zip, self.third)               # again, as KiCad's update: the same files
-        self.assertEqual(sum(len(fs) for _d, _s, fs in os.walk(self.plug)), n)
+        third = os.path.join(self.tmp.name, "3rdparty-own")          # the other tests' imports leave __pycache__
+        plug = pcm_install.install(self.zip, third)
+        self.assertEqual(plug, os.path.join(third, "plugins", name))
+        self.assertTrue(os.path.isfile(os.path.join(third, "resources", name, "icon.png")))
+        self.assertEqual(sum(len(fs) for _d, _s, fs in os.walk(plug)), n)
+        with open(os.path.join(plug, "left-over.py"), "w") as fh:
+            fh.write("")
+        pcm_install.install(self.zip, third)                    # again, as KiCad's update: the same files
+        self.assertEqual(sum(len(fs) for _d, _s, fs in os.walk(plug)), n)
 
     def test_imported_under_kicads_name_and_runs_from_there(self):
         """Every module of the plugin imports from the installed folder under KiCad's package name (relative imports
