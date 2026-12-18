@@ -2,7 +2,7 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org).
 
-## 1.4.0 (unreleased)
+## 1.4.0 (2026-12-18)
 
 Your printers, described by every parameter that matters, with presets by brand and model; the best of them chosen
 for each board; multi-material jigs by default. The KiCad windows reorganised into menus and sub-menus, the one-piece
