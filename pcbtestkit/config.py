@@ -251,8 +251,10 @@ DEFAULTS: Dict[str, Any] = {
         "fit_bands": "printer",
         "materials": {},            # {"rigid": "petg", "flexible": "tpu-95a", "heat": "pa-cf", "esd": "esd-petg"}
         # several materials in one jig (E5): allow, then strategy auto | multi_tool | inserts | cast | cut | single;
-        # interlock: woodpile beams where materials meet (beam_width_mm auto = 2 x nozzle, beam_layers, layer_mm,
-        # depth_cells, boundary_avoidance_cells, orientation_deg, min_reach_ratio)
+        # interlock: where printed materials meet and there is room they are woven together, each interface with the
+        # weave that holds best for the pair and the room (beam_width_mm, beam_layers, depth_cells: auto = chosen per
+        # interface, a number pins it; layer_mm, boundary_avoidance_cells, orientation_deg: auto = diagonal or
+        # straight as the model scores them, min_reach_ratio; verify: also load each weave to failure, minutes a wall)
         "multi_material": {"allow": True, "strategy": "auto", "interlock": {}, "max_soft_fraction": 0.15,
                            "min_anchor_ratio": 0.3},
         "floor_mm": 2.0,

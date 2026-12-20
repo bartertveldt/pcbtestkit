@@ -477,16 +477,87 @@ class Geo:
         self.used = 0.0
 
 
+def _corner_normals(v, f, fl: int, crease: float) -> Tuple[List[Optional[Tuple[float, float, float]]], List[Any]]:
+    """Each face's unit normal (None: no area) and each corner's normal (None: its face's own). A corner takes the
+    faces around its vertex that turn from its own face by less than twice the crease angle, each by its angle at the
+    vertex (so a flat face counts the same however it is cut into triangles). The crease is half way between two
+    faces: a cylinder of 8 sides, 45 degrees from face to face, is round; a box's edge or a step, 90 degrees, is sharp,
+    and a cylinder's cap never leans its side."""
+    sqrt, atan2, pi = math.sqrt, math.atan2, math.pi
+    edge = 2.0 * crease * crease - 1.0                  # cos(2 acos(crease))
+    nv = len(v) // 3
+    un: List[Optional[Tuple[float, float, float]]] = []
+    ang = [0.0] * fl
+    inc: List[List[int]] = [[] for _ in range(nv)]
+    for q in range(0, fl, 3):
+        i, j, k = f[q], f[q + 1], f[q + 2]
+        i3, j3, k3 = 3 * i, 3 * j, 3 * k
+        ax, ay, az = v[i3], v[i3 + 1], v[i3 + 2]
+        ux, uy, uz = v[j3] - ax, v[j3 + 1] - ay, v[j3 + 2] - az
+        wx, wy, wz = v[k3] - ax, v[k3 + 1] - ay, v[k3 + 2] - az
+        nx, ny, nz = uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx
+        ln = sqrt(nx * nx + ny * ny + nz * nz)
+        if ln < 1e-20:
+            un.append(None)
+            continue
+        un.append((nx / ln, ny / ln, nz / ln))
+        # the angles at the three corners: atan2(|u x w|, u . w), |u x w| being the same for all three
+        ai = atan2(ln, ux * wx + uy * wy + uz * wz)
+        aj = atan2(ln, (ux - wx) * ux + (uy - wy) * uy + (uz - wz) * uz)
+        ang[q], ang[q + 1], ang[q + 2] = ai, aj, pi - ai - aj
+        inc[i].append(q)
+        inc[j].append(q + 1)
+        inc[k].append(q + 2)
+    cn: List[Any] = [None] * fl
+    for cs in inc:
+        if len(cs) < 2:
+            continue
+        # the faces around the vertex by direction (a flat face cut into triangles is one direction)
+        groups: List[List[Any]] = []
+        for q in cs:
+            n = un[q // 3]
+            for g in groups:
+                if g[0] * n[0] + g[1] * n[1] + g[2] * n[2] > 0.99999:
+                    g[3] += ang[q]
+                    g[4].append(q)
+                    break
+            else:
+                groups.append([n[0], n[1], n[2], ang[q], [q]])
+        if len(groups) < 2:
+            continue
+        for g in groups:
+            gx, gy, gz = g[0], g[1], g[2]
+            sx = sy = sz = 0.0
+            near = 0
+            for h in groups:
+                if gx * h[0] + gy * h[1] + gz * h[2] > edge:
+                    sx += h[0] * h[3]
+                    sy += h[1] * h[3]
+                    sz += h[2] * h[3]
+                    near += 1
+            if near < 2:
+                continue
+            sl = sqrt(sx * sx + sy * sy + sz * sz)
+            if sl > 1e-30:
+                nn = (sx / sl, sy / sl, sz / sl)
+                for q in g[4]:
+                    cn[q] = nn
+    return un, cn
+
+
 def pack(meshes: Sequence[Any], crease: float = 0.9
          ) -> Tuple[array, int, int, int, array, array, List[Tuple[float, ...]]]:
     """(interleaved vertices: position, normal, linear rgba, metallic, roughness; opaque vertex count, thin layer
     vertex count, see-through vertex count, opaque triangles for ray tracing (9 floats each), their material index, the materials). Normals
     are smooth across a mesh's shared vertices unless a face turns from its vertex's smoothed normal by more than
-    acos(``crease``) (about 25 degrees): a cylinder is round, a box keeps its edges."""
+    acos(``crease``) (about 25 degrees): a cylinder is round, a box keeps its edges. A vertex's smoothed normal weighs
+    each face by its angle at the vertex, so it does not depend on how a flat face is cut into triangles (a merged
+    face of a few long triangles shades as the same face cut into many small ones)."""
     op, th, tr = array("f"), array("f"), array("f")
     rt, rtm = array("f"), array("i")
     mats: List[Tuple[float, ...]] = []
     sqrt = math.sqrt
+    atan2 = math.atan2
     # KiCad's board: the laminate's faces under the mask are only ever seen through it: they take the mask's colour,
     # so the mask can let the copper under it show (the traces, as KiCad shows them) without the laminate's khaki
     # greying it; the laminate's edge is a darker brown, as in KiCad's pictures
@@ -503,28 +574,8 @@ def pack(meshes: Sequence[Any], crease: float = 0.9
             under = mask_rgb
             r, g, b = r * 0.45, g * 0.38, b * 0.3
         nv = len(v) // 3
-        # one smoothed normal per vertex (the area-weighted sum of its faces'); a corner whose face turns from it by
-        # more than acos(crease) keeps the face's own: a box keeps its edges (its corners' sums lean 35 degrees or
-        # more from every face), a cylinder of 8 sides or more is round
-        acc = [0.0] * (3 * nv)
         fl = len(f) - len(f) % 3
-        fn: List[Tuple[float, float, float]] = []
-        for q in range(0, fl, 3):
-            i, j, k = f[q], f[q + 1], f[q + 2]
-            i3, j3, k3 = 3 * i, 3 * j, 3 * k
-            ax, ay, az = v[i3], v[i3 + 1], v[i3 + 2]
-            ux, uy, uz = v[j3] - ax, v[j3 + 1] - ay, v[j3 + 2] - az
-            wx, wy, wz = v[k3] - ax, v[k3 + 1] - ay, v[k3 + 2] - az
-            nx, ny, nz = uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx
-            fn.append((nx, ny, nz))
-            acc[i3] += nx; acc[i3 + 1] += ny; acc[i3 + 2] += nz            # noqa: E702
-            acc[j3] += nx; acc[j3 + 1] += ny; acc[j3 + 2] += nz            # noqa: E702
-            acc[k3] += nx; acc[k3 + 1] += ny; acc[k3 + 2] += nz            # noqa: E702
-        for p3 in range(0, 3 * nv, 3):
-            sx, sy, sz = acc[p3], acc[p3 + 1], acc[p3 + 2]
-            sl = sqrt(sx * sx + sy * sy + sz * sz)
-            if sl > 1e-30:
-                acc[p3], acc[p3 + 1], acc[p3 + 2] = sx / sl, sy / sl, sz / sl
+        un, cn = _corner_normals(v, f, fl, crease)
         out = op if a >= 0.98 else th if thin(m) else tr
         trace = a >= 0.98
         if trace:
@@ -535,18 +586,15 @@ def pack(meshes: Sequence[Any], crease: float = 0.9
         buf: List[float] = []
         ext = buf.extend
         for t, q in enumerate(range(0, fl, 3)):
-            nx, ny, nz = fn[t]
-            ln = sqrt(nx * nx + ny * ny + nz * nz)
-            if ln < 1e-20:
+            n = un[t]
+            if n is None:
                 continue
-            nx, ny, nz = nx / ln, ny / ln, nz / ln
+            nx, ny, nz = n
             top = laminate and abs(nz) > 0.9
             cr, cg, cb = under if top else (r, g, b)
-            for p in (f[q], f[q + 1], f[q + 2]):
-                p3 = 3 * p
-                cx, cy, cz = acc[p3], acc[p3 + 1], acc[p3 + 2]
-                if cx * nx + cy * ny + cz * nz <= crease:
-                    cx, cy, cz = nx, ny, nz
+            for c in range(3):
+                p3 = 3 * f[q + c]
+                cx, cy, cz = cn[q + c] or n
                 ext((v[p3], v[p3 + 1], v[p3 + 2], cx, cy, cz, cr, cg, cb, a, metal, rough))
             if trace:
                 i, j, k = f[q], f[q + 1], f[q + 2]

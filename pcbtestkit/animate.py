@@ -288,28 +288,36 @@ class JigMesh:
             from . import material as M
             from .multimat import to_layered
             L = to_layered(grid["H"], grid["nx"], grid["ny"], grid["res"], grid["overlay"], grid["mm"]["mats"])
-            meshes = []
-            for mi in L.used():
-                idx: Dict[Tuple[float, float, float], int] = {}
-                vs: List[Tuple[float, float, float]] = []
-                fs = []
-                for tri in L.mesh(mi, grid.get("warp")):
-                    f = []
-                    for q in tri:
-                        if q not in idx:
-                            idx[q] = len(vs)
-                            vs.append(q)
-                        f.append(idx[q])
-                    fs.append(f)
-                meshes.append((mi, vs, fs))
-            for mi, vs, fs in meshes:
-                if mi == 0:
-                    verts, faces = vs, fs
-                else:
-                    col = str((M.get(L.materials[mi]) or {}).get("color") or "#3b7dd8")
-                    rgb = tuple(int(col[k:k + 2], 16) / 255.0 for k in (1, 3, 5)) if len(col) == 7 else (0.23, 0.49, 0.85)
-                    m.mats_extra.append((vs, fs, rgb))
-            if not any(mi == 0 for mi, _v, _f in meshes):
+
+            def bodies(outer: bool):
+                """The rigid body (verts, faces) and the others (verts, faces, colour): ``outer``, only their faces
+                on air (what a picture can see: the weaves inside add nothing), else closed (to cut open)."""
+                rigid, others = None, []
+                for mi in L.used():
+                    idx: Dict[Tuple[float, float, float], int] = {}
+                    vs: List[Tuple[float, float, float]] = []
+                    fs = []
+                    for tri in L.mesh(mi, grid.get("warp"), outer=outer):
+                        f = []
+                        for q in tri:
+                            if q not in idx:
+                                idx[q] = len(vs)
+                                vs.append(q)
+                            f.append(idx[q])
+                        fs.append(f)
+                    if mi == 0:
+                        rigid = (vs, fs)
+                    else:
+                        col = str((M.get(L.materials[mi]) or {}).get("color") or "#3b7dd8")
+                        rgb = tuple(int(col[k:k + 2], 16) / 255.0 for k in (1, 3, 5)) if len(col) == 7 else \
+                            (0.23, 0.49, 0.85)
+                        others.append((vs, fs, rgb))
+                return rigid, others
+            rigid, m.mats_extra = bodies(True)
+            m._closed_bodies = lambda: bodies(False)
+            if rigid is not None:
+                verts, faces = rigid
+            else:
                 verts, faces = render_mesh(grid["H"], grid["nx"], grid["ny"], grid["res"], grid.get("warp"))
         else:
             verts, faces = render_mesh(grid["H"], grid["nx"], grid["ny"], grid["res"], grid.get("warp"))
@@ -322,6 +330,8 @@ class JigMesh:
         return m
 
     mats_extra: List[Tuple[list, list, tuple]] = []
+    _closed_bodies = None          # E5: the bodies closed, for frames cut at a print height (made on first use)
+    _cut_with = None
 
     def __init__(self, stl_path: str):
         idx: Dict[Tuple[float, float, float], int] = {}
@@ -348,15 +358,27 @@ class JigMesh:
         gives exactly the part printed so far: top faces above the cap collapse into the current layer."""
         if zcap is None and not extra and self._full is not None:
             return self._full
+        others = getattr(self, "mats_extra", None) or ()
+        faces_txt = self.faces
         if zcap is None:
             out = ["#VRML V2.0 utf8\n", _shape_wrl(self.verts, self.faces, self.COLOR)]
         else:                       # printed so far: each vertex's x y (and z) written once, the cap once a frame
+            if self._closed_bodies is not None:
+                # E5: a cut shows inside the jig, so the bodies are drawn closed there (all faces, made once)
+                if self._cut_with is None:
+                    rigid, extra_c = self._closed_bodies()
+                    rv, rf = rigid if rigid is not None else (self.verts, None)
+                    self._cut_with = (rv, _faces_txt(rf) if rf is not None else self.faces, extra_c)
+                    self._pt_txt = None
+                verts, faces_txt, others = self._cut_with
+            else:
+                verts = self.verts
             if getattr(self, "_pt_txt", None) is None:
-                self._pt_txt = [("%.4f %.4f " % (x * _S, y * _S), z, "%.4f" % (z * _S)) for x, y, z in self.verts]
+                self._pt_txt = [("%.4f %.4f " % (x * _S, y * _S), z, "%.4f" % (z * _S)) for x, y, z in verts]
             cz = "%.4f" % (zcap * _S)
             pts = ",\n".join(xy + (zt if z < zcap else cz) for xy, z, zt in self._pt_txt)
-            out = ["#VRML V2.0 utf8\n", _shape_pts_wrl(pts, self.faces, self.COLOR)]
-        for v, f, col in getattr(self, "mats_extra", None) or ():      # E5: the other materials' bodies
+            out = ["#VRML V2.0 utf8\n", _shape_pts_wrl(pts, faces_txt, self.COLOR)]
+        for v, f, col in others:                                        # E5: the other materials' bodies
             if zcap is not None:
                 if min(p[2] for p in v) >= zcap:
                     continue

@@ -2,6 +2,106 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+### Woven interfaces, each the strongest that fits (E5 F5.7)
+- **Every printed zone is woven into what it touches, where there is room:** liners as before, and now heat zones,
+  ESD and chemical skins, sturdy rings and custom zones too (labels and see-through windows stay plain: a weave
+  would show). A zone that must stay whole (a heat zone, an ESD or chemical skin) is woven **one-sided**: only its
+  own material reaches out, as beams into the body around it, so no PETG enters a hot part's zone. A heat zone of
+  PA-CF, which bonds poorly to PETG and was held only by its shape until now, is now locked in by beams.
+- **Each weave is chosen by the mechanics** (`pcbtestkit/interlock_opt.py`): every weave the printer can make (each
+  material's beam width from two nozzle widths up, 1 to 4 layers per group, 1 to 3 deep) is scored for the pair
+  and the room there is, and the strongest that fits is built. A weave's strength is the weakest of five loads
+  (pulled off and pushed along a floor; pulled off, pushed up and pushed along a wall), each the higher of the
+  first failure with the bond intact and what the weave carries by its shape once the bond has broken, from each
+  material's strength along and across its layers and how well the two bond. Two aims count, as the bond ratings
+  are the roughest data: the strength with the bond, and the strength by shape alone; the weave built is never far
+  behind the best in either (a weave that comes apart without its bond cannot win), and where every weave that
+  fits fails one load, the next weakest decides. The weaker material gets the wider beams.
+- **Dovetails across walls between rigid materials:** a beam that crosses a wall can now be narrow where it
+  crosses the interface and wider by a shoulder each side beyond it, so it cannot slide back out of its slot once
+  the bond breaks. The shoulder is one more axis of the search, scored by the same model (the charts have a taper
+  axis), so a wall is dovetailed only where that holds more. Floors keep the woodpile. Dovetails are offered
+  only between materials within 8 times of each other's stiffness: a flexible head squeezes through its neck, and
+  in published tensile tests dovetails held well below an interlaced lattice (Kuipers et al., "ITIL", Additive
+  Manufacturing 50, 2022). So PETG with TPU keeps straight beams. Posts with caps through the floor were tried and
+  left out: in shear they held 40 to 70 % less. The guide's weave table gives each wall's shoulder.
+- **Rules from published tests, where the model cannot see the effect itself:**
+  - Between a stiff and a flexible material, a weave reaching at least 2 mm across goes first whenever one scores
+    within 10 % of the best: interleaving PETG and TPU over 2 mm took strain far better than over 1 mm (Frenkel
+    et al., Biomimetics 7:170, 2022), and longer transitions moved failure away from the interface (Saldivar et
+    al., Nature Communications 14:7919, 2023). The first-failure model scores strength, not toughness.
+  - The guide gives each weave against the most any interlock of the two materials can carry, each material's
+    share of the section in proportion to the other's strength (ITIL, eq. 1): PETG with TPU 95A 6.7 MPa, of which
+    the weaves the model picks reach 74 to 82 % with the bond, as ITIL's best lattices did (about 75 to 82 %).
+  - A graded transition (each material's beams narrowing as they reach into the other) was modelled too and left
+    out: it lowered the strength with the bond intact in every case, and it does not lower the strain
+    concentration in a repeating cell either (a flat joint scores lowest there: what the graded joints in the
+    papers gain comes from free edges and large strain, which a repeating cell does not have).
+- **Walls hold by their shape at any depth:** the bars along a wall (straight beams) are now laid from the wall
+  out, the other material's bar next to each body, as in the interlaced lattice of Kuipers et al. ("ITIL", 2022):
+  each material's bar lies behind one of the other's. Before, they fell on a fixed grid, and where the grid put each
+  body's own bar next to it that layer was a flat joint: a wall one period deep then came apart once its bond
+  broke (its stiffness without the bond was a thousandth of the interlocked one's).
+- **Diagonal or straight, as the model scores them** (`interlock.orientation_deg` is now `auto`): diagonal beams
+  cross every wall, straight ones cross a wall in every other group and lie along it in the rest; each is scored
+  with its own model of a wall (a new cell, `cell_diagonal`, the voxel staircase the printer prints) and the
+  stronger is built. A number still pins the orientation.
+- **Diagonal weaves are built as designed.** Where the band edge cuts a 45-degree beam, its end narrows to a
+  point; the print check used to unravel the beams from there, leaving too little to pass the reach check, so
+  a diagonal wall quietly fell back to straight beams. The tips are now trimmed to a printable square end
+  first, and diagonal beam widths are checked by nozzle-line squares (at any angle), not along X.
+- **Loaded to failure** (`pcbtestkit/interlock_nl.py`; `interlock.verify`): a weave is loaded past its first
+  failure, as in a tensile test: the bead or bond face nearest its strength softens in saw-tooth steps (or the bond
+  face lets go and only touches), the cell is solved again, and so on until it has come apart (a sequentially
+  linear analysis, Rots and Invernizzi 2004). It gives the ultimate strength, what holds by shape alone and the
+  work to pull it apart. Checked against ITIL's published cells (PLA with PP, which do not bond): 6.8 and 6.1 MPa
+  against their finite-element 6.2 and 5.6 MPa and tensile tests of 6 to 7 MPa. A floor of PA-CF and PETG whose
+  bond lets go first at 9.9 MPa carries up to 16.6 MPa. With `verify` on, the three best weaves of each interface
+  are loaded to failure and the strongest built, and the guide gives each its first failure, ultimate strength and
+  work to failure (results are kept in `~/.pcbtestkit/cache`; a wall takes about a minute, a diagonal one more).
+- **The weave builder is 1.4 times as fast,** with the same weaves: a voxel's material is read a column at a time,
+  the band is grown run by run, and the thin-beam and loose-piece checks work along whole lines.
+- **Every weave is one the selected printer can print:** each material's beams are at least two lines of the nozzle
+  of the tool that prints it (a TPU tool with a 0.6 mm nozzle gets 1.25 mm beams beside 1.0 mm PETG beams from a 0.4
+  mm tool), nothing a weave leaves in any layer is narrower than one line of its nozzle (a new check: the swaps that
+  would leave such a sliver are undone; on the sample jig the weaves had left slivers in about 3,000 grid cells,
+  counted layer by layer), and the layer groups are whole layers of the printer's layer height (`accuracy.layer_mm`;
+  `interlock.layer_mm` is now `auto`). The guide's table lists the narrowest beam each tool prints there.
+- **Big meshes are checked too:** the watertight check numbers the vertices and keeps each edge as one number, so it
+  needs about a fifth of the memory and checks meshes up to 2 million triangles (was 600,000; a larger one was
+  reported by size only). Weaves make a jig's printed bodies larger (a batch of four sample boards: 885,000
+  triangles instead of 261,000), and those are checked again.
+- **The room is measured at each interface:** how deep each side reaches behind it, vertically and sideways (where
+  the two actually face each other), and how wide it is across; no beam is wider than the interface (a beam
+  crossing a narrower strip is too short to hold). An interface too narrow for any beam says so, with its sizes.
+- **A finite-element model of the weave** (`pcbtestkit/interlock_fe.py`, standard library only): one repeating cell
+  of the woodpile, 8-node box elements with incompatible modes (thin beams bend as beams), mirror planes where the
+  load allows them and a whole period with periodic ends for shear (contact that only pushes is not mirrored by a
+  shear), a banded direct solver, and frictionless push-only contact where the bond has broken; failure is judged on
+  stresses averaged over a bead, so it does not depend on the mesh. It is checked against exact answers (a bar,
+  layers in series and side by side, a cantilever within 1 %, contact that pushes but never pulls). Its results
+  are design charts for every shape and stiffness ratio (`pcbtestkit/interlock_charts.py`, computed by
+  `tools/interlock_charts.py`; `--check` recomputes entries).
+- The guide's **Why it holds together** table lists each interface: the two materials and their bond, the weave
+  (beam widths, group height, depth, one-sided or not) and what it holds against plain contact. `materials.json`
+  carries the same, with the room there was and the rank of the weave built.
+- Materials have an `interlayer_ratio` (strength across the layers over the strength along them; typical values
+  for every printed material in the library).
+- `jig.multi_material.interlock`: `beam_width_mm`, `beam_layers` and `depth_cells` are `auto` (chosen per
+  interface); a number pins it. The layer groups line up with the floor between the two materials.
+- **Weaves cost nothing to draw:** the pictures and videos of a multi-material jig draw each body's faces on air
+  only (`Layered.mesh(..., outer=True)`); where two bodies touch, inside the jig, nothing can be seen, so the
+  weaves add no triangles. On the sample jig: 79,000 triangles instead of 407,000, the same surface, the sample's
+  run with videos 7 % faster; and the see-through shots no longer show the weaves inside as a white lattice.
+  Frames cut open at a print height still draw the bodies closed. The STL and 3MF files keep every body closed,
+  as slicers need.
+- Fixed: diagonal beams were narrower than one beam width across the beam (by the square root of two).
+
+These are first-failure estimates from typical material data, made to compare weaves and material pairs; the
+interlock pull coupon (`pcbtestkit jig coupons --kinds interlock`) is how a printer calibrates them.
+
 ## 1.4.0 (2026-12-18)
 
 Your printers, described by every parameter that matters, with presets by brand and model; the best of them chosen

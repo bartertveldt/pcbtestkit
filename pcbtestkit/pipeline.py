@@ -408,7 +408,7 @@ def run_pipeline(design: Design, out_dir: Optional[str] = None, outputs: Optiona
             step("Rendering 3D views with KiCad (this takes a minute)", 0.88)
             from .visuals import build_visuals
             try:
-                visuals = build_visuals(design, plan, fixture, jig, paths, vdir)
+                visuals = build_visuals(design, plan, fixture, jig, paths, vdir, grids=jig_grids)
             except Exception as exc:  # renders are optional
                 visuals = {"images": {}, "log": ["renders failed: %r" % exc]}
             if os.path.exists(os.path.join(vdir, "render.log")):

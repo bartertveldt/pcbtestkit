@@ -419,11 +419,23 @@ accept one (`pcbtestkit jig needs BOARD --accept-all`, "Accept all suggestions" 
 
 Accepted needs are built into the jig. Hot parts are found and get their heat need on their own. **Multi-material
 jigs are the default** (`jig.multi_material.allow`, from 1.4.0): on a printer with a tool for each material (the
-default setup has four), a hot part's pocket is a heat-resistant zone (PA-CF under a soldering iron's heat) woven into
-the jig, and a liner is a flexible body inside
-the pocket, pressing the part by 0.15 mm, woven into the rigid body with **woodpile beams** that every build verifies,
-and you get a **3MF** with every body in place. A one-tool printer gets the liners as separate prints, cast silicone
-with a printed core, or sheet pads cut from 1:1 templates; with one material the pocket simply fits the largest part.
+default setup has four), a hot part's pocket is a heat-resistant zone (PA-CF under a soldering iron's heat) and a
+liner is a flexible body inside the pocket, pressing the part by 0.15 mm, and you get a **3MF** with every body in
+place. Wherever two printed materials meet and there is room, they are **woven** into each other with woodpile beams
+that every build verifies: liners, heat zones, ESD skins and the rest. Between two rigid materials the beams across a
+wall can be dovetailed, wider beyond the interface than where they cross it, so they hold by their shape even
+pulled straight apart; a flexible material gets straight beams and a transition at least 2 mm long, as published
+tests advise. The bars along a wall are laid in the interlaced lattice's interlocked order, so a wall holds by its
+shape however it falls on the grid, and each interface gets diagonal or straight beams, whichever the model scores
+higher. On request (`interlock.verify`) each weave is loaded to failure, which matches published tensile tests
+within about 10 %. Each
+weave (how wide each material's beams are, how many layers make a group, how deep it reaches, how far its dovetails
+flare) is chosen for the room measured at that interface from
+design charts of a finite-element model of the weave, with the two materials' strengths and how well they bond:
+strong with the bond, and still holding by its shape if the bond is weaker than rated. A zone that must stay
+whole, like a heat zone, reaches out into the body and is never entered. The weaves add nothing to draw: pictures
+and videos show only the faces on air. A one-tool printer gets the liners as separate prints, cast silicone with a
+printed core, or sheet pads cut from 1:1 templates; with one material the pocket simply fits the largest part.
 The guide's **Materials** section lists the bodies, grams, the print steps and why it holds together.
 
 ### Printers

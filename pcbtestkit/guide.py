@@ -704,18 +704,84 @@ def materials_section(jig: Dict[str, Any]) -> str:
                          _e("; ".join(v.get("lost") or []) or "-")) for r, v in sorted(parts.items())))
     il = m.get("interlocks") or []
     if il:
-        items = []
+        h.append("<h4>Why it holds together</h4><p class='small'>Where two printed materials meet and there is room, "
+                 "they are woven into each other: beams of one pass over and under beams of the other, so they hold by "
+                 "their shape, not by adhesion alone. Across a wall the beams can be dovetailed: a beam is wider on "
+                 "the far side of the interface than where it crosses it, so it cannot be pulled back out even once "
+                 "the bond breaks. Each weave (how wide each material's beams are, how many layers make a group, how "
+                 "deep it reaches, how far its dovetails flare) is chosen from every weave the printer can make in the "
+                 "room "
+                 "measured there, by a finite-element model of the weave with these two materials' strengths: strong "
+                 "with the bond intact, and still holding by its shape if the bond is weaker than rated. A zone that "
+                 "must stay whole (a heat zone, an ESD skin) reaches out into the body and is never entered. Every "
+                 "build checks that the bodies keep their volume, never overlap, "
+                 "each reach across the interface, stay in one piece, have no beam thinner than its width and "
+                 "nothing the printer cannot print: each material's beams at least two lines of the nozzle that prints "
+                 "it, no piece narrower than one line, the layer groups whole layers. The "
+                 "strengths are first-failure estimates from typical material data: they compare weaves, the pull "
+                 "coupon (<code>pcbtestkit jig coupons --kinds interlock</code>) calibrates them.</p>")
+        rows = []
         for x in il:
-            if x.get("beams"):
-                items.append("%s: woodpile beams %.1f mm wide (%s), %s reaching %.0f %% / %.0f %% across" % (
-                    x["ref"], x["beam_mm"], x["orientation"], x["with"], 100 * x["reach"][0], 100 * x["reach"][1]))
+            what = "%s %s (%s in %s, bond %s)" % (x["ref"], x.get("need", "liner"), x["with"], x.get("body", "-"),
+                                                  x.get("bond", "?"))
+            pr = x.get("printer") or {}
+            if pr.get("body") and pr.get("zone"):
+                # what the printer can make: each material's narrowest beam with the nozzle of its own tool
+                limit = "; the narrowest this printer prints: %s, %s mm layers" % (" / ".join(
+                    "%g mm (%s%g mm nozzle)" % (t["beam_mm"], (t["tool"] + ", ") if t.get("tool") else "",
+                                                t["nozzle_mm"]) for t in (pr["body"], pr["zone"])), pr["layer_mm"])
             else:
-                items.append("%s: %s" % (x["ref"], x.get("note") or "plain contact"))
-        h.append("<h4>Why it holds together</h4><p class='small'>Where two materials meet, they are woven into each "
-                 "other: beams of one pass over and under beams of the other, so they hold mechanically, not by "
-                 "adhesion alone. Every build checks that the bodies keep their volume, never overlap, each reach "
-                 "across the interface, stay in one piece and have no beam thinner than one beam width.</p><ul>%s</ul>"
-                 % "".join("<li>%s</li>" % _e(x) for x in items))
+                limit = ""
+            if x.get("beams"):
+                bm = x["beam_mm"] if isinstance(x["beam_mm"], list) else [x["beam_mm"], x["beam_mm"]]
+                dt = (", dovetailed %g mm each side (%d dovetails)" % (x["shoulder_mm"], x.get("dovetails", 0))
+                      if x.get("shoulder_mm") and x.get("dovetails") else "")
+                tr = (x.get("strength") or {}).get("transition_mm")
+                weave = "beams %g / %g mm, %g mm groups, %s deep%s, %s%s%s%s" % (
+                    bm[0], bm[1], x.get("group_mm", 0.4), x.get("depth", 2),
+                    " (a %g mm transition)" % tr if tr else "", x["orientation"],
+                    ", one-sided" if x.get("one_sided") else "", dt, limit)
+                sg = x.get("strength") or {}
+                if sg:
+                    from .interlock_opt import LOAD_TEXT
+                    plain = ("%.1f MPa" % sg["plain_mpa"]) if sg.get("plain_mpa") else "nothing once the bond breaks"
+                    held = sg.get("loads") or {}
+                    if sg["mpa"] <= 0 and any(v > 0 for v in held.values()):
+                        # one load finds nothing to hold it (no room for a deep enough weave there): say which,
+                        # and what the weave holds against the others
+                        zero = [LOAD_TEXT.get(k, k) for k, v in sorted(held.items()) if v <= 0]
+                        k2, v2 = min(((k, v) for k, v in held.items() if v > 0), key=lambda kv: kv[1])
+                        hold = "nothing when %s (no room for a weave deep enough there; plain contact: %s); " \
+                               "%.1f MPa or more against the other loads (the weakest: %s)" % (
+                                   " or ".join(zero), plain, v2, LOAD_TEXT.get(k2, k2))
+                    else:
+                        hold = "%.1f MPa (plain contact: %s), %.1f MPa by its shape once the bond breaks; weakest " \
+                               "when %s" % (sg["mpa"], plain, sg.get("held_mpa", 0.0), sg.get("governs", "?"))
+                        if sg.get("upper_mpa"):
+                            hold += "; the most any interlock of these two can carry is %.1f MPa: this weave " \
+                                    "reaches %.0f %% of it with the bond, %.0f %% by its shape alone" % (
+                                        sg["upper_mpa"], 100.0 * sg["mpa"] / sg["upper_mpa"],
+                                        100.0 * sg.get("held_mpa", 0.0) / sg["upper_mpa"])
+                        tf = sg.get("to_failure") or {}
+                        parts = []
+                        for kind, label in (("floor", "off the floor"), ("wall", "off the walls")):
+                            bo, de = tf.get(kind + ".pull.bonded"), tf.get(kind + ".pull.debonded")
+                            if bo:
+                                parts.append("pulled %s it first gives at %.1f MPa and carries up to %.1f MPa "
+                                             "(%.2f kJ/m2 to pull apart)%s" % (
+                                                 label, bo["first_mpa"], bo["ultimate_mpa"], bo["work_kj_m2"],
+                                                 ", %.1f MPa by its shape alone" % de["ultimate_mpa"] if de else ""))
+                        if parts:
+                            hold += ". Loaded to failure: " + "; ".join(parts)
+                else:
+                    hold = "-"
+            else:
+                weave = x.get("note") or "plain contact"
+                hold = "-"
+            rows.append("<tr><td>%s</td><td class='small'>%s</td><td class='small'>%s</td></tr>" % (
+                _e(what), _e(weave), _e(hold)))
+        h.append("<table class='sortable'><tr><th>Interface</th><th>Weave</th><th>Holds</th></tr>%s</table>" %
+                 "".join(rows))
     if m.get("suggestion"):
         h.append("<p class='small'>%s.</p>" % _e(m["suggestion"][0].upper() + m["suggestion"][1:]))
     lost = list(m.get("lost") or [])

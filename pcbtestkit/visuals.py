@@ -214,6 +214,63 @@ def jig_scene_shapes(stl_path: str, origin_x: float, origin_y: float, support_mm
     return [(verts, faces, color)]
 
 
+def jig_outer_shapes(grid: Optional[Dict[str, Any]], jig: Dict[str, Any], support_mm: float
+                     ) -> Optional[List[Shape]]:
+    """A multi-material jig (E5) straight from its grid: every body with only its faces on air, in the jig's colour
+    or its material's, as :func:`jig_scene_shapes` places them. Where two bodies touch, inside the jig, nothing can
+    be seen, so a weave between them adds no triangles to draw. None when the grid is not this jig's."""
+    if not grid or not grid.get("overlay") or not grid.get("mm") or not grid.get("H"):
+        return None
+    size = jig.get("jig_size_mm") or [0, 0]
+    if abs(grid["nx"] * grid["res"] - float(size[0])) > 2 * grid["res"] + 1e-6 or \
+            abs(grid["ny"] * grid["res"] - float(size[1])) > 2 * grid["res"] + 1e-6:
+        return None
+    from . import material as M
+    from .multimat import to_layered
+    L = to_layered(grid["H"], grid["nx"], grid["ny"], grid["res"], grid["overlay"], grid["mm"]["mats"])
+    out: List[Shape] = []
+    for m in L.used():
+        if m == 0:
+            rgb = (0.95, 0.55, 0.12)
+        else:
+            col = str((M.get(L.materials[m]) or {}).get("color") or "#3b7dd8")
+            rgb = tuple(int(col[k:k + 2], 16) / 255.0 for k in (1, 3, 5)) if len(col) == 7 else (0.23, 0.49, 0.85)
+        idx: Dict[Tuple[float, float, float], int] = {}
+        verts: List[Tuple[float, float, float]] = []
+        faces: List[Tuple[int, ...]] = []
+        for tri in L.mesh(m, grid.get("warp"), outer=True):
+            f = []
+            for (x, y, z) in tri:
+                p = (round(x, 4), round(-y, 4), round(support_mm - z, 4))
+                if p not in idx:
+                    idx[p] = len(verts)
+                    verts.append(p)
+                f.append(idx[p])
+            faces.append(tuple(f))
+        out.append((verts, faces, rgb))
+    # each body is open on its own; together they close the jig's surface: turn them outward together
+    allv: List[Tuple[float, float, float]] = []
+    allf: List[Tuple[int, ...]] = []
+    for verts, faces, _c in out:
+        base = len(allv)
+        allv += verts
+        allf += [tuple(base + i for i in f) for f in faces]
+    if _signed_volume(allv, allf) < 0:
+        out = [(v, [tuple(reversed(f)) for f in fs], c) for v, fs, c in out]
+    return out
+
+
+def _signed_volume(verts, faces) -> float:
+    vol = 0.0
+    for f in faces:
+        a = verts[f[0]]
+        for k in range(1, len(f) - 1):
+            b, c = verts[f[k]], verts[f[k + 1]]
+            vol += (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) +
+                    a[2] * (b[0] * c[1] - b[1] * c[0]))
+    return vol
+
+
 def material_shapes(jig: Dict[str, Any], folder: str, origin_x: float, origin_y: float, support_mm: float
                     ) -> List[Shape]:
     """The other bodies of a multi-material jig (E5: liners, heat zones, labels), each in its material's colour."""
@@ -961,8 +1018,10 @@ ISO_BOTTOM = "-40,0,155"      # seen from the board's bottom side: the jig lies 
 
 
 def build_visuals(design, plan: Dict[str, Any], fixture: Optional[Dict[str, Any]], jig: Optional[Dict[str, Any]],
-                  paths: Dict[str, str], out_dir: str, size: Tuple[int, int] = (1600, 1000)) -> Dict[str, Any]:
-    """Render all stills. Returns {"images": {name: png path}, "log", "available"}."""
+                  paths: Dict[str, str], out_dir: str, size: Tuple[int, int] = (1600, 1000),
+                  grids: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Render all stills. Returns {"images": {name: png path}, "log", "available"}. ``grids``: the jigs' grids (a
+    multi-material jig is then drawn with only its outer faces)."""
     vc = (design.cfg.get("visuals") or {}) if hasattr(design, "cfg") else {}
     if vc.get("width") and vc.get("height") and tuple(size) == (1600, 1000):
         size = (int(vc["width"]), int(vc["height"]))
@@ -1035,8 +1094,10 @@ def build_visuals(design, plan: Dict[str, Any], fixture: Optional[Dict[str, Any]
         x0, y0, _, _ = jig["board_bbox_in_jig_mm"]
         ox, oy = bb.x0 - x0, bb.y0 - y0               # board coords of the jig frame origin
         support = float(jig["support_height_mm"])
-        shapes = jig_scene_shapes(paths["jig_stl"], ox, oy, support)
-        shapes += material_shapes(jig, os.path.dirname(paths["jig_stl"]), ox, oy, support)
+        shapes = jig_outer_shapes((grids or {}).get("holding"), jig, support)
+        if shapes is None:
+            shapes = jig_scene_shapes(paths["jig_stl"], ox, oy, support)
+            shapes += material_shapes(jig, os.path.dirname(paths["jig_stl"]), ox, oy, support)
         jig_wrl = scene_model(sd, "jig_scene", shapes)
         # jig alone, on a neutral plate
         jw, jl = jig["jig_size_mm"][0], jig["jig_size_mm"][1]

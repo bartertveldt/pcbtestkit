@@ -530,17 +530,52 @@ def write_stl(path: str, tris: List[Tuple], name: str = "pcbtestkit jig") -> Non
             fh.write(struct.pack("<12fH", nx_ / n, ny_ / n, nz_ / n, *a, *b, *c, 0))
 
 
+# Meshes up to this many triangles get the full check; a larger one reports its size only. The check keeps one
+# number per vertex and per edge: about 250 MB at a million triangles (the mesh itself takes more)
+MESH_CHECK_MAX = 2000000
+
+
 def mesh_check(tris: List[Tuple]) -> Dict[str, Any]:
-    """Edge-manifold / orientation check and signed volume."""
-    edges: Dict[Tuple, int] = {}
+    """Edge-manifold / orientation check and signed volume: a closed, consistently turned mesh meets every edge as
+    often one way as the other. ``unmatched_edges`` counts the edges (each way apart) for which that fails. Vertices
+    match to 1e-5 mm. The vertices as they are are tried first: a mesh closed with them is closed with them rounded
+    too (merging vertices keeps every edge matched), so only a mesh that is not needs the rounding."""
     vol = 0.0
     for a, b, c in tris:
-        for p, q in ((a, b), (b, c), (c, a)):
-            k = (tuple(round(v, 5) for v in p), tuple(round(v, 5) for v in q))
-            edges[k] = edges.get(k, 0) + 1
-        vol += (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6.0
-    unmatched = sum(1 for (p, q), n in edges.items() if edges.get((q, p), 0) != n)
-    return {"triangles": len(tris), "unmatched_edges": unmatched, "volume_mm3": round(vol, 1), "watertight": unmatched == 0}
+        vol += (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0])
+                + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6.0
+    unmatched = _unmatched(tris, False)
+    if unmatched:
+        unmatched = _unmatched(tris, True)
+    return {"triangles": len(tris), "unmatched_edges": unmatched, "volume_mm3": round(vol, 1),
+            "watertight": unmatched == 0}
+
+
+def _unmatched(tris: List[Tuple], rounded: bool) -> int:
+    """How many edges (each way apart) are not met as often one way as the other; vertices as given, or rounded to
+    1e-5 mm. One number per vertex and per edge: about 250 MB at a million triangles."""
+    ids: Dict[Tuple[float, float, float], int] = {}
+    pairs: Dict[int, int] = {}                        # (low id, high id) -> times low->high + BACK * times high->low
+    BACK = 1 << 24
+    get, put = pairs.get, ids.setdefault
+    for t in tris:
+        if rounded:
+            t = tuple((round(p[0], 5), round(p[1], 5), round(p[2], 5)) for p in t)
+        ia, ib, ic = put(t[0], len(ids)), put(t[1], len(ids)), put(t[2], len(ids))
+        for p, q in ((ia, ib), (ib, ic), (ic, ia)):
+            if p < q:
+                k = p << 32 | q
+                pairs[k] = get(k, 0) + 1
+            elif q < p:
+                k = q << 32 | p
+                pairs[k] = get(k, 0) + BACK
+            # an edge from a vertex to itself (a degenerate triangle) meets itself both ways
+    unmatched = 0
+    for n in pairs.values():
+        f, r = n & (BACK - 1), n >> 24
+        if f != r:
+            unmatched += (f > 0) + (r > 0)
+    return unmatched
 
 
 # =========================================================================== #
@@ -1324,7 +1359,7 @@ def apply_hinge(design: Design, v: Design, jig: Dict[str, Any], g: Dict[str, Any
         for m in (sh.get(key) or []) + extra_:
             tris_ += Hg.tris(m)
         write_stl(path, tris_, "PCB TestKit %s %s (hinged)" % (what, design.board.name))
-        part["mesh"] = mesh_check(tris_) if len(tris_) < 600000 else {"triangles": len(tris_)}
+        part["mesh"] = mesh_check(tris_) if len(tris_) <= MESH_CHECK_MAX else {"triangles": len(tris_)}
         made[key] = tris_
     if hp.get("one_piece") and len(made) == 2:
         pth = name("jig%s-hinged" % tag, "stl")
@@ -1348,7 +1383,7 @@ def apply_hinge(design: Design, v: Design, jig: Dict[str, Any], g: Dict[str, Any
                     design.board.name, len(objs)))
                 files["one_piece_3mf"] = p3_
                 hp["one_piece_materials"] = [rigid_id] + [b_[0] for b_ in bodies]
-            chk = mesh_check(whole) if len(whole) < 900000 else {"triangles": len(whole)}
+            chk = mesh_check(whole) if len(whole) <= MESH_CHECK_MAX else {"triangles": len(whole)}
             xs = [p_[0] for tr in whole for p_ in tr]
             ys = [p_[1] for tr in whole for p_ in tr]
             zs = [p_[2] for tr in whole for p_ in tr]
@@ -1757,7 +1792,7 @@ def build_jig(design: Design, stl_path: Optional[str] = None, scad_path: Optiona
     elif stl_path:
         tris = jig_mesh(design, H, nx, ny, res, result, sg.get("warp"))
         write_stl(stl_path, tris, "PCB TestKit solder jig %s%s" % (b.name, "" if up == "top" else " (bottom side)"))
-        result["mesh"] = mesh_check(tris) if len(tris) < 600000 else {"triangles": len(tris)}
+        result["mesh"] = mesh_check(tris) if len(tris) <= MESH_CHECK_MAX else {"triangles": len(tris)}
         result["stl"] = stl_path
     if scad_path:
         with open(scad_path, "w", encoding="utf-8") as fh:
@@ -2040,7 +2075,7 @@ def build_placement_jig(design: Design, stops: List[Dict[str, float]], stl_path:
         tris = heightmap_mesh(H, nx, ny, res) if nest else jig_mesh(design, H, nx, ny, res, result, sg.get("warp"))
         write_stl(stl_path, tris, "PCB TestKit %s %s%s" % ("paste-print nest" if nest else "placement jig", b.name,
                                                              "" if up == "top" else " (bottom side up)"))
-        result["mesh"] = mesh_check(tris) if len(tris) < 600000 else {"triangles": len(tris)}
+        result["mesh"] = mesh_check(tris) if len(tris) <= MESH_CHECK_MAX else {"triangles": len(tris)}
         result["stl"] = stl_path
     return result
 
@@ -2678,7 +2713,7 @@ def _tile_batch(design: Design, primary: Dict[str, Any], blay: Dict[str, Any], l
             tris = (heightmap_mesh(g["H"], g["nx"], g["ny"], g["res"]) if nest else
                     jig_mesh(design, g["H"], g["nx"], g["ny"], g["res"], rd, g.get("warp")))
             write_stl(files["stl"], tris, "PCB TestKit %s %s (%d boards)" % (what, name, nb))
-            rd["mesh"] = mesh_check(tris) if len(tris) < 600000 else {"triangles": len(tris)}
+            rd["mesh"] = mesh_check(tris) if len(tris) <= MESH_CHECK_MAX else {"triangles": len(tris)}
             rd["stl"] = files["stl"]
         if files.get("scad") and os.path.exists(files["scad"]) and nb > 1:
             with open(files["scad"], "r", encoding="utf-8") as fh:

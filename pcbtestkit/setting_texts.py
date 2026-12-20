@@ -319,7 +319,8 @@ _ROWS = [
      "JSON, e.g. {\"rigid\": \"petg\", \"flexible\": \"tpu-95a\", \"heat\": \"pa-cf\"}; the ids are in "
      "'pcbtestkit materials list'."),
     ("jig.multi_material.interlock", "jig_mat", "Several materials", "How materials hold together",
-     "Where two materials meet they interlock (woodpile beams); {} = automatic."),
+     "Where two printed materials meet and there is room they are woven together, each with the weave that holds "
+     "best for the pair and the room there, with the bond and by its shape alone; {} = automatic."),
     ("jig.multi_material.max_soft_fraction", "jig_mat", "Several materials", "Most flexible material (share)",
      "At most this share of a jig is the flexible material."),
     ("jig.multi_material.min_anchor_ratio", "jig_mat", "Several materials", "Anchoring of flexible parts (share)",

@@ -7,6 +7,7 @@
   "modulus_mpa": 9,
   "elongation_pct": 650,
   "tensile_mpa": 30,
+  "interlayer_ratio": 0.8,
   "hdt_c": 60,
   "max_service_c": 70,
   "density_g_cm3": 1.18,

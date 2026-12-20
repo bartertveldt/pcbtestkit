@@ -255,7 +255,7 @@ def _interlock_settings(jc: Dict[str, Any], prof: Dict[str, Any], res: float) ->
     from .interlock import settings as IS
     cal = jc.get("interlock_beam_mm") or (prof.get("calibration") or {}).get("interlock_beam_mm")
     return IS((settings(jc).get("interlock") or {}), float(prof.get("nozzle_mm", 0.4) or 0.4), res,
-              float(cal) if cal else None)
+              float(cal) if cal else None, float((prof.get("accuracy") or {}).get("layer_mm") or 0.2))
 
 
 def liner_squeeze(design, p: Dict[str, Any]) -> float:
@@ -464,6 +464,7 @@ def apply_holding(mm: Dict[str, Any], design, H: List[List[int]], nx: int, ny: i
     rmin = int(math.ceil(_q(1.0) / float(hz))) * hz
     rep: Dict[str, Any] = {"parts": {}, "lost": list(mm["lost"]), "notes": list(mm["notes"])}
     liners: Dict[str, Dict[str, Any]] = {}
+    zones: List[Dict[str, Any]] = []         # the printed zones besides liners, to weave into the body after
 
     def ok(k: int, k_own: int) -> bool:
         o = owner.get(k)
@@ -533,6 +534,7 @@ def apply_holding(mm: Dict[str, Any], design, H: List[List[int]], nx: int, ny: i
                 mi = G.mi(m["id"])
                 for k in ring:
                     G.set_range(k, max(rmin, (lows.get(k, S) - _q(2.0)) // hz * hz), G.top(k), mi, only={0})
+                zones.append({"ref": ref, "need": "sturdy", "material": m["id"], "cells": set(ring), "keep": False})
                 pr["done"].append("sturdy: a %s ring around the pocket" % m["name"])
             else:
                 pr["done"].append("sturdy (%s): %s" % (zone, "print with %s" % nd["sturdy"].get("walls", 5) +
@@ -561,6 +563,8 @@ def apply_holding(mm: Dict[str, Any], design, H: List[List[int]], nx: int, ny: i
                     continue
                 G.set_range(k, max(rmin, top - sk), top, mi, only={0})
                 n += 1
+            zones.append({"ref": ref, "need": need, "material": m["id"], "cells": {k for k in cells if ok(k, p["k"])},
+                          "keep": True})
             if need == "esd" and nd["esd"].get("ground_stud"):
                 pr["done"].append(_ground_stud(G, P, mi, nx, ny, res, S, rmin, ok, p["k"]))
             pr["done"].append("%s: a %.1f mm %s skin on the pocket (%d cells)" % (need, sk / float(Q), m["name"], n))
@@ -574,6 +578,7 @@ def apply_holding(mm: Dict[str, Any], design, H: List[List[int]], nx: int, ny: i
                 for k in cells:
                     top = G.top(k)
                     G.set_range(k, max(rmin, top - _q(float(z1))), max(rmin, top - _q(float(z0))), mi)
+                zones.append({"ref": ref, "need": "custom", "material": m["id"], "cells": set(cells), "keep": False})
                 pr["done"].append("custom: %d cells in %s" % (len(cells), m["name"]))
             else:
                 pr["lost"].append("custom zone: needs a multi-material printer")
@@ -633,6 +638,7 @@ def apply_holding(mm: Dict[str, Any], design, H: List[List[int]], nx: int, ny: i
                 for k in cells:
                     zl = max(rmin, (lows.get(k, S) - _q(float(plan.get("zone_mm", 3.0)))) // hz * hz)
                     G.set_range(k, zl, G.top(k), mi, only=bad)
+                zones.append({"ref": ref, "need": "heat", "material": hm["id"], "cells": set(cells), "keep": True})
                 pr["done"].append("heat: a %s zone %.1f mm around the pocket" % (hm["name"], plan.get("zone_mm", 3.0)))
             else:
                 pr["lost"].append("heat zone in %s: needs a multi-material printer" % hm["name"])
@@ -649,7 +655,7 @@ def apply_holding(mm: Dict[str, Any], design, H: List[List[int]], nx: int, ny: i
     # 4. interlocks (one print with every material)
     inter: List[Dict[str, Any]] = []
     if strat == "multi_tool" and G.ov:
-        inter = _interlocks(G, mm, liners, nx, ny, res, rep)
+        inter = _interlocks(G, mm, liners, zones, nx, ny, res, rep)
     # 5. the rules of F5.7
     errors = _rules(G, mm, liners, by_owner, nx, ny, res, S, rep) if G.ov else []
     if errors:
@@ -981,54 +987,167 @@ def to_layered(H: List[List[int]], nx: int, ny: int, res: float, overlay: Dict[i
     return L
 
 
-def _crop(L: Layered, cells) -> Tuple[Layered, int, int]:
+def _crop(L: Layered, cells, margin: int = 6) -> Tuple[Layered, int, int]:
     js = [c[1] for c in cells]
     is_ = [c[0] for c in cells]
-    i0, i1, j0, j1 = max(0, min(is_) - 6), min(L.nx - 1, max(is_) + 6), max(0, min(js) - 6), min(L.ny - 1, max(js) + 6)
+    i0, i1 = max(0, min(is_) - margin), min(L.nx - 1, max(is_) + margin)
+    j0, j1 = max(0, min(js) - margin), min(L.ny - 1, max(js) + margin)
     C = Layered(i1 - i0 + 1, j1 - j0 + 1, L.res, L.materials)
     for j in range(j0, j1 + 1):
         C.cols[j - j0] = L.cols[j][i0:i1 + 1]
     return C, i0, j0
 
 
-def _interlocks(G: _Grid, mm, liners, nx, ny, res, rep) -> List[Dict[str, Any]]:
+def _interlocks(G: _Grid, mm, liners, zones, nx, ny, res, rep) -> List[Dict[str, Any]]:
+    """Weave every printed zone into what it touches, where there is room (F5.7): each liner, heat zone, ESD or
+    chemical skin, sturdy ring and custom zone, with each printed material it meets. The weave for each pair is the
+    strongest the printer can make in the room there is (:mod:`pcbtestkit.interlock_opt`); a zone that must stay
+    whole (heat, ESD, chemical) is woven one-sided, only its own material reaching out. Labels and windows stay
+    plain (a weave would show)."""
     from . import interlock as IL
+    from . import interlock_opt as IO
     from . import material as M
     out = []
     st = mm["interlock"]
-    rigid = mm["rigid"]
+    # each material prints with the nozzle of its own tool: its beams and the pieces a weave leaves are sized to it
+    from . import printer as PR
+    prof = mm.get("prof") or {}
+    try:
+        on = [mm["lib"].get(x) or {"id": x} for x in G.mats]
+        tool_of = PR.assign(prof, [x for x in on if x.get("printed", True)])["tools"]
+        tools = {t["tool"]: t for t in PR.tool_list(prof)}
+    except (KeyError, TypeError, ValueError):
+        tool_of, tools = {}, {}
+
+    def lim(mid: str) -> Dict[str, Any]:
+        t = tools.get(tool_of.get(mid) or "")
+        out_ = IL.limits(float((t or {}).get("nozzle_mm") or st["nozzle_mm"]), res, st.get("calibrated_beam_mm"))
+        out_["tool"] = tool_of.get(mid)
+        return out_
+    todo = []
     for ref, ln in sorted(liners.items()):
-        if ln["how"] != "print":
+        if ln["how"] == "print":
+            todo.append((ref, "liner", ln["material"], {(k % nx, k // nx) for k in ln["cells"]}, False, ln))
+    for z in zones:
+        todo.append((z["ref"], z["need"], z["material"], {(k % nx, k // nx) for k in z["cells"]}, z["keep"], None))
+    for ref, need, mid, cells, keep, ln in todo:
+        if not cells or mid not in G.mats:
             continue
-        m = mm["lib"].get(ln["material"])
-        bnd = M.bond(rigid, m) if m else "poor"
-        cells = {(k % nx, k // nx) for k in ln["cells"]}
-        if not cells:
-            continue
+        b = G.mats.index(mid)
+        mb = mm["lib"].get(mid) or {"id": mid, "name": mid}
         L = to_layered(G.H, nx, ny, res, G.ov, G.mats)
-        C, i0, j0 = _crop(L, cells)
-        a, b = 0, G.mats.index(ln["material"])
-        r = IL.weave(C, a, b, st, {(i - i0, j - j0) for i, j in cells})
-        entry = {"ref": ref, "with": ln["material"], "bond": bnd, "beams": r.get("ok", False),
-                 "note": r.get("note", "")}
-        if r.get("ok"):
-            for jj in range(C.ny):
-                for ii in range(C.nx):
-                    k = (jj + j0) * nx + ii + i0
-                    col = C.cols[jj][ii]
-                    if col != L.cols[jj + j0][ii + i0]:
-                        G.put(k, col)
-            entry.update({"beam_mm": r["beam_mm"], "orientation": r["orientation"], "reach": r["reach"],
-                          "voxels": r["beams"], "avoidance": r["avoidance"]})
-        else:
-            n = _anchors(G, ln, mm, nx, ny, res)
-            entry["anchors"] = n
-            entry["note"] = (r.get("note") or "no beams") + ("; %d mushroom anchors through the floor" % n if n else "")
-        if bnd == "poor" and not r.get("ok") and not entry.get("anchors"):
-            rep["notes"].append("%s: %s bonds poorly to %s and no interlock fits: glue the liner in" % (
-                ref, m["name"] if m else ln["material"], rigid["name"]))
-        out.append(entry)
+        for a, share in _partners(L, b, cells):
+            ma = mm["lib"].get(G.mats[a]) or {"id": G.mats[a], "name": G.mats[a]}
+            if not ma.get("printed", True) or not mb.get("printed", True):
+                continue
+            bnd = M.bond(ma, mb) if ma.get("bonds_with") is not None else "poor"
+            space = IL.room(L, a, b, cells, cells if keep else None)
+            la, lb = lim(G.mats[a]), lim(mid)
+            plan = IO.design(ma, mb, bnd, res, st["layer_mm"], (la["w"], lb["w"]), space, st["pins"], Q,
+                             f_min=None if keep else (la["f"], lb["f"]),
+                             orient=None if st.get("auto_orientation") else st["diagonal"])
+            tries = IO.distinct(plan["candidates"], 3)
+            verified: Dict[int, Dict[str, Any]] = {}
+            if st.get("verify"):              # loaded to failure: the best of the three by what they carry then
+                for t in tries:
+                    verified[id(t)] = IO.verify(ma, mb, bnd, t, res)
+                tries.sort(key=lambda t: -IO.verified_score(verified[id(t)]))
+            printer = {"layer_mm": st["layer_mm"],
+                       "body": {k: la[k] for k in ("tool", "nozzle_mm", "beam_mm", "feature_mm")},
+                       "zone": {k: lb[k] for k in ("tool", "nozzle_mm", "beam_mm", "feature_mm")}}
+            beam = max(la["beam_mm"], lb["beam_mm"])
+            if 0 < space["strip"] < beam - 1e-9 and space["wall"] < 0.5 * (la["beam_mm"] + lb["beam_mm"]) - 1e-9:
+                # neither a floor beam (it would cross a strip narrower than itself) nor a wall finger fits
+                r = {"ok": False, "note": "too narrow for beams (%g mm across, %g mm behind its walls; the "
+                                          "narrowest beams this printer makes are %g / %g mm): plain contact" % (
+                                              round(space["strip"], 2), round(space["wall"], 2), la["beam_mm"],
+                                              lb["beam_mm"])}
+                C = i0 = j0 = None
+            else:
+                reach = max((2 if keep else 1) * t["depth"] *
+                            int(math.ceil((t["wa"] + t["wb"]) * 1.5 / 2.0 + t.get("s", 0)))
+                            for t in tries)        # the widest band tried (the 1.5 x fallback included)
+                C, i0, j0 = _crop(L, cells, reach + int(math.ceil(st["avoid"] * 2 * st["w"])) + 4)
+                region = {(i - i0, j - j0) for i, j in cells}
+                protect = region if keep else None
+                diag = bool(tries[0].get("diagonal", st["diagonal"]))     # as the model chose (or pinned)
+                r = IL.weave(C, a, b, dict(st, f=(la["f"], lb["f"]), diagonal=diag), region, designs=tries,
+                             protect=protect)
+            entry: Dict[str, Any] = {"ref": ref, "need": need, "with": mid, "body": G.mats[a], "bond": bnd,
+                                     "beams": r.get("ok", False), "note": r.get("note", ""), "room_mm": space,
+                                     "one_sided": bool(keep), "contact_share": round(share, 2), "printer": printer}
+            if r.get("ok"):
+                for jj in range(C.ny):
+                    for ii in range(C.nx):
+                        k = (jj + j0) * nx + ii + i0
+                        col = C.cols[jj][ii]
+                        if col != L.cols[jj + j0][ii + i0]:
+                            G.put(k, col)
+                L = to_layered(G.H, nx, ny, res, G.ov, G.mats)
+                n = r.get("design", 0)
+                diag_built = r["orientation"] == "diagonal"
+                c = tries[n] if (r["beam_mm"][0] == round(tries[n]["wa"] * res, 3) and
+                                 bool(tries[n].get("diagonal")) == diag_built) else None
+                entry.update({"beam_mm": r["beam_mm"], "group_mm": r["group_mm"], "depth": r["depth"],
+                              "shoulder_mm": r.get("shoulder_mm", 0.0), "dovetails": r.get("dovetails", 0),
+                              "orientation": r["orientation"], "reach": r["reach"], "voxels": r["beams"],
+                              "avoidance": r["avoidance"], "thin_dropped": r.get("thin_dropped", 0)})
+                if c is None:                 # the wider fallback: score what was built
+                    wa, wb = int(round(r["beam_mm"][0] / res)), int(round(r["beam_mm"][1] / res))
+                    c = next((x for x in plan["candidates"] if x["wa"] == wa and x["wb"] == wb and
+                              x["hz"] == int(round(r["group_mm"] * Q)) and x["depth"] == r["depth"] and
+                              x.get("s", 0) == int(round(r.get("shoulder_mm", 0) / res)) and
+                              bool(x.get("diagonal")) == diag_built), None)
+                if c:
+                    entry["strength"] = {"mpa": c["min"], "held_mpa": c["held"], "plain_mpa": plan["plain_min"],
+                                         "gain": c["gain"], "governs": c["governs"], "loads": c["loads"],
+                                         "rank": plan["candidates"].index(c) + 1, "of": len(plan["candidates"]),
+                                         "best_mpa": plan["best_mpa"], "best_held_mpa": plan["best_held_mpa"],
+                                         "upper_mpa": plan["upper_mpa"], "transition_mm": c.get("transition_mm")}
+                    if st.get("verify"):      # loaded to failure (interlock_nl), on request: minutes a wall
+                        entry["strength"]["to_failure"] = verified.get(id(c)) or IO.verify(ma, mb, bnd, c, res)
+            elif ln is not None:
+                n = _anchors(G, ln, mm, nx, ny, res)
+                entry["anchors"] = n
+                entry["note"] = (r.get("note") or "no beams") + ("; %d mushroom anchors through the floor" % n if n
+                                                                  else "")
+                if bnd == "poor" and not n:
+                    rep["notes"].append("%s: %s bonds poorly to %s and no interlock fits: glue the liner in" % (
+                        ref, mb.get("name", mid), ma.get("name", G.mats[a])))
+            elif bnd == "poor":
+                rep["notes"].append("%s: the %s %s bonds poorly to %s and has no room for a weave: it is held by its "
+                                    "shape in the body only" % (ref, need, mb.get("name", mid),
+                                                                ma.get("name", G.mats[a])))
+            out.append(entry)
     return out
+
+
+def _partners(L: Layered, b: int, cells) -> List[Tuple[int, float]]:
+    """The materials that touch material ``b`` within ``cells`` (by contact area), with their share of it: the
+    largest, and any other with a fifth or more."""
+    count: Dict[int, float] = {}
+    rq = L.res * Q
+    for (i, j) in cells:
+        if not (0 <= i < L.nx and 0 <= j < L.ny):
+            continue
+        col = L.cols[j][i]
+        for n, (z0, z1, m) in enumerate(col):
+            if m != b:
+                continue
+            for nn in (n - 1, n + 1):
+                if 0 <= nn < len(col) and col[nn][2] != b and (col[nn][1] == z0 or col[nn][0] == z1):
+                    count[col[nn][2]] = count.get(col[nn][2], 0.0) + rq * rq
+            for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                ii, jj = i + di, j + dj
+                if 0 <= ii < L.nx and 0 <= jj < L.ny:
+                    for a0, a1, m2 in L.cols[jj][ii]:
+                        if m2 != b and a0 < z1 and a1 > z0:
+                            count[m2] = count.get(m2, 0.0) + rq * (min(a1, z1) - max(a0, z0))
+    tot = sum(count.values())
+    if not tot:
+        return []
+    ranked = sorted(count.items(), key=lambda kv: -kv[1])
+    return [(m, v / tot) for n, (m, v) in enumerate(ranked) if n == 0 or v >= 0.2 * tot]
 
 
 def _anchors(G: _Grid, ln, mm, nx, ny, res) -> int:
@@ -1127,7 +1246,7 @@ def _rules(G: _Grid, mm, liners, by_owner, nx, ny, res, S, rep) -> List[str]:
                 100 * frac, 100 * float(mm["cfg"].get("max_soft_fraction", 0.15))))
     # every printed soft island anchored: beams over min_anchor_ratio of it, or two anchors
     for it in rep.get("interlocks") or []:
-        if not it.get("beams") and it.get("anchors", 0) < 2 and it.get("bond") == "poor":
+        if it.get("need") == "liner" and not it.get("beams") and it.get("anchors", 0) < 2 and it.get("bond") == "poor":
             errs.append("%s: the liner bonds poorly and has no interlock" % it["ref"])
     return errs
 
@@ -1182,7 +1301,7 @@ def write_outputs(g: Dict[str, Any], stl_path: str, title: str, meta: Dict[str, 
     """Every body of a multi-material holding jig: the rigid body to ``stl_path``, the others next to it
     (``<stem>-<material>.stl``), the 3MF (one print), cast cores and cut templates, and ``<stem>-materials.json``.
     Returns the record for the jig's JSON (file names, not paths)."""
-    from .jig import mesh_check, write_stl
+    from .jig import MESH_CHECK_MAX, mesh_check, write_stl
     stem = stl_path[:-4] if stl_path.lower().endswith(".stl") else stl_path
     H, nx, ny, res = g["H"], g["nx"], g["ny"], g["res"]
     mats = meta["mats"]
@@ -1205,7 +1324,7 @@ def write_outputs(g: Dict[str, Any], stl_path: str, title: str, meta: Dict[str, 
         elif rec.get("kind") == "sheet":
             h = "cut"
         tris = L.mesh(m, g.get("warp"))
-        chk = mesh_check(tris) if len(tris) < 600000 else {"triangles": len(tris)}
+        chk = mesh_check(tris) if len(tris) <= MESH_CHECK_MAX else {"triangles": len(tris)}
         vol = sum(b - a for row in L.cols for c in row for a, b, mm_ in c if mm_ == m) / float(Q) * res * res
         grams = vol / 1000.0 * float(rec.get("density_g_cm3") or 1.2)
         body = {"material": mid, "name": rec.get("name", mid), "kind": rec.get("kind"), "how": h,
