@@ -1002,13 +1002,22 @@ class TestHingedPair(Sample):
             tris = [tuple(tuple(v) for v in t) for t in read_stl(os.path.join(out, f))]
             self.assertTrue(mesh_check(tris)["watertight"], f)
         self.assertEqual(h["latch"], "briefcase")
-        self.assertIn("lever", h["files"])
+        self.assertNotIn("lever", h["files"])                     # 1.4.1: the draw latch is printed in place
+        self.assertTrue(h["briefcase"]["ok"])
+        self.assertAlmostEqual(h["briefcase"]["clamp_n"], 15.0, delta=0.75)
+        self.assertTrue(any("draw latch printed in place" in n for n in h["notes"]), h["notes"])
         # the timing counts the fold, the latch and the swing
         from pcbtestkit.timing import assembly_times, settings
         d = self.design()
         hinged = assembly_times(d, j, 1, settings(d.cfg))["batch_s"]
         plain = assembly_times(d, self._jigs(hinge="none"), 1, settings(d.cfg))["batch_s"]
         self.assertGreater(hinged, plain)
+
+    def test_a_briefcase_latch_that_cannot_hold_becomes_a_snap(self):
+        h = self._jigs(latch="briefcase", latch_force_n=400.0)["hinge"]
+        self.assertEqual(h["latch"], "snap")
+        self.assertIn("snap", h)
+        self.assertTrue(any("made a snap latch" in n and "crossbar" in n for n in h["notes"]), h["notes"])
 
     def test_long_leads_give_a_captive_slot(self):
         # 1.3.2: the placement jig lifts straight off the soldered leads up a closed slot; nothing comes apart

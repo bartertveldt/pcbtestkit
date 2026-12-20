@@ -20,6 +20,12 @@ are at least two lines of the nozzle that prints it wide, nothing the weave leav
 line in any direction, and the layer groups are whole layers of the printer's layer height. A failed interface is
 retried with the beams turned 45 degrees, then 1.5 times as wide, and otherwise keeps the plain contact (the caller
 adds mechanical anchors and says so).
+
+Keep the weave to open beams (straight or diagonal bars, with dovetail shoulders at most). No interlocking structure
+here may close on itself as a ring or chain link: closed-loop interlocking between two printed materials is claimed
+by granted US patents (US 11,186,033 and US 12,049,037, with EP 4,237,230 pending), and lattices of body- or
+face-centred cubic cells filled by extrusion by US 12,558,855. The ideas taken from published papers (ITIL,
+Kuipers et al. 2022, and the others cited in :mod:`pcbtestkit.interlock_opt`) are used, not their code.
 """
 from __future__ import annotations
 

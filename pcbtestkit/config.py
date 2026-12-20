@@ -300,8 +300,10 @@ DEFAULTS: Dict[str, Any] = {
         "hinge_max_slot_mm": 16.0,       # the longest slide / slot (fold, leads after the flip); it is always closed
         "hinge_pin_mm": 3.0,             # two pieces: a 3 mm steel rod (or a piece of 1.75 mm filament: set 1.75)
         "latch": "auto",                 # auto (snap under 60 mm, else briefcase) | briefcase | snap | magnet | screw | none
+                                         # briefcase: a draw latch printed in place (lever and bail on the taller jig,
+                                         # its catch at the other's far face); where it does not fit, a snap latch
         "latch_every_mm": 120.0,         # two latches on a longer edge
-        "latch_force_n": 15.0,           # the snap latch's holding force
+        "latch_force_n": 15.0,           # what each latch clamps the folded pair with (briefcase, snap)
         "magnet": "6x3",                 # disc magnets: diameter x height (mm)
         "lead_trim_mm": "auto",          # how far leads stand out when the placement jig swings away (auto: its room)
         "lead_well_margin_mm": 1.0,

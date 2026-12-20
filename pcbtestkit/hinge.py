@@ -342,7 +342,9 @@ def plan(view: Any, E: BBox, grids: Dict[str, Any], meshes: Dict[str, Any], jc: 
         out["slide"] = {"mouth": round(d["mouth"], 3), "rail": round(d["rail"], 3), "travel_mm": round(slot, 1)}
         sz = unfolded_size(E, chosen["edge"], d)
         out["unfolded_mm"] = [round(sz[0], 1), round(sz[1], 1)]
-    out.update(_latch(view, E, chosen, z_ax, jc, st, env))
+    lt = _latch(view, E, chosen, z_ax, jc, st, env, grids, bed if one else None, d)
+    out["notes"] += lt.pop("notes", [])
+    out.update(lt)
     return out
 
 
@@ -513,8 +515,11 @@ def _lead_stickout(view: Any, jc: Dict[str, Any]) -> float:
     return max(0.0, min(room, float(trim)) if trim not in (None, "auto") else room)
 
 
-def _latch(view, E: BBox, chosen, z_ax: float, jc, st, env) -> Dict[str, Any]:
-    """The latch(es) on the edge opposite the hinge, clear of every part."""
+def _latch(view, E: BBox, chosen, z_ax: float, jc, st, env, grids: Optional[Dict[str, Any]] = None,
+           bed: Optional[Sequence[float]] = None, d: Optional[Dict[str, float]] = None) -> Dict[str, Any]:
+    """The latch(es) on the edge opposite the hinge, clear of every part. A briefcase latch that does not fit (the
+    walls too low at the latch, the edge too short, the unfolded pair too long for the bed: ``bed`` and the hinge's
+    ``d``) becomes a snap latch, with a note saying why."""
     from . import material as M
     kind = st["latch"]
     if kind == "auto":
@@ -528,6 +533,30 @@ def _latch(view, E: BBox, chosen, z_ax: float, jc, st, env) -> Dict[str, Any]:
     at = [along[0] + L * (k + 1) / (n + 1) for k in range(n)]
     pos = [{"edge": EDGE_WORD[opp], "along": round(a, 2)} for a in at]
     out: Dict[str, Any] = {"latch": kind, "latch_edge": opp, "latches": pos}
+    if kind == "briefcase":
+        why = "the plan has no jig grids" if grids is None else ""
+        if grids is not None:
+            got = _draw_latch(view, opp, at, along, grids, jc, st)
+            if isinstance(got, str):
+                why = got
+            else:
+                ext = got["extent"]
+                if bed is not None and d is not None:
+                    sz = unfolded_size(E, chosen["edge"], d)
+                    sz = (sz[0], sz[1] + ext["base_mm"] + ext["catch_mm"])
+                    if not fits_bed(sz, bed):
+                        why = ("with the latch the unfolded pair is %.0f x %.0f mm, more than the %.0f x %.0f mm bed"
+                               % (sz[0], sz[1], bed[0], bed[1]))
+                if not why:
+                    for p_, g_ in zip(pos, got["latches"]):
+                        p_.update(g_)
+                    out["briefcase"] = dict(got["summary"], above_mm=ext["above_mm"])
+                    out["notes"] = [got["note"]]
+                    if bed is not None and d is not None:
+                        out["unfolded_mm"] = [round(sz[0], 1), round(sz[1], 1)]
+                    return out
+        kind = out["latch"] = "snap"
+        out["notes"] = ["briefcase latch made a snap latch: " + why]
     if kind == "snap":
         rid = str(((jc.get("materials") or {}).get("rigid")) or "petg")
         mat = M.get(rid) or M.get("petg") or {"modulus_mpa": 2100}
@@ -542,6 +571,67 @@ def _latch(view, E: BBox, chosen, z_ax: float, jc, st, env) -> Dict[str, Any]:
         out["magnet"] = {"d_mm": d, "h_mm": h, "pockets": len(pos) * 2, "glue_gap_mm": 0.1}
         out["warning"] = "keep magnets 5 mm from parts with ferrous leads; the guide lists them"
     return out
+
+
+def _draw_latch(view, opp: str, at: Sequence[float], along: Tuple[float, float], grids: Dict[str, Any], jc, st):
+    """The briefcase draw latch (:mod:`pcbtestkit.drawlatch`) at each position ``at`` on edge ``opp``: the lever on
+    the jig whose wall is taller there (it needs about 21 mm), the catch at the other's far face. Returns
+    {"latches": [per position: base, wall heights, width], "summary", "note", "extent"} or why it does not fit."""
+    from . import drawlatch as DL
+    from . import material as M
+    gh, gp = grids["holding"], grids["placement"]
+    t = float(view.board.thickness)
+    pdir = getattr(view, "project_dir", "") or ""
+    rid = str(((jc.get("materials") or {}).get("rigid")) or "petg")
+    full = M.get(rid, view.cfg, pdir) or M.get("petg") or {"name": rid, "modulus_mpa": 2100, "tensile_mpa": 50}
+    mat = {k: full.get(k) for k in DL.MAT_FIELDS}
+    nozzle = 0.4
+    try:
+        from . import printer as PR
+        nozzle = float(PR.for_design(view).get("nozzle_mm", 0.4) or 0.4)
+    except Exception:  # noqa: BLE001 - no printer profile: a 0.4 mm nozzle
+        pass
+    line, layer = 1.125 * nozzle, 0.2
+    stack = t + gh["support"] + gp["rest"]                  # bed to bed, closed
+    along_x = opp in ("y0", "y1")
+    sg = 1.0 if opp in ("y1", "x1") else -1.0
+    reach = DL.SPAN_MAX / 2.0 + 1.0
+    rows, best = [], None
+    for a in at:
+        lo, hi = max(along[0], a - reach), min(along[1], a + reach)
+        hh = _edge_height(gh, "hold", sg, along_x, lo, hi, 1.0)
+        hpl = _edge_height(gp, "place", sg, along_x, lo, hi, 1.0)
+        tried = []
+        for base, hb, hc in sorted((("holding", hh, hpl), ("placement", hpl, hh)), key=lambda r: -r[1]):
+            dd = DL.design_cached(hb, hc, stack - hb - hc, mat, st["latch_force"], st["gap"], line, layer)
+            if dd["ok"]:
+                break
+            tried.append("on the %s jig: %s" % (base, dd["why"]))
+        else:
+            return "; ".join(tried)
+        half = dd["width_mm"] / 2.0 + 2.0
+        if a - half < along[0] or a + half > along[1]:
+            return "the %.0f mm latch does not fit the %.0f mm edge" % (dd["width_mm"], along[1] - along[0])
+        rows.append({"base": base, "h_base_mm": hb, "h_catch_mm": hc, "gap_mm": stack - hb - hc,
+                     "width_mm": dd["width_mm"]})
+        if best is None or dd["force_band"][0] < best[1]["force_band"][0]:
+            best = (base, dd)
+    base, dd = best
+    sm = DL.summary(dd)
+    sm.update(base=base, material=dd["material"], mat=mat, force_n=st["latch_force"], gap_mm=st["gap"],
+              line_mm=line, layer_mm=layer)
+    ext = DL.extent(dd)
+    other = "placement" if base == "holding" else "holding"
+    note = ("briefcase latch%s: a draw latch printed in place, its lever on the %s jig and its catch at the %s jig's "
+            "far face; it clamps %.0f N (%.0f-%.0f N within the 0.25 mm print tolerance), %.1f N at the lever's lip "
+            "opens it. The %s bail is its spring: a %.0f x %.2f x %.1f mm crossbar, %.2f %% strain held (%.2f %% "
+            "allowed). As printed its bail stands %.1f mm above the jig (it reaches over the other jig when closed). "
+            "First fold: open the lever and tip the bail out; then hook the bail in the notch and press the "
+            "lever flat." % ("es" if len(at) > 1 else "", base, other, sm["clamp_n"], sm["clamp_band_n"][0],
+                             sm["clamp_band_n"][1], sm["open_lip_n"], dd["material"], sm["crossbar_mm"][0],
+                             sm["crossbar_mm"][1], sm["crossbar_mm"][2], sm["strain_pct"], sm["strain_allowed_pct"],
+                             ext["above_mm"]))
+    return {"latches": rows, "summary": sm, "note": note, "extent": ext}
 
 
 # ----------------------------------------------------------------------------------------------------------- #
@@ -779,7 +869,7 @@ def _one_piece_shells(hp: Dict[str, Any], view: Any, gh: Dict[str, Any], gp: Dic
     v0 = bottom + S["v0"]                                # the tongue's lower end (at the mouth)
     v1 = v0 + S["tongue"]
     turn = _turn(hp)
-    out: Dict[str, List[Mesh]] = {"holding": [], "placement": [], "leaf": [], "tongue": [], "rail": [], "lever": [],
+    out: Dict[str, List[Mesh]] = {"holding": [], "placement": [], "leaf": [], "tongue": [], "rail": [],
                                   "pin": []}
     walls: List[float] = []
     webs: List[float] = []
@@ -861,7 +951,7 @@ def _one_piece_shells(hp: Dict[str, Any], view: Any, gh: Dict[str, Any], gp: Dic
 
 
 def shells(hp: Dict[str, Any], view: Any, gh: Dict[str, Any], gp: Dict[str, Any]) -> Dict[str, List[Mesh]]:
-    """{"holding": [meshes], "placement": [meshes], "lever": [meshes], "pin": [meshes]} in each part's print frame.
+    """{"holding": [meshes], "placement": [meshes], "pin": [meshes]} in each part's print frame.
 
     The knuckles are drawn as the pair lies unfolded (as printed): a round barrel about the axis, a web down to the
     bench that joins it to its own jig (and 1 mm into it where the jig is solid), a 45-degree underside on the other
@@ -892,7 +982,7 @@ def shells(hp: Dict[str, Any], view: Any, gh: Dict[str, Any], gp: Dict[str, Any]
     e = 0.3 if one else 0.0                              # one piece: more room below the printed pin
     turn = _turn(hp)
     ov = 1.0
-    out: Dict[str, List[Mesh]] = {"holding": [], "placement": [], "lever": [], "pin": []}
+    out: Dict[str, List[Mesh]] = {"holding": [], "placement": [], "pin": []}
     walls: List[float] = []
     webs: List[float] = []
     for kn in hp["knuckles"]:
@@ -948,11 +1038,14 @@ def shells(hp: Dict[str, Any], view: Any, gh: Dict[str, Any], gp: Dict[str, Any]
 
 
 def _latches(hp: Dict[str, Any], gh: Dict[str, Any], gp: Dict[str, Any], t: float, out: Dict[str, List[Mesh]]) -> None:
-    """The latches: a keeper block on the placement jig and a bracket on the holding jig; the briefcase lever is a
-    part of its own."""
+    """The latches. Briefcase: the draw latch printed in place, its knuckle, lever and bail on one jig and its catch
+    on the other. Snap: a keeper block on the placement jig and a bracket on the holding jig."""
     fr = Frames(gh, gp, t)
     z_ax = hp["z_axis"]
     top, bottom = t + gh["support"], -gp["rest"]
+    if hp.get("latch") == "briefcase" and hp.get("briefcase"):
+        _draw_latch_meshes(hp, gh, gp, t, out)
+        return
     for lt in hp.get("latches") or []:
         e_ = hp["latch_edge"]
         a = lt["along"]
@@ -969,13 +1062,46 @@ def _latches(hp: Dict[str, Any], gh: Dict[str, Any], gp: Dict[str, Any], t: floa
                 keeper = box(u_in, a - 7.0, bottom, u_out, a + 7.0, z_ax - 1.0)
                 bracket = holed_prism(a - 7.0, a + 7.0, (u_in, z_ax + 1.0, u_out, top), ((u_in + u_out) / 2.0,
                                                                                       (z_ax + top) / 2.0, 1.65), "y")
-            out["placement"].append(to_frame(keeper, fr.place))
-            out["holding"].append(to_frame(bracket, fr.hold))
-            if hp["latch"] == "briefcase":
-                lv = top - bottom
-                out["lever"].append(holed_prism(0.0, 12.0, (0.0, 0.0, 8.0, 8.0), (4.0, 4.0, 1.65), "x"))
-                out["lever"].append(box(0.0, 1.0, 8.0, 12.0, 7.0, 8.0 + lv * 0.8))
-                out["lever"].append(box(0.0, 1.0, 8.0 + lv * 0.8, 12.0, 11.0, 10.0 + lv * 0.8))
+            out.setdefault("placement", []).append(to_frame(keeper, fr.place))
+            out.setdefault("holding", []).append(to_frame(bracket, fr.hold))
+
+
+def _draw_latch_meshes(hp: Dict[str, Any], gh: Dict[str, Any], gp: Dict[str, Any], t: float,
+                       out: Dict[str, List[Mesh]]) -> None:
+    """The draw latches' meshes, each designed again from its plan (the same numbers, from the cache), moved from the
+    latch's own frame (a along the edge, u out of it, Z up from the lever jig's bed) to the board and then into each
+    jig's print frame (the one-piece unfold comes after, with the rest of the holding jig)."""
+    from . import drawlatch as DL
+    fr = Frames(gh, gp, t)
+    sm = hp["briefcase"]
+    e_ = hp["latch_edge"]
+    out_c = {"y1": 1, "y0": -1, "x1": 1, "x0": -1}[e_]
+    E_edge = {"y1": gh["oy"] + gh["ny"] * gh["res"], "y0": gh["oy"], "x1": gh["ox"] + gh["nx"] * gh["res"],
+              "x0": gh["ox"]}[e_]
+    along_x = e_ in ("y0", "y1")
+    for lt in hp.get("latches") or []:
+        dd = DL.design_cached(lt["h_base_mm"], lt["h_catch_mm"], lt["gap_mm"], sm["mat"], sm["force_n"],
+                              sm["gap_mm"], sm["line_mm"], sm["layer_mm"])
+        if not dd.get("ok"):
+            continue
+        base = lt["base"]
+        a0 = lt["along"]
+
+        def to_board(p, a0=a0, base=base):
+            a, u, Z = p
+            w = E_edge + out_c * u
+            z = (t + gh["support"] - Z) if base == "holding" else (Z - gp["rest"])
+            return (a0 + a, w, z) if along_x else (w, a0 + a, z)
+        f_base = fr.hold if base == "holding" else fr.place
+        f_catch = fr.place if base == "holding" else fr.hold
+        k_base = "holding" if base == "holding" else "placement"
+        k_catch = "placement" if base == "holding" else "holding"
+        ms = DL.meshes(dd)
+        for key in ("knuckle", "lever", "bail"):
+            for m in ms[key]:
+                out.setdefault(k_base, []).append(to_frame(to_frame(m, lambda *p: to_board(p)), f_base))
+        for m in ms["catch"]:
+            out.setdefault(k_catch, []).append(to_frame(to_frame(m, lambda *p: to_board(p)), f_catch))
 
 
 def unfold_holding(hp: Dict[str, Any], view: Any, gh: Dict[str, Any], gp: Dict[str, Any], tris: List[Tuple]

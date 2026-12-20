@@ -366,6 +366,16 @@ your printer bed, or its materials are printed apart, the jigs are printed apart
 `jig.hinge: none` gives two separate jigs. Closed, the pair reads "PCB TestKit" along its sides, split between the
 two jigs (`jig.badge_sides`).
 
+**A briefcase latch, printed in place.** On the edge across from the hinge, a draw latch like a flight case's: a
+lever on the jig whose wall is taller there, a bail hanging on it, and a notch at the other jig's far face. Hook the
+bail's crossbar in the notch and press the lever flat: it goes over centre and pulls the pair together with
+`jig.latch_force_n` (15 N), and stays shut until you pull its lip. The crossbar is the spring; its span and section
+are worked out for your rigid material, so the clamp holds 15 N within the print tolerance (10 to 20 N) and the
+plastic stays inside its strain limit, held closed and passing the dead centre. Everything prints in place without
+supports: the lever on its lip, the bail on its feet, the pins as bridges through their 45-degree-roofed holes, the
+catch's lip standing on the jig's bed. Where the walls are too low for it (the lever needs about 21 mm, the catch
+8 mm) or the edge too short, the pair gets a snap latch and the report says why.
+
 **An exact fit.** The jigs are cut to every part's real 3D shape, as KiCad's own 3D export draws it (`kicad-cli`,
 KiCad 8 or later; STEP and VRML models alike, with each model's offset and rotation). A hold pocket's floor is its
 part's own top surface, grown sideways by `jig.hold_clearance_mm` (0.15 mm), so **every hand-soldered part touches

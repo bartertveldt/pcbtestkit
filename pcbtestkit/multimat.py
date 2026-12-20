@@ -654,6 +654,7 @@ def apply_holding(mm: Dict[str, Any], design, H: List[List[int]], nx: int, ny: i
             pr["done"].append(_polarity(G, p, nd["polarity_key"], nx, ny, res, ox, oy, S, owner))
     # 4. interlocks (one print with every material)
     inter: List[Dict[str, Any]] = []
+    plain = {k: list(v) for k, v in G.ov.items()}    # before the weaves: what pictures and videos draw
     if strat == "multi_tool" and G.ov:
         inter = _interlocks(G, mm, liners, zones, nx, ny, res, rep)
     # 5. the rules of F5.7
@@ -665,7 +666,7 @@ def apply_holding(mm: Dict[str, Any], design, H: List[List[int]], nx: int, ny: i
         rep.update({"ok": False, "errors": errors, "overlay": {}, "soft": {}})
         return rep
     soft = {k: v for k, v in G.orig.items() if G.top(k) > v}
-    rep.update({"ok": True, "overlay": G.ov, "mats": G.mats, "soft": soft, "liners": liners, "interlocks": inter})
+    rep.update({"ok": True, "overlay": G.ov, "overlay_plain": plain, "mats": G.mats, "soft": soft, "liners": liners, "interlocks": inter})
     return rep
 
 
@@ -1257,15 +1258,18 @@ def tile_overlay(g: Dict[str, Any], frame: str, cols: int, rows: int, n: int, px
     if not ov:
         return
     NX = g["nx"]
-    out = {}
-    for kb in range(n):
-        c, r = kb % cols, kb // cols
-        i0 = c * px
-        j0 = r * py if frame == "y_down" else (rows - 1 - r) * py
-        for k, v in ov.items():
-            j, i = divmod(k, nx0)
-            out[(j0 + j) * NX + (i0 + i)] = v
-    g["overlay"] = out
+    for key in ("overlay", "overlay_plain"):           # the woven overlay and the unwoven one pictures draw
+        if g.get(key) is None:
+            continue
+        out = {}
+        for kb in range(n):
+            c, r = kb % cols, kb // cols
+            i0 = c * px
+            j0 = r * py if frame == "y_down" else (rows - 1 - r) * py
+            for k, v in g[key].items():
+                j, i = divmod(k, nx0)
+                out[(j0 + j) * NX + (i0 + i)] = v
+        g[key] = out
     if g.get("soft"):
         soft = {}
         for kb in range(n):

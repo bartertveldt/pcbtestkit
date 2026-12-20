@@ -108,7 +108,8 @@ def add_run_options(p) -> None:
                         "itself when a part is in the swing or the leads are long; lift_off means slotted) or none "
                         "(two separate jigs)")
     p.add_argument("--latch", choices=["auto", "briefcase", "snap", "magnet", "screw", "none"],
-                   help="what holds the folded pair shut (default auto: a snap under 60 mm, else a briefcase latch)")
+                   help="what holds the folded pair shut (default auto: a snap under 60 mm, else a briefcase latch: "
+                        "a draw latch printed in place)")
     p.add_argument("--renderer", choices=["auto", "kicad", "builtin"],
                    help="who draws the pictures and video frames: auto (PCB TestKit's own renderer on the graphics "
                         "card where there is one, else KiCad), kicad, builtin (PCB TestKit's own: the graphics card, "

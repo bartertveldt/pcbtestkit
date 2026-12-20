@@ -1266,7 +1266,8 @@ def apply_hinge(design: Design, v: Design, jig: Dict[str, Any], g: Dict[str, Any
                 name: Callable[[str, str], Optional[str]]) -> Dict[str, Any]:
     """Hinge and latch the matched pair of one pass (:mod:`pcbtestkit.hinge`): plan it (edge, axis, knuckles, the
     fold and swing checks), cut magnet pockets or screw holes into both heightmaps, and write the knuckles and
-    latch blocks into both jigs' STLs, plus the briefcase lever and the pin as parts of their own."""
+    latches into both jigs' STLs (the briefcase latch printed in place: lever and bail on one jig, catch on the
+    other), plus a loose hinge pin as a part of its own."""
     from . import hinge as Hg
     gh, gp = g.get("holding") or {}, g.get("placement") or {}
     if not gh.get("H") or not gp.get("H"):
@@ -1318,9 +1319,9 @@ def apply_hinge(design: Design, v: Design, jig: Dict[str, Any], g: Dict[str, Any
             avoid: Dict[str, List[Tuple[float, float]]] = {}
             le = hp.get("latch_edge")
             if le and hp.get("latches"):
-                al = [(lt["along"] - gp["ax0"]) if le in ("y0", "y1") else (gp["ay1"] - lt["along"])
-                      for lt in hp["latches"]]
-                avoid[BG.grid_wall(le, "y_up")] = [(a_ - 8.5, a_ + 8.5) for a_ in al]
+                al = [((lt["along"] - gp["ax0"]) if le in ("y0", "y1") else (gp["ay1"] - lt["along"]),
+                       float(lt.get("width_mm") or 15.0) / 2.0 + 1.0) for lt in hp["latches"]]
+                avoid[BG.grid_wall(le, "y_up")] = [(a_ - w_, a_ + w_) for a_, w_ in al]
             low, high, where = BG.split_sides(gp["H"], gp["nx"], gp["ny"], gp["res"], hold_h, stack_q,
                                               (BG.grid_wall(hp["edge"], "y_up"),), avoid)
 
@@ -1390,12 +1391,10 @@ def apply_hinge(design: Design, v: Design, jig: Dict[str, Any], g: Dict[str, Any
             chk["size_mm"] = [round(max(xs), 1), round(max(ys), 1), round(max(zs), 1)]
             hp["one_piece_mesh"] = chk
             hp["unfolded_mm"] = chk["size_mm"][:2]
-    for key, label in (("lever", "latch lever"), ("pin", "hinge pin")):
-        if sh.get(key) and name("jig%s-%s" % (tag, key.replace("lever", "latch-lever")), "stl"):
-            pth = name("jig%s-%s" % (tag, key.replace("lever", "latch-lever")), "stl")
-            t_ = [tri for m in sh[key] for tri in Hg.tris(m)]
-            write_stl(pth, t_, "PCB TestKit %s %s" % (label, design.board.name))
-            files[key] = pth
+    if sh.get("pin") and name("jig%s-pin" % tag, "stl"):
+        pth = name("jig%s-pin" % tag, "stl")
+        write_stl(pth, [tri for m in sh["pin"] for tri in Hg.tris(m)], "PCB TestKit hinge pin %s" % design.board.name)
+        files["pin"] = pth
     hp["files"] = {k: ([os.path.basename(x_) for x_ in p_] if isinstance(p_, list) else os.path.basename(p_))
                    for k, p_ in files.items()}
     hp["shells"] = {k: len(v_) for k, v_ in sh.items()}
@@ -1409,7 +1408,7 @@ def apply_hinge(design: Design, v: Design, jig: Dict[str, Any], g: Dict[str, Any
               if hp.get("one_piece_materials") else "")) if files.get("one_piece") else
             "a %s hinge" % hp["hinge"].replace("_", " "), hp["edge_word"], len(hp["knuckles"]), hp["pin_d"],
             (", a %.1f mm slot" % hp["slot_mm"]) if hp.get("slot_mm") else "",
-            {"briefcase": "a briefcase", "snap": "a snap", "magnet": "a magnet", "screw": "a thumb-screw"}.get(
+            {"briefcase": "a briefcase (draw)", "snap": "a snap", "magnet": "a magnet", "screw": "a thumb-screw"}.get(
                 hp["latch"], "no"), "es" if len(hp.get("latches") or []) > 1 else ""))
     jig["notes"] += ["Hinge: " + n_ for n_ in hp.get("notes") or []]
     return hp
@@ -1715,6 +1714,8 @@ def build_jig(design: Design, stl_path: Optional[str] = None, scad_path: Optiona
         mm_meta = _mm_meta(mmp, mm_rep)
         if grid_out is not None:
             grid_out.update({"overlay": mm_rep["overlay"], "soft": mm_rep["soft"], "mm": mm_meta})
+            if mm_rep.get("overlay_plain") is not None:   # unwoven: pictures and videos draw this (a weave is
+                grid_out["overlay_plain"] = mm_rep["overlay_plain"]     # inside the jig, and costs triangles)
     notes += shape_notes(meshes, [fp.ref for fp in present])
     ign = jig_ignored(design)
     result: Dict[str, Any] = {

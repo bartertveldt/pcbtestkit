@@ -287,7 +287,10 @@ class JigMesh:
             # E5: the rigid body in the jig's colour, every other body in its material's colour
             from . import material as M
             from .multimat import to_layered
-            L = to_layered(grid["H"], grid["nx"], grid["ny"], grid["res"], grid["overlay"], grid["mm"]["mats"])
+            # the video draws the jig unwoven: the weaves lie inside (even a frame cut at a print height shows
+            # the materials' zones, not their beams), and their faces would only cost triangles and time
+            ov = grid["overlay_plain"] if grid.get("overlay_plain") is not None else grid["overlay"]
+            L = to_layered(grid["H"], grid["nx"], grid["ny"], grid["res"], ov, grid["mm"]["mats"])
 
             def bodies(outer: bool):
                 """The rigid body (verts, faces) and the others (verts, faces, colour): ``outer``, only their faces

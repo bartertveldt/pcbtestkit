@@ -227,7 +227,9 @@ def jig_outer_shapes(grid: Optional[Dict[str, Any]], jig: Dict[str, Any], suppor
         return None
     from . import material as M
     from .multimat import to_layered
-    L = to_layered(grid["H"], grid["nx"], grid["ny"], grid["res"], grid["overlay"], grid["mm"]["mats"])
+    # drawn unwoven: a weave lies inside the jig, and where a band reaches the surface its beams only add triangles
+    ov = grid["overlay_plain"] if grid.get("overlay_plain") is not None else grid["overlay"]
+    L = to_layered(grid["H"], grid["nx"], grid["ny"], grid["res"], ov, grid["mm"]["mats"])
     out: List[Shape] = []
     for m in L.used():
         if m == 0:

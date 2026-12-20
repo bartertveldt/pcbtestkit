@@ -317,9 +317,12 @@ class TestHingeAndOptions(unittest.TestCase):
         self.assertTrue(all(wm > 0.5 for wm in hp["web_mm"]), hp["web_mm"])   # every knuckle joins its jig
         self.assertGreaterEqual(hp["wall_mm"], 1.5)
         self.assertGreater(hp["slot_mm"], 0)                # the slide: tall parts and long leads on the sample
-        # 1.3.3: the hinge makes the print no taller than the holding jig; "PCB TestKit" split along the sides,
-        # never on the hinge side; no label on top, no marks underneath by default
-        self.assertLessEqual(h, jig["support_height_mm"] + 1.6 + 4.0)
+        # 1.3.3: the hinge makes the print no taller than the holding jig (a briefcase latch only by how far its
+        # bail rises above the jig, as it reaches over the other jig when closed); "PCB TestKit" split along the
+        # sides, never on the hinge side; no label on top, no marks underneath by default
+        above = (hp.get("briefcase") or {}).get("above_mm", 0.0) if hp.get("latch") == "briefcase" else 0.0
+        self.assertLess(above, 10.0)
+        self.assertLessEqual(h, jig["support_height_mm"] + 1.6 + 4.0 + above)
         self.assertTrue(jig.get("badge_sides"))
         self.assertNotIn(hp["edge_word"], [b["side"] for b in jig["badge_sides"]])
         self.assertNotIn("badge", jig)

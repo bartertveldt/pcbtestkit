@@ -466,8 +466,20 @@ class TestJigWeaves(unittest.TestCase):
             d = Design.load(pcb, overrides={"jig": {
                 "multi_material": {"allow": True},
                 "needs": {"C2": {"flex": {}}, "U1": {"retain": {}}}}})
-            m = build_jigs(d, check=False)["materials"]
+            grids = {}
+            m = build_jigs(d, check=False, grids=grids)["materials"]
             self.assertTrue(m.get("ok", True) and not m.get("errors"), m.get("errors"))
+            # pictures and videos draw the jig unwoven: the same outside, far fewer faces in a frame cut open
+            from pcbtestkit.animate import JigMesh
+            g = grids["holding"]
+            self.assertIsNotNone(g.get("overlay_plain"))
+            self.assertNotEqual(g["overlay_plain"], g["overlay"])
+            woven = dict(g)
+            woven.pop("overlay_plain")
+            fw = JigMesh.from_grid(woven)._closed_bodies()
+            fp = JigMesh.from_grid(g)._closed_bodies()
+            count = lambda b: len(b[0][1]) + sum(len(x[1]) for x in b[1])
+            self.assertLess(count(fp), count(fw) / 4)
             by = {(x["ref"], x["need"]): x for x in m["interlocks"]}
             heat = [x for k, x in by.items() if k[1] == "heat"]
             self.assertTrue(heat, by.keys())

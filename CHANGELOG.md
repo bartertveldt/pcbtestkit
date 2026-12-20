@@ -2,7 +2,9 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## 1.4.1 (2026-12-20)
+
+Weaves sized by a finite-element model of their repeating cell, checked to failure against published interlocking tests and built diagonal where that is stronger; a real briefcase draw latch printed in place on the hinged pair.
 
 ### Woven interfaces, each the strongest that fits (E5 F5.7)
 - **Every printed zone is woven into what it touches, where there is room:** liners as before, and now heat zones,
@@ -99,8 +101,36 @@ All notable changes. Versions follow [Semantic Versioning](https://semver.org).
   as slicers need.
 - Fixed: diagonal beams were narrower than one beam width across the beam (by the square root of two).
 
+- **Pictures and videos draw the jigs unwoven.** A weave lies inside the jig, so a picture shows nothing of it; the
+  renderers now take the jig as it is before the weaves (the outer faces were already the same). A video frame cut
+  at a print height has 30 times fewer faces (the sample's solder jig: 11,846 instead of 371,440) and is built five
+  times faster.
+
 These are first-failure estimates from typical material data, made to compare weaves and material pairs; the
 interlock pull coupon (`pcbtestkit jig coupons --kinds interlock`) is how a printer calibrates them.
+
+### A briefcase latch printed in place
+
+The hinged pair's briefcase latch is now a real draw latch, like a flight case's, printed in place on the two jigs
+(it was a loose lever over a keeper block). The lever and the bail stand on the jig whose wall is taller at the
+latch, and the catch is a notch at the other jig's far face. Close the lever and the bail pulls the pair together;
+past the dead centre it stays shut.
+
+- The bail is the spring. Its crossbar is a beam between two thin arms, worked out for the rigid material and
+  `jig.latch_force_n`. The sample board's PETG latch clamps 15 N, 10 to 20 N within a 0.25 mm print tolerance. Held
+  closed, its strain is 1.32 % (1.43 % allowed); passing the dead centre it is 1.90 % (2.02 % allowed).
+- The arms bend across the printed layers, so they are held to the material's interlayer share of that limit.
+- It takes 2.3 N at the lever's lip to open the latch. PLA, ABS, ASA and PC latches are worked out the same way.
+  PA-CF is too weak across its layers for the bail's arms, so a PA-CF pair gets the snap latch and says why.
+- The lever's swing is checked against both walls, the knuckle and the catch. Every part is printed the gap apart
+  from the others.
+- Every face that points down stands on the bed, slopes at 45 degrees or steeper, or is a bridge. The catch's lip
+  stands on its jig's bed, so it needs no support.
+- Where the walls are too low (the lever needs about 21 mm, the catch 8 mm), the edge is too short or the unfolded
+  pair would no longer fit the bed, the pair gets a snap latch with a note saying why.
+- As printed, the bail stands about 8 mm above its jig, as it reaches over the other jig when closed: the
+  one-piece print is that much taller. The plan says by how much.
+- The `latch-lever` STL is gone.
 
 ## 1.4.0 (2026-12-18)
 
