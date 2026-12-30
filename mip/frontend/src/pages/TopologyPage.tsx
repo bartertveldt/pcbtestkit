@@ -6,7 +6,7 @@ import { useSearchParams } from 'react-router';
 import type { Component, MachineSummary } from '../api/types';
 import { ComponentDetail } from '../machine/ComponentDetail';
 import { layoutTopology, NODE } from '../machine/topology';
-import { deviceState, formatNumber, machineState, typeLabels } from '../ui/format';
+import { componentState, formatNumber, machineState, typeLabels } from '../ui/format';
 import { Panel } from '../ui/parts';
 import { StatusLabel } from '../ui/status';
 import { useMachineContext } from './MachineLayout';
@@ -19,7 +19,7 @@ const hidden = { opacity: 0, pointerEvents: 'none' } as const;
 
 function ComponentCard({ data: { component: c }, selected }: NodeProps<ComponentNode>) {
   const Icon = typeIcons[c.type];
-  const state = deviceState(c.status);
+  const state = componentState(c);
   const signal = c.signals[0], value = signal && c.telemetry?.values[signal.key];
   const edge = { ok: 'border-line-strong', warning: 'border-warn', error: 'border-error', offline: 'border-dashed border-line-strong', unknown: 'border-dashed border-line-strong', busy: 'border-busy' }[state.tone];
   return (
@@ -74,7 +74,7 @@ function TopologyView() {
   const at = new Map(layout.nodes.map((n) => [n.id, n]));
   const nodes = layout.nodes.flatMap(({ id, x, y }): (ComponentNode | MachineNode)[] => {
     const component = byId.get(id);
-    if (component) return [{ id, type: 'component', position: { x, y }, data: { component }, selected: id === selectedId, ariaLabel: `${component.name}, ${deviceState(component.status).label}` }];
+    if (component) return [{ id, type: 'component', position: { x, y }, data: { component }, selected: id === selectedId, ariaLabel: `${component.name}, ${componentState(component).label}` }];
     return id.startsWith('machine:') ? [{ id, type: 'machine', position: { x, y }, data: { machine: summary }, selectable: false, focusable: false }] : [];
   });
   const edges: Edge[] = layout.relations.map((r) => {

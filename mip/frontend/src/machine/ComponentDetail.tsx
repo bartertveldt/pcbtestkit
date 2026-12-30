@@ -2,8 +2,8 @@ import { ExternalLink } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useCapabilities, useDiagnostics, useHistory } from '../api/queries';
-import type { Component, ComponentCapability, Layer, Machine } from '../api/types';
-import { deviceState, formatDateTime, formatNumber, formatValue, protocolLabel, typeLabels, type State } from '../ui/format';
+import type { Component, ComponentCapability, Layer, LayerResult, Machine } from '../api/types';
+import { componentState, formatDateTime, formatNumber, formatValue, protocolLabel, typeLabels, type State } from '../ui/format';
 import { ErrorNotice, Facts, Loaded, Notice } from '../ui/parts';
 import { SimulatedTag, StaleNote, StatusIcon, StatusLabel } from '../ui/status';
 import { ComponentActions } from './actions';
@@ -19,6 +19,11 @@ const layerNames: Record<Layer, string> = { hardware: 'hardware', firmware: 'fir
 
 export function capabilityValue(layer: { available: boolean; max?: number }, unit?: string) {
   return !layer.available ? 'Not available' : layer.max === undefined ? 'Available' : `${formatNumber(layer.max)}${unit ? ` ${unit}` : ''}`;
+}
+
+/** What is possible now. When the state is out of date, 'not available' would claim too much. */
+export function currentCapability(c: { configured: LayerResult; operational: LayerResult; unit?: string }, stale: boolean) {
+  return stale && c.configured.available && !c.operational.available ? 'Unknown' : capabilityValue(c.operational, c.unit);
 }
 
 export function Signals({ component }: { component: Component }) {
@@ -40,11 +45,11 @@ export function FirmwareAdvice({ component }: { component: Component }) {
   return <span className="text-muted">{status === 'up-to-date' ? 'Up to date' : 'No release in the catalogue'}</span>;
 }
 
-function Capability({ capability }: { capability: ComponentCapability }) {
+function Capability({ capability, stale }: { capability: ComponentCapability; stale: boolean }) {
   const { limitedBy } = capability;
   return (
     <li>
-      <div className="flex justify-between gap-4"><span>{capability.name}</span><span className="text-right">{capabilityValue(capability.operational, capability.unit)}</span></div>
+      <div className="flex justify-between gap-4"><span>{capability.name}</span><span className="text-right">{currentCapability(capability, stale)}</span></div>
       {limitedBy && <p className="text-sm text-muted">Hardware allows {capabilityValue(capability.hardware, capability.unit).toLowerCase()}; limited by {layerNames[limitedBy]}. {capability[limitedBy].reason}</p>}
     </li>
   );
@@ -62,7 +67,7 @@ export function ComponentDetail({ component: c, machine }: { component: Componen
     <article aria-label={c.name}>
       <header className="space-y-2.5 px-4 py-4">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><h2 className="text-lg font-semibold">{c.name}</h2>{c.simulated && <SimulatedTag />}</div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1"><StatusLabel state={deviceState(c.status)} /><StaleNote freshness={c.freshness} /></div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1"><StatusLabel state={componentState(c)} /><StaleNote freshness={c.freshness} /></div>
         {c.status.errors.map((e) => <Notice key={e.code} tone={e.severity === 'error' ? 'error' : 'warning'}>{e.message} <span className="font-mono text-xs text-muted">{e.code}</span> <span className="text-sm text-muted">since {formatDateTime(e.since)}</span></Notice>)}
         <ComponentActions component={c} />
       </header>
@@ -94,7 +99,7 @@ export function ComponentDetail({ component: c, machine }: { component: Componen
         ]} />
       </Section>
       <Section title="Capabilities">
-        {capabilities.error ? <ErrorNotice error={capabilities.error} /> : own.length === 0 ? <p className="text-muted">No capabilities defined.</p> : <ul className="space-y-2">{own.map((x) => <Capability key={x.capabilityId} capability={x} />)}</ul>}
+        {capabilities.error ? <ErrorNotice error={capabilities.error} /> : own.length === 0 ? <p className="text-muted">No capabilities defined.</p> : <ul className="space-y-2">{own.map((x) => <Capability key={x.capabilityId} capability={x} stale={c.freshness.stale} />)}</ul>}
       </Section>
       <Section title="Dependencies">
         <Facts items={[

@@ -109,7 +109,7 @@ public sealed class OperationService(DefinitionService definitions, MachineQueri
     private async Task<Operation> StartAsync(Operation operation, string action, string summary, JsonObject details, string feature, JsonObject desired, Actor actor, CancellationToken ct)
     {
         details["operationId"] = operation.Id;
-        if (!registry.TryStart(operation)) throw new ConflictProblem("Another operation of this kind is still running on the component.");
+        if (!registry.TryStart(operation)) throw new ConflictProblem("Another request to this component is still in progress.");
         try
         {
             await audit.WriteAsync(actor, action, AuditOutcome.Succeeded, summary, operation.MachineId, operation.ComponentId, details, ct);

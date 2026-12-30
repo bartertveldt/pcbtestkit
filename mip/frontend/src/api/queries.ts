@@ -20,5 +20,5 @@ export const useOperations = (machineId: string, kind?: T.Operation['kind'], com
 export const useDefinition = (id: string) => useQuery({ queryKey: ['definition', id], queryFn: () => get<T.Definition>(`${machinePath(id)}/definition`) });
 export const useDefinitionVersions = (id: string) => useQuery({ queryKey: ['definition', id, 'versions'], queryFn: () => get<T.DefinitionVersion[]>(`${machinePath(id)}/definition/versions`) });
 export const useScenarios = (enabled: boolean) => useQuery({ queryKey: ['scenarios'], queryFn: () => get<T.Scenario[]>('/simulation/scenarios'), staleTime: Infinity, enabled });
-export const useAudit = (machineId?: string) => useQuery({ queryKey: ['audit', machineId], queryFn: () => get<T.AuditEntry[]>(`/audit?limit=200${machineId ? `&machineId=${encodeURIComponent(machineId)}` : ''}`) });
+export const useAudit = (machineId?: string) => useQuery({ queryKey: ['audit', machineId], queryFn: () => get<T.AuditEntry[]>(`/audit?limit=200${machineId ? `&machineId=${encodeURIComponent(machineId)}` : ''}`), staleTime: 0 });
 export const useUsers = () => useQuery({ queryKey: ['users'], queryFn: () => get<T.User[]>('/users') });

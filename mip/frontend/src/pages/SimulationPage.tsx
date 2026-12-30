@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSimulation } from '../machine/actions';
-import { deviceState } from '../ui/format';
+import { componentState } from '../ui/format';
 import { Button, ErrorNotice, Field, inputClass, Notice, Panel, tableClass } from '../ui/parts';
 import { StatusLabel } from '../ui/status';
 import { useMachineContext } from './MachineLayout';
@@ -25,7 +25,7 @@ export function SimulationPage() {
         <div className="mt-3" aria-live="polite">{run.error ? <ErrorNotice error={run.error} /> : run.isSuccess && ran && <Notice>“{ran.name}” was sent to {components.find((c) => c.id === run.variables.componentId)?.name}.</Notice>}</div>
       </Panel>
       <Panel title="Devices now" flush>
-        <table className={tableClass}><tbody>{components.map((c) => { const w = warnings.filter((x) => x.componentId === c.id); return <tr key={c.id} className="first:border-t-0!"><td>{c.name}{w.map((x) => <span key={x.code} className="block text-sm text-muted">{x.message}</span>)}</td><td><StatusLabel state={deviceState(c.status)} /></td></tr>; })}</tbody></table>
+        <table className={tableClass}><tbody>{components.map((c) => { const w = warnings.filter((x) => x.componentId === c.id); return <tr key={c.id} className="first:border-t-0!"><td>{c.name}{w.map((x) => <span key={x.code} className="block text-sm text-muted">{x.message}</span>)}</td><td><StatusLabel state={componentState(c)} /></td></tr>; })}</tbody></table>
       </Panel>
     </div>
   );

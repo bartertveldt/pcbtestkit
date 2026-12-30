@@ -79,12 +79,12 @@ public sealed class OperationRegistry
         lock (_gate) return [.. _open.Values.Where(o => o.IsActive && o.MachineId == machineId && o.ComponentId == componentId).OrderBy(o => o.RequestedAt)];
     }
 
-    /// <summary>Adds an operation unless the component already has an active one of that kind.</summary>
+    /// <summary>Adds an operation unless the component has an active one: a device reports on one operation at a time.</summary>
     public bool TryStart(Operation operation)
     {
         lock (_gate)
         {
-            if (_open.Values.Any(o => o.IsActive && o.Kind == operation.Kind && o.MachineId == operation.MachineId && o.ComponentId == operation.ComponentId)) return false;
+            if (_open.Values.Any(o => o.IsActive && o.MachineId == operation.MachineId && o.ComponentId == operation.ComponentId)) return false;
             _open[operation.Id] = operation;
         }
         Changed?.Invoke(operation);

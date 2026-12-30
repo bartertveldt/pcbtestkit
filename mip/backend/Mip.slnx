@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Mip.Api/Mip.Api.csproj" />
+    <Project Path="src/Mip.Application/Mip.Application.csproj" />
+    <Project Path="src/Mip.Devices/Mip.Devices.csproj" />
+    <Project Path="src/Mip.Domain/Mip.Domain.csproj" />
+    <Project Path="src/Mip.Infrastructure/Mip.Infrastructure.csproj" />
+    <Project Path="src/Mip.Simulator/Mip.Simulator.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Mip.Tests/Mip.Tests.csproj" />
+  </Folder>
+</Solution>

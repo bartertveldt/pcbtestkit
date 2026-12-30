@@ -1,0 +1,3051 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Machine Intelligence Platform API",
+    "description": "Sign in with POST /api/v1/auth/login; the session is a cookie. Requests other than GET need the header X-MIP-Request (any value).",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Sign in; answers with a session cookie",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Sign out",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/session": {
+      "get": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "The signed-in user and what they may do",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system": {
+      "get": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Version and the state of the connection to the digital twin backend",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/machines": {
+      "get": {
+        "tags": [
+          "Machines"
+        ],
+        "summary": "Registered machines",
+        "description": "search matches ID, name, model, serial number and location; it uses the twin backend's search.",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MachineSummary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Definitions"
+        ],
+        "summary": "Register a machine",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DefinitionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DefinitionVersion"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/machines/{machineId}": {
+      "get": {
+        "tags": [
+          "Machines"
+        ],
+        "summary": "A machine with all its components and warnings",
+        "parameters": [
+          {
+            "name": "machineId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/machines/{machineId}/components/{componentId}": {
+      "get": {
+        "tags": [
+          "Machines"
+        ],
+        "summary": "One component: registered data, reported state, requested state",
+        "parameters": [
+          {
+            "name": "machineId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "componentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComponentView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/machines/{machineId}/components/{componentId}/diagnostics": {
+      "get": {
+        "tags": [
+          "Machines"
+        ],
+        "summary": "Diagnostic checks of a component",
+        "parameters": [
+          {
+            "name": "machineId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "componentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiagnosticReport"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/machines/{machineId}/components/{componentId}/telemetry": {
+      "get": {
+        "tags": [
+          "Machines"
+        ],
+        "summary": "Recent telemetry per signal",
+        "description": "Up to 15 minutes, kept in memory. This is not a historian.",
+        "parameters": [
+          {
+            "name": "machineId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "componentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "minutes",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "double"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/TelemetrySample"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/machines/{machineId}/capabilities": {
+      "get": {
+        "tags": [
+          "Machines"
+        ],
+        "summary": "What the machine can do, per layer: hardware, firmware, configured, operational",
+        "parameters": [
+          {
+            "name": "machineId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapabilityReport"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/machines/{machineId}/firmware": {
+      "get": {
+        "tags": [
+          "Machines"
+        ],
+        "summary": "Running and available firmware of every component",
+        "parameters": [
+          {
+            "name": "machineId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FirmwareOverview"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/machines/{machineId}/definition": {
+      "get": {
+        "tags": [
+          "Definitions"
+        ],
+        "summary": "The current definition with its version",
+        "parameters": [
+          {
+            "name": "machineId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DefinitionVersion"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Definitions"
+        ],
+        "summary": "Save a new version of the definition",
+        "parameters": [
+          {
+            "name": "machineId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DefinitionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DefinitionVersion"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/machines/{machineId}/definition/export": {
+      "get": {
+        "tags": [
+          "Definitions"
+        ],
+        "summary": "Download the definition as a JSON file",
+        "parameters": [
+          {
+            "name": "machineId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/machines/{machineId}/definition/versions": {
+      "get": {
+        "tags": [
+          "Definitions"
+        ],
+        "summary": "Earlier versions",
+        "parameters": [
+          {
+            "name": "machineId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DefinitionVersionInfo"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/machines/definition/validate": {
+      "post": {
+        "tags": [
+          "Definitions"
+        ],
+        "summary": "Check a definition without saving it",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonObject"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/machines/{machineId}/components/{componentId}/configuration": {
+      "put": {
+        "tags": [
+          "Operations"
+        ],
+        "summary": "Request a configuration change",
+        "description": "202 means that the digital twin stored the request. Follow the operation to see what the device did.",
+        "parameters": [
+          {
+            "name": "machineId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "componentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfigurationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Operation"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/machines/{machineId}/components/{componentId}/firmware-updates": {
+      "post": {
+        "tags": [
+          "Operations"
+        ],
+        "summary": "Request a (simulated) firmware update",
+        "parameters": [
+          {
+            "name": "machineId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "componentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FirmwareUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Operation"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/machines/{machineId}/components/{componentId}/replacement": {
+      "post": {
+        "tags": [
+          "Operations"
+        ],
+        "summary": "Register the hardware a replaced component reports",
+        "parameters": [
+          {
+            "name": "machineId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "componentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplacementRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DefinitionVersion"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operations": {
+      "get": {
+        "tags": [
+          "Operations"
+        ],
+        "summary": "Operations and update history, newest first",
+        "parameters": [
+          {
+            "name": "machineId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "componentId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "description": "configuration-change or firmware-update",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Operation"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/firmware/releases": {
+      "get": {
+        "tags": [
+          "Operations"
+        ],
+        "summary": "The firmware catalogue",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FirmwareRelease"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/simulation/scenarios": {
+      "get": {
+        "tags": [
+          "Simulation"
+        ],
+        "summary": "Available scenarios",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ScenarioInfo"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/machines/{machineId}/simulation": {
+      "post": {
+        "tags": [
+          "Simulation"
+        ],
+        "summary": "Run a scenario on a simulated component",
+        "parameters": [
+          {
+            "name": "machineId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted"
+          }
+        }
+      }
+    },
+    "/api/v1/audit": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Audit log, newest first",
+        "parameters": [
+          {
+            "name": "machineId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "componentId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "actor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AuditEntry"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Users",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Create a user",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewUserRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/{name}": {
+      "patch": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Change a user's role, state or password",
+        "description": "Ends the user's sessions.",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserChangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/stream": {
+      "get": {
+        "tags": [
+          "Machines"
+        ],
+        "summary": "Live updates (Server-Sent Events)",
+        "description": "Event types: link (state of the twin backend), component (status and telemetry; structural = load the machine again), machine (load it again), operation, heartbeat (every 10 s).",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/SseItemOfJsonNode"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AggregationRule": {
+        "enum": [
+          "min",
+          "sum",
+          "all"
+        ]
+      },
+      "AuditEntry": {
+        "required": [
+          "id",
+          "at",
+          "actor",
+          "action",
+          "outcome",
+          "summary"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actor": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/AuditOutcome"
+          },
+          "machineId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "componentId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "summary": {
+            "type": "string"
+          },
+          "details": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/JsonObject"
+              }
+            ]
+          },
+          "address": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "AuditOutcome": {
+        "enum": [
+          "succeeded",
+          "rejected",
+          "failed"
+        ]
+      },
+      "CapabilityDefinition": {
+        "required": [
+          "id",
+          "name",
+          "kind"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CapabilityKind"
+          },
+          "unit": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "hardwareMax": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "firmware": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FirmwareLimit"
+            }
+          },
+          "configurationKey": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "warningDerating": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "CapabilityInput": {
+        "required": [
+          "componentId",
+          "capabilityId"
+        ],
+        "type": "object",
+        "properties": {
+          "componentId": {
+            "type": "string"
+          },
+          "capabilityId": {
+            "type": "string"
+          },
+          "factor": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "CapabilityKind": {
+        "enum": [
+          "range",
+          "flag"
+        ]
+      },
+      "CapabilityLayer": {
+        "enum": [
+          "hardware",
+          "firmware",
+          "configured",
+          "operational",
+          null
+        ]
+      },
+      "CapabilityReport": {
+        "required": [
+          "machine",
+          "components"
+        ],
+        "type": "object",
+        "properties": {
+          "machine": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MachineCapability"
+            }
+          },
+          "components": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComponentCapability"
+            }
+          }
+        }
+      },
+      "CheckResult": {
+        "enum": [
+          "passed",
+          "attention",
+          "failed",
+          "unknown"
+        ]
+      },
+      "ChecksumResult": {
+        "enum": [
+          "not-checked",
+          "matched",
+          "mismatched"
+        ]
+      },
+      "CommunicationDefinition": {
+        "required": [
+          "protocol"
+        ],
+        "type": "object",
+        "properties": {
+          "protocol": {
+            "$ref": "#/components/schemas/CommunicationProtocol"
+          },
+          "address": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "CommunicationProtocol": {
+        "enum": [
+          "modbus-tcp",
+          "opc-ua",
+          "mqtt",
+          "can",
+          "serial",
+          "http",
+          "internal"
+        ]
+      },
+      "CompatibilityStatus": {
+        "enum": [
+          "up-to-date",
+          "compatible",
+          "incompatible",
+          "no-release"
+        ]
+      },
+      "ComponentCapability": {
+        "required": [
+          "componentId",
+          "capabilityId",
+          "name",
+          "kind",
+          "hardware",
+          "firmware",
+          "configured",
+          "operational"
+        ],
+        "type": "object",
+        "properties": {
+          "componentId": {
+            "type": "string"
+          },
+          "capabilityId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CapabilityKind"
+          },
+          "unit": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "hardware": {
+            "$ref": "#/components/schemas/LayerResult"
+          },
+          "firmware": {
+            "$ref": "#/components/schemas/LayerResult"
+          },
+          "configured": {
+            "$ref": "#/components/schemas/LayerResult"
+          },
+          "operational": {
+            "$ref": "#/components/schemas/LayerResult"
+          },
+          "limitedBy": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CapabilityLayer"
+              }
+            ]
+          }
+        }
+      },
+      "ComponentDefinition": {
+        "required": [
+          "id",
+          "name",
+          "type",
+          "manufacturer",
+          "model",
+          "serialNumber",
+          "hardwareRevision",
+          "firmwareVersion",
+          "communication"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ComponentType"
+          },
+          "parentId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "manufacturer": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "serialNumber": {
+            "type": "string"
+          },
+          "hardwareRevision": {
+            "type": "string"
+          },
+          "firmwareVersion": {
+            "type": "string"
+          },
+          "simulated": {
+            "type": "boolean"
+          },
+          "communication": {
+            "$ref": "#/components/schemas/CommunicationDefinition"
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DependencyDefinition"
+            }
+          },
+          "documentation": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocumentationReference"
+            }
+          },
+          "configuration": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConfigurationParameter"
+            }
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CapabilityDefinition"
+            }
+          },
+          "telemetry": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SignalDefinition"
+            }
+          }
+        }
+      },
+      "ComponentType": {
+        "enum": [
+          "main-controller",
+          "plc",
+          "motor-controller",
+          "sensor",
+          "actuator",
+          "communication-interface",
+          "safety-device",
+          "other"
+        ]
+      },
+      "ComponentView": {
+        "required": [
+          "deviceId",
+          "id",
+          "machineId",
+          "name",
+          "type",
+          "simulated",
+          "manufacturer",
+          "model",
+          "registeredSerialNumber",
+          "registeredHardwareRevision",
+          "identityMismatch",
+          "communication",
+          "dependencies",
+          "documentation",
+          "status",
+          "freshness",
+          "signals",
+          "configuration",
+          "firmware",
+          "activeOperations"
+        ],
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "machineId": {
+            "type": "string"
+          },
+          "parentId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ComponentType"
+          },
+          "simulated": {
+            "type": "boolean"
+          },
+          "manufacturer": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "registeredSerialNumber": {
+            "type": "string"
+          },
+          "registeredHardwareRevision": {
+            "type": "string"
+          },
+          "identity": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DeviceIdentity"
+              }
+            ]
+          },
+          "identityMismatch": {
+            "type": "boolean"
+          },
+          "communication": {
+            "$ref": "#/components/schemas/CommunicationDefinition"
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DependencyDefinition"
+            }
+          },
+          "documentation": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocumentationReference"
+            }
+          },
+          "status": {
+            "$ref": "#/components/schemas/DeviceStatus"
+          },
+          "freshness": {
+            "$ref": "#/components/schemas/Freshness"
+          },
+          "signals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SignalDefinition"
+            }
+          },
+          "telemetry": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DeviceTelemetry"
+              }
+            ]
+          },
+          "configuration": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ParameterView"
+            }
+          },
+          "firmware": {
+            "$ref": "#/components/schemas/FirmwareView"
+          },
+          "execution": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ExecutionReport"
+              }
+            ]
+          },
+          "activeOperations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Operation"
+            }
+          }
+        }
+      },
+      "ConfigurationParameter": {
+        "required": [
+          "key",
+          "name",
+          "type",
+          "default"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ParameterType"
+          },
+          "unit": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "default": {
+            "$ref": "#/components/schemas/JsonValue"
+          },
+          "min": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "max": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "options": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "readOnly": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ConfigurationRequest": {
+        "required": [
+          "values",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "values": {
+            "type": "object"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "Connectivity": {
+        "enum": [
+          "unknown",
+          "online",
+          "offline"
+        ]
+      },
+      "DefinitionRequest": {
+        "required": [
+          "definition",
+          "basedOnVersion",
+          "comment"
+        ],
+        "type": "object",
+        "properties": {
+          "definition": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "basedOnVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "comment": {
+            "type": "string"
+          }
+        }
+      },
+      "DefinitionVersion": {
+        "required": [
+          "definition",
+          "version",
+          "savedAt",
+          "savedBy",
+          "comment"
+        ],
+        "type": "object",
+        "properties": {
+          "definition": {
+            "$ref": "#/components/schemas/MachineDefinition"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "savedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "savedBy": {
+            "type": "string"
+          },
+          "comment": {
+            "type": "string"
+          }
+        }
+      },
+      "DefinitionVersionInfo": {
+        "required": [
+          "version",
+          "savedAt",
+          "savedBy",
+          "comment"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "savedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "savedBy": {
+            "type": "string"
+          },
+          "comment": {
+            "type": "string"
+          }
+        }
+      },
+      "DependencyDefinition": {
+        "required": [
+          "componentId",
+          "kind"
+        ],
+        "type": "object",
+        "properties": {
+          "componentId": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DependencyKind"
+          },
+          "required": {
+            "type": "boolean"
+          }
+        }
+      },
+      "DependencyKind": {
+        "enum": [
+          "control",
+          "feedback",
+          "communication",
+          "power",
+          "safety"
+        ]
+      },
+      "DeviceError": {
+        "required": [
+          "code",
+          "message",
+          "severity",
+          "since"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/Severity"
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "DeviceIdentity": {
+        "required": [
+          "manufacturer",
+          "model",
+          "serialNumber",
+          "hardwareRevision"
+        ],
+        "type": "object",
+        "properties": {
+          "manufacturer": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "serialNumber": {
+            "type": "string"
+          },
+          "hardwareRevision": {
+            "type": "string"
+          },
+          "simulated": {
+            "type": "boolean"
+          }
+        }
+      },
+      "DeviceStatus": {
+        "type": "object",
+        "properties": {
+          "connectivity": {
+            "$ref": "#/components/schemas/Connectivity"
+          },
+          "operational": {
+            "$ref": "#/components/schemas/OperationalState"
+          },
+          "health": {
+            "$ref": "#/components/schemas/HealthState"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeviceError"
+            }
+          }
+        }
+      },
+      "DeviceTelemetry": {
+        "type": "object",
+        "properties": {
+          "timestamp": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "values": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "format": "double"
+            }
+          }
+        }
+      },
+      "DiagnosticCheck": {
+        "required": [
+          "id",
+          "name",
+          "result",
+          "detail"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "result": {
+            "$ref": "#/components/schemas/CheckResult"
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      },
+      "DiagnosticReport": {
+        "required": [
+          "machineId",
+          "componentId",
+          "at",
+          "freshness",
+          "checks",
+          "errors"
+        ],
+        "type": "object",
+        "properties": {
+          "machineId": {
+            "type": "string"
+          },
+          "componentId": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "freshness": {
+            "$ref": "#/components/schemas/Freshness"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiagnosticCheck"
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeviceError"
+            }
+          }
+        }
+      },
+      "DocumentationReference": {
+        "required": [
+          "title",
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "ExecutionPhase": {
+        "enum": [
+          "received",
+          "downloading",
+          "verifying",
+          "installing",
+          "restarting",
+          "applying",
+          "succeeded",
+          "failed"
+        ]
+      },
+      "ExecutionReport": {
+        "required": [
+          "operationId",
+          "phase"
+        ],
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string"
+          },
+          "phase": {
+            "$ref": "#/components/schemas/ExecutionPhase"
+          },
+          "progress": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "message": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "checksum": {
+            "$ref": "#/components/schemas/ChecksumResult"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "FirmwareAssessment": {
+        "required": [
+          "status",
+          "release",
+          "reasons"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/CompatibilityStatus"
+          },
+          "release": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FirmwareRelease"
+              }
+            ]
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "FirmwareLimit": {
+        "required": [
+          "versions"
+        ],
+        "type": "object",
+        "properties": {
+          "versions": {
+            "type": "string"
+          },
+          "max": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "available": {
+            "type": "boolean"
+          }
+        }
+      },
+      "FirmwareOverview": {
+        "required": [
+          "componentId",
+          "name",
+          "hardwareRevision",
+          "firmware",
+          "activeOperations"
+        ],
+        "type": "object",
+        "properties": {
+          "componentId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "hardwareRevision": {
+            "type": "string"
+          },
+          "firmware": {
+            "$ref": "#/components/schemas/FirmwareView"
+          },
+          "activeOperations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Operation"
+            }
+          }
+        }
+      },
+      "FirmwareRelease": {
+        "required": [
+          "manufacturer",
+          "model",
+          "version",
+          "releaseDate",
+          "notes"
+        ],
+        "type": "object",
+        "properties": {
+          "manufacturer": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "releaseDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "hardwareRevisions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "upgradeFrom": {
+            "type": "string"
+          },
+          "requires": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FirmwareRequirement"
+            }
+          }
+        }
+      },
+      "FirmwareRequirement": {
+        "required": [
+          "componentType",
+          "versions"
+        ],
+        "type": "object",
+        "properties": {
+          "componentType": {
+            "$ref": "#/components/schemas/ComponentType"
+          },
+          "versions": {
+            "type": "string"
+          }
+        }
+      },
+      "FirmwareUpdateRequest": {
+        "required": [
+          "version",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "FirmwareView": {
+        "required": [
+          "commissionedVersion",
+          "assessment"
+        ],
+        "type": "object",
+        "properties": {
+          "commissionedVersion": {
+            "type": "string"
+          },
+          "reportedVersion": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "desiredVersion": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "assessment": {
+            "$ref": "#/components/schemas/FirmwareAssessment"
+          }
+        }
+      },
+      "Freshness": {
+        "required": [
+          "stale",
+          "reason",
+          "lastReportAt"
+        ],
+        "type": "object",
+        "properties": {
+          "stale": {
+            "type": "boolean"
+          },
+          "reason": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StaleReason"
+              }
+            ]
+          },
+          "lastReportAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "HealthState": {
+        "enum": [
+          "unknown",
+          "ok",
+          "warning",
+          "error"
+        ]
+      },
+      "JsonNode": { },
+      "JsonObject": {
+        "type": "object"
+      },
+      "JsonValue": { },
+      "LayerResult": {
+        "required": [
+          "available",
+          "max",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "max": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "LoginRequest": {
+        "required": [
+          "userName",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "MachineCapability": {
+        "required": [
+          "id",
+          "name",
+          "rule",
+          "hardware",
+          "firmware",
+          "configured",
+          "operational",
+          "inputs"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "rule": {
+            "$ref": "#/components/schemas/AggregationRule"
+          },
+          "hardware": {
+            "$ref": "#/components/schemas/LayerResult"
+          },
+          "firmware": {
+            "$ref": "#/components/schemas/LayerResult"
+          },
+          "configured": {
+            "$ref": "#/components/schemas/LayerResult"
+          },
+          "operational": {
+            "$ref": "#/components/schemas/LayerResult"
+          },
+          "bottleneck": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CapabilityInput"
+              }
+            ]
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CapabilityInput"
+            }
+          }
+        }
+      },
+      "MachineCapabilityRule": {
+        "required": [
+          "id",
+          "name",
+          "rule",
+          "inputs"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "rule": {
+            "$ref": "#/components/schemas/AggregationRule"
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CapabilityInput"
+            }
+          }
+        }
+      },
+      "MachineConnectivity": {
+        "enum": [
+          "unknown",
+          "online",
+          "partial",
+          "offline"
+        ]
+      },
+      "MachineDefinition": {
+        "required": [
+          "id",
+          "name",
+          "manufacturer",
+          "model",
+          "serialNumber"
+        ],
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "manufacturer": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "serialNumber": {
+            "type": "string"
+          },
+          "location": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "simulated": {
+            "type": "boolean"
+          },
+          "components": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComponentDefinition"
+            }
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MachineCapabilityRule"
+            }
+          }
+        }
+      },
+      "MachineSummary": {
+        "required": [
+          "id",
+          "name",
+          "manufacturer",
+          "model",
+          "serialNumber",
+          "simulated",
+          "definitionVersion",
+          "connectivity",
+          "operational",
+          "health",
+          "componentCount",
+          "componentsOnline",
+          "componentsWithWarnings",
+          "componentsWithErrors",
+          "updatesAvailable",
+          "freshness"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "manufacturer": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "serialNumber": {
+            "type": "string"
+          },
+          "location": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "simulated": {
+            "type": "boolean"
+          },
+          "definitionVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "softwareVersion": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "connectivity": {
+            "$ref": "#/components/schemas/MachineConnectivity"
+          },
+          "operational": {
+            "$ref": "#/components/schemas/OperationalState"
+          },
+          "health": {
+            "$ref": "#/components/schemas/HealthState"
+          },
+          "componentCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "componentsOnline": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "componentsWithWarnings": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "componentsWithErrors": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "updatesAvailable": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "freshness": {
+            "$ref": "#/components/schemas/Freshness"
+          }
+        }
+      },
+      "MachineView": {
+        "required": [
+          "summary",
+          "components",
+          "warnings"
+        ],
+        "type": "object",
+        "properties": {
+          "summary": {
+            "$ref": "#/components/schemas/MachineSummary"
+          },
+          "components": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComponentView"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MachineWarning"
+            }
+          }
+        }
+      },
+      "MachineWarning": {
+        "required": [
+          "componentId",
+          "componentName",
+          "code",
+          "severity",
+          "message",
+          "since"
+        ],
+        "type": "object",
+        "properties": {
+          "componentId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "componentName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/Severity"
+          },
+          "message": {
+            "type": "string"
+          },
+          "since": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "NewUserRequest": {
+        "required": [
+          "name",
+          "role",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "Operation": {
+        "required": [
+          "id",
+          "kind",
+          "machineId",
+          "componentId",
+          "requestedBy",
+          "requestedAt",
+          "reason",
+          "status",
+          "updatedAt",
+          "steps"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/OperationKind"
+          },
+          "machineId": {
+            "type": "string"
+          },
+          "componentId": {
+            "type": "string"
+          },
+          "requestedBy": {
+            "type": "string"
+          },
+          "requestedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "fromVersion": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "toVersion": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "before": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/JsonObject"
+              }
+            ]
+          },
+          "requested": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/JsonObject"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/OperationStatus"
+          },
+          "phase": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ExecutionPhase"
+              }
+            ]
+          },
+          "progress": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "checksum": {
+            "$ref": "#/components/schemas/ChecksumResult"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OperationStep"
+            }
+          },
+          "isFinished": {
+            "type": "boolean"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "OperationKind": {
+        "enum": [
+          "configuration-change",
+          "firmware-update"
+        ]
+      },
+      "OperationStatus": {
+        "enum": [
+          "requested",
+          "accepted-by-twin",
+          "acknowledged",
+          "executing",
+          "succeeded",
+          "failed",
+          "timed-out"
+        ]
+      },
+      "OperationStep": {
+        "required": [
+          "status",
+          "at",
+          "source",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/OperationStatus"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "OperationalState": {
+        "enum": [
+          "unknown",
+          "running",
+          "idle",
+          "stopped",
+          "fault",
+          "updating"
+        ]
+      },
+      "ParameterType": {
+        "enum": [
+          "number",
+          "boolean",
+          "choice"
+        ]
+      },
+      "ParameterView": {
+        "required": [
+          "definition",
+          "reported",
+          "desired",
+          "inSync"
+        ],
+        "type": "object",
+        "properties": {
+          "definition": {
+            "$ref": "#/components/schemas/ConfigurationParameter"
+          },
+          "reported": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/JsonValue"
+              }
+            ]
+          },
+          "desired": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/JsonValue"
+              }
+            ]
+          },
+          "inSync": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ReplacementRequest": {
+        "required": [
+          "serialNumber",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "serialNumber": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "Role": {
+        "enum": [
+          "viewer",
+          "operator",
+          "engineer",
+          "administrator"
+        ]
+      },
+      "ScenarioInfo": {
+        "required": [
+          "id",
+          "name",
+          "description"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      },
+      "SessionView": {
+        "required": [
+          "userName",
+          "role",
+          "permissions"
+        ],
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Severity": {
+        "enum": [
+          "info",
+          "warning",
+          "error"
+        ]
+      },
+      "SignalDefinition": {
+        "required": [
+          "key",
+          "name",
+          "unit"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "warnAbove": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "errorAbove": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "nominal": {
+            "type": "number",
+            "format": "double"
+          },
+          "setpointKey": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SimulationRequest": {
+        "required": [
+          "componentId",
+          "scenario"
+        ],
+        "type": "object",
+        "properties": {
+          "componentId": {
+            "type": "string"
+          },
+          "scenario": {
+            "type": "string"
+          }
+        }
+      },
+      "SseItemOfJsonNode": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/JsonNode"
+          },
+          "eventType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "eventId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reconnectionInterval": {
+            "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "StaleReason": {
+        "enum": [
+          "twin-backend-unavailable",
+          "agent-offline",
+          "never-reported",
+          "no-recent-report",
+          null
+        ]
+      },
+      "SystemView": {
+        "required": [
+          "version",
+          "twin",
+          "simulationEnabled"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "twin": {
+            "$ref": "#/components/schemas/TwinLink"
+          },
+          "simulationEnabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TelemetrySample": {
+        "required": [
+          "at",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "value": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "TwinLink": {
+        "required": [
+          "state",
+          "since",
+          "problem"
+        ],
+        "type": "object",
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/TwinLinkState"
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "problem": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "TwinLinkState": {
+        "enum": [
+          "connecting",
+          "connected",
+          "disconnected"
+        ]
+      },
+      "UserChangeRequest": {
+        "required": [
+          "role",
+          "disabled",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "role": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Role"
+              }
+            ]
+          },
+          "disabled": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "password": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "UserView": {
+        "required": [
+          "name",
+          "role",
+          "disabled",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ValidationIssue": {
+        "required": [
+          "path",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "ValidationResult": {
+        "required": [
+          "valid",
+          "issues"
+        ],
+        "type": "object",
+        "properties": {
+          "valid": {
+            "type": "boolean"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValidationIssue"
+            }
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Session"
+    },
+    {
+      "name": "Machines"
+    },
+    {
+      "name": "Definitions"
+    },
+    {
+      "name": "Operations"
+    },
+    {
+      "name": "Simulation"
+    },
+    {
+      "name": "Administration"
+    }
+  ]
+}

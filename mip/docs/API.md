@@ -1,0 +1,58 @@
+# API
+
+Base path `/api/v1`, JSON. [openapi.json](openapi.json) has every route with its schemas; a running backend also serves it at
+`/openapi/v1.json` on its internal port. This page says what the document cannot.
+
+## Basics
+
+- Sign in with `POST /auth/login` (`{"userName", "password"}`). The session is a cookie.
+- Every request other than `GET` needs the header `X-MIP-Request` (any value).
+- Values without content are left out. Enumerations are kebab-case (`"accepted-by-twin"`). Times are UTC, ISO 8601.
+- Errors are [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem documents. Validation problems carry
+  `issues: [{ "path", "message" }]`.
+
+| Status | Meaning |
+|---|---|
+| 401, 403 | Not signed in; not allowed for this role |
+| 409 | Someone else saved a newer version, or the component is busy with another request |
+| 422 | The values are not valid, or the firmware is not compatible (the reasons are in `issues`) |
+| 502, 503 | The twin backend refused the request, or cannot be reached. Nothing was sent to a device |
+
+```bash
+curl -k -c jar -H 'X-MIP-Request: 1' -H 'Content-Type: application/json' \
+  -d "{\"userName\":\"engineer\",\"password\":\"$(cat secrets/users/engineer)\"}" https://localhost:8443/api/v1/auth/login
+curl -k -b jar https://localhost:8443/api/v1/machines/filling-line-01/capabilities
+```
+
+## Changing a device
+
+`PUT /machines/{m}/components/{c}/configuration` and `POST /machines/{m}/components/{c}/firmware-updates` answer
+**202 with an operation, not with a result**. Follow the operation in the event stream or through `GET /operations`:
+
+| `status` | Meaning |
+|---|---|
+| `requested` | Checked and recorded |
+| `accepted-by-twin` | The twin stored the desired state. The device has not confirmed anything |
+| `acknowledged` | The device received it |
+| `executing` | The device works on it; see `phase` and `progress` |
+| `succeeded`, `failed` | What the device reported (or it could not be sent) |
+| `timed-out` | The device is online but silent. The outcome is unknown, and may still arrive |
+
+## State that may be old
+
+Every machine and component has `freshness`. With `"stale": true`, all values are the last known ones, and `reason` says why:
+`twin-backend-unavailable`, `agent-offline`, `never-reported` or `no-recent-report`.
+
+## Event stream
+
+`GET /stream` sends server-sent events:
+
+| Event | Content |
+|---|---|
+| `component` | New `status`, `telemetry` and `freshness` of one component. `structural: true`: warnings or capabilities may have changed too, so fetch the machine again |
+| `operation` | The complete operation after each step |
+| `machine` | The machine's definition or availability changed: fetch it again |
+| `link` | The connection to the twin backend changed |
+| `heartbeat` | Every 10 seconds. Without one for 25 seconds, reconnect |
+
+There is no replay: after a reconnect, fetch what you show again.

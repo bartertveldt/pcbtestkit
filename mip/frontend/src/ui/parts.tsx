@@ -13,7 +13,7 @@ export function Panel({ title, actions, children, className = '', flush = false 
           {actions}
         </header>
       )}
-      <div className={flush ? 'overflow-x-auto' : 'p-4'}>{children}</div>
+      <div className={flush ? 'relative overflow-x-auto' : 'p-4'}>{children}</div>
     </section>
   );
 }

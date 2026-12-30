@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { NavLink, useNavigate, useParams } from 'react-router';
 import type { Component } from '../api/types';
 import { ComponentDetail } from '../machine/ComponentDetail';
-import { deviceState, typeLabels } from '../ui/format';
+import { componentState, typeLabels } from '../ui/format';
 import { Empty, inputClass, Notice, tableClass } from '../ui/parts';
 import { StatusLabel } from '../ui/status';
 import { useMachineContext } from './MachineLayout';
@@ -34,7 +34,7 @@ export function ComponentsPage() {
               <tbody>{shown.map((c) => (
                 <tr key={c.id} className={`cursor-pointer hover:bg-raised ${c.id === componentId ? 'bg-accent-soft' : ''}`} onClick={() => void navigate(`${base}/${c.id}`)}>
                   <td><NavLink to={`${base}/${c.id}`} className="font-medium text-accent hover:underline">{c.name}</NavLink><span className="block text-sm text-muted">{typeLabels[c.type]}</span></td>
-                  <td><StatusLabel state={deviceState(c.status)} /></td>
+                  <td><StatusLabel state={componentState(c)} /></td>
                   <td>{c.model}<span className="block text-sm text-muted">{c.manufacturer}</span></td>
                   <td>Rev. {c.identity?.hardwareRevision ?? c.registeredHardwareRevision}<span className="block text-sm text-muted">{c.identity?.serialNumber ?? c.registeredSerialNumber}</span></td>
                   <td>{c.firmware.reportedVersion ?? '–'}{c.firmware.assessment.status === 'compatible' && <span className="block text-sm whitespace-nowrap text-muted">{c.firmware.assessment.release!.version} available</span>}</td>
@@ -42,7 +42,7 @@ export function ComponentsPage() {
             </table>)}
         </div>
       </section>
-      {componentId && <div className="min-w-0 rounded border border-line bg-panel lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
+      {componentId && <div className="order-first min-w-0 rounded border border-line bg-panel lg:order-none lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
         {selected ? <ComponentDetail key={selected.id} component={selected} machine={machine} /> : <div className="p-4"><Notice tone="warning">This machine has no component “{componentId}”.</Notice></div>}
       </div>}
     </div>

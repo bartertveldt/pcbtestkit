@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useCapabilities, useOperations } from '../api/queries';
-import { capabilityValue } from '../machine/ComponentDetail';
+import { currentCapability } from '../machine/ComponentDetail';
 import { OperationState } from '../machine/OperationTrail';
-import { connectivityLabel, deviceState, formatNumber, typeLabels, type Tone } from '../ui/format';
+import { connectivityLabel, componentState, formatNumber, typeLabels, type Tone } from '../ui/format';
 import { Ago, Empty, Facts, Panel, tableClass } from '../ui/parts';
 import { StatusIcon, StatusLabel } from '../ui/status';
 import { useMachineContext } from './MachineLayout';
@@ -17,9 +17,9 @@ export function OverviewPage() {
   const capabilities = useCapabilities(m.id);
   const operations = useOperations(m.id);
   const names = new Map(components.map((c) => [c.id, c.name]));
-  const tones = components.map((c) => deviceState(c.status).tone);
+  const tones = components.map((c) => componentState(c).tone);
   const counts = (['ok', 'warning', 'error', 'offline', 'unknown', 'busy'] as Tone[]).map((t) => [t, tones.filter((x) => x === t).length] as const).filter(([, n]) => n > 0);
-  const word: Record<Tone, string> = { ok: 'healthy', warning: 'with warnings', error: 'with errors', offline: 'offline', unknown: 'unknown', busy: 'updating' };
+  const word: Record<Tone, string> = { ok: 'healthy', warning: 'with warnings', error: 'with errors', offline: 'offline', unknown: 'without current state', busy: 'updating' };
   return (
     <div className="space-y-4">
       <Panel><div className="-m-4 flex flex-wrap">
@@ -43,7 +43,7 @@ export function OverviewPage() {
               <thead><tr><th>Component</th><th>Type</th><th>State</th><th>Reading</th></tr></thead>
               <tbody>{components.map((c) => {
                 const signal = c.signals[0], value = signal && c.telemetry?.values[signal.key];
-                return <tr key={c.id}><td><Link to={`components/${c.id}`} className="text-accent hover:underline">{c.name}</Link></td><td className="text-muted">{typeLabels[c.type]}</td><td><StatusLabel state={deviceState(c.status)} /></td><td className={`whitespace-nowrap ${c.freshness.stale || c.status.connectivity !== 'online' ? 'text-muted' : ''}`}>{value === undefined ? '–' : `${formatNumber(value)} ${signal!.unit}`}</td></tr>;
+                return <tr key={c.id}><td><Link to={`components/${c.id}`} className="text-accent hover:underline">{c.name}</Link></td><td className="text-muted">{typeLabels[c.type]}</td><td><StatusLabel state={componentState(c)} /></td><td className={`whitespace-nowrap ${c.freshness.stale || c.status.connectivity !== 'online' ? 'text-muted' : ''}`}>{value === undefined ? '–' : `${formatNumber(value)} ${signal!.unit}`}</td></tr>;
               })}</tbody>
             </table>
           </Panel>
@@ -51,7 +51,7 @@ export function OverviewPage() {
         <div className="min-w-0 space-y-4">
           <Panel title="What it can do now" actions={<Link to="capabilities" className="text-sm text-accent hover:underline">Why</Link>}>
             {capabilities.data?.machine.length ? <ul className="space-y-3">{capabilities.data.machine.map((c) => (
-              <li key={c.id}><div className="flex justify-between gap-3"><span>{c.name}</span><strong className="text-right font-semibold">{capabilityValue(c.operational, c.unit)}</strong></div>{c.operational.reason && <p className="text-sm text-muted">{c.operational.reason}</p>}</li>))}</ul> : <p className="text-muted">No machine capabilities defined.</p>}
+              <li key={c.id}><div className="flex justify-between gap-3"><span>{c.name}</span><strong className="text-right font-semibold">{currentCapability(c, m.freshness.stale)}</strong></div>{c.operational.reason && <p className="text-sm text-muted">{c.operational.reason}</p>}</li>))}</ul> : <p className="text-muted">No machine capabilities defined.</p>}
           </Panel>
           <Panel title="Recent requests" flush>
             {!operations.data?.length ? <Empty>No configuration changes or updates were requested yet.</Empty> : <ul className="divide-y divide-line">{operations.data.slice(0, 5).map((o) => (

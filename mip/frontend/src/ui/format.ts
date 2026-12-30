@@ -18,6 +18,12 @@ export function deviceState(status: DeviceStatus): State {
   return { tone: 'ok', label: operational };
 }
 
+/** A state that may be out of date never looks like a current one, however good it was. */
+export function componentState(c: { status: DeviceStatus; freshness: Freshness }): State {
+  const state = deviceState(c.status);
+  return c.freshness.stale && state.tone !== 'unknown' ? { tone: 'unknown', label: `${state.label}, last known` } : state;
+}
+
 export const machineState = (m: MachineSummary): State =>
   deviceState({ connectivity: m.connectivity === 'partial' ? 'online' : m.connectivity, operational: m.operational, health: m.health, errors: [] });
 
