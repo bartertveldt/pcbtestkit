@@ -1,0 +1,101 @@
+@import 'tailwindcss';
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-500.css';
+@import '@fontsource/ibm-plex-sans/latin-600.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+:root {
+  color-scheme: light;
+  --bg: #e9ecee;
+  --panel: #ffffff;
+  --raised: #f4f6f7;
+  --line: #d3d9dd;
+  --line-strong: #a9b3ba;
+  --ink: #161b1f;
+  --muted: #55606a;
+  --accent: #1f66bd;
+  --accent-soft: #e3eefb;
+  --ok: #18773f;
+  --warn: #9a5b00;
+  --warn-soft: #fdf1dc;
+  --error: #bd2a27;
+  --error-soft: #fbe6e5;
+  --busy: #1f66bd;
+  --series: #257de0;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #111417;
+  --panel: #191d21;
+  --raised: #20262b;
+  --line: #2d343a;
+  --line-strong: #55606a;
+  --ink: #e7ebee;
+  --muted: #9aa5ae;
+  --accent: #6cb0f5;
+  --accent-soft: #1b2f45;
+  --ok: #4cc27c;
+  --warn: #e6a93c;
+  --warn-soft: #33270f;
+  --error: #f2716c;
+  --error-soft: #3a1b1b;
+  --busy: #6cb0f5;
+  --series: #338ced;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-error: var(--error);
+  --color-error-soft: var(--error-soft);
+  --color-busy: var(--busy);
+  --color-series: var(--series);
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-lg: 1.0625rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+}
+
+@layer base {
+  html { font-size: 16px; }
+  body { @apply bg-bg text-ink font-sans text-base; }
+  button, [role='button'], a, summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+  table { font-variant-numeric: tabular-nums; }
+  ::selection { background: var(--accent-soft); }
+}
+
+/* The graph library's own colours, mapped to the theme. */
+.react-flow {
+  --xy-background-color: transparent;
+  --xy-edge-stroke: var(--line-strong);
+  --xy-controls-button-background-color: var(--panel);
+  --xy-controls-button-background-color-hover: var(--raised);
+  --xy-controls-button-color: var(--ink);
+  --xy-controls-button-color-hover: var(--ink);
+  --xy-controls-button-border-color: var(--line);
+  --xy-attribution-background-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

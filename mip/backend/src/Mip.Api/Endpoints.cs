@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Net.ServerSentEvents;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -156,10 +157,19 @@ public static class Endpoints
                 async (string machineId, string componentId, ReplacementRequest r, OperationService o, HttpContext c, CancellationToken ct) =>
                     TypedResults.Ok(await o.ConfirmReplacementAsync(machineId, componentId, r.SerialNumber, r.Reason, c.Actor(), ct)))
             .RequireAuthorization(Permissions.ReplaceComponents).WithSummary("Register the hardware a replaced component reports");
-        g.MapGet("/operations", async (string? machineId, string? componentId, OperationKind? kind, int? limit, OperationService o, CancellationToken ct) =>
-                TypedResults.Ok(await o.QueryAsync(new OperationQuery(machineId, componentId, kind, limit ?? 100), ct)))
+        g.MapGet("/operations", async (string? machineId, string? componentId, [Description("configuration-change or firmware-update")] string? kind, int? limit, OperationService o, CancellationToken ct) =>
+                TypedResults.Ok(await o.QueryAsync(new OperationQuery(machineId, componentId, ParseKind(kind), limit ?? 100), ct)))
             .RequireAuthorization(Permissions.ReadMachines).WithSummary("Operations and update history, newest first");
         g.MapGet("/firmware/releases", (FirmwareCatalog catalog) => TypedResults.Ok(catalog.Releases)).RequireAuthorization(Permissions.ReadMachines).WithSummary("The firmware catalogue");
+
+        // Query values are bound without the JSON naming, so 'firmware-update' has to be read here.
+        static OperationKind? ParseKind(string? kind) => kind switch
+        {
+            null or "" => null,
+            "configuration-change" => OperationKind.ConfigurationChange,
+            "firmware-update" => OperationKind.FirmwareUpdate,
+            _ => throw new Application.ValidationProblem("kind", "Use configuration-change or firmware-update."),
+        };
 
         static Accepted<Operation> Accepted(Operation o) => TypedResults.Accepted($"/api/v1/operations?machineId={o.MachineId}&componentId={o.ComponentId}", o);
     }

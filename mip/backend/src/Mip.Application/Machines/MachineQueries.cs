@@ -183,7 +183,7 @@ public sealed class MachineQueries(DefinitionService definitions, TwinStore stor
         Add("connection", "Device connection", c.Status.Connectivity switch
         {
             Connectivity.Online => CheckResult.Passed, Connectivity.Offline => CheckResult.Failed, _ => CheckResult.Unknown,
-        }, $"{c.Communication.Protocol} {c.Communication.Address}".Trim() + $": {c.Status.Connectivity.ToString().ToLowerInvariant()}.");
+        }, $"{c.Communication.Address ?? "Device"} is {c.Status.Connectivity.ToString().ToLowerInvariant()}.");
         Add("identity", "Registered hardware", c.Identity is null ? CheckResult.Unknown : c.IdentityMismatch ? CheckResult.Attention : CheckResult.Passed,
             c.Identity is null ? "The device has not reported its identity."
             : $"Reports {c.Identity.SerialNumber}, revision {c.Identity.HardwareRevision}" + (c.IdentityMismatch ? $"; registered is {c.RegisteredSerialNumber}, revision {c.RegisteredHardwareRevision}." : "."));
