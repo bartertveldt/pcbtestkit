@@ -1,0 +1,979 @@
+{
+  "schemaVersion": 1,
+  "id": "filling-line-01",
+  "name": "Filling Line 1",
+  "manufacturer": "Example Machinery",
+  "model": "RFC-200",
+  "serialNumber": "EM-RFC200-0417",
+  "location": "Hall 2, bay 4",
+  "description": "Rotary filling and capping line for bottles (simulated example machine).",
+  "simulated": true,
+  "components": [
+    {
+      "id": "controller-01",
+      "name": "Main controller",
+      "type": "main-controller",
+      "manufacturer": "Example Machinery",
+      "model": "MC-6200",
+      "serialNumber": "MC62-88213",
+      "hardwareRevision": "A",
+      "firmwareVersion": "4.2.0",
+      "simulated": true,
+      "communication": {
+        "protocol": "internal",
+        "address": "local"
+      },
+      "dependencies": [],
+      "documentation": [
+        {
+          "title": "MC-6200 operating manual",
+          "url": "https://example.com/docs/mc-6200/manual"
+        },
+        {
+          "title": "MC-6200 technical data",
+          "url": "https://example.com/docs/mc-6200/datasheet"
+        }
+      ],
+      "configuration": [
+        {
+          "key": "operatingMode",
+          "name": "Operating mode",
+          "type": "choice",
+          "default": "automatic",
+          "options": [
+            "automatic",
+            "manual",
+            "maintenance"
+          ]
+        },
+        {
+          "key": "telemetryIntervalMs",
+          "name": "Telemetry interval",
+          "type": "number",
+          "unit": "ms",
+          "default": 1000,
+          "min": 250,
+          "max": 10000
+        }
+      ],
+      "capabilities": [
+        {
+          "id": "recipe-control",
+          "name": "Recipe control",
+          "kind": "flag",
+          "firmware": [
+            {
+              "versions": ">=4.0.0"
+            },
+            {
+              "versions": "<4.0.0",
+              "available": false
+            }
+          ]
+        }
+      ],
+      "telemetry": [
+        {
+          "key": "temperature",
+          "name": "Temperature",
+          "unit": "°C",
+          "nominal": 52,
+          "warnAbove": 80,
+          "errorAbove": 95
+        },
+        {
+          "key": "cpuLoad",
+          "name": "CPU load",
+          "unit": "%",
+          "nominal": 34,
+          "warnAbove": 85,
+          "errorAbove": 97
+        }
+      ]
+    },
+    {
+      "id": "fieldbus-01",
+      "name": "Fieldbus gateway",
+      "type": "communication-interface",
+      "parentId": "controller-01",
+      "manufacturer": "Lindqvist Automation",
+      "model": "FG-20",
+      "serialNumber": "FG20-10442",
+      "hardwareRevision": "C",
+      "firmwareVersion": "1.8.3",
+      "simulated": true,
+      "communication": {
+        "protocol": "opc-ua",
+        "address": "opc.tcp://192.168.10.10:4840"
+      },
+      "dependencies": [
+        {
+          "componentId": "controller-01",
+          "kind": "control",
+          "required": true
+        }
+      ],
+      "documentation": [
+        {
+          "title": "FG-20 operating manual",
+          "url": "https://example.com/docs/fg-20/manual"
+        },
+        {
+          "title": "FG-20 technical data",
+          "url": "https://example.com/docs/fg-20/datasheet"
+        }
+      ],
+      "configuration": [
+        {
+          "key": "watchdogMs",
+          "name": "Watchdog",
+          "type": "number",
+          "unit": "ms",
+          "default": 500,
+          "min": 100,
+          "max": 5000
+        }
+      ],
+      "capabilities": [
+        {
+          "id": "fieldbus",
+          "name": "Fieldbus communication",
+          "kind": "flag"
+        }
+      ],
+      "telemetry": [
+        {
+          "key": "busLoad",
+          "name": "Bus load",
+          "unit": "%",
+          "nominal": 28,
+          "warnAbove": 70,
+          "errorAbove": 90
+        }
+      ]
+    },
+    {
+      "id": "plc-01",
+      "name": "Line PLC",
+      "type": "plc",
+      "parentId": "controller-01",
+      "manufacturer": "Lindqvist Automation",
+      "model": "LX-1500",
+      "serialNumber": "LX15-55120",
+      "hardwareRevision": "D",
+      "firmwareVersion": "3.4.1",
+      "simulated": true,
+      "communication": {
+        "protocol": "opc-ua",
+        "address": "opc.tcp://192.168.10.11:4840"
+      },
+      "dependencies": [
+        {
+          "componentId": "controller-01",
+          "kind": "control",
+          "required": false
+        },
+        {
+          "componentId": "fieldbus-01",
+          "kind": "communication",
+          "required": true
+        }
+      ],
+      "documentation": [
+        {
+          "title": "LX-1500 operating manual",
+          "url": "https://example.com/docs/lx-1500/manual"
+        },
+        {
+          "title": "LX-1500 technical data",
+          "url": "https://example.com/docs/lx-1500/datasheet"
+        }
+      ],
+      "configuration": [
+        {
+          "key": "cycleTimeMs",
+          "name": "Cycle time",
+          "type": "number",
+          "unit": "ms",
+          "default": 10,
+          "min": 2,
+          "max": 100
+        }
+      ],
+      "capabilities": [
+        {
+          "id": "motion-control",
+          "name": "Coordinated motion",
+          "kind": "flag",
+          "firmware": [
+            {
+              "versions": ">=3.0.0"
+            },
+            {
+              "versions": "<3.0.0",
+              "available": false
+            }
+          ]
+        }
+      ],
+      "telemetry": [
+        {
+          "key": "temperature",
+          "name": "Temperature",
+          "unit": "°C",
+          "nominal": 44,
+          "warnAbove": 70,
+          "errorAbove": 85
+        },
+        {
+          "key": "cycleTime",
+          "name": "Cycle time",
+          "unit": "ms",
+          "nominal": 9.6,
+          "warnAbove": 18,
+          "errorAbove": 25
+        }
+      ]
+    },
+    {
+      "id": "safety-01",
+      "name": "Safety relay",
+      "type": "safety-device",
+      "parentId": "plc-01",
+      "manufacturer": "Lindqvist Automation",
+      "model": "SR-3",
+      "serialNumber": "SR3-20771",
+      "hardwareRevision": "B",
+      "firmwareVersion": "1.2.0",
+      "simulated": true,
+      "communication": {
+        "protocol": "can",
+        "address": "node 5"
+      },
+      "dependencies": [
+        {
+          "componentId": "plc-01",
+          "kind": "communication",
+          "required": false
+        }
+      ],
+      "documentation": [
+        {
+          "title": "SR-3 operating manual",
+          "url": "https://example.com/docs/sr-3/manual"
+        },
+        {
+          "title": "SR-3 technical data",
+          "url": "https://example.com/docs/sr-3/datasheet"
+        }
+      ],
+      "configuration": [],
+      "capabilities": [
+        {
+          "id": "safe-stop",
+          "name": "Safe stop",
+          "kind": "flag"
+        }
+      ],
+      "telemetry": [
+        {
+          "key": "temperature",
+          "name": "Temperature",
+          "unit": "°C",
+          "nominal": 36,
+          "warnAbove": 65,
+          "errorAbove": 80
+        }
+      ]
+    },
+    {
+      "id": "drive-conveyor",
+      "name": "Conveyor drive",
+      "type": "motor-controller",
+      "parentId": "plc-01",
+      "manufacturer": "Nordwerk Drives",
+      "model": "ND-400",
+      "serialNumber": "ND400-71034",
+      "hardwareRevision": "B",
+      "firmwareVersion": "2.1.0",
+      "simulated": true,
+      "communication": {
+        "protocol": "modbus-tcp",
+        "address": "192.168.10.21:502"
+      },
+      "dependencies": [
+        {
+          "componentId": "plc-01",
+          "kind": "control",
+          "required": true
+        },
+        {
+          "componentId": "safety-01",
+          "kind": "safety",
+          "required": true
+        }
+      ],
+      "documentation": [
+        {
+          "title": "ND-400 operating manual",
+          "url": "https://example.com/docs/nd-400/manual"
+        },
+        {
+          "title": "ND-400 technical data",
+          "url": "https://example.com/docs/nd-400/datasheet"
+        }
+      ],
+      "configuration": [
+        {
+          "key": "maxSpeedRpm",
+          "name": "Speed limit",
+          "type": "number",
+          "unit": "rpm",
+          "default": 1500,
+          "min": 0,
+          "max": 3000
+        },
+        {
+          "key": "setpointRpm",
+          "name": "Speed setpoint",
+          "type": "number",
+          "unit": "rpm",
+          "default": 1200,
+          "min": 0,
+          "max": 3000
+        },
+        {
+          "key": "accelerationRampS",
+          "name": "Acceleration ramp",
+          "type": "number",
+          "unit": "s",
+          "default": 4,
+          "min": 0.5,
+          "max": 60
+        },
+        {
+          "key": "energyRecovery",
+          "name": "Energy recovery",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "capabilities": [
+        {
+          "id": "speed",
+          "name": "Rotational speed",
+          "kind": "range",
+          "unit": "rpm",
+          "hardwareMax": 3000,
+          "firmware": [
+            {
+              "versions": ">=2.2.0"
+            },
+            {
+              "versions": "<2.2.0",
+              "max": 2800
+            }
+          ],
+          "configurationKey": "maxSpeedRpm",
+          "warningDerating": 0.6
+        },
+        {
+          "id": "energy-recovery",
+          "name": "Energy recovery while braking",
+          "kind": "flag",
+          "firmware": [
+            {
+              "versions": ">=2.2.0"
+            },
+            {
+              "versions": "<2.2.0",
+              "available": false
+            }
+          ],
+          "configurationKey": "energyRecovery"
+        }
+      ],
+      "telemetry": [
+        {
+          "key": "temperature",
+          "name": "Temperature",
+          "unit": "°C",
+          "nominal": 48,
+          "warnAbove": 75,
+          "errorAbove": 90
+        },
+        {
+          "key": "rpm",
+          "name": "Speed",
+          "unit": "rpm",
+          "nominal": 1200,
+          "setpointKey": "setpointRpm"
+        },
+        {
+          "key": "current",
+          "name": "Motor current",
+          "unit": "A",
+          "nominal": 6.2,
+          "warnAbove": 11,
+          "errorAbove": 14
+        }
+      ]
+    },
+    {
+      "id": "drive-filler",
+      "name": "Filler rotor drive",
+      "type": "motor-controller",
+      "parentId": "plc-01",
+      "manufacturer": "Nordwerk Drives",
+      "model": "ND-400",
+      "serialNumber": "ND400-71035",
+      "hardwareRevision": "B",
+      "firmwareVersion": "2.1.0",
+      "simulated": true,
+      "communication": {
+        "protocol": "modbus-tcp",
+        "address": "192.168.10.22:502"
+      },
+      "dependencies": [
+        {
+          "componentId": "plc-01",
+          "kind": "control",
+          "required": true
+        },
+        {
+          "componentId": "safety-01",
+          "kind": "safety",
+          "required": true
+        }
+      ],
+      "documentation": [
+        {
+          "title": "ND-400 operating manual",
+          "url": "https://example.com/docs/nd-400/manual"
+        },
+        {
+          "title": "ND-400 technical data",
+          "url": "https://example.com/docs/nd-400/datasheet"
+        }
+      ],
+      "configuration": [
+        {
+          "key": "maxSpeedRpm",
+          "name": "Speed limit",
+          "type": "number",
+          "unit": "rpm",
+          "default": 1800,
+          "min": 0,
+          "max": 3000
+        },
+        {
+          "key": "setpointRpm",
+          "name": "Speed setpoint",
+          "type": "number",
+          "unit": "rpm",
+          "default": 1350,
+          "min": 0,
+          "max": 3000
+        },
+        {
+          "key": "accelerationRampS",
+          "name": "Acceleration ramp",
+          "type": "number",
+          "unit": "s",
+          "default": 4,
+          "min": 0.5,
+          "max": 60
+        },
+        {
+          "key": "energyRecovery",
+          "name": "Energy recovery",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "capabilities": [
+        {
+          "id": "speed",
+          "name": "Rotational speed",
+          "kind": "range",
+          "unit": "rpm",
+          "hardwareMax": 3000,
+          "firmware": [
+            {
+              "versions": ">=2.2.0"
+            },
+            {
+              "versions": "<2.2.0",
+              "max": 2800
+            }
+          ],
+          "configurationKey": "maxSpeedRpm",
+          "warningDerating": 0.6
+        },
+        {
+          "id": "energy-recovery",
+          "name": "Energy recovery while braking",
+          "kind": "flag",
+          "firmware": [
+            {
+              "versions": ">=2.2.0"
+            },
+            {
+              "versions": "<2.2.0",
+              "available": false
+            }
+          ],
+          "configurationKey": "energyRecovery"
+        }
+      ],
+      "telemetry": [
+        {
+          "key": "temperature",
+          "name": "Temperature",
+          "unit": "°C",
+          "nominal": 48,
+          "warnAbove": 75,
+          "errorAbove": 90
+        },
+        {
+          "key": "rpm",
+          "name": "Speed",
+          "unit": "rpm",
+          "nominal": 1350,
+          "setpointKey": "setpointRpm"
+        },
+        {
+          "key": "current",
+          "name": "Motor current",
+          "unit": "A",
+          "nominal": 6.2,
+          "warnAbove": 11,
+          "errorAbove": 14
+        }
+      ]
+    },
+    {
+      "id": "sensor-temperature",
+      "name": "Product temperature sensor",
+      "type": "sensor",
+      "parentId": "plc-01",
+      "manufacturer": "Hanko Sensorics",
+      "model": "TS-12",
+      "serialNumber": "TS12-90417",
+      "hardwareRevision": "A",
+      "firmwareVersion": "1.1.0",
+      "simulated": true,
+      "communication": {
+        "protocol": "modbus-tcp",
+        "address": "192.168.10.31:502"
+      },
+      "dependencies": [
+        {
+          "componentId": "plc-01",
+          "kind": "communication",
+          "required": true
+        }
+      ],
+      "documentation": [
+        {
+          "title": "TS-12 operating manual",
+          "url": "https://example.com/docs/ts-12/manual"
+        },
+        {
+          "title": "TS-12 technical data",
+          "url": "https://example.com/docs/ts-12/datasheet"
+        }
+      ],
+      "configuration": [
+        {
+          "key": "filterS",
+          "name": "Filter time",
+          "type": "number",
+          "unit": "s",
+          "default": 2,
+          "min": 0,
+          "max": 30
+        }
+      ],
+      "capabilities": [
+        {
+          "id": "measure",
+          "name": "Temperature measurement",
+          "kind": "flag"
+        }
+      ],
+      "telemetry": [
+        {
+          "key": "temperature",
+          "name": "Product temperature",
+          "unit": "°C",
+          "nominal": 21.5,
+          "warnAbove": 30,
+          "errorAbove": 40
+        }
+      ]
+    },
+    {
+      "id": "sensor-pressure",
+      "name": "Manifold pressure sensor",
+      "type": "sensor",
+      "parentId": "plc-01",
+      "manufacturer": "Hanko Sensorics",
+      "model": "PS-40",
+      "serialNumber": "PS40-31199",
+      "hardwareRevision": "A",
+      "firmwareVersion": "1.3.2",
+      "simulated": true,
+      "communication": {
+        "protocol": "modbus-tcp",
+        "address": "192.168.10.32:502"
+      },
+      "dependencies": [
+        {
+          "componentId": "plc-01",
+          "kind": "communication",
+          "required": true
+        }
+      ],
+      "documentation": [
+        {
+          "title": "PS-40 operating manual",
+          "url": "https://example.com/docs/ps-40/manual"
+        },
+        {
+          "title": "PS-40 technical data",
+          "url": "https://example.com/docs/ps-40/datasheet"
+        }
+      ],
+      "configuration": [
+        {
+          "key": "filterS",
+          "name": "Filter time",
+          "type": "number",
+          "unit": "s",
+          "default": 1,
+          "min": 0,
+          "max": 30
+        }
+      ],
+      "capabilities": [
+        {
+          "id": "measure",
+          "name": "Pressure measurement",
+          "kind": "flag"
+        }
+      ],
+      "telemetry": [
+        {
+          "key": "pressure",
+          "name": "Manifold pressure",
+          "unit": "bar",
+          "nominal": 2.4,
+          "warnAbove": 3.5,
+          "errorAbove": 4.5
+        }
+      ]
+    },
+    {
+      "id": "sensor-encoder",
+      "name": "Rotor encoder",
+      "type": "sensor",
+      "parentId": "drive-filler",
+      "manufacturer": "Hanko Sensorics",
+      "model": "EN-1024",
+      "serialNumber": "EN10-44871",
+      "hardwareRevision": "B",
+      "firmwareVersion": "1.0.4",
+      "simulated": true,
+      "communication": {
+        "protocol": "can",
+        "address": "node 12"
+      },
+      "dependencies": [
+        {
+          "componentId": "drive-filler",
+          "kind": "power",
+          "required": true
+        }
+      ],
+      "documentation": [
+        {
+          "title": "EN-1024 operating manual",
+          "url": "https://example.com/docs/en-1024/manual"
+        },
+        {
+          "title": "EN-1024 technical data",
+          "url": "https://example.com/docs/en-1024/datasheet"
+        }
+      ],
+      "configuration": [],
+      "capabilities": [
+        {
+          "id": "measure",
+          "name": "Position measurement",
+          "kind": "flag"
+        }
+      ],
+      "telemetry": [
+        {
+          "key": "rpm",
+          "name": "Measured speed",
+          "unit": "rpm",
+          "nominal": 1350
+        }
+      ]
+    },
+    {
+      "id": "valve-filling",
+      "name": "Filling valve block",
+      "type": "actuator",
+      "parentId": "plc-01",
+      "manufacturer": "Brandt Fluidics",
+      "model": "VB-24",
+      "serialNumber": "VB24-60218",
+      "hardwareRevision": "B",
+      "firmwareVersion": "1.6.0",
+      "simulated": true,
+      "communication": {
+        "protocol": "can",
+        "address": "node 21"
+      },
+      "dependencies": [
+        {
+          "componentId": "plc-01",
+          "kind": "control",
+          "required": true
+        },
+        {
+          "componentId": "sensor-pressure",
+          "kind": "feedback",
+          "required": true
+        },
+        {
+          "componentId": "safety-01",
+          "kind": "safety",
+          "required": true
+        }
+      ],
+      "documentation": [
+        {
+          "title": "VB-24 operating manual",
+          "url": "https://example.com/docs/vb-24/manual"
+        },
+        {
+          "title": "VB-24 technical data",
+          "url": "https://example.com/docs/vb-24/datasheet"
+        }
+      ],
+      "configuration": [
+        {
+          "key": "dosingMl",
+          "name": "Dosing volume",
+          "type": "number",
+          "unit": "ml",
+          "default": 500,
+          "min": 50,
+          "max": 1000
+        },
+        {
+          "key": "cycleLimit",
+          "name": "Cycle limit",
+          "type": "number",
+          "unit": "1/min",
+          "default": 240,
+          "min": 10,
+          "max": 320
+        }
+      ],
+      "capabilities": [
+        {
+          "id": "cycles",
+          "name": "Filling cycles",
+          "kind": "range",
+          "unit": "1/min",
+          "hardwareMax": 320,
+          "firmware": [
+            {
+              "versions": "*",
+              "max": 300
+            }
+          ],
+          "configurationKey": "cycleLimit",
+          "warningDerating": 0.75
+        }
+      ],
+      "telemetry": [
+        {
+          "key": "temperature",
+          "name": "Temperature",
+          "unit": "°C",
+          "nominal": 33,
+          "warnAbove": 60,
+          "errorAbove": 75
+        },
+        {
+          "key": "pressure",
+          "name": "Supply pressure",
+          "unit": "bar",
+          "nominal": 5.8,
+          "warnAbove": 7,
+          "errorAbove": 8
+        }
+      ]
+    },
+    {
+      "id": "actuator-capper",
+      "name": "Capping actuator",
+      "type": "actuator",
+      "parentId": "plc-01",
+      "manufacturer": "Brandt Fluidics",
+      "model": "CA-8",
+      "serialNumber": "CA8-11903",
+      "hardwareRevision": "A",
+      "firmwareVersion": "2.0.1",
+      "simulated": true,
+      "communication": {
+        "protocol": "can",
+        "address": "node 22"
+      },
+      "dependencies": [
+        {
+          "componentId": "plc-01",
+          "kind": "control",
+          "required": true
+        },
+        {
+          "componentId": "safety-01",
+          "kind": "safety",
+          "required": true
+        }
+      ],
+      "documentation": [
+        {
+          "title": "CA-8 operating manual",
+          "url": "https://example.com/docs/ca-8/manual"
+        },
+        {
+          "title": "CA-8 technical data",
+          "url": "https://example.com/docs/ca-8/datasheet"
+        }
+      ],
+      "configuration": [
+        {
+          "key": "torqueNm",
+          "name": "Capping torque",
+          "type": "number",
+          "unit": "Nm",
+          "default": 2.2,
+          "min": 0.5,
+          "max": 6
+        }
+      ],
+      "capabilities": [
+        {
+          "id": "cycles",
+          "name": "Capping cycles",
+          "kind": "range",
+          "unit": "1/min",
+          "hardwareMax": 280,
+          "warningDerating": 0.5
+        }
+      ],
+      "telemetry": [
+        {
+          "key": "temperature",
+          "name": "Temperature",
+          "unit": "°C",
+          "nominal": 38,
+          "warnAbove": 65,
+          "errorAbove": 80
+        }
+      ]
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "throughput",
+      "name": "Line throughput",
+      "unit": "bottles/min",
+      "description": "The slowest station sets the pace of the line.",
+      "rule": "min",
+      "inputs": [
+        {
+          "componentId": "drive-conveyor",
+          "capabilityId": "speed",
+          "factor": 0.15
+        },
+        {
+          "componentId": "drive-filler",
+          "capabilityId": "speed",
+          "factor": 0.12
+        },
+        {
+          "componentId": "valve-filling",
+          "capabilityId": "cycles",
+          "factor": 1
+        },
+        {
+          "componentId": "actuator-capper",
+          "capabilityId": "cycles",
+          "factor": 1
+        }
+      ]
+    },
+    {
+      "id": "conveyor-speed",
+      "name": "Conveyor speed",
+      "unit": "m/min",
+      "description": "Belt speed that follows from the conveyor drive.",
+      "rule": "min",
+      "inputs": [
+        {
+          "componentId": "drive-conveyor",
+          "capabilityId": "speed",
+          "factor": 0.012
+        }
+      ]
+    },
+    {
+      "id": "closed-loop-filling",
+      "name": "Closed-loop filling",
+      "description": "Dosing corrected with measured temperature, pressure and rotor position.",
+      "rule": "all",
+      "inputs": [
+        {
+          "componentId": "plc-01",
+          "capabilityId": "motion-control"
+        },
+        {
+          "componentId": "sensor-temperature",
+          "capabilityId": "measure"
+        },
+        {
+          "componentId": "sensor-pressure",
+          "capabilityId": "measure"
+        },
+        {
+          "componentId": "sensor-encoder",
+          "capabilityId": "measure"
+        }
+      ]
+    },
+    {
+      "id": "energy-recovery",
+      "name": "Energy recovery",
+      "description": "Braking energy of both drives is reused.",
+      "rule": "all",
+      "inputs": [
+        {
+          "componentId": "drive-conveyor",
+          "capabilityId": "energy-recovery"
+        },
+        {
+          "componentId": "drive-filler",
+          "capabilityId": "energy-recovery"
+        }
+      ]
+    }
+  ]
+}

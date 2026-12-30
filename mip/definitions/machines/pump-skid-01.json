@@ -1,0 +1,429 @@
+{
+  "schemaVersion": 1,
+  "id": "pump-skid-01",
+  "name": "Cooling Pump Skid",
+  "manufacturer": "Example Machinery",
+  "model": "CPS-50",
+  "serialNumber": "EM-CPS50-0093",
+  "location": "Utility room",
+  "description": "Redundant cooling-water pump skid (simulated example machine).",
+  "simulated": true,
+  "components": [
+    {
+      "id": "controller-01",
+      "name": "Skid controller",
+      "type": "main-controller",
+      "manufacturer": "Example Machinery",
+      "model": "MC-1100",
+      "serialNumber": "MC11-30087",
+      "hardwareRevision": "B",
+      "firmwareVersion": "2.0.3",
+      "simulated": true,
+      "communication": {
+        "protocol": "internal",
+        "address": "local"
+      },
+      "dependencies": [],
+      "documentation": [
+        {
+          "title": "MC-1100 operating manual",
+          "url": "https://example.com/docs/mc-1100/manual"
+        },
+        {
+          "title": "MC-1100 technical data",
+          "url": "https://example.com/docs/mc-1100/datasheet"
+        }
+      ],
+      "configuration": [
+        {
+          "key": "telemetryIntervalMs",
+          "name": "Telemetry interval",
+          "type": "number",
+          "unit": "ms",
+          "default": 1000,
+          "min": 250,
+          "max": 10000
+        }
+      ],
+      "capabilities": [],
+      "telemetry": [
+        {
+          "key": "temperature",
+          "name": "Temperature",
+          "unit": "°C",
+          "nominal": 46,
+          "warnAbove": 80,
+          "errorAbove": 95
+        }
+      ]
+    },
+    {
+      "id": "plc-01",
+      "name": "Pump PLC",
+      "type": "plc",
+      "parentId": "controller-01",
+      "manufacturer": "Lindqvist Automation",
+      "model": "LX-1500",
+      "serialNumber": "LX15-55873",
+      "hardwareRevision": "D",
+      "firmwareVersion": "3.4.1",
+      "simulated": true,
+      "communication": {
+        "protocol": "opc-ua",
+        "address": "opc.tcp://192.168.20.11:4840"
+      },
+      "dependencies": [
+        {
+          "componentId": "controller-01",
+          "kind": "control",
+          "required": false
+        }
+      ],
+      "documentation": [
+        {
+          "title": "LX-1500 operating manual",
+          "url": "https://example.com/docs/lx-1500/manual"
+        },
+        {
+          "title": "LX-1500 technical data",
+          "url": "https://example.com/docs/lx-1500/datasheet"
+        }
+      ],
+      "configuration": [
+        {
+          "key": "cycleTimeMs",
+          "name": "Cycle time",
+          "type": "number",
+          "unit": "ms",
+          "default": 20,
+          "min": 2,
+          "max": 100
+        }
+      ],
+      "capabilities": [],
+      "telemetry": [
+        {
+          "key": "temperature",
+          "name": "Temperature",
+          "unit": "°C",
+          "nominal": 41,
+          "warnAbove": 70,
+          "errorAbove": 85
+        }
+      ]
+    },
+    {
+      "id": "pump-drive-01",
+      "name": "Pump drive 1",
+      "type": "motor-controller",
+      "parentId": "plc-01",
+      "manufacturer": "Nordwerk Drives",
+      "model": "ND-400",
+      "serialNumber": "ND400-68001",
+      "hardwareRevision": "A",
+      "firmwareVersion": "2.1.0",
+      "simulated": true,
+      "communication": {
+        "protocol": "modbus-tcp",
+        "address": "192.168.20.21:502"
+      },
+      "dependencies": [
+        {
+          "componentId": "plc-01",
+          "kind": "control",
+          "required": true
+        }
+      ],
+      "documentation": [
+        {
+          "title": "ND-400 operating manual",
+          "url": "https://example.com/docs/nd-400/manual"
+        },
+        {
+          "title": "ND-400 technical data",
+          "url": "https://example.com/docs/nd-400/datasheet"
+        }
+      ],
+      "configuration": [
+        {
+          "key": "maxSpeedRpm",
+          "name": "Speed limit",
+          "type": "number",
+          "unit": "rpm",
+          "default": 2400,
+          "min": 0,
+          "max": 3000
+        },
+        {
+          "key": "setpointRpm",
+          "name": "Speed setpoint",
+          "type": "number",
+          "unit": "rpm",
+          "default": 1900,
+          "min": 0,
+          "max": 3000
+        }
+      ],
+      "capabilities": [
+        {
+          "id": "speed",
+          "name": "Rotational speed",
+          "kind": "range",
+          "unit": "rpm",
+          "hardwareMax": 3000,
+          "firmware": [
+            {
+              "versions": ">=2.2.0"
+            },
+            {
+              "versions": "<2.2.0",
+              "max": 2800
+            }
+          ],
+          "configurationKey": "maxSpeedRpm",
+          "warningDerating": 0.6
+        }
+      ],
+      "telemetry": [
+        {
+          "key": "temperature",
+          "name": "Temperature",
+          "unit": "°C",
+          "nominal": 51,
+          "warnAbove": 75,
+          "errorAbove": 90
+        },
+        {
+          "key": "rpm",
+          "name": "Speed",
+          "unit": "rpm",
+          "nominal": 1900,
+          "setpointKey": "setpointRpm"
+        }
+      ]
+    },
+    {
+      "id": "pump-drive-02",
+      "name": "Pump drive 2",
+      "type": "motor-controller",
+      "parentId": "plc-01",
+      "manufacturer": "Nordwerk Drives",
+      "model": "ND-400",
+      "serialNumber": "ND400-68002",
+      "hardwareRevision": "C",
+      "firmwareVersion": "2.1.0",
+      "simulated": true,
+      "communication": {
+        "protocol": "modbus-tcp",
+        "address": "192.168.20.22:502"
+      },
+      "dependencies": [
+        {
+          "componentId": "plc-01",
+          "kind": "control",
+          "required": true
+        }
+      ],
+      "documentation": [
+        {
+          "title": "ND-400 operating manual",
+          "url": "https://example.com/docs/nd-400/manual"
+        },
+        {
+          "title": "ND-400 technical data",
+          "url": "https://example.com/docs/nd-400/datasheet"
+        }
+      ],
+      "configuration": [
+        {
+          "key": "maxSpeedRpm",
+          "name": "Speed limit",
+          "type": "number",
+          "unit": "rpm",
+          "default": 2400,
+          "min": 0,
+          "max": 3000
+        },
+        {
+          "key": "setpointRpm",
+          "name": "Speed setpoint",
+          "type": "number",
+          "unit": "rpm",
+          "default": 1900,
+          "min": 0,
+          "max": 3000
+        }
+      ],
+      "capabilities": [
+        {
+          "id": "speed",
+          "name": "Rotational speed",
+          "kind": "range",
+          "unit": "rpm",
+          "hardwareMax": 3000,
+          "firmware": [
+            {
+              "versions": ">=2.2.0"
+            },
+            {
+              "versions": "<2.2.0",
+              "max": 2800
+            }
+          ],
+          "configurationKey": "maxSpeedRpm",
+          "warningDerating": 0.6
+        }
+      ],
+      "telemetry": [
+        {
+          "key": "temperature",
+          "name": "Temperature",
+          "unit": "°C",
+          "nominal": 51,
+          "warnAbove": 75,
+          "errorAbove": 90
+        },
+        {
+          "key": "rpm",
+          "name": "Speed",
+          "unit": "rpm",
+          "nominal": 1900,
+          "setpointKey": "setpointRpm"
+        }
+      ]
+    },
+    {
+      "id": "sensor-flow",
+      "name": "Flow sensor",
+      "type": "sensor",
+      "parentId": "plc-01",
+      "manufacturer": "Hanko Sensorics",
+      "model": "FS-100",
+      "serialNumber": "FS10-20031",
+      "hardwareRevision": "A",
+      "firmwareVersion": "1.2.0",
+      "simulated": true,
+      "communication": {
+        "protocol": "modbus-tcp",
+        "address": "192.168.20.31:502"
+      },
+      "dependencies": [
+        {
+          "componentId": "plc-01",
+          "kind": "communication",
+          "required": true
+        }
+      ],
+      "documentation": [
+        {
+          "title": "FS-100 operating manual",
+          "url": "https://example.com/docs/fs-100/manual"
+        },
+        {
+          "title": "FS-100 technical data",
+          "url": "https://example.com/docs/fs-100/datasheet"
+        }
+      ],
+      "configuration": [],
+      "capabilities": [
+        {
+          "id": "measure",
+          "name": "Flow measurement",
+          "kind": "flag"
+        }
+      ],
+      "telemetry": [
+        {
+          "key": "flow",
+          "name": "Flow",
+          "unit": "m³/h",
+          "nominal": 76
+        },
+        {
+          "key": "pressure",
+          "name": "Outlet pressure",
+          "unit": "bar",
+          "nominal": 3.8,
+          "warnAbove": 5,
+          "errorAbove": 6
+        }
+      ]
+    },
+    {
+      "id": "valve-bypass",
+      "name": "Bypass valve",
+      "type": "actuator",
+      "parentId": "plc-01",
+      "manufacturer": "Brandt Fluidics",
+      "model": "BV-50",
+      "serialNumber": "BV50-40112",
+      "hardwareRevision": "A",
+      "firmwareVersion": "1.0.0",
+      "simulated": true,
+      "communication": {
+        "protocol": "can",
+        "address": "node 4"
+      },
+      "dependencies": [
+        {
+          "componentId": "plc-01",
+          "kind": "control",
+          "required": true
+        }
+      ],
+      "documentation": [
+        {
+          "title": "BV-50 operating manual",
+          "url": "https://example.com/docs/bv-50/manual"
+        },
+        {
+          "title": "BV-50 technical data",
+          "url": "https://example.com/docs/bv-50/datasheet"
+        }
+      ],
+      "configuration": [
+        {
+          "key": "openingPct",
+          "name": "Opening",
+          "type": "number",
+          "unit": "%",
+          "default": 15,
+          "min": 0,
+          "max": 100
+        }
+      ],
+      "capabilities": [],
+      "telemetry": [
+        {
+          "key": "temperature",
+          "name": "Temperature",
+          "unit": "°C",
+          "nominal": 29,
+          "warnAbove": 60,
+          "errorAbove": 75
+        }
+      ]
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "flow",
+      "name": "Cooling flow",
+      "unit": "m³/h",
+      "description": "Both pumps add up; one is enough for reduced operation.",
+      "rule": "sum",
+      "inputs": [
+        {
+          "componentId": "pump-drive-01",
+          "capabilityId": "speed",
+          "factor": 0.02
+        },
+        {
+          "componentId": "pump-drive-02",
+          "capabilityId": "speed",
+          "factor": 0.02
+        }
+      ]
+    }
+  ]
+}

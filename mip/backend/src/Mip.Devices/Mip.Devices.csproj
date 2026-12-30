@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Mip.Domain/Mip.Domain.csproj" />
+  </ItemGroup>
+</Project>

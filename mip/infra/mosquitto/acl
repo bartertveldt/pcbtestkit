@@ -1,0 +1,10 @@
+# Ditto reads everything devices report, and writes everything meant for devices.
+user ditto
+topic read mip/up/#
+topic write mip/down/#
+
+# Every machine agent logs in with its machine ID and reaches only its own subtree.
+pattern write mip/up/%u
+pattern write mip/up/%u/+
+pattern read mip/down/%u
+pattern read mip/down/%u/+

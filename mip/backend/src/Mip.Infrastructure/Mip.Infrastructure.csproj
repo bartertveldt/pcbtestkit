@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../Mip.Application/Mip.Application.csproj" />
+    <PackageReference Include="MongoDB.Driver" Version="3.14.2" />
+  </ItemGroup>
+</Project>

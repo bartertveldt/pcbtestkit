@@ -1,0 +1,265 @@
+# Machine Intelligence Platform. Run scripts/init.sh once before the first "docker compose up -d --build".
+# Only the web container publishes a port. Ditto, MongoDB and the MQTT broker are reachable on internal networks only.
+name: mip
+
+x-logging: &logging
+  options: { max-size: 20m, max-file: "3" }
+
+x-ditto-env: &ditto-env
+  TZ: UTC
+  BIND_HOSTNAME: 0.0.0.0
+  # Ditto's DNS discovery without caching. With the default (pekko-dns) a service that starts before its peers can keep
+  # seeing only itself, and the cluster never forms.
+  DISCOVERY_METHOD: docker-swarm-dns
+  # Options as in Ditto's own deployment/docker/docker-compose.yml at tag 3.9.12.
+  JAVA_TOOL_OPTIONS: >-
+    -XX:ActiveProcessorCount=2 -XX:+ExitOnOutOfMemoryError -XX:+UseContainerSupport -XX:+UseStringDeduplication
+    -Xss512k -XX:MaxRAMPercentage=50 -XX:+UseG1GC -XX:MaxGCPauseMillis=150
+    -Dpekko.coordinated-shutdown.exit-jvm=on
+    -Dpekko.cluster.shutdown-after-unsuccessful-join-seed-nodes=180s
+    -Dpekko.cluster.failure-detector.threshold=15.0
+    -Dpekko.cluster.failure-detector.expected-response-after=10s
+    -Dpekko.cluster.failure-detector.acceptable-heartbeat-pause=20s
+    -Dpekko.cluster.downing-provider-class=
+
+x-ditto-service: &ditto-service
+  restart: unless-stopped
+  logging: *logging
+  networks:
+    ditto: { aliases: [ditto-cluster] }
+  healthcheck:
+    test: ["CMD-SHELL", "curl --fail --silent `hostname`:7626/alive || exit 1"]
+    interval: 10s
+    timeout: 5s
+    retries: 12
+    start_period: 120s
+
+services:
+  mongodb:
+    image: mongo:7.0
+    command: ["mongod", "--storageEngine", "wiredTiger", "--noscripting", "--wiredTigerCacheSizeGB", "0.5", "--quiet"]
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?run scripts/init.sh first}
+      DITTO_DB_PASSWORD: ${MONGO_DITTO_PASSWORD:?}
+      MIP_DB_PASSWORD: ${MONGO_MIP_PASSWORD:?}
+    volumes:
+      - mongo-data:/data/db
+      - ./infra/mongo/01-users.js:/docker-entrypoint-initdb.d/01-users.js:ro
+    networks: [ditto, data]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 20s
+
+  ditto-policies:
+    <<: *ditto-service
+    image: eclipse/ditto-policies:${DITTO_VERSION:-3.9.12}
+    mem_limit: 512m
+    depends_on: { mongodb: { condition: service_healthy } }
+    environment:
+      <<: *ditto-env
+      MONGO_DB_URI: mongodb://ditto:${MONGO_DITTO_PASSWORD}@mongodb:27017/policies?authSource=admin
+
+  ditto-things:
+    <<: *ditto-service
+    image: eclipse/ditto-things:${DITTO_VERSION:-3.9.12}
+    mem_limit: 512m
+    depends_on: { mongodb: { condition: service_healthy } }
+    environment:
+      <<: *ditto-env
+      MONGO_DB_URI: mongodb://ditto:${MONGO_DITTO_PASSWORD}@mongodb:27017/things?authSource=admin
+
+  ditto-search:
+    <<: *ditto-service
+    image: eclipse/ditto-things-search:${DITTO_VERSION:-3.9.12}
+    mem_limit: 512m
+    depends_on: { mongodb: { condition: service_healthy } }
+    environment:
+      <<: *ditto-env
+      MONGO_DB_URI: mongodb://ditto:${MONGO_DITTO_PASSWORD}@mongodb:27017/search?authSource=admin
+
+  ditto-connectivity:
+    <<: *ditto-service
+    image: eclipse/ditto-connectivity:${DITTO_VERSION:-3.9.12}
+    mem_limit: 768m
+    depends_on:
+      mongodb: { condition: service_healthy }
+      mosquitto: { condition: service_started }
+    environment:
+      <<: *ditto-env
+      MONGO_DB_URI: mongodb://ditto:${MONGO_DITTO_PASSWORD}@mongodb:27017/connectivity?authSource=admin
+
+  ditto-gateway:
+    <<: *ditto-service
+    image: eclipse/ditto-gateway:${DITTO_VERSION:-3.9.12}
+    mem_limit: 512m
+    environment:
+      <<: *ditto-env
+      # Safe only because the gateway publishes no port: ditto-proxy authenticates and always overwrites the header.
+      ENABLE_PRE_AUTHENTICATION: "true"
+      DEVOPS_PASSWORD: ${DITTO_DEVOPS_PASSWORD:?}
+      STATUS_PASSWORD: ${DITTO_STATUS_PASSWORD:?}
+
+  # TLS and authentication in front of the Ditto gateway (Ditto's "model A" trust boundary).
+  ditto-proxy:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    logging: *logging
+    depends_on: [ditto-gateway]
+    volumes:
+      - ./infra/ditto/nginx.conf:/etc/nginx/nginx.conf:ro
+    secrets:
+      - source: ditto_htpasswd
+      - source: ditto_proxy_crt
+      - source: ditto_proxy_key
+    networks: [ditto, backend]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -ks -o /dev/null -w '%{http_code}' https://127.0.0.1:8443/api/2/things | grep -q 401"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  # One-shot: creates the MQTT connection in Ditto. The only container that holds the Ditto devops password.
+  ditto-bootstrap:
+    image: nginx:1.27-alpine
+    restart: on-failure:10
+    logging: *logging
+    depends_on:
+      ditto-gateway: { condition: service_healthy }
+      ditto-connectivity: { condition: service_healthy }
+    entrypoint: ["/bin/sh", "/bootstrap/bootstrap.sh"]
+    environment:
+      DITTO_DEVOPS_PASSWORD: ${DITTO_DEVOPS_PASSWORD:?}
+      MQTT_DITTO_PASSWORD: ${MQTT_DITTO_PASSWORD:?}
+    volumes:
+      - ./infra/ditto:/bootstrap:ro
+    secrets:
+      - source: ca_crt
+    networks: [ditto]
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    logging: *logging
+    volumes:
+      - ./infra/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./infra/mosquitto/entrypoint.sh:/mip-entrypoint.sh:ro
+      - mosquitto-data:/mosquitto/data
+    entrypoint: ["/bin/sh", "/mip-entrypoint.sh"]
+    secrets:
+      - source: mosquitto_passwd
+      - source: mosquitto_acl
+      - source: mosquitto_crt
+      - source: mosquitto_key
+    networks: [ditto, device]
+
+  api:
+    build: { context: ., dockerfile: backend/Dockerfile, target: api }
+    image: mip/api:dev
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 512m
+    depends_on:
+      mongodb: { condition: service_healthy }
+      ditto-proxy: { condition: service_started }
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${MIP_ENVIRONMENT:-Production}
+      Mip__SeedDemoUsers: ${MIP_SEED_DEMO_USERS:-true}
+      Mip__EnableSimulation: ${MIP_ENABLE_SIMULATION:-true}
+    volumes:
+      - ./definitions:/app/definitions:ro
+      - api-keys:/keys
+    secrets:
+      - source: api_mongo_uri
+        target: Mongo__ConnectionString
+      - source: ditto_reader_password
+        target: Ditto__Reader__Password
+      - source: ditto_service_password
+        target: Ditto__Service__Password
+      - source: ditto_provisioner_password
+        target: Ditto__Provisioner__Password
+      - source: user_admin_password
+        target: Mip__Bootstrap__AdminPassword
+      - source: user_engineer_password
+        target: Mip__Bootstrap__EngineerPassword
+      - source: user_operator_password
+        target: Mip__Bootstrap__OperatorPassword
+      - source: user_viewer_password
+        target: Mip__Bootstrap__ViewerPassword
+      - source: ca_crt
+        target: mip-ca.crt
+    networks: [backend, data, edge]
+    healthcheck:
+      test: ["CMD", "dotnet", "Mip.Api.dll", "--healthcheck"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  # Stands in for the lightweight machine-side agent. It reaches the MQTT broker and nothing else.
+  simulator:
+    build: { context: ., dockerfile: backend/Dockerfile, target: simulator }
+    image: mip/simulator:dev
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 256m
+    depends_on: [mosquitto]
+    volumes:
+      - ./definitions:/app/definitions:ro
+      - ./secrets/devices:/run/devices:ro
+      - simulator-data:/data
+    secrets:
+      - source: ca_crt
+        target: mip-ca.crt
+    networks: [device]
+
+  web:
+    build: { context: ., dockerfile: frontend/Dockerfile }
+    image: mip/web:dev
+    restart: unless-stopped
+    logging: *logging
+    depends_on: [api]
+    ports:
+      - "${MIP_HTTPS_PORT:-8443}:8443"
+    secrets:
+      - source: web_crt
+      - source: web_key
+    networks: [edge]
+
+networks:
+  ditto: { internal: true }
+  data: { internal: true }
+  backend: { internal: true }
+  device: { internal: true }
+  edge: {}
+
+volumes:
+  mongo-data:
+  mosquitto-data:
+  api-keys:
+  simulator-data:
+
+secrets:
+  ca_crt: { file: ./secrets/tls/ca.crt }
+  ditto_proxy_crt: { file: ./secrets/tls/ditto-proxy.crt }
+  ditto_proxy_key: { file: ./secrets/tls/ditto-proxy.key }
+  mosquitto_crt: { file: ./secrets/tls/mosquitto.crt }
+  mosquitto_key: { file: ./secrets/tls/mosquitto.key }
+  web_crt: { file: ./secrets/tls/web.crt }
+  web_key: { file: ./secrets/tls/web.key }
+  ditto_htpasswd: { file: ./secrets/ditto.htpasswd }
+  mosquitto_passwd: { file: ./secrets/mosquitto.passwd }
+  mosquitto_acl: { file: ./infra/mosquitto/acl }
+  api_mongo_uri: { file: ./secrets/api/mongo-uri }
+  ditto_reader_password: { file: ./secrets/api/ditto-reader }
+  ditto_service_password: { file: ./secrets/api/ditto-service }
+  ditto_provisioner_password: { file: ./secrets/api/ditto-provisioner }
+  user_admin_password: { file: ./secrets/users/admin }
+  user_engineer_password: { file: ./secrets/users/engineer }
+  user_operator_password: { file: ./secrets/users/operator }
+  user_viewer_password: { file: ./secrets/users/viewer }

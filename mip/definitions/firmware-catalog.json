@@ -1,0 +1,85 @@
+[
+  {
+    "manufacturer": "Nordwerk Drives",
+    "model": "ND-400",
+    "version": "2.2.0",
+    "releaseDate": "2026-06-15",
+    "notes": "Full 3,000 rpm speed range and energy recovery while braking.",
+    "hardwareRevisions": [
+      "B",
+      "C"
+    ],
+    "upgradeFrom": ">=2.0.0",
+    "requires": [
+      {
+        "componentType": "plc",
+        "versions": ">=3.4.0"
+      }
+    ]
+  },
+  {
+    "manufacturer": "Nordwerk Drives",
+    "model": "ND-400",
+    "version": "3.0.0",
+    "releaseDate": "2026-11-02",
+    "notes": "New motor model. Needs PLC firmware 3.5.0 or later.",
+    "hardwareRevisions": [
+      "C"
+    ],
+    "upgradeFrom": ">=2.2.0",
+    "requires": [
+      {
+        "componentType": "plc",
+        "versions": ">=3.5.0"
+      }
+    ]
+  },
+  {
+    "manufacturer": "Lindqvist Automation",
+    "model": "LX-1500",
+    "version": "3.5.0",
+    "releaseDate": "2026-09-10",
+    "notes": "Faster motion interpolation.",
+    "upgradeFrom": ">=3.4.0"
+  },
+  {
+    "manufacturer": "Lindqvist Automation",
+    "model": "FG-20",
+    "version": "1.9.0",
+    "releaseDate": "2026-08-21",
+    "notes": "Redundant bus master.",
+    "hardwareRevisions": [
+      "D"
+    ]
+  },
+  {
+    "manufacturer": "Hanko Sensorics",
+    "model": "PS-40",
+    "version": "1.4.0",
+    "releaseDate": "2026-04-03",
+    "notes": "Better temperature compensation."
+  },
+  {
+    "manufacturer": "Hanko Sensorics",
+    "model": "TS-12",
+    "version": "1.1.0",
+    "releaseDate": "2025-12-01",
+    "notes": "Initial release for this series."
+  },
+  {
+    "manufacturer": "Brandt Fluidics",
+    "model": "VB-24",
+    "version": "1.7.0",
+    "releaseDate": "2026-10-05",
+    "notes": "Shorter valve opening time.",
+    "upgradeFrom": ">=1.5.0"
+  },
+  {
+    "manufacturer": "Example Machinery",
+    "model": "MC-6200",
+    "version": "4.3.0",
+    "releaseDate": "2026-10-28",
+    "notes": "Buffered telemetry while the network is down.",
+    "upgradeFrom": ">=4.0.0"
+  }
+]

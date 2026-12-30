@@ -1,0 +1,39 @@
+{
+  "name": "MIP device gateway",
+  "connectionType": "mqtt-5",
+  "connectionStatus": "open",
+  "uri": "ssl://ditto:__MQTT_PASSWORD__@mosquitto:8883",
+  "failoverEnabled": true,
+  "validateCertificates": true,
+  "ca": "__CA__",
+  "sources": [
+    {
+      "addresses": ["mip/up/#"],
+      "consumerCount": 1,
+      "qos": 1,
+      "authorizationContext": ["mip:device-gateway"],
+      "enforcement": {
+        "input": "{{ source:address | fn:replace('/','.') }}",
+        "filters": ["mip.up.{{ thing:name }}"]
+      },
+      "acknowledgementRequests": {
+        "includes": ["twin-persisted"],
+        "filter": "fn:filter(header:mqtt.qos,'ne','0')"
+      },
+      "replyTarget": { "enabled": false }
+    }
+  ],
+  "targets": [
+    {
+      "address": "mip/down/{{ thing:name | fn:replace('.','/') }}",
+      "topics": [
+        "_/_/things/twin/events?namespaces=mip.assets&filter=like(resource:path,'/features/*/desiredProperties*')",
+        "_/_/things/live/messages?namespaces=mip.assets"
+      ],
+      "qos": 1,
+      "authorizationContext": ["mip:device-gateway"]
+    }
+  ],
+  "specificConfig": { "clientId": "ditto", "cleanSession": "false" },
+  "tags": ["mip"]
+}
