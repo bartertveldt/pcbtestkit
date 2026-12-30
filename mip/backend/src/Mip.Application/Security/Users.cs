@@ -18,19 +18,17 @@ public static class Permissions
     /// <summary>CAD models, schematics and boards: often confidential, so not for every viewer.</summary>
     public const string ReadFiles = "files.read";
     public const string WriteFiles = "files.write";
-    /// <summary>Record what was measured on the board of an installed component.</summary>
-    public const string MeasureBoards = "boards.measure";
     public const string ReadAudit = "audit.read";
     public const string ManageUsers = "users.manage";
 
     public static readonly IReadOnlyList<string> All =
-        [ReadMachines, ReadDefinition, WriteDefinition, WriteConfiguration, UpdateFirmware, ReplaceComponents, RunSimulation, ReadFiles, WriteFiles, MeasureBoards, ReadAudit, ManageUsers];
+        [ReadMachines, ReadDefinition, WriteDefinition, WriteConfiguration, UpdateFirmware, ReplaceComponents, RunSimulation, ReadFiles, WriteFiles, ReadAudit, ManageUsers];
 
     public static IReadOnlyList<string> Of(Role role) => role switch
     {
         Role.Viewer => [ReadMachines],
-        Role.Operator => [ReadMachines, RunSimulation, ReadFiles, MeasureBoards],
-        Role.Engineer => [ReadMachines, ReadDefinition, WriteDefinition, WriteConfiguration, UpdateFirmware, ReplaceComponents, RunSimulation, ReadFiles, WriteFiles, MeasureBoards, ReadAudit],
+        Role.Operator => [ReadMachines, RunSimulation, ReadFiles],
+        Role.Engineer => [ReadMachines, ReadDefinition, WriteDefinition, WriteConfiguration, UpdateFirmware, ReplaceComponents, RunSimulation, ReadFiles, WriteFiles, ReadAudit],
         Role.Administrator => All,
         _ => [],
     };

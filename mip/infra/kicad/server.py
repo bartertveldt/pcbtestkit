@@ -20,7 +20,6 @@ import sys
 import tempfile
 import threading
 import time
-import traceback
 import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -35,7 +34,6 @@ FRONT = "F.Cu,F.Mask,F.Silkscreen,F.Fab,Edge.Cuts"
 BACK = "B.Cu,B.Mask,B.Silkscreen,B.Fab,Edge.Cuts"
 one_at_a_time = threading.Lock()
 # Projects name the 3D part library after the KiCad version they were made with, back to KISYS3DMOD of KiCad 5.
-TESTKIT = "/opt/pcbtestkit"
 LIBRARY = "/usr/share/kicad/3dmodels"
 ENVIRONMENT = {**os.environ, "KISYS3DMOD": LIBRARY, **{f"KICAD{v}_3DMODEL_DIR": LIBRARY for v in range(6, 11)}}
 
@@ -155,42 +153,6 @@ def with_library_models(board):
     return copy
 
 
-def test_kit(board, work):
-    """What PCB TestKit knows about testing this board: where to probe, what to expect there, and the design's weak points."""
-    out = work / "kit"
-    try:
-        # Not in the project's folder: Python would load modules from there.
-        done = subprocess.run([sys.executable, "-m", "pcbtestkit", "run", board, "-q", "--no-environment", "--no-kicad", "--no-fixture", "--no-jig", "--no-runner",
-                               "--no-visuals", "--no-datasheet-pdf", "--out", out], cwd=TESTKIT, capture_output=True, text=True, errors="replace", timeout=STEP_SECONDS)
-        print("pcbtestkit ->", done.returncode, flush=True)
-        spec, plan = [json.loads(next(out.glob(f"*-{name}.json")).read_text("utf-8")) for name in ("spec", "testplan")]
-        checks = {}
-        for step in plan["sequence"]:
-            if step["type"] in ("power", "voltage", "gpio", "resistance"):
-                for c in step.get("checks") or []:
-                    checks.setdefault(c.get("net"), {})["resistance" if step["type"] == "resistance" else "voltage"] = c
-        def net(n):
-            limits, own = n.get("expected_v") or {}, checks.get(n["name"], {})
-            return {"name": n["name"], "kind": n["kind"], "min": limits.get("min"), "max": limits.get("max"), "nominal": limits.get("nominal"), "source": limits.get("source"),
-                    "pads": n["pads"][:500], "voltageCheck": own.get("voltage", {}).get("id"), "resistanceCheck": own.get("resistance", {}).get("id"),
-                    "minOhm": own.get("resistance", {}).get("min_ohm")}
-        def weak(f):
-            items = [i for i in f.get("items") or [] if isinstance(i, dict)]
-            refs = {i["ref"] for i in items if isinstance(i.get("ref"), str)} | {i["pad"].rsplit(".", 1)[0] for i in items if "." in str(i.get("pad"))}
-            return {"id": f["id"], "severity": f["severity"], "category": f["category"], "title": f["title"], "detail": f.get("detail") or "", "recommendation": f.get("recommendation") or "",
-                    "refs": sorted(refs)[:100], "nets": sorted({i["net"] for i in items if isinstance(i.get("net"), str)})[:100]}
-        return {
-            "tool": spec["generator"], "board": plan["board"]["name"], "supply": plan["supply"], "ground": plan["main_ground"], "thickness": spec["board"]["thickness_mm"],
-            "points": [{"id": p["id"], "net": p["net"], "role": p["role"], "x": p["x"], "y": p["y"], "side": p["side"], "label": p["label"]} for p in plan["probes"][:MAX_BOM_LINES]],
-            "nets": [net(n) for n in spec["electrical"]["nets"][:MAX_BOM_LINES]],
-            "parts": [{"ref": c["ref"], "value": c["value"], "side": c["side"]} for c in spec["assembly"]["components"][:MAX_BOM_LINES]],
-            "weakPoints": [weak(f) for f in spec["findings"][:MAX_CHECK_ITEMS]],
-        }
-    except (subprocess.TimeoutExpired, OSError, StopIteration, ValueError, KeyError, TypeError, AttributeError) as e:
-        print("pcbtestkit:", repr(e)[:300], flush=True)
-        return None
-
-
 def widen(picture):
     """KiCad cuts the picture at the board's edge, and with it the texts and connectors that stick out."""
     svg = picture.read_text("utf-8", "replace")
@@ -231,18 +193,11 @@ def convert(data, name, work):
                 widen(out / file)
                 result.setdefault("board", []).append({"name": side, "file": file})
         if step("the 3D model", "pcb", "export", "glb", "-f", "--subst-models", "--include-tracks", "--include-pads", "--include-zones", "--include-silkscreen",
-                "--include-soldermask", "--no-dnp", "--user-origin", "0x0mm", "-o", out / "board.glb", with_library_models(board), seconds=600):
+                "--include-soldermask", "--no-dnp", "-o", out / "board.glb", with_library_models(board), seconds=600):
             result["model"] = "board.glb"
             result["withoutModel"] = re.findall(r"Could not add 3D model for (\S+?)\.?$", output, re.M)[:500]
         if step("the design rule check", "pcb", "drc", "--format", "json", "-o", work / "drc.json", board):
             result["designRules"] = checks(work / "drc.json")
-        if not result.get("board"):
-            pass   # KiCad cannot read it either
-        elif kit := test_kit(board, work):
-            (out / "test-kit.json").write_text(json.dumps(kit), "utf-8")
-            result["testKit"] = "test-kit.json"
-        else:
-            result["notes"].append("PCB TestKit could not work out how to test this board.")
     if sheet:
         if step("the schematic", "sch", "export", "svg", "--no-background-color", "-o", work / "sheets", sheet):
             pages = sorted((work / "sheets").glob("*.svg"), key=lambda p: (len(p.stem), p.stem))
@@ -291,9 +246,6 @@ class Handler(BaseHTTPRequestHandler):
                 body, status, kind = convert(data, self.headers.get("X-File-Name") or "", Path(work)), 200, "application/zip"
             except Unusable as e:
                 body, status, kind = json.dumps({"message": str(e)}).encode(), 422, "application/json"
-            except Exception:   # whatever an untrusted file provokes, the caller gets an answer
-                traceback.print_exc()
-                body, status, kind = b'{"message": "KiCad could not process this file."}', 422, "application/json"
         print(f"{len(data)} bytes in {time.monotonic() - started:.1f} s: {status}", flush=True)
         self.answer(status, body, kind)
 

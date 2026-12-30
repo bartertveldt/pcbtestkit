@@ -82,22 +82,3 @@ test('an engineer adds a file, a new version, and deletes it', async ({ page }) 
   await expect(page.getByRole('heading', { name: /CAD models/ })).toBeVisible();
   await expect(page.getByRole('link', { name: title })).toHaveCount(0);
 });
-
-test('from a fault on the machine to the suspect part on the board', async ({ page }) => {
-  await signIn(page, 'operator');
-  await page.goto(`${M}/components/sensor-pressure`);
-  await expect(page.getByText(/Serial number .* passed on/).or(page.getByText(/no production test on file/))).toBeVisible();
-  await page.getByRole('link', { name: 'Find a fault on the circuit board' }).click();
-  await model(page);
-  const result = page.getByRole('region', { name: 'Result' });
-  await expect(result).toContainText('Start with the supply, VIN_12V');
-  await page.getByLabel('Measured at VIN_12V, in volts').fill('12,1');   // a decimal comma is fine too
-  await expect(result).toContainText('Next: +5V');
-  await page.getByLabel('Measured at +5V, in volts').fill('0.2');
-  await expect(result).toContainText('suspect U1');
-  await expect(page.getByText(/electrolytic capacitor.* heat source/)).toBeVisible();
-  const note = `End-to-end test ${Date.now()}`;
-  await page.getByLabel('Note').fill(note);
-  await page.getByRole('button', { name: 'Save with this unit' }).click();
-  await expect(page.getByRole('listitem').filter({ hasText: note })).toContainText('failed');
-});

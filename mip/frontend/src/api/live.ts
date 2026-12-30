@@ -44,8 +44,6 @@ export function applyUpdate(client: QueryClient, update: LiveUpdate, refresh: (k
       break;
     case 'files':
       refresh(['files', update.machineId]);
-      refresh(['tests', update.machineId]);
-      refresh(['diagnostics', update.machineId]);
       break;
     case 'operation': {
       const o = update.operation;
