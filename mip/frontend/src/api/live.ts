@@ -42,6 +42,9 @@ export function applyUpdate(client: QueryClient, update: LiveUpdate, refresh: (k
       refresh(['machines']);
       refresh(['definition', update.machineId]);
       break;
+    case 'files':
+      refresh(['files', update.machineId]);
+      break;
     case 'operation': {
       const o = update.operation;
       const put = (list: Operation[] | undefined) => {
@@ -108,7 +111,7 @@ export function useLiveUpdates() {
         }
         applyUpdate(client, JSON.parse(e.data) as LiveUpdate, refresh);
       };
-      for (const type of ['link', 'component', 'machine', 'operation', 'heartbeat']) source.addEventListener(type, receive);
+      for (const type of ['link', 'component', 'machine', 'files', 'operation', 'heartbeat']) source.addEventListener(type, receive);
       source.onerror = () => reopen();
     };
     const reopen = () => {

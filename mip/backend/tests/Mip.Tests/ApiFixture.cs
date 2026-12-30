@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Mip.Application.Audit;
+using Mip.Application.Files;
 using Mip.Application.Machines;
 using Mip.Application.Operations;
 using Mip.Application.Security;
@@ -127,19 +128,34 @@ public sealed class InMemoryStores : IUserStore, IOperationStore, IDefinitionSto
     public Task RemoveAsync(IReadOnlyCollection<string> deviceIds, CancellationToken ct) => Task.CompletedTask;
 }
 
+public sealed class FakeKicad : IKicadService
+{
+    public bool IsConfigured => true;
+    public Func<string, IReadOnlyDictionary<string, byte[]>> Answer = _ => new Dictionary<string, byte[]> { ["result.json"] = "{}"u8.ToArray(), ["board-front.svg"] = "<svg/>"u8.ToArray(), ["../../escape.svg"] = "x"u8.ToArray() };
+    public Task<IReadOnlyDictionary<string, byte[]>> ConvertAsync(string fileName, Stream content, CancellationToken ct) => Task.FromResult(Answer(fileName));
+}
+
 /// <summary>The real application with only the databases and the twin backend replaced.</summary>
 public sealed class ApiFixture : WebApplicationFactory<Program>
 {
     public const string Machine = "filling-line-01", Password = "a long test password";
     public readonly InMemoryTwins Twins = new();
     public readonly InMemoryStores Stores = new();
+    public readonly FakeKicad Kicad = new();
+    public readonly string FilesPath = Directory.CreateTempSubdirectory("mip-test").FullName;
+
+    public override async ValueTask DisposeAsync()
+    {
+        await base.DisposeAsync();
+        Directory.Delete(FilesPath, true);
+    }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Production");
         foreach (var (key, value) in new Dictionary<string, string>
         {
-            ["Mip:DefinitionsPath"] = TestData.DefinitionsPath, ["Mip:SeedDemoUsers"] = "true", ["Mip:EnableSimulation"] = "true",
+            ["Mip:DefinitionsPath"] = TestData.DefinitionsPath, ["Mip:FilesPath"] = FilesPath, ["Mip:SeedDemoUsers"] = "true", ["Mip:EnableSimulation"] = "true",
             ["Mip:Bootstrap:AdminPassword"] = Password, ["Mip:Bootstrap:EngineerPassword"] = Password, ["Mip:Bootstrap:OperatorPassword"] = Password, ["Mip:Bootstrap:ViewerPassword"] = Password,
             ["Logging:LogLevel:Default"] = "Error", ["Logging:LogLevel:Microsoft.Hosting.Lifetime"] = "Error", ["Logging:LogLevel:Mip"] = "Error",
             ["Ditto:Reader:Password"] = "unused", ["Ditto:Service:Password"] = "unused", ["Ditto:Provisioner:Password"] = "unused",
@@ -148,7 +164,8 @@ public sealed class ApiFixture : WebApplicationFactory<Program>
         {
             s.RemoveAll<MongoContext>();
             s.AddSingleton<IUserStore>(Stores).AddSingleton<IOperationStore>(Stores).AddSingleton<IDefinitionStore>(Stores).AddSingleton<IAuditStore>(Stores)
-                .AddSingleton<ISnapshotStore>(Stores).AddSingleton<ITwinRepository>(Twins).AddSingleton<ITwinEventSource>(Twins);
+                .AddSingleton<ISnapshotStore>(Stores).AddSingleton<ITwinRepository>(Twins).AddSingleton<ITwinEventSource>(Twins)
+                .AddSingleton<IKicadService>(Kicad);
         });
     }
 

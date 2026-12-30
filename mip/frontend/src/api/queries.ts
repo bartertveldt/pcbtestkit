@@ -22,3 +22,6 @@ export const useDefinitionVersions = (id: string) => useQuery({ queryKey: ['defi
 export const useScenarios = (enabled: boolean) => useQuery({ queryKey: ['scenarios'], queryFn: () => get<T.Scenario[]>('/simulation/scenarios'), staleTime: Infinity, enabled });
 export const useAudit = (machineId?: string) => useQuery({ queryKey: ['audit', machineId], queryFn: () => get<T.AuditEntry[]>(`/audit?limit=200${machineId ? `&machineId=${encodeURIComponent(machineId)}` : ''}`), staleTime: 0 });
 export const useUsers = () => useQuery({ queryKey: ['users'], queryFn: () => get<T.User[]>('/users') });
+export const useFiles = (machineId: string, enabled = true) => useQuery({ queryKey: ['files', machineId], queryFn: () => get<T.EngineeringFile[]>(`${machinePath(machineId)}/files`), enabled });
+export const useKicadPreview = (machineId: string, fileId: string, version: number) =>
+  useQuery({ queryKey: ['preview', fileId, version], queryFn: () => get<T.KicadPreview>(`${machinePath(machineId)}/files/${fileId}/versions/${version}/preview/result.json`), staleTime: Infinity });

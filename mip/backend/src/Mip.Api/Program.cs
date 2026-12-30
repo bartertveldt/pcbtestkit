@@ -2,6 +2,7 @@ using System.Net;
 using Microsoft.AspNetCore.HttpOverrides;
 using Mip.Api;
 using Mip.Application.Audit;
+using Mip.Application.Files;
 using Mip.Application.Machines;
 using Mip.Application.Operations;
 using Mip.Application.Security;
@@ -37,11 +38,11 @@ builder.Services.AddOpenApi(o => o.AddDocumentTransformer((document, _, _) =>
 builder.AddSessions(options);
 
 builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddMongoStores(builder.Configuration).AddDittoTwins(builder.Configuration);
+builder.Services.AddMongoStores(builder.Configuration).AddDittoTwins(builder.Configuration).AddEngineeringFiles(options.FilesPath, builder.Configuration);
 builder.Services.AddSingleton(_ => FirmwareCatalog.Load(Path.Combine(options.DefinitionsPath, "firmware-catalog.json")));
 builder.Services.AddSingleton<AuditLog>().AddSingleton<UserService>().AddSingleton<TwinStore>().AddSingleton<DefinitionService>()
-    .AddSingleton<OperationRegistry>().AddSingleton<MachineQueries>().AddSingleton<OperationService>().AddSingleton<SimulationService>().AddSingleton<LiveUpdates>();
-builder.Services.AddHostedService<TwinSynchronizer>().AddHostedService<OperationTracker>().AddHostedService<FreshnessMonitor>();
+    .AddSingleton<OperationRegistry>().AddSingleton<MachineQueries>().AddSingleton<OperationService>().AddSingleton<SimulationService>().AddSingleton<EngineeringFiles>().AddSingleton<LiveUpdates>();
+builder.Services.AddHostedService<TwinSynchronizer>().AddHostedService<OperationTracker>().AddHostedService<FreshnessMonitor>().AddHostedService<PreviewWorker>();
 
 var app = builder.Build();
 // The only client that reaches this service is the web server in front of it.
@@ -83,6 +84,7 @@ var users = app.Services.GetRequiredService<UserService>();
 foreach (var (name, role, password) in initial) if (!string.IsNullOrEmpty(password)) await users.EnsureAsync(name, role, password, default);
 var machines = Path.Combine(options.DefinitionsPath, "machines");
 await app.Services.GetRequiredService<DefinitionService>().InitializeAsync(Directory.Exists(machines) ? Directory.GetFiles(machines, "*.json").Order() : [], default);
+await app.Services.GetRequiredService<EngineeringFiles>().InitializeAsync(Path.Combine(options.DefinitionsPath, "files"), default);
 await app.RunAsync();
 return 0;
 

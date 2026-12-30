@@ -64,9 +64,23 @@ export interface User { name: string; role: Role; disabled: boolean; createdAt: 
 export interface TwinLink { state: 'connecting' | 'connected' | 'disconnected'; since: string; problem?: string }
 export interface SystemInfo { version: string; twin: TwinLink; simulationEnabled: boolean }
 
+export type FileKind = 'model' | 'kicad' | 'drawing' | 'image' | 'other';
+export interface FileVersion {
+  version: number; fileName: string; size: number; sha256: string; hardwareRevision?: string; comment: string; uploadedAt: string; uploadedBy: string;
+  preview: 'not-needed' | 'pending' | 'ready' | 'failed'; previewProblem?: string;
+}
+export interface EngineeringFile { id: string; machineId: string; componentId?: string; title: string; kind: FileKind; versions: FileVersion[]; partLinks: Record<string, string> }
+export interface CheckReport { errors: number; warnings: number; items: { severity: string; type: string; message: string; where: string }[] }
+/** What KiCad made of a project (result.json of a preview). */
+export interface KicadPreview {
+  project: string; tool: string; notes: string[]; sheets: { name: string; file: string }[]; board?: { name: string; file: string }[]; model?: string; withoutModel?: string[];
+  parts?: { references: string; value: string; footprint: string; quantity: number; notFitted: boolean }[] | null; designRules?: CheckReport | null; electricalRules?: CheckReport | null;
+}
+
 export type LiveUpdate =
   | { type: 'link'; link: TwinLink }
   | { type: 'component'; structural: boolean; component: { machineId: string; componentId: string; status: DeviceStatus; telemetry?: Telemetry; freshness: Freshness } }
   | { type: 'machine'; machineId: string }
+  | { type: 'files'; machineId: string }
   | { type: 'operation'; operation: Operation }
   | { type: 'heartbeat'; at: string };

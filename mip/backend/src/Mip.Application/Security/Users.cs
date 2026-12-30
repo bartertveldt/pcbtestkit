@@ -15,17 +15,20 @@ public static class Permissions
     public const string UpdateFirmware = "firmware.update";
     public const string ReplaceComponents = "components.replace";
     public const string RunSimulation = "simulation.run";
+    /// <summary>CAD models, schematics and boards: often confidential, so not for every viewer.</summary>
+    public const string ReadFiles = "files.read";
+    public const string WriteFiles = "files.write";
     public const string ReadAudit = "audit.read";
     public const string ManageUsers = "users.manage";
 
     public static readonly IReadOnlyList<string> All =
-        [ReadMachines, ReadDefinition, WriteDefinition, WriteConfiguration, UpdateFirmware, ReplaceComponents, RunSimulation, ReadAudit, ManageUsers];
+        [ReadMachines, ReadDefinition, WriteDefinition, WriteConfiguration, UpdateFirmware, ReplaceComponents, RunSimulation, ReadFiles, WriteFiles, ReadAudit, ManageUsers];
 
     public static IReadOnlyList<string> Of(Role role) => role switch
     {
         Role.Viewer => [ReadMachines],
-        Role.Operator => [ReadMachines, RunSimulation],
-        Role.Engineer => [ReadMachines, ReadDefinition, WriteDefinition, WriteConfiguration, UpdateFirmware, ReplaceComponents, RunSimulation, ReadAudit],
+        Role.Operator => [ReadMachines, RunSimulation, ReadFiles],
+        Role.Engineer => [ReadMachines, ReadDefinition, WriteDefinition, WriteConfiguration, UpdateFirmware, ReplaceComponents, RunSimulation, ReadFiles, WriteFiles, ReadAudit],
         Role.Administrator => All,
         _ => [],
     };

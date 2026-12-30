@@ -8,9 +8,9 @@ RUN dotnet publish src/Mip.Api -c Release -o /out/api \
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS api
 WORKDIR /app
-RUN mkdir /keys && chown $APP_UID /keys
+RUN mkdir /keys /files && chown $APP_UID /keys /files
 COPY --from=build /out/api .
-ENV ASPNETCORE_HTTP_PORTS=8080 Ditto__CaCertificateFile=/run/secrets/mip-ca.crt
+ENV Mip__FilesPath=/files ASPNETCORE_HTTP_PORTS=8080 Ditto__CaCertificateFile=/run/secrets/mip-ca.crt
 USER $APP_UID
 EXPOSE 8080
 ENTRYPOINT ["dotnet", "Mip.Api.dll"]

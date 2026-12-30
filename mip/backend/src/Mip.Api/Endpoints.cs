@@ -43,13 +43,14 @@ public static class Endpoints
         MapDefinitions(api.MapGroup("/machines").WithTags("Definitions"));
         MapOperations(api.MapGroup("").WithTags("Operations"));
         if (app.Services.GetRequiredService<IOptions<MipOptions>>().Value.EnableSimulation) MapSimulation(api.MapGroup("").WithTags("Simulation"));
+        FileEndpoints.Map(api.MapGroup("/machines/{machineId}/files").WithTags("Engineering files"));
         MapAdministration(api.MapGroup("").WithTags("Administration"));
 
         api.MapGet("/stream", (LiveUpdates live, UserService users, HttpContext context, CancellationToken ct) =>
                 TypedResults.ServerSentEvents(StreamAsync(live, users, context, ct)))
             .RequireAuthorization(Permissions.ReadMachines).WithTags("Machines")
             .WithSummary("Live updates (Server-Sent Events)")
-            .WithDescription("Event types: link (state of the twin backend), component (status and telemetry; structural = load the machine again), machine (load it again), operation, heartbeat (every 10 s).");
+            .WithDescription("Event types: link (state of the twin backend), component (status and telemetry; structural = load the machine again), machine (load it again), files (the machine's engineering files changed), operation, heartbeat (every 10 s).");
     }
 
     private static async IAsyncEnumerable<SseItem<JsonNode>> StreamAsync(LiveUpdates live, UserService users, HttpContext context, [EnumeratorCancellation] CancellationToken ct)
@@ -199,7 +200,7 @@ public static class Endpoints
         static UserView View(User u) => new(u.Name, u.Role, u.Disabled, u.CreatedAt);
     }
 
-    private sealed record RequestSize(long Bytes) : Microsoft.AspNetCore.Http.Metadata.IRequestSizeLimitMetadata
+    internal sealed record RequestSize(long Bytes) : Microsoft.AspNetCore.Http.Metadata.IRequestSizeLimitMetadata
     {
         public long? MaxRequestBodySize => Bytes;
     }

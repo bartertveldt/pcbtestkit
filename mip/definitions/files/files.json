@@ -1,0 +1,9 @@
+[
+  {
+    "file": "filling-line-01.step", "machineId": "filling-line-01", "title": "Machine assembly", "comment": "Example: a simplified model of the simulated line"
+  },
+  {
+    "file": "sensor-electronics.zip", "machineId": "filling-line-01", "componentId": "sensor-pressure", "title": "Sensor electronics", "hardwareRevision": "A",
+    "comment": "Example: a KiCad project with deliberate mistakes, to show what the checks find"
+  }
+]

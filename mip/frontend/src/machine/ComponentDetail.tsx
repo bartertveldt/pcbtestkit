@@ -1,11 +1,13 @@
 import { ExternalLink } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { useCapabilities, useDiagnostics, useHistory } from '../api/queries';
+import { useCapabilities, useDiagnostics, useFiles, useHistory } from '../api/queries';
 import type { Component, ComponentCapability, Layer, LayerResult, Machine } from '../api/types';
 import { componentState, formatDateTime, formatNumber, formatValue, protocolLabel, typeLabels, type State } from '../ui/format';
 import { ErrorNotice, Facts, Loaded, Notice } from '../ui/parts';
 import { SimulatedTag, StaleNote, StatusIcon, StatusLabel } from '../ui/status';
+import { useSession } from '../ui/hooks';
+import { fileKinds, revisionProblem } from '../cad/files';
 import { ComponentActions } from './actions';
 import { OperationTrail } from './OperationTrail';
 import { SignalChart } from './SignalChart';
@@ -55,7 +57,23 @@ function Capability({ capability, stale }: { capability: ComponentCapability; st
   );
 }
 
+function ComponentFiles({ component: c }: { component: Component }) {
+  const files = useFiles(c.machineId);
+  return (
+    <Loaded query={files}>{(all) => {
+      const own = all.filter((f) => f.componentId === c.id);
+      return own.length === 0 ? <p className="text-muted">No files. <Link to={`/machines/${c.machineId}/files?component=${c.id}`} className="text-accent hover:underline">Files of this machine</Link></p> : (
+        <ul className="space-y-1.5">{own.map((f) => {
+          const problem = revisionProblem(f.versions.at(-1)!, c);
+          return <li key={f.id}><Link to={`/machines/${c.machineId}/files/${f.id}`} className="text-accent hover:underline">{f.title}</Link> <span className="text-sm text-muted">{fileKinds[f.kind]}, version {f.versions.length}</span>
+            {problem && <span className="flex items-center gap-1.5 text-sm"><StatusIcon tone="warning" size={12} />{problem}</span>}</li>;
+        })}</ul>);
+    }}</Loaded>
+  );
+}
+
 export function ComponentDetail({ component: c, machine }: { component: Component; machine: Machine }) {
+  const { can } = useSession();
   const capabilities = useCapabilities(c.machineId);
   const diagnostics = useDiagnostics(c.machineId, c.id);
   const byId = new Map(machine.components.map((x) => [x.id, x]));
@@ -115,6 +133,7 @@ export function ComponentDetail({ component: c, machine }: { component: Componen
           ))}</ul>)}
         </Loaded>
       </Section>
+      {can('files.read') && <Section title="CAD and files"><ComponentFiles component={c} /></Section>}
       <Section title="Documentation">
         {c.documentation.length === 0 ? <p className="text-muted">No documents linked.</p> : <ul className="space-y-1">{c.documentation.map((d) => (
           <li key={d.url}>{/^https?:\/\//.test(d.url) ? <a href={d.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-accent hover:underline">{d.title}<ExternalLink size={13} aria-hidden /></a> : d.title}</li>

@@ -13,7 +13,7 @@ export function MachineLayout() {
   const machine = useMachine(machineId);
   const { can } = useSession();
   const tabs = [['', 'Overview'], ['topology', 'Topology'], ['components', 'Components'], ['monitoring', 'Monitoring'], ['capabilities', 'Capabilities'], ['firmware', 'Firmware'],
-    ...(can('definition.read') ? [['definition', 'Definition']] : [])] as [string, string][];
+    ...(can('files.read') ? [['files', 'CAD & files']] : []), ...(can('definition.read') ? [['definition', 'Definition']] : [])] as [string, string][];
   return (
     <Loaded key={machineId} query={machine}>{(m) => (
       <div className="flex min-h-full flex-col">

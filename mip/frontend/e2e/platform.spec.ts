@@ -47,7 +47,7 @@ test('the topology is drawn from the definition and opens a component', async ({
 
 test('a lost sensor appears without a reload and takes a capability with it', async ({ page }) => {
   await signIn(page, 'engineer');
-  await scenario(page, 'sensor-temperature', 'recover');
+  for (const sensor of ['sensor-temperature', 'sensor-pressure', 'valve-filling']) await scenario(page, sensor, 'recover');
   await page.goto(M);
   await page.evaluate(() => { (window as unknown as { kept: boolean }).kept = true; });
   const sensor = row(page, 'Components', 'Product temperature sensor');

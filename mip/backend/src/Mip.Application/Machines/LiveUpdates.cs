@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
+using Mip.Application.Files;
 using Mip.Application.Operations;
 using Mip.Application.Twins;
 using Mip.Domain;
@@ -12,6 +13,7 @@ public sealed record ComponentUpdate(ComponentLive Component, bool Structural) :
 public sealed record MachineUpdate(string MachineId) : LiveUpdate("machine");
 public sealed record LinkUpdate(TwinLink Link) : LiveUpdate("link");
 public sealed record OperationUpdate(Operation Operation) : LiveUpdate("operation");
+public sealed record FilesUpdate(string MachineId) : LiveUpdate("files");
 public sealed record Heartbeat(DateTimeOffset At) : LiveUpdate("heartbeat");
 
 /// <summary>
@@ -28,15 +30,17 @@ public sealed class LiveUpdates : IDisposable
     private readonly MachineQueries _queries;
     private readonly DefinitionService _definitions;
     private readonly OperationRegistry _operations;
+    private readonly EngineeringFiles _files;
     private readonly TimeProvider _time;
 
-    public LiveUpdates(TwinStore store, MachineQueries queries, DefinitionService definitions, OperationRegistry operations, TimeProvider time)
+    public LiveUpdates(TwinStore store, MachineQueries queries, DefinitionService definitions, OperationRegistry operations, EngineeringFiles files, TimeProvider time)
     {
-        (_store, _queries, _definitions, _operations, _time) = (store, queries, definitions, operations, time);
+        (_store, _queries, _definitions, _operations, _files, _time) = (store, queries, definitions, operations, files, time);
         store.Changed += OnTwin;
         store.LinkChanged += OnLink;
         operations.Changed += OnOperation;
         definitions.DefinitionChanged += OnDefinition;
+        files.Changed += OnFiles;
     }
 
     private void OnTwin(TwinChange change)
@@ -51,6 +55,8 @@ public sealed class LiveUpdates : IDisposable
     private void OnLink(TwinLink link) => Publish("link", new LinkUpdate(link));
     private void OnOperation(Operation operation) => Publish($"operation:{operation.Id}", new OperationUpdate(operation));
     private void OnDefinition(string machineId) => Publish($"machine:{machineId}", new MachineUpdate(machineId));
+
+    private void OnFiles(string machineId) => Publish($"files:{machineId}", new FilesUpdate(machineId));
 
     private void Publish(string key, LiveUpdate update) { foreach (var s in _subscribers.Values) s.Add(key, update); }
 
@@ -103,6 +109,7 @@ public sealed class LiveUpdates : IDisposable
         _store.LinkChanged -= OnLink;
         _operations.Changed -= OnOperation;
         _definitions.DefinitionChanged -= OnDefinition;
+        _files.Changed -= OnFiles;
     }
 
     private sealed class Subscriber

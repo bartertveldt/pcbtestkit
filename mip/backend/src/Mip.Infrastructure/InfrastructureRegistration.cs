@@ -6,11 +6,13 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Mip.Application.Audit;
+using Mip.Application.Files;
 using Mip.Application.Machines;
 using Mip.Application.Operations;
 using Mip.Application.Security;
 using Mip.Application.Twins;
 using Mip.Infrastructure.Ditto;
+using Mip.Infrastructure.Files;
 using Mip.Infrastructure.Mongo;
 using MongoDB.Driver;
 
@@ -29,6 +31,18 @@ public static class InfrastructureRegistration
         });
         return services.AddSingleton<IUserStore, MongoUserStore>().AddSingleton<IOperationStore, MongoOperationStore>()
             .AddSingleton<IDefinitionStore, MongoDefinitionStore>().AddSingleton<IAuditStore, MongoAuditStore>().AddSingleton<ISnapshotStore, MongoSnapshotStore>();
+    }
+
+    public static IServiceCollection AddEngineeringFiles(this IServiceCollection services, string path, IConfiguration configuration)
+    {
+        services.AddSingleton<IEngineeringFileStore>(_ => new DiskFileStore(path));
+        var kicad = configuration["Kicad:BaseUrl"];
+        services.AddHttpClient(KicadService.Client, client =>
+        {
+            if (!string.IsNullOrEmpty(kicad)) client.BaseAddress = new Uri(kicad.TrimEnd('/') + "/");
+            client.Timeout = TimeSpan.FromMinutes(20);
+        }).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { UseProxy = false, ConnectTimeout = TimeSpan.FromSeconds(5) });
+        return services.AddSingleton<IKicadService, KicadService>();
     }
 
     public static IServiceCollection AddDittoTwins(this IServiceCollection services, IConfiguration configuration)

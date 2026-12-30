@@ -16,6 +16,6 @@
     <ProjectReference Include="../../src/Mip.Api/Mip.Api.csproj" />
     <ProjectReference Include="../../src/Mip.Devices/Mip.Devices.csproj" />
     <Using Include="Xunit" />
-    <None Include="../../../definitions/**/*.json" LinkBase="definitions" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../definitions/**/*" LinkBase="definitions" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

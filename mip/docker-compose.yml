@@ -171,9 +171,11 @@ services:
       ASPNETCORE_ENVIRONMENT: ${MIP_ENVIRONMENT:-Production}
       Mip__SeedDemoUsers: ${MIP_SEED_DEMO_USERS:-true}
       Mip__EnableSimulation: ${MIP_ENABLE_SIMULATION:-true}
+      Kicad__BaseUrl: http://kicad:8090
     volumes:
       - ./definitions:/app/definitions:ro
       - api-keys:/keys
+      - api-files:/files
     secrets:
       - source: api_mongo_uri
         target: Mongo__ConnectionString
@@ -193,13 +195,29 @@ services:
         target: Mip__Bootstrap__ViewerPassword
       - source: ca_crt
         target: mip-ca.crt
-    networks: [backend, data, edge]
+    networks: [backend, data, edge, convert]
     healthcheck:
       test: ["CMD", "dotnet", "Mip.Api.dll", "--healthcheck"]
       interval: 15s
       timeout: 5s
       retries: 10
       start_period: 20s
+
+  # Shows KiCad projects with KiCad's own command line. It opens files that users upload, so it is locked in: no way out of
+  # its network, no credentials, no writable disk, no privileges.
+  kicad:
+    build: { context: ., dockerfile: infra/kicad/Dockerfile, args: { KICAD_IMAGE: "${KICAD_IMAGE:-kicad/kicad:10.0-full}" } }
+    image: mip/kicad:dev
+    platform: linux/amd64   # KiCad publishes no other
+    restart: unless-stopped
+    logging: *logging
+    read_only: true
+    tmpfs: ["/tmp:size=2g,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 3g
+    pids_limit: 256
+    networks: [convert]
 
   # Stands in for the lightweight machine-side agent. It reaches the MQTT broker and nothing else.
   simulator:
@@ -236,12 +254,14 @@ networks:
   data: { internal: true }
   backend: { internal: true }
   device: { internal: true }
+  convert: { internal: true }
   edge: {}
 
 volumes:
   mongo-data:
   mosquitto-data:
   api-keys:
+  api-files:
   simulator-data:
 
 secrets:

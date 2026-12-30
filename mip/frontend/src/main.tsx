@@ -11,6 +11,7 @@ import { AuditPage } from './pages/AuditPage';
 import { CapabilitiesPage } from './pages/CapabilitiesPage';
 import { ComponentsPage } from './pages/ComponentsPage';
 import { DefinitionPage } from './pages/DefinitionPage';
+import { FilesPage } from './pages/FilesPage';
 import { FirmwarePage } from './pages/FirmwarePage';
 import { FleetPage } from './pages/FleetPage';
 import { MachineLayout } from './pages/MachineLayout';
@@ -21,6 +22,7 @@ import { UsersPage } from './pages/UsersPage';
 import { initTheme, SessionContext } from './ui/hooks';
 import { ErrorNotice } from './ui/parts';
 
+const FilePage = lazy(() => import('./pages/FilePage'));
 const TopologyPage = lazy(() => import('./pages/TopologyPage'));
 
 initTheme();
@@ -50,6 +52,8 @@ function App() {
               <Route path="monitoring" element={<MonitoringPage />} />
               <Route path="capabilities" element={<CapabilitiesPage />} />
               <Route path="firmware" element={<FirmwarePage />} />
+              <Route path="files" element={<FilesPage />} />
+              <Route path="files/:fileId" element={<FilePage />} />
               <Route path="definition" element={<DefinitionPage />} />
               <Route path="simulation" element={<SimulationPage />} />
             </Route>
