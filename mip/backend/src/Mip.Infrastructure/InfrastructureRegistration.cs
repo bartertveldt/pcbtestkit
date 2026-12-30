@@ -36,6 +36,7 @@ public static class InfrastructureRegistration
     public static IServiceCollection AddEngineeringFiles(this IServiceCollection services, string path, IConfiguration configuration)
     {
         services.AddSingleton<IEngineeringFileStore>(_ => new DiskFileStore(path));
+        services.AddSingleton<ITestRecordStore>(_ => new TestRecordFile(Path.Combine(path, "test-records.jsonl")));
         var kicad = configuration["Kicad:BaseUrl"];
         services.AddHttpClient(KicadService.Client, client =>
         {

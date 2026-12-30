@@ -2,12 +2,13 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { contentUrl, machinePath, request } from '../api/client';
+import { useFiles } from '../api/queries';
 import type { EngineeringFile, FileVersion, Machine } from '../api/types';
 import { componentState } from '../ui/format';
 import { useSession, useTheme } from '../ui/hooks';
 import { Button, ErrorNotice, Field, inputClass } from '../ui/parts';
 import { StaleNote, StatusIcon, StatusLabel } from '../ui/status';
-import { extension } from './files';
+import { boardLink, extension } from './files';
 import { ModelView } from './ModelView';
 import { linkParts, pickPart, type Part } from './parts';
 
@@ -50,6 +51,7 @@ export function AssemblyView({ file, version, machine }: { file: EngineeringFile
   const chosen = selected ? file.partLinks[selected] : undefined;
   const linked = selected ? links.get(selected) : undefined;
   const component = machine.components.find((c) => c.id === linked?.componentId);
+  const board = boardLink(useFiles(file.machineId).data, component ?? machine.components[0]!);
   const text = filter.trim().toLowerCase();
   const shown = parts.filter((p) => p.name.toLowerCase().includes(text));
   const automatic = part && linkParts([part], {}, machine.components).get(part.path);
@@ -73,6 +75,7 @@ export function AssemblyView({ file, version, machine }: { file: EngineeringFile
               <StaleNote freshness={component.freshness} />
               {component.status.errors.map((e) => <p key={e.code} className="text-sm">{e.message}</p>)}
               <Link to={`/machines/${machine.summary.id}/components/${component.id}`} className="text-accent hover:underline">Open {component.name}</Link>
+              {board && <Link to={board} className="block text-accent hover:underline">Find a fault on its circuit board</Link>}
             </div>}
             {can('files.write') ? (
               <Field label="This part is" hint={linked?.byName ? 'Matched by its name.' : undefined}>{(p) => (

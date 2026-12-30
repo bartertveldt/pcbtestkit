@@ -16,6 +16,8 @@ flowchart LR
     mongo[("MongoDB")]
     api["Application backend<br/>ASP.NET Core"]
     web["Web server<br/>nginx"]
+    kicad["KiCad and PCB TestKit<br/>no network, no credentials"]
+    files[("Files<br/>and test records")]
   end
   browser["Browser<br/>React"]
 
@@ -25,6 +27,8 @@ flowchart LR
   ditto --- mongo
   api -->|"HTTPS, 3 limited accounts<br/>REST and SSE"| proxy
   api ---|"users, audit, definitions,<br/>operations, last known state"| mongo
+  api -->|"project in,<br/>pictures and test points out"| kicad
+  api --- files
   web --> api
   browser <-->|"HTTPS<br/>REST and SSE"| web
 ```
@@ -118,6 +122,36 @@ derating, or a missing required dependency, followed through the chain).
 
 Machine capabilities combine component capabilities: `min` with a conversion factor per input (the slowest station decides)
 or `all` (every input has to be available). Every reduction carries its reason, which the interface shows.
+
+## Engineering files and circuit boards
+
+- **Files** are stored on a volume, one folder per file with every version, behind `IEngineeringFileStore`. A PLM system
+  would implement that interface.
+- **3D models are read in the browser**, in a worker: STEP and IGES with Open CASCADE compiled to WebAssembly. The server
+  never opens them.
+- **A part is identified by its path in the assembly**, so links survive a new version of the model. Equal names link
+  by themselves.
+- **KiCad projects are converted once per version** by the `kicad` service: KiCad's command line draws and checks, and PCB
+  TestKit adds `test-kit.json` with test points, expected voltages, connections and weak points. The image takes PCB
+  TestKit from `../pcbtestkit`; set `PCBTESTKIT_PATH` when this folder lives elsewhere.
+
+The serial number connects design, production and machine:
+
+```mermaid
+flowchart LR
+  design["KiCad project"] -->|"PCB TestKit"| points["Test points, limits,<br/>weak points"]
+  design -->|"fixture and runner"| born["Production test<br/>of one unit"]
+  live["Digital twin<br/>reports a serial number"] --> unit(("This unit"))
+  born -->|"serial number"| unit
+  points --> repair["Fault finder"]
+  unit --> repair
+  repair -->|"measurements"| unit
+```
+
+The fault finder (`frontend/src/cad/repair.ts`) is a pure function with fixed rules. It orders the supply voltages by the
+way the power takes, starting at the input: two rails are connected when a part other than a connector has a pin on both.
+The first bad voltage after good ones counts, and the parts between the two are the suspects. Saved readings are judged
+again by the server against the limits of that version of the board. Records are only ever added (`test-records.jsonl`).
 
 ## Load on the machine side
 

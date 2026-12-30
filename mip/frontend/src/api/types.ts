@@ -74,7 +74,21 @@ export interface CheckReport { errors: number; warnings: number; items: { severi
 /** What KiCad made of a project (result.json of a preview). */
 export interface KicadPreview {
   project: string; tool: string; notes: string[]; sheets: { name: string; file: string }[]; board?: { name: string; file: string }[]; model?: string; withoutModel?: string[];
+  testKit?: string;
   parts?: { references: string; value: string; footprint: string; quantity: number; notFitted: boolean }[] | null; designRules?: CheckReport | null; electricalRules?: CheckReport | null;
+}
+
+/** What PCB TestKit knows about testing a board (test-kit.json of a preview). */
+export interface TestKit {
+  tool: string; board: string; supply?: { net: string; voltage: number; current_limit_a?: number }; ground?: string; thickness: number;
+  points: { id: string; net: string; role: string; x: number; y: number; side: 'top' | 'bottom'; label: string }[];
+  nets: { name: string; kind: string; min?: number | null; max?: number | null; nominal?: number | null; source?: string | null; pads: string[]; voltageCheck?: string | null; resistanceCheck?: string | null; minOhm?: number | null }[];
+  parts: { ref: string; value: string; side: string }[];
+  weakPoints: { id: string; severity: string; category: string; title: string; detail: string; recommendation: string; refs: string[]; nets: string[] }[];
+}
+export interface TestRecord {
+  id: string; source: 'production' | 'field'; board: string; serialNumber: string; at: string; passed: boolean; simulated: boolean; recordedBy: string; note?: string;
+  checks: { id: string; status: 'pass' | 'fail' | 'not-judged'; value?: number; min?: number; max?: number; unit?: string; note?: string }[];
 }
 
 export type LiveUpdate =

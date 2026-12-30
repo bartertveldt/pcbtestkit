@@ -1,0 +1,169 @@
+{
+ "board": {
+  "name": "sample_sensor",
+  "revision": ""
+ },
+ "serial": "PS40-31199",
+ "site": 1,
+ "time": "20261230-233847",
+ "verdict": "PASS",
+ "simulated": true,
+ "results": [
+  {
+   "step": "S1",
+   "check": "VIS-POLARITY",
+   "status": "skip",
+   "note": "manual check skipped"
+  },
+  {
+   "step": "S1",
+   "check": "VIS-PIN1",
+   "status": "skip",
+   "note": "manual check skipped"
+  },
+  {
+   "step": "S1",
+   "check": "VIS-THT",
+   "status": "skip",
+   "note": "manual check skipped"
+  },
+  {
+   "step": "S1",
+   "check": "VIS-BRIDGES",
+   "status": "skip",
+   "note": "manual check skipped"
+  },
+  {
+   "step": "S1",
+   "check": "VIS-MLCC-CRACK",
+   "status": "skip",
+   "note": "manual check skipped"
+  },
+  {
+   "step": "S2",
+   "check": "R_VIN_12V",
+   "status": "pass",
+   "value": 5000.0,
+   "limits": [
+    100.0,
+    null
+   ],
+   "unit": "ohm"
+  },
+  {
+   "step": "S2",
+   "check": "R_+3V3",
+   "status": "pass",
+   "value": 5000.0,
+   "limits": [
+    100.0,
+    null
+   ],
+   "unit": "ohm"
+  },
+  {
+   "step": "S2",
+   "check": "R_+5V",
+   "status": "pass",
+   "value": 5000.0,
+   "limits": [
+    100.0,
+    null
+   ],
+   "unit": "ohm"
+  },
+  {
+   "step": "S3",
+   "check": "I_IDLE",
+   "status": "pass",
+   "value": 0.02,
+   "limits": [
+    null,
+    0.5
+   ],
+   "unit": "A",
+   "note": "no limits set"
+  },
+  {
+   "step": "S3",
+   "check": "V_SUPPLY",
+   "status": "pass",
+   "value": 11.99269,
+   "limits": [
+    11.4,
+    12.6
+   ],
+   "unit": "V"
+  },
+  {
+   "step": "S4",
+   "check": "V_+3V3",
+   "status": "pass",
+   "value": 3.30695,
+   "limits": [
+    3.135,
+    3.465
+   ],
+   "unit": "V"
+  },
+  {
+   "step": "S4",
+   "check": "V_+5V",
+   "status": "pass",
+   "value": 5.00528,
+   "limits": [
+    4.75,
+    5.25
+   ],
+   "unit": "V"
+  },
+  {
+   "step": "S5",
+   "check": "V_SDA",
+   "status": "skip",
+   "value": 3.2951,
+   "unit": "V",
+   "note": "no limits (run learn)"
+  },
+  {
+   "step": "S5",
+   "check": "V_SCL",
+   "status": "skip",
+   "value": 3.29991,
+   "unit": "V",
+   "note": "no limits (run learn)"
+  }
+ ],
+ "timings": [
+  {
+   "step": "S1",
+   "phase": "unpowered",
+   "seconds": 0.0
+  },
+  {
+   "step": "S2",
+   "phase": "unpowered",
+   "seconds": 0.0
+  },
+  {
+   "step": "S3",
+   "phase": "power",
+   "seconds": 0.752
+  },
+  {
+   "step": "S4",
+   "phase": "powered",
+   "seconds": 0.0
+  },
+  {
+   "step": "S5",
+   "phase": "powered",
+   "seconds": 0.0
+  },
+  {
+   "step": "S9",
+   "phase": "end",
+   "seconds": 0.05
+  }
+ ]
+}

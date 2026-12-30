@@ -1,11 +1,13 @@
 import { Minus, Plus } from 'lucide-react';
 import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { previewUrl } from '../api/client';
 import { useKicadPreview } from '../api/queries';
 import type { CheckReport, EngineeringFile, FileVersion, KicadPreview } from '../api/types';
 import { Button, Empty, inputClass, Loaded, Notice, tableClass } from '../ui/parts';
 import { StatusIcon } from '../ui/status';
 import { ModelView } from './ModelView';
+import { RepairView } from './RepairView';
 
 function Drawings({ pages, url, dark, label }: { pages: { name: string; file: string }[]; url: (part: string) => string; dark?: boolean; label: string }) {
   const [file, setFile] = useState(pages[0]!.file);
@@ -32,8 +34,8 @@ function Checks({ title, report }: { title: string; report: CheckReport }) {
   return (
     <section>
       <h3 className="flex items-center gap-2 px-4 pt-4 pb-2 font-semibold"><StatusIcon tone={report.errors ? 'error' : clean ? 'ok' : 'warning'} />{title}: {clean ? 'nothing found' : `${report.errors} errors, ${report.warnings} warnings`}</h3>
-      {!clean && <table className={tableClass}><thead><tr><th>Finding</th><th>Where</th></tr></thead><tbody>{report.items.map((i, n) => (
-        <tr key={n}><td><span className="flex gap-2"><span className="mt-1"><StatusIcon tone={i.severity === 'error' ? 'error' : 'warning'} size={12} /><span className="sr-only">{i.severity}: </span></span>{i.message}</span></td><td className="text-sm text-muted">{i.where}</td></tr>))}</tbody></table>}
+      {!clean && <div className="overflow-x-auto"><table className={tableClass}><thead><tr><th>Finding</th><th>Where</th></tr></thead><tbody>{report.items.map((i, n) => (
+        <tr key={n}><td><span className="flex gap-2"><span className="mt-1"><StatusIcon tone={i.severity === 'error' ? 'error' : 'warning'} size={12} /><span className="sr-only">{i.severity}: </span></span>{i.message}</span></td><td className="text-sm text-muted">{i.where}</td></tr>))}</tbody></table></div>}
       {report.errors + report.warnings > report.items.length && <p className="px-4 py-2 text-sm text-muted">Only the first {report.items.length} are listed. KiCad shows all of them.</p>}
     </section>
   );
@@ -44,9 +46,12 @@ function Preview({ preview: p, file, version }: { preview: KicadPreview; file: E
   const found = checks.reduce((n, c) => n + c.errors, 0);
   const tabs = [
     ...(p.sheets.length ? [['schematic', 'Schematic']] : []), ...(p.board?.length ? [['board', 'Board']] : []), ...(p.model ? [['3d', '3D']] : []),
-    ...(p.parts ? [['parts', 'Parts list']] : []), ...(checks.length ? [['checks', found ? `Checks (${found} errors)` : 'Checks']] : []),
+    ...(p.testKit ? [['repair', 'Find a fault']] : []), ...(p.parts ? [['parts', 'Parts list']] : []), ...(checks.length ? [['checks', found ? `Checks (${found} errors)` : 'Checks']] : []),
   ] as [string, string][];
-  const [tab, setTab] = useState(p.board?.length ? 'board' : tabs[0]![0]);
+  const [search, setSearch] = useSearchParams();
+  const asked = search.get('view');
+  const tab = tabs.some(([id]) => id === asked) ? asked! : p.board?.length ? 'board' : tabs[0]![0];
+  const setTab = (id: string) => setSearch({ view: id }, { replace: true });
   const url = (part: string) => previewUrl(file.machineId, file.id, version.version, part);
   return (
     <div>
@@ -59,6 +64,7 @@ function Preview({ preview: p, file, version }: { preview: KicadPreview; file: E
         {tab === 'board' && <Drawings key="b" pages={p.board!} url={url} dark label="Board side" />}
         {tab === '3d' && <><div className="h-[70vh]"><ModelView url={url(p.model!)} format="glb" label={`3D model of the board ${p.project}`} /></div>
           {!!p.withoutModel?.length && <p className="border-t border-line px-4 py-2 text-sm text-muted">Shown without these parts, whose 3D models are not in the project or in KiCad’s library: {p.withoutModel.join(', ')}.</p>}</>}
+        {tab === 'repair' && <RepairView file={file} version={version} model={p.model && url(p.model)} />}
         {tab === 'parts' && (p.parts!.length === 0 ? <Empty>The schematic has no parts.</Empty> : <div className="overflow-x-auto"><table className={tableClass}><thead><tr><th>References</th><th>Value</th><th>Footprint</th><th className="text-right!">Quantity</th></tr></thead><tbody>{p.parts!.map((r) => (
           <tr key={r.references}><td className="max-w-96 break-words">{r.references}</td><td>{r.value}{r.notFitted && <span className="text-muted"> (not fitted)</span>}</td><td className="text-muted">{r.footprint}</td><td className="text-right">{r.quantity}</td></tr>))}</tbody></table></div>)}
         {tab === 'checks' && <div className="pb-2">{p.electricalRules && <Checks title="Schematic (electrical rules)" report={p.electricalRules} />}{p.designRules && <Checks title="Board (design rules)" report={p.designRules} />}</div>}

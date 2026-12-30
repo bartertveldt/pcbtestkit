@@ -1,4 +1,4 @@
-import type { Component, FileKind, FileVersion } from '../api/types';
+import type { Component, EngineeringFile, FileKind, FileVersion } from '../api/types';
 
 export const fileKinds: Record<FileKind, string> = { model: '3D model', kicad: 'KiCad project', drawing: 'PDF', image: 'Image', other: 'File' };
 export const extension = (name: string) => name.slice(name.lastIndexOf('.') + 1).toLowerCase();
@@ -21,4 +21,10 @@ export function revisionProblem(version: FileVersion, component?: Component) {
   if (!version.hardwareRevision || !component) return undefined;
   const installed = component.identity?.hardwareRevision ?? component.registeredHardwareRevision;
   return installed === version.hardwareRevision ? undefined : `This file is for revision ${version.hardwareRevision}; revision ${installed} is installed.`;
+}
+
+/** Where the fault of a component can be looked for on its circuit board. */
+export function boardLink(files: EngineeringFile[] | undefined, component: Component) {
+  const board = files?.find((f) => f.kind === 'kicad' && f.componentId === component.id && f.versions.at(-1)!.preview === 'ready');
+  return board && `/machines/${component.machineId}/files/${board.id}?view=repair`;
 }

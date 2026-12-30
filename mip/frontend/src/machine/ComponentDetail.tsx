@@ -7,7 +7,7 @@ import { componentState, formatDateTime, formatNumber, formatValue, protocolLabe
 import { ErrorNotice, Facts, Loaded, Notice } from '../ui/parts';
 import { SimulatedTag, StaleNote, StatusIcon, StatusLabel } from '../ui/status';
 import { useSession } from '../ui/hooks';
-import { fileKinds, revisionProblem } from '../cad/files';
+import { boardLink, fileKinds, revisionProblem } from '../cad/files';
 import { ComponentActions } from './actions';
 import { OperationTrail } from './OperationTrail';
 import { SignalChart } from './SignalChart';
@@ -62,12 +62,14 @@ function ComponentFiles({ component: c }: { component: Component }) {
   return (
     <Loaded query={files}>{(all) => {
       const own = all.filter((f) => f.componentId === c.id);
+      const board = boardLink(all, c);
       return own.length === 0 ? <p className="text-muted">No files. <Link to={`/machines/${c.machineId}/files?component=${c.id}`} className="text-accent hover:underline">Files of this machine</Link></p> : (
-        <ul className="space-y-1.5">{own.map((f) => {
+        <><ul className="space-y-1.5">{own.map((f) => {
           const problem = revisionProblem(f.versions.at(-1)!, c);
           return <li key={f.id}><Link to={`/machines/${c.machineId}/files/${f.id}`} className="text-accent hover:underline">{f.title}</Link> <span className="text-sm text-muted">{fileKinds[f.kind]}, version {f.versions.length}</span>
             {problem && <span className="flex items-center gap-1.5 text-sm"><StatusIcon tone="warning" size={12} />{problem}</span>}</li>;
-        })}</ul>);
+        })}</ul>
+          {board && <p className="mt-2"><Link to={board} className="text-accent hover:underline">Find a fault on the circuit board</Link></p>}</>);
     }}</Loaded>
   );
 }

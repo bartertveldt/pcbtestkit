@@ -36,6 +36,9 @@ public sealed partial class EngineeringFiles(IEngineeringFileStore store, IKicad
     /// <summary>The ID of the machine whose files changed.</summary>
     public event Action<string>? Changed;
 
+    /// <summary>Tells browsers to load again what belongs to the machine's files.</summary>
+    public void Announce(string machineId) => Changed?.Invoke(machineId);
+
     public async Task InitializeAsync(string examplesPath, CancellationToken ct)
     {
         foreach (var f in await store.LoadAsync(ct)) _files[f.Id] = f;

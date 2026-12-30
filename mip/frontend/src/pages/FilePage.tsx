@@ -87,7 +87,8 @@ function FileDetail({ file }: { file: EngineeringFile }) {
       </div>
       {version !== latest && <Notice tone="warning">You are looking at version {version.version}. The latest is {latest.version}.</Notice>}
       {problem && <Notice tone="warning">{problem}</Notice>}
-      <Panel flush><View key={version.version} file={file} version={version} /></Panel>
+      {/* Not a scrolling panel: the 3D view of the fault finder stays in sight while its list scrolls. */}
+      <section aria-label="Content" className="relative min-w-0 rounded border border-line bg-panel"><View key={version.version} file={file} version={version} /></section>
       <Panel title="Versions" flush>
         <table className={tableClass}><thead><tr><th>Version</th><th>File</th><th>Comment</th><th>Uploaded</th><th><span className="sr-only">Actions</span></th></tr></thead><tbody>{[...file.versions].reverse().map((v) => (
           <tr key={v.version} className={v === version ? 'bg-accent-soft' : ''}>

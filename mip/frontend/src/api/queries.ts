@@ -25,3 +25,7 @@ export const useUsers = () => useQuery({ queryKey: ['users'], queryFn: () => get
 export const useFiles = (machineId: string, enabled = true) => useQuery({ queryKey: ['files', machineId], queryFn: () => get<T.EngineeringFile[]>(`${machinePath(machineId)}/files`), enabled });
 export const useKicadPreview = (machineId: string, fileId: string, version: number) =>
   useQuery({ queryKey: ['preview', fileId, version], queryFn: () => get<T.KicadPreview>(`${machinePath(machineId)}/files/${fileId}/versions/${version}/preview/result.json`), staleTime: Infinity });
+export const useTestKit = (machineId: string, fileId: string, version: number) =>
+  useQuery({ queryKey: ['test-kit', fileId, version], queryFn: () => get<T.TestKit>(`${machinePath(machineId)}/files/${fileId}/versions/${version}/preview/test-kit.json`), staleTime: Infinity });
+export const useTests = (machineId: string, componentId?: string) =>
+  useQuery({ queryKey: ['tests', machineId, componentId], queryFn: () => get<{ serialNumber: string; records: T.TestRecord[] }>(`${machinePath(machineId)}/components/${componentId}/test-records`), enabled: !!componentId });

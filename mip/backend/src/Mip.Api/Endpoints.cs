@@ -44,6 +44,7 @@ public static class Endpoints
         MapOperations(api.MapGroup("").WithTags("Operations"));
         if (app.Services.GetRequiredService<IOptions<MipOptions>>().Value.EnableSimulation) MapSimulation(api.MapGroup("").WithTags("Simulation"));
         FileEndpoints.Map(api.MapGroup("/machines/{machineId}/files").WithTags("Engineering files"));
+        TestEndpoints.Map(api.MapGroup("").WithTags("Board tests"));
         MapAdministration(api.MapGroup("").WithTags("Administration"));
 
         api.MapGet("/stream", (LiveUpdates live, UserService users, HttpContext context, CancellationToken ct) =>
@@ -90,7 +91,7 @@ public static class Endpoints
         g.MapGet("/{machineId}", (string machineId, MachineQueries q) => TypedResults.Ok(q.GetMachine(machineId))).WithSummary("A machine with all its components and warnings");
         g.MapGet("/{machineId}/components/{componentId}", (string machineId, string componentId, MachineQueries q) => TypedResults.Ok(q.GetComponent(machineId, componentId)))
             .WithSummary("One component: registered data, reported state, requested state");
-        g.MapGet("/{machineId}/components/{componentId}/diagnostics", (string machineId, string componentId, MachineQueries q) => TypedResults.Ok(q.Diagnose(machineId, componentId)))
+        g.MapGet("/{machineId}/components/{componentId}/diagnostics", (string machineId, string componentId, MachineQueries q, Mip.Application.Files.TestRecords tests) => TypedResults.Ok(tests.AddTo(q.Diagnose(machineId, componentId))))
             .WithSummary("Diagnostic checks of a component");
         g.MapGet("/{machineId}/components/{componentId}/telemetry", (string machineId, string componentId, double? minutes, DefinitionService definitions, TwinStore store) =>
             {

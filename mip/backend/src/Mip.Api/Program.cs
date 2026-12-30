@@ -41,7 +41,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddMongoStores(builder.Configuration).AddDittoTwins(builder.Configuration).AddEngineeringFiles(options.FilesPath, builder.Configuration);
 builder.Services.AddSingleton(_ => FirmwareCatalog.Load(Path.Combine(options.DefinitionsPath, "firmware-catalog.json")));
 builder.Services.AddSingleton<AuditLog>().AddSingleton<UserService>().AddSingleton<TwinStore>().AddSingleton<DefinitionService>()
-    .AddSingleton<OperationRegistry>().AddSingleton<MachineQueries>().AddSingleton<OperationService>().AddSingleton<SimulationService>().AddSingleton<EngineeringFiles>().AddSingleton<LiveUpdates>();
+    .AddSingleton<OperationRegistry>().AddSingleton<MachineQueries>().AddSingleton<OperationService>().AddSingleton<SimulationService>().AddSingleton<EngineeringFiles>().AddSingleton<TestRecords>().AddSingleton<LiveUpdates>();
 builder.Services.AddHostedService<TwinSynchronizer>().AddHostedService<OperationTracker>().AddHostedService<FreshnessMonitor>().AddHostedService<PreviewWorker>();
 
 var app = builder.Build();
@@ -85,6 +85,7 @@ foreach (var (name, role, password) in initial) if (!string.IsNullOrEmpty(passwo
 var machines = Path.Combine(options.DefinitionsPath, "machines");
 await app.Services.GetRequiredService<DefinitionService>().InitializeAsync(Directory.Exists(machines) ? Directory.GetFiles(machines, "*.json").Order() : [], default);
 await app.Services.GetRequiredService<EngineeringFiles>().InitializeAsync(Path.Combine(options.DefinitionsPath, "files"), default);
+await app.Services.GetRequiredService<TestRecords>().InitializeAsync(Path.Combine(options.DefinitionsPath, "files", "test-records"), default);
 await app.RunAsync();
 return 0;
 

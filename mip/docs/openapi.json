@@ -805,6 +805,478 @@
         }
       }
     },
+    "/api/v1/machines/{machineId}/files": {
+      "get": {
+        "tags": [
+          "Engineering files"
+        ],
+        "summary": "CAD models, KiCad projects and documents of a machine, with all their versions",
+        "parameters": [
+          {
+            "name": "machineId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EngineeringFile"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Engineering files"
+        ],
+        "summary": "Add a file",
+        "description": "The request body is the file itself, up to 200 MB. A KiCad project is sent as a zip of its folder.",
+        "parameters": [
+          {
+            "name": "machineId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fileName",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "comment",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "componentId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "title",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hardwareRevision",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EngineeringFile"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/machines/{machineId}/files/{fileId}/versions": {
+      "post": {
+        "tags": [
+          "Engineering files"
+        ],
+        "summary": "Add a new version of a file",
+        "description": "The request body is the file itself. Earlier versions stay available.",
+        "parameters": [
+          {
+            "name": "machineId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fileName",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "comment",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hardwareRevision",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EngineeringFile"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/machines/{machineId}/files/{fileId}": {
+      "patch": {
+        "tags": [
+          "Engineering files"
+        ],
+        "summary": "Rename or move a file, or link the parts of a 3D model to components",
+        "parameters": [
+          {
+            "name": "machineId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FileChangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EngineeringFile"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Engineering files"
+        ],
+        "summary": "Delete a file with all its versions",
+        "parameters": [
+          {
+            "name": "machineId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/machines/{machineId}/files/{fileId}/versions/{version}/content": {
+      "get": {
+        "tags": [
+          "Engineering files"
+        ],
+        "summary": "The original file",
+        "description": "With download=true as an attachment, recorded in the audit log.",
+        "parameters": [
+          {
+            "name": "machineId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/machines/{machineId}/files/{fileId}/versions/{version}/preview/{part}": {
+      "get": {
+        "tags": [
+          "Engineering files"
+        ],
+        "summary": "Part of a KiCad preview",
+        "description": "result.json lists the pictures, the 3D model, the parts list and the check results.",
+        "parameters": [
+          {
+            "name": "machineId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "part",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/test-records": {
+      "post": {
+        "tags": [
+          "Board tests"
+        ],
+        "summary": "Add the result of a production test",
+        "description": "The body is a result file of PCB TestKit's test runner, unchanged. Its time is local: utcOffsetMinutes says where. Sending the same file again changes nothing.",
+        "parameters": [
+          {
+            "name": "utcOffsetMinutes",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonObject"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestRecord"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/machines/{machineId}/components/{componentId}/test-records": {
+      "get": {
+        "tags": [
+          "Board tests"
+        ],
+        "summary": "Everything measured on the unit that is installed now, newest first",
+        "description": "Found through the serial number the device reports.",
+        "parameters": [
+          {
+            "name": "machineId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "componentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitHistory"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/machines/{machineId}/files/{fileId}/versions/{version}/measurements": {
+      "post": {
+        "tags": [
+          "Board tests"
+        ],
+        "summary": "Record voltages measured at the test points of an installed board",
+        "parameters": [
+          {
+            "name": "machineId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MeasurementRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestRecord"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/audit": {
       "get": {
         "tags": [
@@ -972,7 +1444,7 @@
           "Machines"
         ],
         "summary": "Live updates (Server-Sent Events)",
-        "description": "Event types: link (state of the twin backend), component (status and telemetry; structural = load the machine again), machine (load it again), operation, heartbeat (every 10 s).",
+        "description": "Event types: link (state of the twin backend), component (status and telemetry; structural = load the machine again), machine (load it again), files (the machine's engineering files changed), operation, heartbeat (every 10 s).",
         "responses": {
           "200": {
             "description": "OK",
@@ -1173,6 +1645,13 @@
           "attention",
           "failed",
           "unknown"
+        ]
+      },
+      "CheckStatus": {
+        "enum": [
+          "pass",
+          "fail",
+          "not-judged"
         ]
       },
       "ChecksumResult": {
@@ -1848,6 +2327,48 @@
           }
         }
       },
+      "EngineeringFile": {
+        "required": [
+          "id",
+          "machineId",
+          "title",
+          "kind",
+          "versions"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "machineId": {
+            "type": "string"
+          },
+          "componentId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/FileKind"
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FileVersion"
+            }
+          },
+          "partLinks": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "ExecutionPhase": {
         "enum": [
           "received",
@@ -1889,6 +2410,100 @@
           "timestamp": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "FileChangeRequest": {
+        "required": [
+          "title",
+          "componentId",
+          "partLinks"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "componentId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Empty for the whole machine"
+          },
+          "partLinks": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "FileKind": {
+        "enum": [
+          "model",
+          "kicad",
+          "drawing",
+          "image",
+          "other"
+        ]
+      },
+      "FileVersion": {
+        "required": [
+          "version",
+          "fileName",
+          "size",
+          "sha256",
+          "comment",
+          "uploadedAt",
+          "uploadedBy"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "hardwareRevision": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "comment": {
+            "type": "string"
+          },
+          "uploadedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "uploadedBy": {
+            "type": "string"
+          },
+          "preview": {
+            "$ref": "#/components/schemas/PreviewStatus"
+          },
+          "previewProblem": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -2110,11 +2725,11 @@
           "error"
         ]
       },
-      "JsonNode": { },
+      "JsonNode": {},
       "JsonObject": {
         "type": "object"
       },
-      "JsonValue": { },
+      "JsonValue": {},
       "LayerResult": {
         "required": [
           "available",
@@ -2485,6 +3100,29 @@
           }
         }
       },
+      "MeasurementRequest": {
+        "required": [
+          "voltages",
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "voltages": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "format": "double"
+            },
+            "description": "Measured voltage by net name"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "NewUserRequest": {
         "required": [
           "name",
@@ -2706,6 +3344,14 @@
           }
         }
       },
+      "PreviewStatus": {
+        "enum": [
+          "not-needed",
+          "pending",
+          "ready",
+          "failed"
+        ]
+      },
       "ReplacementRequest": {
         "required": [
           "serialNumber",
@@ -2907,6 +3553,124 @@
           }
         }
       },
+      "TestCheck": {
+        "required": [
+          "id",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CheckStatus"
+          },
+          "value": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "min": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "max": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "unit": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "TestRecord": {
+        "required": [
+          "id",
+          "source",
+          "board",
+          "serialNumber",
+          "at",
+          "passed",
+          "checks",
+          "recordedBy"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/TestSource"
+          },
+          "board": {
+            "type": "string"
+          },
+          "serialNumber": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "simulated": {
+            "type": "boolean"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TestCheck"
+            }
+          },
+          "recordedBy": {
+            "type": "string"
+          },
+          "machineId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "componentId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "TestSource": {
+        "enum": [
+          "production",
+          "field"
+        ]
+      },
       "TwinLink": {
         "required": [
           "state",
@@ -2936,6 +3700,24 @@
           "connected",
           "disconnected"
         ]
+      },
+      "UnitHistory": {
+        "required": [
+          "serialNumber",
+          "records"
+        ],
+        "type": "object",
+        "properties": {
+          "serialNumber": {
+            "type": "string"
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TestRecord"
+            }
+          }
+        }
       },
       "UserChangeRequest": {
         "required": [
@@ -3043,6 +3825,12 @@
     },
     {
       "name": "Simulation"
+    },
+    {
+      "name": "Engineering files"
+    },
+    {
+      "name": "Board tests"
     },
     {
       "name": "Administration"

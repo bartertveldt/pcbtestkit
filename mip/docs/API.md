@@ -41,6 +41,28 @@ curl -k -b jar https://localhost:8443/api/v1/machines/filling-line-01/capabiliti
 
 A request that has begun is completed even when the client disconnects.
 
+## Files
+
+`POST /machines/{m}/files?fileName=…&comment=…` takes the file itself as the request body (not a form), up to 200 MB;
+`componentId`, `title` and `hardwareRevision` are optional. `POST …/files/{id}/versions` adds a version.
+
+```bash
+curl -k -b jar -H 'X-MIP-Request: 1' --data-binary @bracket.step \
+  'https://localhost:8443/api/v1/machines/filling-line-01/files?fileName=bracket.step&componentId=drive-filler&comment=First'
+```
+
+A KiCad project starts with `"preview": "pending"`. When it is `ready`, `…/versions/{v}/preview/result.json` names the
+pictures, the 3D model and the results, and `test-kit.json` has the test points.
+
+## Tests of circuit boards
+
+- `POST /test-records?utcOffsetMinutes=60` takes a result file of PCB TestKit's runner unchanged. The same file twice is one
+  record.
+- `GET /machines/{m}/components/{c}/test-records` finds the records of the unit that is installed now, through the serial
+  number the device reports.
+- `POST /machines/{m}/files/{f}/versions/{v}/measurements` (`{"voltages": {"+5V": 0.3}, "note": "…"}`) records field
+  measurements by net name. The server judges them.
+
 ## State that may be old
 
 Every machine and component has `freshness`. With `"stale": true`, all values are the last known ones, and `reason` says why:
@@ -55,6 +77,7 @@ Every machine and component has `freshness`. With `"stale": true`, all values ar
 | `component` | New `status`, `telemetry` and `freshness` of one component. `structural: true`: warnings or capabilities may have changed too, so fetch the machine again |
 | `operation` | The complete operation after each step |
 | `machine` | The machine's definition or availability changed: fetch it again |
+| `files` | The files or test records of a machine changed |
 | `link` | The connection to the twin backend changed |
 | `heartbeat` | Every 10 seconds. Without one for 25 seconds, reconnect |
 

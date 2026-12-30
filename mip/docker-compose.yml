@@ -206,7 +206,11 @@ services:
   # Shows KiCad projects with KiCad's own command line. It opens files that users upload, so it is locked in: no way out of
   # its network, no credentials, no writable disk, no privileges.
   kicad:
-    build: { context: ., dockerfile: infra/kicad/Dockerfile, args: { KICAD_IMAGE: "${KICAD_IMAGE:-kicad/kicad:10.0-full}" } }
+    build:
+      context: .
+      dockerfile: infra/kicad/Dockerfile
+      additional_contexts: { pcbtestkit: "${PCBTESTKIT_PATH:-../pcbtestkit}" }
+      args: { KICAD_IMAGE: "${KICAD_IMAGE:-kicad/kicad:10.0-full}" }
     image: mip/kicad:dev
     platform: linux/amd64   # KiCad publishes no other
     restart: unless-stopped
