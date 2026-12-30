@@ -52,6 +52,12 @@ app.UseForwardedHeaders(forwarded);
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseRequestHeaderCheck();
+// A change that has begun is finished even when the browser goes away: closing a tab must not leave a request half sent.
+app.Use((context, next) =>
+{
+    if (!HttpMethods.IsGet(context.Request.Method)) context.RequestAborted = CancellationToken.None;
+    return next(context);
+});
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();

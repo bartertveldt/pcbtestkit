@@ -146,6 +146,31 @@ public sealed class ApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_request_is_completed_when_the_browser_goes_away()
+    {
+        var (reached, go) = (new TaskCompletionSource(), new TaskCompletionSource());
+        _app.Twins.BeforeMerge = () => { reached.TrySetResult(); return go.Task; };
+        using var browser = new CancellationTokenSource();
+        var request = _engineer.PostAsJsonAsync($"{M}/components/drive-filler/firmware-updates", new { version = "2.2.0", reason = "x" }, browser.Token);
+        await reached.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        await browser.CancelAsync();
+        go.SetResult();
+        await ((Task)request).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);   // whether the client still sees an answer does not matter
+        await ApiFixture.Until(async () => (string)(await Read(_engineer, "/api/v1/operations")).AsArray()[0]!["status"]! == "accepted-by-twin");
+    }
+
+    [Fact]
+    public async Task A_lost_answer_from_the_twin_is_unknown_and_not_failed()
+    {
+        _app.Twins.AfterMerge = () => throw new TwinUnavailableException("No answer.");
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, (await _engineer.PostAsJsonAsync($"{M}/components/drive-filler/firmware-updates", new { version = "2.2.0", reason = "x" })).StatusCode);
+        var operation = (await Read(_engineer, "/api/v1/operations")).AsArray()[0]!;
+        Assert.Equal("timed-out", (string)operation["status"]!);
+        _app.Execute("drive-filler", (string)operation["id"]!, ExecutionPhase.Succeeded, 100, ChecksumResult.Matched);
+        await ApiFixture.Until(async () => (string)(await Read(_engineer, "/api/v1/operations")).AsArray()[0]!["status"]! == "succeeded");
+    }
+
+    [Fact]
     public async Task A_firmware_update_ends_with_the_version_and_checksum_the_device_reports()
     {
         var id = await Start(await _engineer.PostAsJsonAsync($"{M}/components/drive-filler/firmware-updates", new { version = "2.2.0", reason = "x" }));

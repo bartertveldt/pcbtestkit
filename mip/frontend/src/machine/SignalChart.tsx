@@ -71,10 +71,13 @@ export function SignalChart({ signal, samples, current }: { signal: Signal; samp
           {limits.filter(([, v]) => v <= max).map(([name, v]) => (
             <g key={name}>
               <line x1={PAD.left} x2={width - PAD.right} y1={y(v)} y2={y(v)} stroke="var(--muted)" strokeWidth="1.5" strokeDasharray="6 4" />
-              <text x={width - PAD.right} y={y(v) - 4} textAnchor="end" fontSize="11" fill="var(--muted)">{name} {formatNumber(v)}</text>
             </g>
           ))}
           <polyline points={samples.map((s) => `${x(s.at).toFixed(1)},${y(s.value).toFixed(1)}`).join(' ')} fill="none" stroke="var(--series)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+          {/* Above the line, with a halo, so that a line crossing a limit does not strike its name through. */}
+          {limits.filter(([, v]) => v <= max).map(([name, v]) => (
+            <text key={name} x={PAD.left + 4} y={y(v) - 4} fontSize="11" fill="var(--muted)" stroke="var(--panel)" strokeWidth="4" paintOrder="stroke">{name} {formatNumber(v)}</text>
+          ))}
           <circle cx={x(last!.at)} cy={y(last!.value)} r="4" fill="var(--series)" stroke="var(--panel)" strokeWidth="2" />
           <text x={PAD.left} y={HEIGHT - 4} fontSize="11" fill="var(--muted)">{formatClock(start)}</text>
           <text x={width - PAD.right} y={HEIGHT - 4} fontSize="11" fill="var(--muted)" textAnchor="end">{formatClock(end)}</text>

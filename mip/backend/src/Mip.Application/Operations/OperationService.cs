@@ -12,7 +12,7 @@ namespace Mip.Application.Operations;
 
 /// <summary>Requests changes on devices. Every request is validated, audited, and tracked until the device reports the outcome.</summary>
 public sealed class OperationService(DefinitionService definitions, MachineQueries queries, OperationRegistry registry, IOperationStore store,
-    ITwinRepository twins, FirmwareCatalog catalog, AuditLog audit, TimeProvider time)
+    ITwinRepository twins, TwinStore state, FirmwareCatalog catalog, AuditLog audit, TimeProvider time)
 {
     public Task<IReadOnlyList<Operation>> QueryAsync(OperationQuery query, CancellationToken ct) => store.QueryAsync(query, ct);
 
@@ -108,19 +108,35 @@ public sealed class OperationService(DefinitionService definitions, MachineQueri
 
     private async Task<Operation> StartAsync(Operation operation, string action, string summary, JsonObject details, string feature, JsonObject desired, Actor actor, CancellationToken ct)
     {
+        if (state.Link.State != TwinLinkState.Connected)
+        {
+            await audit.WriteAsync(actor, action, AuditOutcome.Rejected, "Refused: the twin backend is unavailable.", operation.MachineId, operation.ComponentId, details, ct);
+            throw new TwinUnavailableException("The twin backend is unavailable. Nothing was sent to the device.");
+        }
         details["operationId"] = operation.Id;
         if (!registry.TryStart(operation)) throw new ConflictProblem("Another request to this component is still in progress.");
+        var sending = false;
         try
         {
             await audit.WriteAsync(actor, action, AuditOutcome.Succeeded, summary, operation.MachineId, operation.ComponentId, details, ct);
             await store.SaveAsync(operation, ct);
+            sending = true;
             await twins.MergeDesiredAsync(DeviceId.For(operation.MachineId, operation.ComponentId), feature, desired, ct);
         }
         catch (Exception e)
         {
-            var failed = registry.Update(operation.Id, o => Step(o, OperationStatus.Failed, "system",
-                e is TwinUnavailableException or TwinRejectedException ? $"Not sent: {e.Message}" : "Not sent: an internal error occurred."));
-            if (failed is not null) await store.SaveAsync(failed, CancellationToken.None);
+            // Without an answer the twin may have stored the request all the same. Only a refusal is certain.
+            var unknown = sending && e is not TwinRejectedException;
+            var problem = e is TwinUnavailableException or TwinRejectedException ? e.Message : "An internal error occurred.";
+            var ended = registry.Update(operation.Id, o => o.Status != OperationStatus.Requested ? null
+                : unknown ? Step(o, OperationStatus.TimedOut, "system", $"The twin backend did not confirm the request, so it may still reach the device. {problem}")
+                : Step(o, OperationStatus.Failed, "system", $"Not sent: {problem}"));
+            if (ended is not null)
+            {
+                await store.SaveAsync(ended, CancellationToken.None);
+                await audit.WriteAsync(actor, operation.Kind == OperationKind.FirmwareUpdate ? "firmware.result" : "configuration.result", AuditOutcome.Failed,
+                    ended.Steps[^1].Message, operation.MachineId, operation.ComponentId, new JsonObject { ["operationId"] = operation.Id }, CancellationToken.None);
+            }
             throw;
         }
         // The device may already have answered by now; then its report counts.

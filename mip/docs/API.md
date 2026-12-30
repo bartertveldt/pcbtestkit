@@ -16,7 +16,8 @@ Base path `/api/v1`, JSON. [openapi.json](openapi.json) has every route with its
 | 401, 403 | Not signed in; not allowed for this role |
 | 409 | Someone else saved a newer version, or the component is busy with another request |
 | 422 | The values are not valid, or the firmware is not compatible (the reasons are in `issues`) |
-| 502, 503 | The twin backend refused the request, or cannot be reached. Nothing was sent to a device |
+| 502 | The twin backend refused the request. Nothing was sent to a device |
+| 503 | The twin backend is unavailable. If it was lost during the request, the operation says that the outcome is unknown |
 
 ```bash
 curl -k -c jar -H 'X-MIP-Request: 1' -H 'Content-Type: application/json' \
@@ -36,7 +37,9 @@ curl -k -b jar https://localhost:8443/api/v1/machines/filling-line-01/capabiliti
 | `acknowledged` | The device received it |
 | `executing` | The device works on it; see `phase` and `progress` |
 | `succeeded`, `failed` | What the device reported (or it could not be sent) |
-| `timed-out` | The device is online but silent. The outcome is unknown, and may still arrive |
+| `timed-out` | No answer from the device, or from the twin backend. The outcome is unknown, and may still arrive |
+
+A request that has begun is completed even when the client disconnects.
 
 ## State that may be old
 

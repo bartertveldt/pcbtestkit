@@ -22,7 +22,7 @@ public enum OperationStatus
     Succeeded,
     /// <summary>The device reported failure, or the twin refused the request.</summary>
     Failed,
-    /// <summary>The device was online but did not finish in time. A late report still counts.</summary>
+    /// <summary>The outcome is unknown: no answer in time, from the device or the twin backend. A late report still counts.</summary>
     TimedOut,
 }
 

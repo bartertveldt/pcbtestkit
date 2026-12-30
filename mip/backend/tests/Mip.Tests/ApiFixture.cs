@@ -27,6 +27,8 @@ public sealed class InMemoryTwins : ITwinRepository, ITwinEventSource
     private readonly Dictionary<string, (long Revision, JsonObject State)> _twins = [];
     private Channel<TwinStreamItem> _stream = Channel.CreateUnbounded<TwinStreamItem>();
     public volatile bool IsDown;
+    /// <summary>What happens around storing a desired state: before it (a slow backend) and after it (a lost answer).</summary>
+    public Func<Task>? BeforeMerge, AfterMerge;
     public readonly ConcurrentQueue<(string DeviceId, string Subject, string Payload)> Messages = [];
 
     public void Stop() { IsDown = true; _stream.Writer.TryComplete(new TwinUnavailableException("The test stopped the twin backend.")); }
@@ -73,7 +75,14 @@ public sealed class InMemoryTwins : ITwinRepository, ITwinEventSource
         return Task.CompletedTask;
     }
     public Task RemoveAsync(IReadOnlyCollection<string> ids, CancellationToken ct) { Check(); lock (_gate) foreach (var i in ids) _twins.Remove(i); return Task.CompletedTask; }
-    public Task MergeDesiredAsync(string id, string feature, JsonObject desired, CancellationToken ct) { Check(); Change(id, TwinAction.Merged, ["features", feature, "desired"], desired); return Task.CompletedTask; }
+    public async Task MergeDesiredAsync(string id, string feature, JsonObject desired, CancellationToken ct)
+    {
+        Check();
+        if (BeforeMerge is not null) await BeforeMerge();
+        ct.ThrowIfCancellationRequested();
+        Change(id, TwinAction.Merged, ["features", feature, "desired"], desired);
+        if (AfterMerge is not null) await AfterMerge();
+    }
     public Task SendMessageAsync(string id, string subject, JsonNode payload, CancellationToken ct) { Check(); Messages.Enqueue((id, subject, payload.ToJsonString())); return Task.CompletedTask; }
 
     public async IAsyncEnumerable<TwinStreamItem> ReadAsync([System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct)

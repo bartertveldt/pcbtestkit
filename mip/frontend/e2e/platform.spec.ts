@@ -92,12 +92,15 @@ test('a corrupt firmware image is refused by the device and audited', async ({ p
   await expect(drive).toBeVisible();
   test.skip((await drive.getByRole('button', { name: 'Update' }).count()) === 0, 'The conveyor drive is up to date already.');
   const installed = await drive.getByRole('cell').nth(1).textContent();
+  const history = row(page, 'Update history', 'Conveyor drive');
+  const earlier = await history.count();
   await scenario(page, 'drive-conveyor', 'corrupt-next-firmware');
   await drive.getByRole('button', { name: 'Update' }).click();
   await expect(page.getByRole('dialog').getByText('no firmware is flashed')).toBeVisible();
   await page.getByLabel('Reason').fill('Corrupt image test');
   await page.getByRole('button', { name: 'Request update' }).click();
-  const newest = row(page, 'Update history', 'Conveyor drive').first();
+  await expect(history).toHaveCount(earlier + 1);   // an earlier run may have left the same result
+  const newest = history.first();
   await expect(newest).toContainText('Checksum did not match', { timeout: 30_000 });
   await expect(newest).toContainText('Failed');
   await expect(drive.getByRole('cell').nth(1)).toHaveText(installed!);

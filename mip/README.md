@@ -56,6 +56,8 @@ Their passwords are in `secrets/users/`. Change them in *Users* before anyone el
 6. `docker compose stop ditto-gateway`: the last known values stay visible, marked as such, and changes are refused.
    `docker compose start ditto-gateway` brings everything back.
 
+![Overview during a sensor failure and a temperature warning](docs/images/overview.png)
+
 ## Operate it
 
 | Task | Command |

@@ -10,7 +10,7 @@ const states: Record<OperationStatus, State> = {
   executing: { tone: 'busy', label: 'Device is executing' },
   succeeded: { tone: 'ok', label: 'Confirmed by device' },
   failed: { tone: 'error', label: 'Failed' },
-  'timed-out': { tone: 'error', label: 'No answer in time' },
+  'timed-out': { tone: 'error', label: 'Outcome unknown' },
 };
 export function OperationState({ operation }: { operation: Operation }) {
   const state = states[operation.status];
@@ -41,7 +41,7 @@ export function OperationTrail({ operation }: { operation: Operation }) {
       </div>
     </li>
   );
-  const result = failed ? (operation.status === 'timed-out' ? 'No answer in time' : 'Failed') : operation.status === 'succeeded' ? 'Confirmed by device' : operation.status === 'executing' ? `Executing, ${operation.progress} %` : 'Device result';
+  const result = failed ? (operation.status === 'timed-out' ? 'Outcome unknown' : 'Failed') : operation.status === 'succeeded' ? 'Confirmed by device' : operation.status === 'executing' ? `Executing, ${operation.progress} %` : 'Device result';
   return (
     <div>
       <ol className="flex gap-2">
