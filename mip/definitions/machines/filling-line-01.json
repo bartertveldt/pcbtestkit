@@ -89,6 +89,17 @@
           "warnAbove": 85,
           "errorAbove": 97
         }
+      ],
+      "maintenance": [
+        {
+          "id": "replace-filter",
+          "name": "Replace the cabinet filter mat",
+          "signals": [
+            "temperature"
+          ],
+          "everyRunningHours": 4000,
+          "durationMinutes": 10
+        }
       ]
     },
     {
@@ -417,6 +428,16 @@
           "warnAbove": 11,
           "errorAbove": 14
         }
+      ],
+      "maintenance": [
+        {
+          "id": "clean-cooling",
+          "name": "Clean the heat sink and replace the fan",
+          "signals": [
+            "temperature"
+          ],
+          "durationMinutes": 40
+        }
       ]
     },
     {
@@ -549,6 +570,16 @@
           "nominal": 6.2,
           "warnAbove": 11,
           "errorAbove": 14
+        }
+      ],
+      "maintenance": [
+        {
+          "id": "clean-cooling",
+          "name": "Clean the heat sink and replace the fan",
+          "signals": [
+            "temperature"
+          ],
+          "durationMinutes": 40
         }
       ]
     },
@@ -819,6 +850,16 @@
           "warnAbove": 7,
           "errorAbove": 8
         }
+      ],
+      "maintenance": [
+        {
+          "id": "replace-seals",
+          "name": "Replace the seals and clean the strainer",
+          "signals": [
+            "pressure"
+          ],
+          "durationMinutes": 30
+        }
       ]
     },
     {
@@ -887,6 +928,14 @@
           "nominal": 38,
           "warnAbove": 65,
           "errorAbove": 80
+        }
+      ],
+      "maintenance": [
+        {
+          "id": "grease-head",
+          "name": "Grease the capping head",
+          "everyRunningHours": 1300,
+          "durationMinutes": 15
         }
       ]
     }

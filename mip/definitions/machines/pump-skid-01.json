@@ -200,6 +200,17 @@
           "nominal": 1900,
           "setpointKey": "setpointRpm"
         }
+      ],
+      "maintenance": [
+        {
+          "id": "grease-bearings",
+          "name": "Grease the pump bearings",
+          "signals": [
+            "temperature"
+          ],
+          "everyRunningHours": 4000,
+          "durationMinutes": 45
+        }
       ]
     },
     {
@@ -289,6 +300,17 @@
           "unit": "rpm",
           "nominal": 1900,
           "setpointKey": "setpointRpm"
+        }
+      ],
+      "maintenance": [
+        {
+          "id": "grease-bearings",
+          "name": "Grease the pump bearings",
+          "signals": [
+            "temperature"
+          ],
+          "everyRunningHours": 4000,
+          "durationMinutes": 45
         }
       ]
     },

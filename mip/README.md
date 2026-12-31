@@ -3,7 +3,8 @@
 An industrial digital-twin and machine-management prototype. It shows a machine as the hierarchy of its components,
 follows their state live, derives what the machine can currently do, and sends configuration changes and (simulated)
 firmware updates that count as done only when the device itself reports them. CAD models and KiCad projects belong to the
-machine too, and the 3D model shows everything the platform knows, down to "what if this part fails?".
+machine too, and the 3D model shows everything the platform knows, down to "what if this part fails?". From the history of
+the twins it forecasts which part needs maintenance, by when, and what stops if nobody does it.
 
 ![Topology of the example filling line](docs/images/topology.png)
 
@@ -39,7 +40,7 @@ interface says that the twin backend is unavailable, and then fills by itself.
 | User | May |
 |---|---|
 | `viewer` | see machines, state, capabilities and firmware |
-| `operator` | also see CAD models and files, run simulation scenarios |
+| `operator` | also see CAD models and files, record maintenance work, run simulation scenarios |
 | `engineer` | also add files, read and change definitions, change configuration, update firmware, confirm replacements, read the audit log |
 | `admin` | also manage users |
 
@@ -61,11 +62,53 @@ Their passwords are in `secrets/users/`. Change them in *Users* before anyone el
 
 ![Overview during a sensor failure and a temperature warning](docs/images/overview.png)
 
+## Predictive maintenance
+
+![The filler drive is getting warmer: when it reaches its limits, what that costs, and what to do before](docs/images/maintenance.png)
+
+The filler drive in the example still runs well within its limits, so no alarm is raised. Its temperature has been climbing
+for three weeks though. The *Maintenance* page says when it will reach the warning limit and when it will trip, what the
+line loses each time, which work prevents it, and which other jobs fit in the same stop.
+
+Try it as `operator`:
+
+1. **All machines** shows the next maintenance of each machine. Click it for *Filling Line 1*.
+   The overview lists it too, while every light is still green:
+
+   ![Overview: all components within their limits, three jobs coming up](docs/images/maintenance-overview.png)
+
+2. *See it on the machine* opens **Explore**, *Look ahead*: drag the date and watch which parts slow down, trip and stop others.
+
+   ![Three weeks ahead: the filler drive has tripped and the line stands still](docs/images/ahead.png)
+
+3. *Record work done…*. The forecast starts again. After about a minute of running the page compares before and after, and says
+   whether the work helped. Clear the box in the window to see work that did not help.
+
+   ![After the work: 69 degrees became 47](docs/images/maintenance-done.png)
+
+4. **Simulation**, *Wear over weeks* on another component builds up wear for you.
+
+**How it forecasts**: statistics on hourly averages of the time a component ran, with no language model or trained model. It
+gives a date only when the climb is statistically clear, and always with a range. It compares only days with the same settings and
+firmware, so a changed speed is not taken for wear. Each forecast shows what the same calculation would have said a week ago.
+Work without a measurable sign, like greasing, is planned by running hours.
+
+**What it cannot do**:
+
+- The weeks before the first start are **simulated**, and marked so. A real machine starts empty and gets its first
+  forecasts after 3 days of data at the earliest, better ones after two weeks.
+- It continues a trend. A sudden failure, or wear that no signal shows, is not foreseen. It has not been validated on real
+  machines. In a test with made-up wear and noise the true date was within the range in about 9 of 10 cases.
+- It watches signals that rise towards an upper limit, not ones that fall.
+
+The tasks of a component are in its definition (`maintenance`). An installation from before this feature keeps its
+definitions; it gets forecasts, but says *Inspect* until you add tasks in the interface.
+
 ## Explore: everything on the machine itself
 
 ![What a repair of the failed sensor brings back, calculated and shown on the 3D model](docs/images/explore.png)
 
-The *Explore* page shows one machine through five lenses. Parts that say nothing in a lens turn to glass, and a click goes
+The *Explore* page shows one machine through six lenses. Parts that say nothing in a lens turn to glass, and a click goes
 through them.
 
 | Lens | Shows | Comes from |
@@ -74,6 +117,7 @@ through them.
 | Load | How close every part is to its own warning limit, now or at any moment of the last five minutes | Monitoring |
 | Firmware | Where an update is available and what blocks it | Firmware catalogue |
 | Critical parts | What stops when a part fails, the worst first: the list for your spare parts | Dependencies, capabilities |
+| Look ahead | What wears out, trips and stops by a date you choose, if nobody does anything | Maintenance forecasts |
 | What if | What the machine can still do when parts fail, are repaired, or get other firmware or settings | Capability rules |
 
 *What if* only calculates; nothing is sent to the machine. When you like the outcome, *Request these settings…* opens the
@@ -137,7 +181,8 @@ cd frontend && npx playwright install chromium && npm run e2e   # in a browser, 
 cd frontend && npm run dev                          # development server that uses the running deployment's API
 ```
 
-The end-to-end tests change the simulated machine: they update firmware and save definitions.
+The end-to-end tests change the simulated machine: they update firmware, save definitions and record maintenance, so run them on a
+fresh installation.
 
 ## Documentation
 

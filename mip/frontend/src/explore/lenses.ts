@@ -1,8 +1,8 @@
-import type { Component, Criticality, History, Signal, WhatIf, WhatIfResult } from '../api/types';
-import { componentState, formatNumber, type Tone } from '../ui/format';
+import type { Component, Criticality, History, Job, Signal, WhatIf, WhatIfResult } from '../api/types';
+import { componentState, formatDay, formatNumber, type Tone } from '../ui/format';
 
 /** One way to look at the machine. Every lens gives every component a colour and a few words. */
-export const lenses = { state: 'State', load: 'Load', firmware: 'Firmware', critical: 'Critical parts', 'what-if': 'What if' } as const;
+export const lenses = { state: 'State', load: 'Load', firmware: 'Firmware', critical: 'Critical parts', ahead: 'Look ahead', 'what-if': 'What if' } as const;
 export type Lens = keyof typeof lenses;
 
 /** `share` is the strength of the accent colour (0 to 1); without it the tone decides. */
@@ -19,6 +19,7 @@ export function loadOf(c: Component, values: Record<string, number>): Load | und
   }).sort((a, b) => b.share - a.share)[0];
 }
 
+export const DAY_MS = 86_400_000;
 const GAP_MS = 30_000;
 /** What was measured at a moment: the last sample before it, unless that is too old to say anything. */
 export function valuesAt(history: History, at: number): Record<string, number> {
@@ -49,8 +50,28 @@ export function criticalLook(c: Criticality | undefined, functions: number): Loo
   return { text, share: functions ? (c.lost.length + c.reduced.length / 2) / functions : 0, label: c.lost.length + c.reduced.length > 0 };
 }
 
-export const nothing: WhatIf = { fails: [], works: [], firmware: {}, configuration: {} };
-export const assumedIds = (w: WhatIf) => [...new Set([...w.fails, ...w.works, ...Object.keys(w.firmware), ...Object.keys(w.configuration)])];
+/** Value a signal has some days from now if its trend goes on. */
+export const valueIn = (sign: NonNullable<Job['sign']>, days: number) => sign.level + sign.perDay * days;
+/** What the forecasts say about a later moment, as assumptions for the capability rules. */
+export function aheadOf(jobs: Job[], at: number): WhatIf {
+  const reached = (at_?: string) => at_ !== undefined && Date.parse(at_) <= at;
+  const fails = [...new Set(jobs.filter((j) => reached(j.sign?.error?.expected)).map((j) => j.componentId))];
+  return { ...nothing, fails, warns: [...new Set(jobs.filter((j) => reached(j.sign?.warning?.expected) && !fails.includes(j.componentId)).map((j) => j.componentId))] };
+}
+export function aheadLook(id: string, jobs: Job[], days: number, now: number, result: WhatIfResult | undefined): Look {
+  const at = now + days * DAY_MS, own = jobs.filter((j) => j.componentId === id), then = aheadOf(own, at);
+  const sign = own.find((j) => j.sign)?.sign;
+  const value = sign && `${formatNumber(Math.round(valueIn(sign, days) * 10) / 10)} ${sign.unit}`;
+  if (then.fails.length) return { text: 'Trips', tone: 'error', label: true };
+  if (then.warns.length) return { text: `${value}, warning`, tone: 'warning', label: true };
+  if (result?.then.stopped.some((s) => s.componentId === id) && !result.now.stopped.some((s) => s.componentId === id)) return { text: 'Stops too', tone: 'warning', label: true };
+  if (own.some((j) => j.hours && Date.parse(j.before) <= at)) return { text: 'Work is due', tone: 'accent', label: true };
+  const limit = sign && (sign.warning ?? sign.error)?.limit;
+  return limit ? { text: value!, share: valueIn(sign, days) / limit, label: true } : { text: own.length ? `Due ${formatDay(own[0]!.before)}` : 'Nothing foreseen', tone: 'plain' };
+}
+
+export const nothing: WhatIf = { fails: [], warns: [], works: [], firmware: {}, configuration: {} };
+export const assumedIds = (w: WhatIf) => [...new Set([...w.fails, ...w.warns, ...w.works, ...Object.keys(w.firmware), ...Object.keys(w.configuration)])];
 
 export type Condition = 'as-is' | 'fails' | 'works';
 export const conditionOf = (w: WhatIf, id: string): Condition => (w.fails.includes(id) ? 'fails' : w.works.includes(id) ? 'works' : 'as-is');

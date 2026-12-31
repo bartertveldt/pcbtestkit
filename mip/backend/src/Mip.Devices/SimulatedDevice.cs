@@ -9,11 +9,13 @@ public sealed record SimulatedDeviceMemory
     public required DeviceIdentity Identity { get; init; }
     public required string FirmwareVersion { get; init; }
     public required ConfigurationState Configuration { get; init; }
+    /// <summary>Null in memories from before devices could wear.</summary>
+    public IReadOnlyList<Wear>? Wear { get; init; }
 }
 
 public enum SimulationScenario
 {
-    Disconnect, Reconnect, TemperatureWarning, Fault, Recover, ReplaceComponent, LocalConfigurationChange, CorruptNextFirmware
+    Disconnect, Reconnect, TemperatureWarning, Fault, Recover, ReplaceComponent, LocalConfigurationChange, CorruptNextFirmware, Wear, Maintain
 }
 
 public sealed class SimulatedAdapterFactory(TimeProvider time, int? seed = null) : IDeviceAdapterFactory
@@ -23,10 +25,12 @@ public sealed class SimulatedAdapterFactory(TimeProvider time, int? seed = null)
     /// <summary>Durations of the simulated steps are multiplied by this; tests use a small value.</summary>
     public double TimeScale { get; init; } = 1;
 
+    public SimulatedPast Past { get; init; } = new();
+
     public bool Supports(ComponentDefinition component) => component.Simulated;
 
     public IDeviceAdapter Create(MachineDefinition machine, ComponentDefinition component) =>
-        new SimulatedDevice(component, time, new Random(seed is { } s ? s + _created++ : Random.Shared.Next()), TimeScale);
+        new SimulatedDevice(component, time, new Random(seed is { } s ? s + _created++ : Random.Shared.Next()), TimeScale, Past.Of(machine.Id, component.Id, time.GetUtcNow()));
 }
 
 /// <summary>
@@ -46,10 +50,12 @@ public sealed class SimulatedDevice : IDeviceAdapter, IConfigurableDevice, IFirm
     private ConfigurationState _configuration;
     private bool _connected = true, _overheating, _updating, _corruptNext;
     private string? _blockedBy;
+    private IReadOnlyList<Wear> _wear;
     private TaskCompletionSource _connection = Completed();
 
-    public SimulatedDevice(ComponentDefinition definition, TimeProvider time, Random random, double timeScale = 1)
+    public SimulatedDevice(ComponentDefinition definition, TimeProvider time, Random random, double timeScale = 1, IReadOnlyList<Wear>? wear = null)
     {
+        _wear = wear ?? [];
         Definition = definition;
         _time = time;
         _random = random;
@@ -68,7 +74,7 @@ public sealed class SimulatedDevice : IDeviceAdapter, IConfigurableDevice, IFirm
 
     public SimulatedDeviceMemory Memory
     {
-        get { lock (_gate) return new SimulatedDeviceMemory { Identity = _identity, FirmwareVersion = _firmware, Configuration = _configuration }; }
+        get { lock (_gate) return new SimulatedDeviceMemory { Identity = _identity, FirmwareVersion = _firmware, Configuration = _configuration, Wear = _wear }; }
     }
 
     public void Restore(SimulatedDeviceMemory memory)
@@ -77,6 +83,7 @@ public sealed class SimulatedDevice : IDeviceAdapter, IConfigurableDevice, IFirm
         {
             _identity = memory.Identity;
             _firmware = memory.FirmwareVersion;
+            _wear = memory.Wear ?? _wear;
             // Parameters may have been added to the definition since the memory was written.
             var values = Definition.Configuration.ToDictionary(p => p.Key, p => memory.Configuration.Values.GetValueOrDefault(p.Key) ?? p.Default);
             _configuration = memory.Configuration with { Values = values };
@@ -108,16 +115,10 @@ public sealed class SimulatedDevice : IDeviceAdapter, IConfigurableDevice, IFirm
 
     private double Target(SignalDefinition signal, bool stopped)
     {
-        if (signal.Unit == "°C")
-            return _overheating && signal.WarnAbove is { } warn ? warn + ((signal.ErrorAbove ?? warn * 1.2) - warn) * 0.4
-                : stopped ? 22 + (signal.Nominal - 22) * 0.5 : signal.Nominal;
+        if (signal.Unit == "°C" && _overheating && signal.WarnAbove is { } warn) return warn + ((signal.ErrorAbove ?? warn * 1.2) - warn) * 0.4;
+        if (stopped && signal.Unit == "°C") return 22 + (signal.Nominal - 22) * 0.5;
         if (stopped && signal.Unit is ("rpm" or "A" or "m³/h")) return 0;
-        if (signal.SetpointKey is null || ConfigurationValidator.AsNumber(_configuration.Values[signal.SetpointKey]) is not { } setpoint)
-            return signal.Nominal;
-        // The drive never runs faster than its configured limit, whatever the setpoint asks for.
-        var limits = Definition.Capabilities.Where(c => c.Kind == CapabilityKind.Range && c.Unit == signal.Unit && c.ConfigurationKey is not null)
-            .Select(c => ConfigurationValidator.AsNumber(_configuration.Values[c.ConfigurationKey!])).OfType<double>();
-        return limits.Append(setpoint).Min();
+        return SimulatedPast.Normal(Definition, signal, _configuration.Values) + SimulatedPast.Wandering(Definition, signal, _time.GetUtcNow()) + _wear.Where(w => w.Signal == signal.Key).Sum(w => w.At(_time.GetUtcNow()));
     }
 
     private void CheckLimits(SignalDefinition signal, double value)
@@ -161,8 +162,11 @@ public sealed class SimulatedDevice : IDeviceAdapter, IConfigurableDevice, IFirm
                     _configuration = new ConfigurationState { Values = Definition.Configuration.ToDictionary(p => p.Key, p => p.Default) };
                     _errors.Clear();
                     _overheating = false;
+                    _wear = [];
                     Reconnect();
                     break;
+                case SimulationScenario.Wear: _wear = SimulatedPast.Example(Definition, _time.GetUtcNow()) is { } wear ? [wear] : []; break;
+                case SimulationScenario.Maintain: _wear = []; break;
                 case SimulationScenario.LocalConfigurationChange:
                     if (Definition.Configuration.FirstOrDefault(p => p is { Type: ParameterType.Number, ReadOnly: false }) is not { } parameter) return;
                     var current = ConfigurationValidator.AsNumber(_configuration.Values[parameter.Key])!.Value;

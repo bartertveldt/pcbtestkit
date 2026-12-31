@@ -8,6 +8,8 @@ public sealed record WhatIfRequest
 {
     /// <summary>Components that fail.</summary>
     public IReadOnlyList<string> Fails { get; init; } = [];
+    /// <summary>Components that report a warning, for example because they run hot.</summary>
+    public IReadOnlyList<string> Warns { get; init; } = [];
     /// <summary>Components that work without problems, for example after a repair.</summary>
     public IReadOnlyList<string> Works { get; init; } = [];
     /// <summary>Firmware version per component, from the catalogue.</summary>
@@ -32,6 +34,7 @@ public sealed record Criticality(string ComponentId, IReadOnlyList<string> Lost,
 public sealed class WhatIfService(DefinitionService definitions, MachineQueries queries, FirmwareCatalog catalog)
 {
     private static readonly DeviceStatus Healthy = new() { Connectivity = Connectivity.Online, Operational = OperationalState.Running, Health = HealthState.Ok };
+    private static readonly DeviceStatus Warning = Healthy with { Health = HealthState.Warning };
     private static readonly DeviceStatus Failed = new() { Connectivity = Connectivity.Online, Operational = OperationalState.Fault, Health = HealthState.Error };
 
     public WhatIfResult Calculate(string machineId, WhatIfRequest request)
@@ -40,11 +43,13 @@ public sealed class WhatIfService(DefinitionService definitions, MachineQueries 
         var now = queries.Conditions(machine);
         var then = new Dictionary<string, ComponentCondition>(now);
         var issues = new List<ValidationIssue>();
-        foreach (var (list, ids) in new[] { ("fails", request.Fails), ("works", request.Works), ("firmware", request.Firmware.Keys), ("configuration", request.Configuration.Keys) })
+        foreach (var (list, ids) in new[] { ("fails", request.Fails), ("warns", request.Warns), ("works", request.Works), ("firmware", request.Firmware.Keys), ("configuration", request.Configuration.Keys) })
             issues.AddRange(ids.Where(id => machine.FindComponent(id) is null).Select(id => new ValidationIssue(list, $"This machine has no component '{id}'.")));
         issues.AddRange(request.Fails.Intersect(request.Works).Select(id => new ValidationIssue("works", $"'{id}' cannot fail and work at the same time.")));
+        issues.AddRange(request.Warns.Intersect(request.Works.Concat(request.Fails)).Select(id => new ValidationIssue("warns", $"'{id}' can be assumed to be in one state only.")));
         if (issues.Count > 0) throw new ValidationProblem(issues);
 
+        foreach (var id in request.Warns) then[id] = then[id] with { Status = Warning, IsCurrent = true };
         foreach (var id in request.Works) then[id] = then[id] with { Status = Healthy, IsCurrent = true };
         foreach (var id in request.Fails) then[id] = then[id] with { Status = Failed, IsCurrent = true };
 
@@ -84,15 +89,26 @@ public sealed class WhatIfService(DefinitionService definitions, MachineQueries 
         var machine = definitions.Get(machineId).Definition;
         var healthy = queries.Conditions(machine).ToDictionary(c => c.Key, c => c.Value with { Status = Healthy, IsCurrent = true });
         var before = CapabilityEngine.Evaluate(machine, healthy).Machine.Where(c => c.Operational.Available).ToList();
-        return machine.Components.Select(component =>
-        {
-            var conditions = new Dictionary<string, ComponentCondition>(healthy) { [component.Id] = healthy[component.Id] with { Status = Failed } };
-            var after = CapabilityEngine.Evaluate(machine, conditions).Machine.ToDictionary(c => c.Id, c => c.Operational);
-            return new Criticality(component.Id,
-                [.. before.Where(c => !after[c.Id].Available).Select(c => c.Id)],
-                [.. before.Where(c => after[c.Id].Available && after[c.Id].Max < c.Operational.Max).Select(c => new ReducedCapability(c.Id, c.Operational.Max!.Value, after[c.Id].Max!.Value))],
-                [.. CapabilityEngine.Stopped(machine, conditions).Keys.Where(id => id != component.Id)]);
-        }).ToList();
+        return [.. machine.Components.Select(c => Consequence(machine, healthy, before, c.Id, Failed))];
+    }
+
+    /// <summary>What an otherwise healthy machine loses when a component reports a warning, and when it fails.</summary>
+    public (Criticality Warning, Criticality Failure) Consequences(string machineId, string componentId)
+    {
+        var machine = definitions.Get(machineId).Definition;
+        var healthy = queries.Conditions(machine).ToDictionary(c => c.Key, c => c.Value with { Status = Healthy, IsCurrent = true });
+        var before = CapabilityEngine.Evaluate(machine, healthy).Machine.Where(c => c.Operational.Available).ToList();
+        return (Consequence(machine, healthy, before, componentId, Warning), Consequence(machine, healthy, before, componentId, Failed));
+    }
+
+    private static Criticality Consequence(MachineDefinition machine, Dictionary<string, ComponentCondition> healthy, List<MachineCapability> before, string componentId, DeviceStatus status)
+    {
+        var conditions = new Dictionary<string, ComponentCondition>(healthy) { [componentId] = healthy[componentId] with { Status = status } };
+        var after = CapabilityEngine.Evaluate(machine, conditions).Machine.ToDictionary(c => c.Id, c => c.Operational);
+        return new Criticality(componentId,
+            [.. before.Where(c => !after[c.Id].Available).Select(c => c.Id)],
+            [.. before.Where(c => after[c.Id].Available && after[c.Id].Max < c.Operational.Max).Select(c => new ReducedCapability(c.Id, c.Operational.Max!.Value, after[c.Id].Max!.Value))],
+            [.. CapabilityEngine.Stopped(machine, conditions).Keys.Where(id => id != componentId)]);
     }
 
     private static WhatIfState State(MachineDefinition machine, IReadOnlyDictionary<string, ComponentCondition> conditions) =>

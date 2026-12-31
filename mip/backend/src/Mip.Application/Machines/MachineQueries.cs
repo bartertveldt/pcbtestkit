@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Mip.Application.Maintenance;
 using Mip.Application.Operations;
 using Mip.Application.Twins;
 using Mip.Domain;
@@ -6,7 +7,7 @@ using Mip.Domain;
 namespace Mip.Application.Machines;
 
 /// <summary>Combines definitions, twins, the firmware catalogue and operations into what clients see. Only reads.</summary>
-public sealed class MachineQueries(DefinitionService definitions, TwinStore store, ITwinRepository twins, FirmwareCatalog catalog, OperationRegistry operations, TimeProvider time)
+public sealed class MachineQueries(DefinitionService definitions, TwinStore store, ITwinRepository twins, FirmwareCatalog catalog, OperationRegistry operations, ConditionHistory conditions, TimeProvider time)
 {
     public static readonly TimeSpan ReportTimeout = TimeSpan.FromSeconds(30);
 
@@ -201,6 +202,13 @@ public sealed class MachineQueries(DefinitionService definitions, TwinStore stor
             if (c.Telemetry?.Values.TryGetValue(s.Key, out var value) != true) { Add($"signal-{s.Key}", s.Name, CheckResult.Unknown, "No value was reported."); continue; }
             Add($"signal-{s.Key}", s.Name, value > s.ErrorAbove ? CheckResult.Failed : value > s.WarnAbove ? CheckResult.Attention : CheckResult.Passed,
                 FormattableString.Invariant($"{value} {s.Unit}") + (s.WarnAbove is null ? "." : FormattableString.Invariant($" (warning above {s.WarnAbove}, error above {s.ErrorAbove}).")));
+            if ((s.WarnAbove ?? s.ErrorAbove) is null) continue;
+            var forecast = conditions.Forecast(c.DeviceId, s);
+            if (forecast.Trend == Trend.NotEnoughData) continue;
+            var next = forecast.Warning is { } w && forecast.Level < w.Limit ? w : forecast.Error;
+            Add($"trend-{s.Key}", $"{s.Name}, trend", next is null ? CheckResult.Passed : CheckResult.Attention, next is null
+                ? FormattableString.Invariant($"{(forecast.Trend == Trend.Rising ? "Rises slowly, but reaches no limit soon" : forecast.Trend == Trend.Falling ? "Falls" : "Steady")} ({forecast.Days:0} days).")
+                : FormattableString.Invariant($"Rises {forecast.Line!.PerDay:0.##} {s.Unit} a day and reaches the {(next == forecast.Warning ? "warning" : "error")} limit in about {(next.Expected - time.GetUtcNow()).TotalDays:0} days."));
         }
         foreach (var d in c.Dependencies)
         {

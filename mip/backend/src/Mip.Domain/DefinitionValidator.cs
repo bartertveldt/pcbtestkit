@@ -104,6 +104,19 @@ public static partial class DefinitionValidator
                     Add($"{p}.telemetry[{k}].setpointKey", $"There is no parameter '{s.SetpointKey}'.");
             }
 
+            Unique($"{p}.maintenance", c.Maintenance.Select(x => x.Id), "task");
+            for (var k = 0; k < c.Maintenance.Count; k++)
+            {
+                var t = c.Maintenance[k];
+                var tp = $"{p}.maintenance[{k}]";
+                Id($"{tp}.id", t.Id);
+                Text($"{tp}.name", t.Name);
+                foreach (var key in t.Signals.Where(key => c.Telemetry.All(x => x.Key != key))) Add($"{tp}.signals", $"There is no signal '{key}'.");
+                if (t.Signals.Count == 0 && t.EveryRunningHours is null) Add(tp, "Name the running hours after which the work is due, signals that show the wear, or both.");
+                if (t.EveryRunningHours is <= 0) Add($"{tp}.everyRunningHours", "Expected more than zero.");
+                if (t.DurationMinutes is <= 0) Add($"{tp}.durationMinutes", "Expected more than zero.");
+            }
+
             Unique($"{p}.capabilities", c.Capabilities.Select(x => x.Id), "capability");
             for (var k = 0; k < c.Capabilities.Count; k++) ValidateCapability(c, c.Capabilities[k], $"{p}.capabilities[{k}]", Add);
         }

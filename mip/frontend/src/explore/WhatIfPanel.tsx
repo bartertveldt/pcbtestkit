@@ -39,14 +39,14 @@ function Assume({ component: c, assumptions: w, report, onChange }: { component:
   );
 }
 
-function Result({ result, names }: { result: WhatIfResult; names: Map<string, string> }) {
+export function Result({ result, names, title = 'Then the machine can do this' }: { result: WhatIfResult; names: Map<string, string>; title?: string }) {
   const changed = (a: LayerResult, b: LayerResult) => a.available !== b.available || a.max !== b.max;
   const before = new Set(result.now.stopped.map((s) => s.componentId));
   const rows = result.then.capabilities.machine.map((then, i) => ({ then, now: result.now.capabilities.machine[i]! }));
   const after = result.then.stopped.filter((s) => !before.has(s.componentId));
   return (
     <section aria-label="Result" className="space-y-3 border-b border-line p-4">
-      <h3 className="font-semibold">Then the machine can do this</h3>
+      <h3 className="font-semibold">{title}</h3>
       <ul className="space-y-2.5">{rows.map(({ now, then }) => {
         const differs = changed(now.operational, then.operational);
         const worse = !then.operational.available || (now.operational.available && (then.operational.max ?? 0) < (now.operational.max ?? 0));

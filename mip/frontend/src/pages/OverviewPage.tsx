@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { useCapabilities, useOperations } from '../api/queries';
+import { useCapabilities, useOperations, usePlan } from '../api/queries';
 import { currentCapability } from '../machine/ComponentDetail';
 import { OperationState } from '../machine/OperationTrail';
-import { connectivityLabel, componentState, formatNumber, typeLabels, type Tone } from '../ui/format';
+import { connectivityLabel, componentState, formatDay, formatNumber, typeLabels, type Tone } from '../ui/format';
 import { Ago, Empty, Facts, Panel, tableClass } from '../ui/parts';
 import { StatusIcon, StatusLabel } from '../ui/status';
+import { inDays, urgency } from '../maintenance/words';
 import { useMachineContext } from './MachineLayout';
 
 function Figure({ label, children }: { label: string; children: ReactNode }) {
@@ -16,6 +17,7 @@ export function OverviewPage() {
   const { summary: m, components, warnings } = useMachineContext();
   const capabilities = useCapabilities(m.id);
   const operations = useOperations(m.id);
+  const plan = usePlan(m.id).data;
   const names = new Map(components.map((c) => [c.id, c.name]));
   const tones = components.map((c) => componentState(c).tone);
   const counts = (['ok', 'warning', 'error', 'offline', 'unknown', 'busy'] as Tone[]).map((t) => [t, tones.filter((x) => x === t).length] as const).filter(([, n]) => n > 0);
@@ -38,6 +40,12 @@ export function OverviewPage() {
                   <div className="min-w-0"><p>{w.componentId ? <Link to={`components/${w.componentId}`} className="font-medium text-accent hover:underline">{w.componentName}</Link> : <span className="font-medium">Machine</span>}{w.since && <span className="ml-2 text-sm text-muted"><Ago at={w.since} /></span>}</p><p>{w.message}</p></div>
                 </li>))}</ul>)}
           </Panel>
+          {plan && plan.jobs.length > 0 && <Panel title="Coming up" flush actions={<Link to="maintenance" className="text-sm text-accent hover:underline">Plan the work</Link>}>
+            <ul className="divide-y divide-line">{plan.jobs.slice(0, 4).map((j) => (
+              <li key={j.id} className="flex gap-3 px-4 py-2.5"><span className="mt-0.5" title={urgency[j.urgency].label}><StatusIcon tone={urgency[j.urgency].tone} /></span>
+                <div className="min-w-0"><p><Link to={`maintenance?job=${encodeURIComponent(j.id)}`} className="font-medium text-accent hover:underline">{j.componentName}</Link> <span className="ml-1 text-sm text-muted">before {formatDay(j.before)}, {inDays(j.before, Date.parse(plan.at))}</span></p>
+                  <p>{j.work}{j.sign && <span className="text-muted">. {j.sign.name} rises {formatNumber(Math.round(j.sign.perDay * 100) / 100)} {j.sign.unit} a day</span>}</p></div></li>))}</ul>
+          </Panel>}
           <Panel title="Components" flush>
             <table className={tableClass}>
               <thead><tr><th>Component</th><th>Type</th><th>State</th><th>Reading</th></tr></thead>

@@ -1,0 +1,26 @@
+{
+  "historyDays": 45,
+  "wear": [
+    {
+      "machineId": "filling-line-01",
+      "componentId": "drive-filler",
+      "signal": "temperature",
+      "startedDaysAgo": 20,
+      "perDay": 1.02
+    },
+    {
+      "machineId": "filling-line-01",
+      "componentId": "valve-filling",
+      "signal": "pressure",
+      "startedDaysAgo": 40,
+      "perDay": 0.021
+    },
+    {
+      "machineId": "pump-skid-01",
+      "componentId": "pump-drive-02",
+      "signal": "temperature",
+      "startedDaysAgo": 36,
+      "perDay": 0.3
+    }
+  ]
+}

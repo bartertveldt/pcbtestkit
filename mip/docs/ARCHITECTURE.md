@@ -109,8 +109,8 @@ operation at a time.
 - An agent that reconnects reports its complete state again. The broker keeps requests for it for 14 days. Measurements
   taken while the agent was offline are **not** stored and sent later.
 
-Measurement history is the last few minutes in the backend's memory, for the charts. Long-term history needs a time-series
-store, which this prototype does not have.
+The live charts use the last few minutes in the backend's memory. For maintenance the backend keeps hourly averages for 180
+days (below). Finer long-term history needs a time-series store, which this prototype does not have.
 
 ## Capability engine
 
@@ -145,6 +145,32 @@ dependencies in the machine definition; it does not know how likely a failure is
 
 The *Explore* page is a set of pure functions (`frontend/src/explore/lenses.ts`) that give every component a colour and a
 few words, for the 3D model and the cards alike. A new lens is one more function.
+
+## Predictive maintenance
+
+```mermaid
+flowchart LR
+  T[Twin events] --> H[ConditionHistory<br/>hourly averages while running]
+  H --> P[Prognosis<br/>trend, date, range]
+  D[Definition<br/>limits, tasks] --> M[MaintenanceService]
+  P --> M
+  M --> W[WhatIfService<br/>what the machine loses]
+  M --> UI[Maintenance, Explore, Overview]
+  R[Recorded work, new serial number] --> H
+```
+
+- **History** (`ConditionHistory`) averages each signal per hour, only while the component runs, and notes the settings and
+  firmware it ran with. It is kept for 180 days behind `IConditionStore`; the prototype writes one file per component on the
+  `api-files` volume. A time-series store would implement that interface. A crash loses at most the running hour.
+- **The forecast** (`Prognosis`) is a pure function: the Theil-Sen slope with its 90 % range over at most 56 days, and a
+  Mann-Kendall test that allows for days that resemble each other. Without a significant climb there is no date. It looks for the
+  day the climb began, so that healthy weeks do not hide its pace. Every setting has a level of its own, so changing one is
+  neither taken for wear nor hides it.
+- **What it costs** comes from the capability engine: the plan asks *What if* with the component in warning, then failed.
+- **Recorded work and replaced units** start the affected signals again. The levels before and after show whether it helped.
+- **It plans and records, and never acts on a machine.**
+- `definitions/simulated-past.json` holds the wear of the example machines. It is read once per component, only for simulated
+  ones without history, and those points stay marked as simulated.
 
 ## Load on the machine side
 

@@ -53,10 +53,31 @@ export interface CapabilityReport { machine: MachineCapability[]; components: Co
 
 export interface Criticality { componentId: string; lost: string[]; reduced: { id: string; from: number; to: number }[]; stopped: string[] }
 /** Assumptions about a machine; everything not named stays as it is. */
-export interface WhatIf { fails: string[]; works: string[]; firmware: Record<string, string>; configuration: Record<string, Record<string, Value>> }
+export interface WhatIf { fails: string[]; warns: string[]; works: string[]; firmware: Record<string, string>; configuration: Record<string, Record<string, Value>> }
 export interface StoppedComponent { componentId: string; reason: string }
 export interface WhatIfState { capabilities: CapabilityReport; stopped: StoppedComponent[] }
 export interface WhatIfResult { now: WhatIfState; then: WhatIfState; obstacles: StoppedComponent[] }
+
+export interface Crossing { severity: Severity; limit: number; expected: string; earliest: string; latest?: string }
+export interface TrendLine { level: number; perDay: number }
+export interface Forecast {
+  trend: 'not-enough-data' | 'steady' | 'falling' | 'rising'; days: number; level?: number; line?: TrendLine; steepest?: TrendLine; flattest?: TrendLine;
+  warning?: Crossing; error?: Crossing; horizonDays: number; check?: { daysAgo: number; predicted: number; measured: number };
+}
+export interface Job {
+  id: string; machineId: string; machineName: string; componentId: string; componentName: string; taskId?: string; work: string; durationMinutes?: number; before: string; urgency: 'now' | 'soon' | 'later';
+  sign?: { key: string; name: string; unit: string; level: number; perDay: number; warning?: Crossing; error?: Crossing }; hours?: { every: number; done: number; since: string };
+  atWarning: Criticality; atFailure: Criticality;
+}
+export interface WorkRecord { id: string; at: string; by: string; taskId?: string; work: string; note?: string; signals: string[]; serialNumber?: string }
+export interface DoneWork { record: WorkRecord; componentId: string; componentName: string; effects: { signal: string; name: string; unit: string; before?: number; after?: number; verdict: 'not-measured' | 'helped' | 'not-enough' | 'not-needed' }[] }
+export interface MaintenancePlan { at: string; jobs: Job[]; stops: { before: string; jobs: string[]; minutes: number }[]; done: DoneWork[]; watched: number; learning: number; simulatedHistory: boolean }
+export interface MaintenanceTask { id: string; name: string; signals: string[]; everyRunningHours?: number; durationMinutes?: number }
+export interface SignalCondition { signal: Signal; points: { at: string; value: number }[]; forecast: Forecast }
+export interface Condition {
+  componentId: string; at: string; recordedSince?: string; simulatedUntil?: string; signals: SignalCondition[];
+  tasks: { task: MaintenanceTask; runningHours: number; since?: string; doneAt?: string; dueAt?: string }[]; done: DoneWork[];
+}
 
 export interface Diagnostics { at: string; freshness: Freshness; checks: { id: string; name: string; result: 'passed' | 'attention' | 'failed' | 'unknown'; detail: string }[] }
 export type History = Record<string, { at: string; value: number }[]>;

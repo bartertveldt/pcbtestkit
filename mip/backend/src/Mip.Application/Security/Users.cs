@@ -14,6 +14,8 @@ public static class Permissions
     public const string WriteConfiguration = "configuration.write";
     public const string UpdateFirmware = "firmware.update";
     public const string ReplaceComponents = "components.replace";
+    /// <summary>Saying that work on a machine was done. It changes forecasts, not the machine.</summary>
+    public const string RecordMaintenance = "maintenance.record";
     public const string RunSimulation = "simulation.run";
     /// <summary>CAD models, schematics and boards: often confidential, so not for every viewer.</summary>
     public const string ReadFiles = "files.read";
@@ -22,13 +24,13 @@ public static class Permissions
     public const string ManageUsers = "users.manage";
 
     public static readonly IReadOnlyList<string> All =
-        [ReadMachines, ReadDefinition, WriteDefinition, WriteConfiguration, UpdateFirmware, ReplaceComponents, RunSimulation, ReadFiles, WriteFiles, ReadAudit, ManageUsers];
+        [ReadMachines, ReadDefinition, WriteDefinition, WriteConfiguration, UpdateFirmware, ReplaceComponents, RecordMaintenance, RunSimulation, ReadFiles, WriteFiles, ReadAudit, ManageUsers];
 
     public static IReadOnlyList<string> Of(Role role) => role switch
     {
         Role.Viewer => [ReadMachines],
-        Role.Operator => [ReadMachines, RunSimulation, ReadFiles],
-        Role.Engineer => [ReadMachines, ReadDefinition, WriteDefinition, WriteConfiguration, UpdateFirmware, ReplaceComponents, RunSimulation, ReadFiles, WriteFiles, ReadAudit],
+        Role.Operator => [ReadMachines, RecordMaintenance, RunSimulation, ReadFiles],
+        Role.Engineer => [ReadMachines, ReadDefinition, WriteDefinition, WriteConfiguration, UpdateFirmware, ReplaceComponents, RecordMaintenance, RunSimulation, ReadFiles, WriteFiles, ReadAudit],
         Role.Administrator => All,
         _ => [],
     };

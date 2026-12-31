@@ -8,6 +8,7 @@ using Microsoft.Extensions.Options;
 using Mip.Application.Audit;
 using Mip.Application.Files;
 using Mip.Application.Machines;
+using Mip.Application.Maintenance;
 using Mip.Application.Operations;
 using Mip.Application.Security;
 using Mip.Application.Twins;
@@ -35,7 +36,7 @@ public static class InfrastructureRegistration
 
     public static IServiceCollection AddEngineeringFiles(this IServiceCollection services, string path, IConfiguration configuration)
     {
-        services.AddSingleton<IEngineeringFileStore>(_ => new DiskFileStore(path));
+        services.AddSingleton<IEngineeringFileStore>(_ => new DiskFileStore(path)).AddSingleton<IConditionStore>(_ => new DiskConditionStore(Path.Combine(path, "condition")));
         var kicad = configuration["Kicad:BaseUrl"];
         services.AddHttpClient(KicadService.Client, client =>
         {

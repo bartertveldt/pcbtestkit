@@ -54,6 +54,8 @@ export function formatValue(value: Value | null | undefined, unit?: string) {
 }
 
 const dateTime = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
+export const formatDay = (at: string | number) => day.format(new Date(at));
 const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 export const formatDateTime = (iso: string) => dateTime.format(new Date(iso));
 export const formatClock = (at: string | number) => clock.format(new Date(at));

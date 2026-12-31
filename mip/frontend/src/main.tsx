@@ -15,6 +15,7 @@ import { FilesPage } from './pages/FilesPage';
 import { FirmwarePage } from './pages/FirmwarePage';
 import { FleetPage } from './pages/FleetPage';
 import { MachineLayout } from './pages/MachineLayout';
+import { MaintenancePage } from './pages/MaintenancePage';
 import { MonitoringPage } from './pages/MonitoringPage';
 import { OverviewPage } from './pages/OverviewPage';
 import { SimulationPage } from './pages/SimulationPage';
@@ -52,6 +53,7 @@ function App() {
               <Route path="topology" element={<TopologyPage />} />
               <Route path="components/:componentId?" element={<ComponentsPage />} />
               <Route path="monitoring" element={<MonitoringPage />} />
+              <Route path="maintenance" element={<MaintenancePage />} />
               <Route path="capabilities" element={<CapabilitiesPage />} />
               <Route path="firmware" element={<FirmwarePage />} />
               <Route path="files" element={<FilesPage />} />

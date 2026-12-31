@@ -262,7 +262,7 @@
           "Machines"
         ],
         "summary": "Recent telemetry per signal",
-        "description": "Up to 15 minutes, kept in memory. This is not a historian.",
+        "description": "Up to 15 minutes, kept in memory. For weeks, see the component's condition.",
         "parameters": [
           {
             "name": "machineId",
@@ -379,7 +379,7 @@
           "Machines"
         ],
         "summary": "What the machine could do under assumptions",
-        "description": "Only calculates: nothing is sent to the machine or stored. Components fail or work, run other firmware or have other settings.",
+        "description": "Only calculates: nothing is sent to the machine or stored. Components fail, warn or work, run other firmware or have other settings.",
         "parameters": [
           {
             "name": "machineId",
@@ -1215,6 +1215,147 @@
         }
       }
     },
+    "/api/v1/maintenance": {
+      "get": {
+        "tags": [
+          "Maintenance"
+        ],
+        "summary": "Work that is coming up on all machines, most urgent first",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MaintenanceJob"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/machines/{machineId}/maintenance": {
+      "get": {
+        "tags": [
+          "Maintenance"
+        ],
+        "summary": "Work that is coming up on a machine, and work that was done",
+        "description": "Forecasts are statistics on hourly averages: they say when a limit is reached if a trend goes on, not that it will.",
+        "parameters": [
+          {
+            "name": "machineId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenancePlan"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/machines/{machineId}/components/{componentId}/condition": {
+      "get": {
+        "tags": [
+          "Maintenance"
+        ],
+        "summary": "A component's condition over the last 60 days, with a forecast per signal",
+        "parameters": [
+          {
+            "name": "machineId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "componentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConditionReport"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/machines/{machineId}/components/{componentId}/maintenance": {
+      "post": {
+        "tags": [
+          "Maintenance"
+        ],
+        "summary": "Record work that was done",
+        "description": "Name one of the component's tasks, or describe other work and the signals it should have improved. Their trend starts again. Nothing is sent to the machine.",
+        "parameters": [
+          {
+            "name": "machineId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "componentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkDone"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceRecord"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/audit": {
       "get": {
         "tags": [
@@ -1768,6 +1909,12 @@
             "items": {
               "$ref": "#/components/schemas/SignalDefinition"
             }
+          },
+          "maintenance": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MaintenanceTask"
+            }
           }
         }
       },
@@ -1921,6 +2068,59 @@
           }
         }
       },
+      "ConditionReport": {
+        "required": [
+          "componentId",
+          "at",
+          "recordedSince",
+          "simulatedUntil",
+          "signals",
+          "tasks",
+          "done"
+        ],
+        "type": "object",
+        "properties": {
+          "componentId": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "recordedSince": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "simulatedUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "signals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SignalCondition"
+            }
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskState"
+            }
+          },
+          "done": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DoneWork"
+            }
+          }
+        }
+      },
       "ConfigurationParameter": {
         "required": [
           "key",
@@ -2027,6 +2227,40 @@
             "items": {
               "type": "string"
             }
+          }
+        }
+      },
+      "Crossing": {
+        "required": [
+          "severity",
+          "limit",
+          "expected",
+          "earliest",
+          "latest"
+        ],
+        "type": "object",
+        "properties": {
+          "severity": {
+            "$ref": "#/components/schemas/Severity"
+          },
+          "limit": {
+            "type": "number",
+            "format": "double"
+          },
+          "expected": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "earliest": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "latest": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },
@@ -2295,6 +2529,79 @@
             "type": "string"
           }
         }
+      },
+      "DoneWork": {
+        "required": [
+          "record",
+          "componentId",
+          "componentName",
+          "effects"
+        ],
+        "type": "object",
+        "properties": {
+          "record": {
+            "$ref": "#/components/schemas/MaintenanceRecord"
+          },
+          "componentId": {
+            "type": "string"
+          },
+          "componentName": {
+            "type": "string"
+          },
+          "effects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Effect"
+            }
+          }
+        }
+      },
+      "Effect": {
+        "required": [
+          "signal",
+          "name",
+          "unit",
+          "before",
+          "after",
+          "verdict"
+        ],
+        "type": "object",
+        "properties": {
+          "signal": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "before": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "after": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/EffectVerdict"
+          }
+        }
+      },
+      "EffectVerdict": {
+        "enum": [
+          "not-measured",
+          "helped",
+          "not-enough",
+          "not-needed"
+        ]
       },
       "EngineeringFile": {
         "required": [
@@ -2656,6 +2963,115 @@
           }
         }
       },
+      "Forecast": {
+        "required": [
+          "trend",
+          "days"
+        ],
+        "type": "object",
+        "properties": {
+          "trend": {
+            "$ref": "#/components/schemas/Trend"
+          },
+          "days": {
+            "type": "number",
+            "format": "double"
+          },
+          "level": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "line": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TrendLine"
+              }
+            ]
+          },
+          "steepest": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TrendLine"
+              }
+            ]
+          },
+          "flattest": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TrendLine"
+              }
+            ]
+          },
+          "warning": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Crossing"
+              }
+            ]
+          },
+          "error": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Crossing"
+              }
+            ]
+          },
+          "horizonDays": {
+            "type": "number",
+            "format": "double"
+          },
+          "check": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ForecastCheck"
+              }
+            ]
+          }
+        }
+      },
+      "ForecastCheck": {
+        "required": [
+          "daysAgo",
+          "predicted",
+          "measured"
+        ],
+        "type": "object",
+        "properties": {
+          "daysAgo": {
+            "type": "number",
+            "format": "double"
+          },
+          "predicted": {
+            "type": "number",
+            "format": "double"
+          },
+          "measured": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "Freshness": {
         "required": [
           "stale",
@@ -2694,11 +3110,50 @@
           "error"
         ]
       },
-      "JsonNode": {},
+      "HistoryPoint": {
+        "required": [
+          "at",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "value": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "HoursDue": {
+        "required": [
+          "every",
+          "done",
+          "since"
+        ],
+        "type": "object",
+        "properties": {
+          "every": {
+            "type": "number",
+            "format": "double"
+          },
+          "done": {
+            "type": "number",
+            "format": "double"
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "JsonNode": { },
       "JsonObject": {
         "type": "object"
       },
-      "JsonValue": {},
+      "JsonValue": { },
       "LayerResult": {
         "required": [
           "available",
@@ -3069,6 +3524,217 @@
           }
         }
       },
+      "MaintenanceJob": {
+        "required": [
+          "id",
+          "machineId",
+          "machineName",
+          "componentId",
+          "componentName",
+          "work",
+          "before",
+          "urgency",
+          "atWarning",
+          "atFailure"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "machineId": {
+            "type": "string"
+          },
+          "machineName": {
+            "type": "string"
+          },
+          "componentId": {
+            "type": "string"
+          },
+          "componentName": {
+            "type": "string"
+          },
+          "taskId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "work": {
+            "type": "string"
+          },
+          "durationMinutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "before": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "urgency": {
+            "$ref": "#/components/schemas/Urgency"
+          },
+          "sign": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/WearSign"
+              }
+            ]
+          },
+          "hours": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/HoursDue"
+              }
+            ]
+          },
+          "atWarning": {
+            "$ref": "#/components/schemas/Criticality"
+          },
+          "atFailure": {
+            "$ref": "#/components/schemas/Criticality"
+          }
+        }
+      },
+      "MaintenancePlan": {
+        "required": [
+          "at",
+          "jobs",
+          "stops",
+          "done",
+          "watched",
+          "learning",
+          "simulatedHistory"
+        ],
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "jobs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MaintenanceJob"
+            }
+          },
+          "stops": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlannedStop"
+            }
+          },
+          "done": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DoneWork"
+            }
+          },
+          "watched": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "learning": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "simulatedHistory": {
+            "type": "boolean"
+          }
+        }
+      },
+      "MaintenanceRecord": {
+        "required": [
+          "id",
+          "at",
+          "by",
+          "work"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "by": {
+            "type": "string"
+          },
+          "taskId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "work": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "signals": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "serialNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "MaintenanceTask": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "signals": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "everyRunningHours": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "durationMinutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "NewUserRequest": {
         "required": [
           "name",
@@ -3290,6 +3956,30 @@
           }
         }
       },
+      "PlannedStop": {
+        "required": [
+          "before",
+          "jobs",
+          "minutes"
+        ],
+        "type": "object",
+        "properties": {
+          "before": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "jobs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "minutes": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "PreviewStatus": {
         "enum": [
           "not-needed",
@@ -3389,6 +4079,28 @@
           "warning",
           "error"
         ]
+      },
+      "SignalCondition": {
+        "required": [
+          "signal",
+          "points",
+          "forecast"
+        ],
+        "type": "object",
+        "properties": {
+          "signal": {
+            "$ref": "#/components/schemas/SignalDefinition"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoryPoint"
+            }
+          },
+          "forecast": {
+            "$ref": "#/components/schemas/Forecast"
+          }
+        }
       },
       "SignalDefinition": {
         "required": [
@@ -3518,6 +4230,46 @@
           }
         }
       },
+      "TaskState": {
+        "required": [
+          "task",
+          "runningHours",
+          "since",
+          "doneAt",
+          "dueAt"
+        ],
+        "type": "object",
+        "properties": {
+          "task": {
+            "$ref": "#/components/schemas/MaintenanceTask"
+          },
+          "runningHours": {
+            "type": "number",
+            "format": "double"
+          },
+          "since": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "doneAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "dueAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
       "TelemetrySample": {
         "required": [
           "at",
@@ -3530,6 +4282,31 @@
             "format": "date-time"
           },
           "value": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "Trend": {
+        "enum": [
+          "not-enough-data",
+          "steady",
+          "falling",
+          "rising"
+        ]
+      },
+      "TrendLine": {
+        "required": [
+          "level",
+          "perDay"
+        ],
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "number",
+            "format": "double"
+          },
+          "perDay": {
             "type": "number",
             "format": "double"
           }
@@ -3563,6 +4340,13 @@
           "connecting",
           "connected",
           "disconnected"
+        ]
+      },
+      "Urgency": {
+        "enum": [
+          "now",
+          "soon",
+          "later"
         ]
       },
       "UserChangeRequest": {
@@ -3654,10 +4438,67 @@
           }
         }
       },
+      "WearSign": {
+        "required": [
+          "key",
+          "name",
+          "unit",
+          "level",
+          "perDay",
+          "warning",
+          "error"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "level": {
+            "type": "number",
+            "format": "double"
+          },
+          "perDay": {
+            "type": "number",
+            "format": "double"
+          },
+          "warning": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Crossing"
+              }
+            ]
+          },
+          "error": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Crossing"
+              }
+            ]
+          }
+        }
+      },
       "WhatIfRequest": {
         "type": "object",
         "properties": {
           "fails": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "warns": {
             "type": "array",
             "items": {
               "type": "string"
@@ -3722,6 +4563,44 @@
             }
           }
         }
+      },
+      "WorkDone": {
+        "required": [
+          "taskId",
+          "work",
+          "signals",
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "taskId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "work": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "signals": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
       }
     }
   },
@@ -3743,6 +4622,9 @@
     },
     {
       "name": "Engineering files"
+    },
+    {
+      "name": "Maintenance"
     },
     {
       "name": "Administration"

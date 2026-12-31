@@ -44,6 +44,7 @@ public static class Endpoints
         MapOperations(api.MapGroup("").WithTags("Operations"));
         if (app.Services.GetRequiredService<IOptions<MipOptions>>().Value.EnableSimulation) MapSimulation(api.MapGroup("").WithTags("Simulation"));
         FileEndpoints.Map(api.MapGroup("/machines/{machineId}/files").WithTags("Engineering files"));
+        MaintenanceEndpoints.Map(api.MapGroup("").WithTags("Maintenance"));
         MapAdministration(api.MapGroup("").WithTags("Administration"));
 
         api.MapGet("/stream", (LiveUpdates live, UserService users, HttpContext context, CancellationToken ct) =>
@@ -96,13 +97,13 @@ public static class Endpoints
             {
                 definitions.GetComponent(machineId, componentId);
                 return TypedResults.Ok(store.History(DeviceId.For(machineId, componentId), TimeSpan.FromMinutes(Math.Clamp(minutes ?? 5, 0.1, 15))));
-            }).WithSummary("Recent telemetry per signal").WithDescription("Up to 15 minutes, kept in memory. This is not a historian.");
+            }).WithSummary("Recent telemetry per signal").WithDescription("Up to 15 minutes, kept in memory. For weeks, see the component's condition.");
         g.MapGet("/{machineId}/capabilities", (string machineId, MachineQueries q) => TypedResults.Ok(q.GetCapabilities(machineId)))
             .WithSummary("What the machine can do, per layer: hardware, firmware, configured, operational");
         g.MapGet("/{machineId}/criticality", (string machineId, WhatIfService w) => TypedResults.Ok(w.Rank(machineId)))
             .WithSummary("What stops when each component fails").WithDescription("Starts from a machine without problems, with its current firmware and configuration.");
         g.MapPost("/{machineId}/what-if", (string machineId, WhatIfRequest request, WhatIfService w) => TypedResults.Ok(w.Calculate(machineId, request)))
-            .WithSummary("What the machine could do under assumptions").WithDescription("Only calculates: nothing is sent to the machine or stored. Components fail or work, run other firmware or have other settings.");
+            .WithSummary("What the machine could do under assumptions").WithDescription("Only calculates: nothing is sent to the machine or stored. Components fail, warn or work, run other firmware or have other settings.");
         g.MapGet("/{machineId}/firmware", (string machineId, MachineQueries q) => TypedResults.Ok(q.GetMachine(machineId).Components
             .Select(c => new FirmwareOverview(c.Id, c.Name, c.Identity?.HardwareRevision ?? c.RegisteredHardwareRevision, c.Firmware, [.. c.ActiveOperations.Where(o => o.Kind == OperationKind.FirmwareUpdate)]))))
             .WithSummary("Running and available firmware of every component");

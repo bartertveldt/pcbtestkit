@@ -19,7 +19,7 @@ standard.
 | Devices | One MQTT account per machine, limited to its own topics; Ditto checks that the topic and the Thing match; devices write reported state only |
 | Transport | TLS from browser to web server, backend to Ditto proxy, agents to broker and Ditto to broker, with the private CA verified |
 | Input | Definitions and values are validated on the server; the simulated device checks values again; request sizes are limited |
-| Audit | Sign-ins, definition changes and exports, configuration, firmware, replacements, scenarios and user changes, with refused attempts. The application's database account can add and read entries but not change or delete them |
+| Audit | Sign-ins, definition changes and exports, configuration, firmware, replacements, maintenance work, scenarios and user changes, with refused attempts. The application's database account can add and read entries but not change or delete them |
 | Secrets | Generated per installation, mounted as files, excluded from Git; none has a default value |
 
 ## Not implemented

@@ -4,6 +4,7 @@ using Mip.Api;
 using Mip.Application.Audit;
 using Mip.Application.Files;
 using Mip.Application.Machines;
+using Mip.Application.Maintenance;
 using Mip.Application.Operations;
 using Mip.Application.Security;
 using Mip.Application.Twins;
@@ -41,8 +42,9 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddMongoStores(builder.Configuration).AddDittoTwins(builder.Configuration).AddEngineeringFiles(options.FilesPath, builder.Configuration);
 builder.Services.AddSingleton(_ => FirmwareCatalog.Load(Path.Combine(options.DefinitionsPath, "firmware-catalog.json")));
 builder.Services.AddSingleton<AuditLog>().AddSingleton<UserService>().AddSingleton<TwinStore>().AddSingleton<DefinitionService>()
-    .AddSingleton<OperationRegistry>().AddSingleton<MachineQueries>().AddSingleton<WhatIfService>().AddSingleton<OperationService>().AddSingleton<SimulationService>().AddSingleton<EngineeringFiles>().AddSingleton<LiveUpdates>();
-builder.Services.AddHostedService<TwinSynchronizer>().AddHostedService<OperationTracker>().AddHostedService<FreshnessMonitor>().AddHostedService<PreviewWorker>();
+    .AddSingleton<OperationRegistry>().AddSingleton<MachineQueries>().AddSingleton<WhatIfService>().AddSingleton<OperationService>().AddSingleton<SimulationService>().AddSingleton<EngineeringFiles>()
+    .AddSingleton<ConditionHistory>().AddSingleton<MaintenanceService>().AddSingleton<LiveUpdates>();
+builder.Services.AddHostedService<TwinSynchronizer>().AddHostedService<OperationTracker>().AddHostedService<FreshnessMonitor>().AddHostedService<PreviewWorker>().AddHostedService<ConditionRecorder>();
 
 var app = builder.Build();
 // The only client that reaches this service is the web server in front of it.
@@ -85,6 +87,7 @@ foreach (var (name, role, password) in initial) if (!string.IsNullOrEmpty(passwo
 var machines = Path.Combine(options.DefinitionsPath, "machines");
 await app.Services.GetRequiredService<DefinitionService>().InitializeAsync(Directory.Exists(machines) ? Directory.GetFiles(machines, "*.json").Order() : [], default);
 await app.Services.GetRequiredService<EngineeringFiles>().InitializeAsync(Path.Combine(options.DefinitionsPath, "files"), default);
+await app.Services.GetRequiredService<MaintenanceService>().InitializeAsync(options.EnableSimulation ? SimulatedPast.Load(Path.Combine(options.DefinitionsPath, "simulated-past.json")) : null, default);
 await app.RunAsync();
 return 0;
 

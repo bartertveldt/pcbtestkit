@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using Mip.Application.Files;
+using Mip.Application.Maintenance;
 using Mip.Application.Operations;
 using Mip.Application.Twins;
 using Mip.Domain;
@@ -31,16 +32,18 @@ public sealed class LiveUpdates : IDisposable
     private readonly DefinitionService _definitions;
     private readonly OperationRegistry _operations;
     private readonly EngineeringFiles _files;
+    private readonly ConditionHistory _conditions;
     private readonly TimeProvider _time;
 
-    public LiveUpdates(TwinStore store, MachineQueries queries, DefinitionService definitions, OperationRegistry operations, EngineeringFiles files, TimeProvider time)
+    public LiveUpdates(TwinStore store, MachineQueries queries, DefinitionService definitions, OperationRegistry operations, EngineeringFiles files, ConditionHistory conditions, TimeProvider time)
     {
-        (_store, _queries, _definitions, _operations, _files, _time) = (store, queries, definitions, operations, files, time);
+        (_store, _queries, _definitions, _operations, _files, _conditions, _time) = (store, queries, definitions, operations, files, conditions, time);
         store.Changed += OnTwin;
         store.LinkChanged += OnLink;
         operations.Changed += OnOperation;
-        definitions.DefinitionChanged += OnDefinition;
+        definitions.DefinitionChanged += OnMachine;
         files.Changed += OnFiles;
+        conditions.Changed += OnMachine;
     }
 
     private void OnTwin(TwinChange change)
@@ -54,7 +57,7 @@ public sealed class LiveUpdates : IDisposable
 
     private void OnLink(TwinLink link) => Publish("link", new LinkUpdate(link));
     private void OnOperation(Operation operation) => Publish($"operation:{operation.Id}", new OperationUpdate(operation));
-    private void OnDefinition(string machineId) => Publish($"machine:{machineId}", new MachineUpdate(machineId));
+    private void OnMachine(string machineId) => Publish($"machine:{machineId}", new MachineUpdate(machineId));
 
     private void OnFiles(string machineId) => Publish($"files:{machineId}", new FilesUpdate(machineId));
 
@@ -108,8 +111,9 @@ public sealed class LiveUpdates : IDisposable
         _store.Changed -= OnTwin;
         _store.LinkChanged -= OnLink;
         _operations.Changed -= OnOperation;
-        _definitions.DefinitionChanged -= OnDefinition;
+        _definitions.DefinitionChanged -= OnMachine;
         _files.Changed -= OnFiles;
+        _conditions.Changed -= OnMachine;
     }
 
     private sealed class Subscriber

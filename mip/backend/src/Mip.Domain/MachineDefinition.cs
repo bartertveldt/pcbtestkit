@@ -46,6 +46,18 @@ public sealed record ComponentDefinition
     public IReadOnlyList<ConfigurationParameter> Configuration { get; init; } = [];
     public IReadOnlyList<CapabilityDefinition> Capabilities { get; init; } = [];
     public IReadOnlyList<SignalDefinition> Telemetry { get; init; } = [];
+    public IReadOnlyList<MaintenanceTask> Maintenance { get; init; } = [];
+}
+
+/// <summary>Work that keeps a component healthy: due after some running hours, when a signal says so, or both.</summary>
+public sealed record MaintenanceTask
+{
+    public required string Id { get; init; }
+    public required string Name { get; init; }
+    /// <summary>Signals that show the wear this work removes. A rising one calls for the work before its limit.</summary>
+    public IReadOnlyList<string> Signals { get; init; } = [];
+    public double? EveryRunningHours { get; init; }
+    public int? DurationMinutes { get; init; }
 }
 
 public enum ComponentType

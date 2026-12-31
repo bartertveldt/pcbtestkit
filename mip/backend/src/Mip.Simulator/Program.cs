@@ -6,7 +6,10 @@ var builder = Host.CreateApplicationBuilder(args);
 builder.Services.Configure<AgentOptions>(builder.Configuration.GetSection("Agent"));
 builder.Services.AddSingleton(TimeProvider.System);
 // Adapters for real protocols (Modbus TCP, OPC UA, ...) are registered here, next to the simulated one.
-builder.Services.AddSingleton<IDeviceAdapterFactory>(p => new SimulatedAdapterFactory(p.GetRequiredService<TimeProvider>()));
+builder.Services.AddSingleton<IDeviceAdapterFactory>(p => new SimulatedAdapterFactory(p.GetRequiredService<TimeProvider>())
+{
+    Past = SimulatedPast.Load(Path.Combine(p.GetRequiredService<Microsoft.Extensions.Options.IOptions<AgentOptions>>().Value.DefinitionsPath, "..", "simulated-past.json")),
+});
 builder.Services.AddSingleton<DeviceAdapterRegistry>();
 builder.Services.AddHostedService<AgentHost>();
 await builder.Build().RunAsync();

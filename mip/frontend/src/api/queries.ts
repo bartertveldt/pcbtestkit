@@ -14,6 +14,11 @@ export const useDiagnostics = (id: string, componentId: string) =>
 export const useCriticality = (id: string, enabled: boolean) => useQuery({ queryKey: ['machine', id, 'criticality'], queryFn: () => get<T.Criticality[]>(`${machinePath(id)}/criticality`), enabled });
 export const useWhatIf = (id: string, assumptions: T.WhatIf, enabled: boolean) =>
   useQuery({ queryKey: ['machine', id, 'what-if', assumptions], queryFn: () => request<T.WhatIfResult>('POST', `${machinePath(id)}/what-if`, assumptions), enabled, placeholderData: (previous) => previous });
+// Forecasts move by the hour and are calculated anew each time, so an open page asks once a minute.
+export const usePlan = (id: string) => useQuery({ queryKey: ['machine', id, 'maintenance'], queryFn: () => get<T.MaintenancePlan>(`${machinePath(id)}/maintenance`), refetchInterval: 60_000 });
+export const useCondition = (id: string, componentId: string) =>
+  useQuery({ queryKey: ['machine', id, 'condition', componentId], queryFn: () => get<T.Condition>(`${machinePath(id, componentId)}/condition`), refetchInterval: 60_000 });
+export const useJobs = () => useQuery({ queryKey: ['machines', null, 'jobs'], queryFn: () => get<T.Job[]>('/maintenance'), refetchInterval: 60_000 });
 export const useReleases = (enabled: boolean) => useQuery({ queryKey: ['releases'], queryFn: () => get<T.FirmwareRelease[]>('/firmware/releases'), staleTime: Infinity, enabled });
 export const historyOf = (id: string, componentId: string) =>
   queryOptions({ queryKey: ['history', id, componentId], queryFn: () => get<T.History>(`${machinePath(id, componentId)}/telemetry?minutes=5`), staleTime: Infinity });

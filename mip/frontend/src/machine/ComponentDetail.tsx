@@ -9,6 +9,7 @@ import { SimulatedTag, StaleNote, StatusIcon, StatusLabel } from '../ui/status';
 import { useSession } from '../ui/hooks';
 import { fileKinds, revisionProblem } from '../cad/files';
 import { isBroken } from '../explore/lenses';
+import { ConditionSection } from '../maintenance/ConditionSection';
 import { ComponentActions } from './actions';
 import { OperationTrail } from './OperationTrail';
 import { SignalChart } from './SignalChart';
@@ -96,6 +97,7 @@ export function ComponentDetail({ component: c, machine }: { component: Componen
         <Section key={o.id} title={o.kind === 'firmware-update' ? `Firmware update to ${o.toVersion}` : 'Configuration change'}><OperationTrail operation={o} /></Section>
       ))}
       <Section title="Live values"><Signals component={c} /></Section>
+      <Section title="Condition and forecast"><ConditionSection component={c} /></Section>
       <Section title="Configuration">
         {c.configuration.length === 0 ? <p className="text-muted">Nothing to configure.</p> : (
           <table className="w-full text-left">

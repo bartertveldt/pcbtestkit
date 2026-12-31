@@ -4,12 +4,13 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Color } from 'three';
 import { contentUrl } from '../api/client';
-import { historyOf, useCapabilities, useCriticality, useFiles, useWhatIf } from '../api/queries';
+import { historyOf, useCapabilities, useCriticality, useFiles, usePlan, useWhatIf } from '../api/queries';
 import type { Component } from '../api/types';
 import { extension } from '../cad/files';
 import { ModelView } from '../cad/ModelView';
 import { linkParts, pickPart, type Part, type PartLink } from '../cad/parts';
-import { assumedIds, criticalLook, firmwareLook, lenses, loadLook, loadOf, nothing, question, rank, stateLook, valuesAt, whatIfLook, withCondition, withFirmware, type Lens, type Look } from '../explore/lenses';
+import { AheadPanel, LOOK_AHEAD_DAYS } from '../explore/AheadPanel';
+import { aheadLook, aheadOf, assumedIds, criticalLook, DAY_MS, firmwareLook, lenses, loadLook, loadOf, nothing, question, rank, stateLook, valuesAt, whatIfLook, withCondition, withFirmware, type Lens, type Look } from '../explore/lenses';
 import { WhatIfPanel } from '../explore/WhatIfPanel';
 import { ComponentDetail, FirmwareAdvice } from '../machine/ComponentDetail';
 import { formatClock } from '../ui/format';
@@ -28,6 +29,7 @@ const about: Record<Lens, string> = {
   load: 'How close every part is to its own warning limit. 100% is the limit.',
   firmware: 'Where newer firmware is available, and where something blocks it.',
   critical: 'What stops when one part of a healthy machine fails. The strongest colour stops the most.',
+  ahead: '',
   'what-if': '',
 };
 
@@ -51,6 +53,7 @@ export default function ExplorePage() {
   // Someone who comes from a component with "What if it fails?" (or "… is repaired?") gets the answer, not a form.
   const [assumptions, setAssumptions] = useState(() => (lens === 'what-if' && selected ? withCondition(nothing, selected.id, question(selected)) : nothing));
   const [ago, setAgo] = useState(0);
+  const [days, setDays] = useState(() => Math.max(0, Math.min(LOOK_AHEAD_DAYS, Math.round(Number(params.get('day'))) || 0)));
   const [parts, setParts] = useState<Part[]>([]);
   const [chosenView, setChosenView] = useState<'model' | 'list'>();
   const go = (next: { lens?: Lens; component?: string | null }) => {
@@ -66,6 +69,9 @@ export default function ExplorePage() {
   const capabilities = useCapabilities(summary.id);
   const criticality = useCriticality(summary.id, lens === 'critical');
   const whatIf = useWhatIf(summary.id, assumptions, lens === 'what-if');
+  const plan = usePlan(summary.id);
+  const jobs = plan.data?.jobs ?? [], today = plan.data ? Date.parse(plan.data.at) : 0;
+  const later = useWhatIf(summary.id, aheadOf(jobs, today + days * DAY_MS), lens === 'ahead' && plan.data !== undefined);
   const now = useNow(2000, lens === 'load');
   const measuring = components.filter((c) => c.signals.length > 0);
   const histories = useQueries({ queries: measuring.map((c) => ({ ...historyOf(summary.id, c.id), enabled: lens === 'load' })) });
@@ -80,6 +86,7 @@ export default function ExplorePage() {
       case 'load': return loadLook(loads.get(c.id));
       case 'firmware': return firmwareLook(c);
       case 'critical': return criticalLook(criticality.data?.find((x) => x.componentId === c.id), functions.length);
+      case 'ahead': return aheadLook(c.id, jobs, days, today, later.data);
       case 'what-if': return whatIfLook(c.id, assumptions, assumedIds(assumptions).length ? whatIf.data : undefined);
       default: return stateLook(c);
     }
@@ -142,7 +149,8 @@ export default function ExplorePage() {
           {lens === 'state' && selected ? <>
             <div className="border-b border-line px-2 py-1.5"><Button variant="quiet" onClick={() => go({ component: null })}><ArrowLeft size={14} aria-hidden />Whole machine</Button></div>
             <ComponentDetail key={selected.id} component={selected} machine={machine} />
-          </> : lens === 'what-if' ? <WhatIfPanel machine={machine} selected={selected} assumptions={assumptions} onChange={setAssumptions} query={whatIf} /> : <>
+          </> : lens === 'what-if' ? <WhatIfPanel machine={machine} selected={selected} assumptions={assumptions} onChange={setAssumptions} query={whatIf} />
+          : lens === 'ahead' ? <AheadPanel machine={machine} plan={plan} report={capabilities.data} days={days} onDays={setDays} query={later} onSelect={(id) => go({ component: id })} /> : <>
             <p className="border-b border-line px-4 py-3 text-sm text-muted">{about[lens]}</p>
             {lens === 'state' && (attention.length === 0 ? <p className="flex items-center gap-2 p-4"><StatusIcon tone="ok" />All components work within their limits.</p>
               : <ul aria-label="Needs attention">{attention.map((c) => row(c, c.status.errors.map((e) => <p key={e.code}>{e.message}</p>)))}</ul>)}

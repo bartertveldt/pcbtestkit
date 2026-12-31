@@ -53,6 +53,18 @@ The answer has the capabilities and the stopped components `now` and `then`, and
 `GET /machines/{m}/criticality` lists for every component which machine capabilities are `lost` or `reduced` and which other
 components stop when it fails.
 
+## Maintenance
+
+| Request | Gives |
+|---|---|
+| `GET /maintenance` | The jobs of all machines, the earliest first |
+| `GET /machines/{m}/maintenance` | Jobs with their reason and consequences, suggested stops, and work done with its effect |
+| `GET /machines/{m}/components/{c}/condition` | History and forecast per signal, and the state of each task |
+| `POST /machines/{m}/components/{c}/maintenance` | Records work: `{"taskId": "clean-cooling", "note": "…"}`, or `{"work": "…", "signals": ["temperature"]}` |
+
+In a forecast, `warning` and `error` have the `expected` date with `earliest` and, when it can be told, `latest`. They are missing when no date
+can be given. `trend` says why: `steady`, `falling` or `not-enough-data`. Recording changes no device.
+
 ## Files
 
 `POST /machines/{m}/files?fileName=…&comment=…` takes the file itself as the request body (not a form), up to 200 MB;

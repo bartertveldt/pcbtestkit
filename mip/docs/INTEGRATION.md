@@ -9,6 +9,17 @@ Write `definitions/machines/<id>.json`, with `"simulated": false` for physical c
 and hyphens. *Check* in the interface, or `POST /api/v1/machines/definition/validate`, lists every mistake with its path.
 Run `sh scripts/init.sh` again for the machine's MQTT account.
 
+For maintenance forecasts, give signals a `warnAbove` or `errorAbove`, and components their tasks:
+
+```json
+"maintenance": [
+  { "id": "clean-cooling", "name": "Clean the heat sink and replace the fan", "signals": ["temperature"], "durationMinutes": 40 },
+  { "id": "grease-head", "name": "Grease the capping head", "signals": [], "everyRunningHours": 1300, "durationMinutes": 15 }
+]
+```
+
+`signals` are the ones whose rise calls for the work. Running hours count from the first data, not from the machine's own counter.
+
 ## 2. Write an adapter
 
 An adapter makes one device readable, whatever it speaks (`backend/src/Mip.Devices/DeviceAdapter.cs`):

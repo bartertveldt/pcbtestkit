@@ -103,3 +103,26 @@ public class SimulatedDeviceTests
         Assert.Throws<NotSupportedException>(() => new DeviceAdapterRegistry([new SimulatedAdapterFactory(TimeProvider.System)]).Create(machine, physical));
     }
 }
+
+public sealed class SimulatedWearTests
+{
+    [Fact]
+    public void Wear_goes_on_after_a_restart_until_someone_does_the_work()
+    {
+        var time = new Microsoft.Extensions.Time.Testing.FakeTimeProvider(DateTimeOffset.Parse("2026-01-01T00:00:00Z"));
+        var drive = TestData.FillingLine.FindComponent("drive-filler")!;
+        SimulatedDevice Device() => new(drive, time, new Random(1), 0.001, [new Wear("temperature", time.GetUtcNow().AddDays(-10), 1)]);
+        double Temperature(SimulatedDevice d) { for (var i = 0; i < 20; i++) d.Tick(TimeSpan.FromSeconds(1)); return d.GetTelemetryAsync(default).Result.Values["temperature"]; }
+
+        var device = Device();
+        Assert.InRange(Temperature(device), 56, 60);
+        time.Advance(TimeSpan.FromDays(5));
+        var restarted = Device();
+        restarted.Restore(device.Memory);
+        Assert.InRange(Temperature(restarted), 61, 65);
+        restarted.Apply(SimulationScenario.Recover);
+        Assert.InRange(Temperature(restarted), 61, 65);   // clearing errors cleans no filter
+        restarted.Apply(SimulationScenario.Maintain);
+        Assert.InRange(Temperature(restarted), 46, 50);
+    }
+}
