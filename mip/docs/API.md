@@ -41,6 +41,31 @@ curl -k -b jar https://localhost:8443/api/v1/machines/filling-line-01/capabiliti
 
 A request that has begun is completed even when the client disconnects.
 
+## What if
+
+`POST /machines/{m}/what-if` calculates and changes nothing, so every signed-in user may ask. Everything you do not name stays as it is now:
+
+```json
+{ "fails": ["sensor-pressure"], "works": [], "firmware": { "drive-filler": "2.2.0" }, "configuration": { "drive-filler": { "maxSpeedRpm": 3000 } } }
+```
+
+The answer has the capabilities and the stopped components `now` and `then`, and the `obstacles` to the assumed firmware.
+`GET /machines/{m}/criticality` lists for every component which machine capabilities are `lost` or `reduced` and which other
+components stop when it fails.
+
+## Files
+
+`POST /machines/{m}/files?fileName=…&comment=…` takes the file itself as the request body (not a form), up to 200 MB;
+`componentId`, `title` and `hardwareRevision` are optional. `POST …/files/{id}/versions` adds a version.
+
+```bash
+curl -k -b jar -H 'X-MIP-Request: 1' --data-binary @bracket.step \
+  'https://localhost:8443/api/v1/machines/filling-line-01/files?fileName=bracket.step&componentId=drive-filler&comment=First'
+```
+
+A KiCad project starts with `"preview": "pending"`. When it is `ready`, `…/versions/{v}/preview/result.json` names the
+pictures, the 3D model and the results.
+
 ## State that may be old
 
 Every machine and component has `freshness`. With `"stale": true`, all values are the last known ones, and `reason` says why:
@@ -55,6 +80,7 @@ Every machine and component has `freshness`. With `"stale": true`, all values ar
 | `component` | New `status`, `telemetry` and `freshness` of one component. `structural: true`: warnings or capabilities may have changed too, so fetch the machine again |
 | `operation` | The complete operation after each step |
 | `machine` | The machine's definition or availability changed: fetch it again |
+| `files` | The files of a machine changed |
 | `link` | The connection to the twin backend changed |
 | `heartbeat` | Every 10 seconds. Without one for 25 seconds, reconnect |
 

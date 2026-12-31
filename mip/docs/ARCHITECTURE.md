@@ -16,6 +16,8 @@ flowchart LR
     mongo[("MongoDB")]
     api["Application backend<br/>ASP.NET Core"]
     web["Web server<br/>nginx"]
+    kicad["KiCad<br/>no network, no credentials"]
+    files[("Engineering files")]
   end
   browser["Browser<br/>React"]
 
@@ -25,6 +27,8 @@ flowchart LR
   ditto --- mongo
   api -->|"HTTPS, 3 limited accounts<br/>REST and SSE"| proxy
   api ---|"users, audit, definitions,<br/>operations, last known state"| mongo
+  api -->|"project in,<br/>pictures out"| kicad
+  api --- files
   web --> api
   browser <-->|"HTTPS<br/>REST and SSE"| web
 ```
@@ -118,6 +122,29 @@ derating, or a missing required dependency, followed through the chain).
 
 Machine capabilities combine component capabilities: `min` with a conversion factor per input (the slowest station decides)
 or `all` (every input has to be available). Every reduction carries its reason, which the interface shows.
+
+## Engineering files
+
+- **Files** are stored on a volume, one folder per file with every version, behind `IEngineeringFileStore`. A PLM system
+  would implement that interface.
+- **3D models are read in the browser**, in a worker: STEP and IGES with Open CASCADE compiled to WebAssembly. The server
+  never opens them.
+- **A part is identified by its path in the assembly**, so links survive a new version of the model. Equal names link
+  by themselves.
+- **KiCad projects are converted once per version** by the `kicad` service, with KiCad's own command line.
+
+## What if, and critical parts
+
+Both use the capability engine that also says what the machine can do now. `WhatIfService` takes the reported state, puts
+the assumptions over it and evaluates the rules a second time; the difference is the answer. It has no way to write to a twin.
+Assumed settings pass the same validation as real ones, and an assumed update names what would make it impossible.
+
+Critical parts are found by letting every component fail in turn. That starts from a machine without problems, with its
+current firmware and configuration, so the ranking does not change with what happens to be broken today. It is as good as the
+dependencies in the machine definition; it does not know how likely a failure is.
+
+The *Explore* page is a set of pure functions (`frontend/src/explore/lenses.ts`) that give every component a colour and a
+few words, for the 3D model and the cards alike. A new lens is one more function.
 
 ## Load on the machine side
 

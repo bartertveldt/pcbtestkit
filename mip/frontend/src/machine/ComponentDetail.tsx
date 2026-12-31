@@ -1,6 +1,6 @@
 import { ExternalLink } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { useCapabilities, useDiagnostics, useFiles, useHistory } from '../api/queries';
 import type { Component, ComponentCapability, Layer, LayerResult, Machine } from '../api/types';
 import { componentState, formatDateTime, formatNumber, formatValue, protocolLabel, typeLabels, type State } from '../ui/format';
@@ -8,6 +8,7 @@ import { ErrorNotice, Facts, Loaded, Notice } from '../ui/parts';
 import { SimulatedTag, StaleNote, StatusIcon, StatusLabel } from '../ui/status';
 import { useSession } from '../ui/hooks';
 import { fileKinds, revisionProblem } from '../cad/files';
+import { isBroken } from '../explore/lenses';
 import { ComponentActions } from './actions';
 import { OperationTrail } from './OperationTrail';
 import { SignalChart } from './SignalChart';
@@ -74,6 +75,7 @@ function ComponentFiles({ component: c }: { component: Component }) {
 
 export function ComponentDetail({ component: c, machine }: { component: Component; machine: Machine }) {
   const { can } = useSession();
+  const exploring = useLocation().pathname.endsWith('/explore');
   const capabilities = useCapabilities(c.machineId);
   const diagnostics = useDiagnostics(c.machineId, c.id);
   const byId = new Map(machine.components.map((x) => [x.id, x]));
@@ -88,6 +90,7 @@ export function ComponentDetail({ component: c, machine }: { component: Componen
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1"><StatusLabel state={componentState(c)} /><StaleNote freshness={c.freshness} /></div>
         {c.status.errors.map((e) => <Notice key={e.code} tone={e.severity === 'error' ? 'error' : 'warning'}>{e.message} <span className="font-mono text-xs text-muted">{e.code}</span> <span className="text-sm text-muted">since {formatDateTime(e.since)}</span></Notice>)}
         <ComponentActions component={c} />
+        <p className="flex flex-wrap gap-x-4 text-sm">{!exploring && <Link to={`/machines/${c.machineId}/explore?component=${c.id}`} className="text-accent hover:underline">Show on the machine</Link>}<Link to={`/machines/${c.machineId}/explore?lens=what-if&component=${c.id}`} className="text-accent hover:underline">{isBroken(c) ? 'What does a repair bring back?' : 'What if it fails?'}</Link></p>
       </header>
       {c.activeOperations.map((o) => (
         <Section key={o.id} title={o.kind === 'firmware-update' ? `Firmware update to ${o.toVersion}` : 'Configuration change'}><OperationTrail operation={o} /></Section>

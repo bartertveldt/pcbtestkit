@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
-import { get, machinePath } from './client';
+import { queryOptions, useQuery } from '@tanstack/react-query';
+import { get, machinePath, request } from './client';
 import type * as T from './types';
 
 // Data stays fresh through the event stream (live.ts), so nothing here polls.
@@ -10,8 +10,14 @@ export const useMachine = (id: string) => useQuery({ queryKey: ['machine', id], 
 export const useCapabilities = (id: string) => useQuery({ queryKey: ['machine', id, 'capabilities'], queryFn: () => get<T.CapabilityReport>(`${machinePath(id)}/capabilities`) });
 export const useDiagnostics = (id: string, componentId: string) =>
   useQuery({ queryKey: ['machine', id, 'diagnostics', componentId], queryFn: () => get<T.Diagnostics>(`${machinePath(id, componentId)}/diagnostics`) });
-export const useHistory = (id: string, componentId: string) =>
-  useQuery({ queryKey: ['history', id, componentId], queryFn: () => get<T.History>(`${machinePath(id, componentId)}/telemetry?minutes=5`), staleTime: Infinity });
+// Below 'machine', so that a changed state or definition calculates them again.
+export const useCriticality = (id: string, enabled: boolean) => useQuery({ queryKey: ['machine', id, 'criticality'], queryFn: () => get<T.Criticality[]>(`${machinePath(id)}/criticality`), enabled });
+export const useWhatIf = (id: string, assumptions: T.WhatIf, enabled: boolean) =>
+  useQuery({ queryKey: ['machine', id, 'what-if', assumptions], queryFn: () => request<T.WhatIfResult>('POST', `${machinePath(id)}/what-if`, assumptions), enabled, placeholderData: (previous) => previous });
+export const useReleases = (enabled: boolean) => useQuery({ queryKey: ['releases'], queryFn: () => get<T.FirmwareRelease[]>('/firmware/releases'), staleTime: Infinity, enabled });
+export const historyOf = (id: string, componentId: string) =>
+  queryOptions({ queryKey: ['history', id, componentId], queryFn: () => get<T.History>(`${machinePath(id, componentId)}/telemetry?minutes=5`), staleTime: Infinity });
+export const useHistory = (id: string, componentId: string) => useQuery(historyOf(id, componentId));
 export const useOperations = (machineId: string, kind?: T.Operation['kind'], componentId?: string) =>
   useQuery({
     queryKey: ['operations', machineId, kind, componentId],

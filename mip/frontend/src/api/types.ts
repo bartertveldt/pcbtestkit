@@ -48,8 +48,15 @@ export interface Machine { summary: MachineSummary; components: Component[]; war
 export type Layer = 'hardware' | 'firmware' | 'configured' | 'operational';
 export interface LayerResult { available: boolean; max?: number; reason?: string }
 export interface MachineCapability extends Record<Layer, LayerResult> { id: string; name: string; unit?: string; description?: string; rule: 'min' | 'sum' | 'all'; bottleneck?: { componentId: string; capabilityId: string } }
-export interface ComponentCapability extends Record<Layer, LayerResult> { componentId: string; capabilityId: string; name: string; kind: 'range' | 'flag'; unit?: string; limitedBy?: Layer }
+export interface ComponentCapability extends Record<Layer, LayerResult> { componentId: string; capabilityId: string; name: string; kind: 'range' | 'flag'; unit?: string; configurationKey?: string; limitedBy?: Layer }
 export interface CapabilityReport { machine: MachineCapability[]; components: ComponentCapability[] }
+
+export interface Criticality { componentId: string; lost: string[]; reduced: { id: string; from: number; to: number }[]; stopped: string[] }
+/** Assumptions about a machine; everything not named stays as it is. */
+export interface WhatIf { fails: string[]; works: string[]; firmware: Record<string, string>; configuration: Record<string, Record<string, Value>> }
+export interface StoppedComponent { componentId: string; reason: string }
+export interface WhatIfState { capabilities: CapabilityReport; stopped: StoppedComponent[] }
+export interface WhatIfResult { now: WhatIfState; then: WhatIfState; obstacles: StoppedComponent[] }
 
 export interface Diagnostics { at: string; freshness: Freshness; checks: { id: string; name: string; result: 'passed' | 'attention' | 'failed' | 'unknown'; detail: string }[] }
 export type History = Record<string, { at: string; value: number }[]>;

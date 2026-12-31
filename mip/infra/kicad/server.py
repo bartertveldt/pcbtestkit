@@ -20,6 +20,7 @@ import sys
 import tempfile
 import threading
 import time
+import traceback
 import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -246,6 +247,9 @@ class Handler(BaseHTTPRequestHandler):
                 body, status, kind = convert(data, self.headers.get("X-File-Name") or "", Path(work)), 200, "application/zip"
             except Unusable as e:
                 body, status, kind = json.dumps({"message": str(e)}).encode(), 422, "application/json"
+            except Exception:   # whatever an untrusted file provokes, the caller gets an answer
+                traceback.print_exc()
+                body, status, kind = b'{"message": "KiCad could not process this file."}', 422, "application/json"
         print(f"{len(data)} bytes in {time.monotonic() - started:.1f} s: {status}", flush=True)
         self.answer(status, body, kind)
 

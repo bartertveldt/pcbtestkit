@@ -12,7 +12,9 @@ standard.
 | Sessions | `HttpOnly`, `Secure`, `SameSite=Strict` cookie; disabling a user or changing their role or password ends their sessions at once |
 | Permissions | Checked by the server on every request; reading and writing are separate; the interface only hides what would be refused |
 | Cross-site requests | `SameSite` cookie, plus a request header that other origins cannot send |
-| Browser | Content Security Policy without inline or external scripts, no framing |
+| Browser | Content Security Policy without inline or external scripts, no framing. Only the worker that reads STEP and IGES may generate code; it has its own policy, no access to the page, and can only load from this server |
+| Uploaded files | Names never become paths; everything is sent with `nosniff`, and pictures with a policy that allows no script. Reading needs a permission that viewers do not have; uploads, changes, downloads and deletions are audited |
+| KiCad | Reads untrusted projects in a container of its own: no network beyond the backend, no credentials, read-only, no privileges, limited memory, time and size; archives with links or paths outside their folder are refused |
 | Ditto | Never exposed. Three accounts: one reads, one writes desired values and sends messages, one provisions. The devops password is only in the one-shot bootstrap container |
 | Devices | One MQTT account per machine, limited to its own topics; Ditto checks that the topic and the Thing match; devices write reported state only |
 | Transport | TLS from browser to web server, backend to Ditto proxy, agents to broker and Ditto to broker, with the private CA verified |
@@ -28,6 +30,7 @@ standard.
 - **Devices are not authenticated cryptographically.** The agent has a password; the serial number a device reports is taken
   as it is. The replacement warning helps against mistakes, not against an attacker.
 - The audit log is not tamper-evident: a database administrator can change it. Export it to a separate system if that matters.
+- **Uploaded files are not scanned for malware.** The original is handed out as it came in.
 - No multi-factor sign-in, single sign-on, password reset by mail, or permissions per machine.
 - No automatic renewal of certificates or passwords. Certificates are valid for 825 days.
 - Images are pinned by version and not by digest. There is no SBOM and no vulnerability scan in a pipeline.
@@ -48,6 +51,6 @@ standard.
 1. Change the four generated passwords, or set `MIP_SEED_DEMO_USERS=false` before the first start.
 2. Use a certificate that browsers trust for the web server (`secrets/tls/web.crt`, `web.key`).
 3. Set `MIP_ENABLE_SIMULATION=false` once real machines are connected.
-4. Back up the MongoDB volume and `secrets/`, and restrict who can reach the Docker host.
+4. Back up the MongoDB volume, the `api-files` volume and `secrets/`, and restrict who can reach the Docker host.
 
 Report a problem privately to the repository's owner, not in a public issue.

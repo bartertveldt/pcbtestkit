@@ -49,7 +49,7 @@ export function OverviewPage() {
           </Panel>
         </div>
         <div className="min-w-0 space-y-4">
-          <Panel title="What it can do now" actions={<Link to="capabilities" className="text-sm text-accent hover:underline">Why</Link>}>
+          <Panel title="What it can do now" actions={<span className="flex gap-4 text-sm"><Link to="capabilities" className="text-accent hover:underline">Why</Link><Link to="explore?lens=what-if" className="text-accent hover:underline">What if…</Link></span>}>
             {capabilities.data?.machine.length ? <ul className="space-y-3">{capabilities.data.machine.map((c) => (
               <li key={c.id}><div className="flex justify-between gap-3"><span>{c.name}</span><strong className="text-right font-semibold">{currentCapability(c, m.freshness.stale)}</strong></div>{c.operational.reason && <p className="text-sm text-muted">{c.operational.reason}</p>}</li>))}</ul> : <p className="text-muted">No machine capabilities defined.</p>}
           </Panel>

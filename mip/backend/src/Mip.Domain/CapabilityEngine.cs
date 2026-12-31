@@ -16,6 +16,8 @@ public sealed record ComponentCapability
     public required string Name { get; init; }
     public required CapabilityKind Kind { get; init; }
     public string? Unit { get; init; }
+    /// <summary>The parameter that limits or switches this capability.</summary>
+    public string? ConfigurationKey { get; init; }
     public required LayerResult Hardware { get; init; }
     public required LayerResult Firmware { get; init; }
     public required LayerResult Configured { get; init; }
@@ -76,6 +78,14 @@ public static class CapabilityEngine
         return new CapabilityReport(machine.Capabilities.Select(rule => EvaluateMachine(machine, rule, lookup)).ToList(), components);
     }
 
+    /// <summary>The components that cannot operate, each with the reason: a problem of its own or of something it needs.</summary>
+    public static IReadOnlyDictionary<string, string> Stopped(MachineDefinition machine, IReadOnlyDictionary<string, ComponentCondition> conditions)
+    {
+        var known = new Dictionary<string, string?>();
+        return machine.Components.Select(c => (c.Id, Reason: WhyUnavailable(machine, c, conditions, known, [])))
+            .Where(c => c.Reason is not null).ToDictionary(c => c.Id, c => c.Reason!);
+    }
+
     private static ComponentCapability EvaluateComponent(MachineDefinition machine, ComponentDefinition component, CapabilityDefinition cap,
         IReadOnlyDictionary<string, ComponentCondition> conditions, Dictionary<string, string?> unavailable)
     {
@@ -91,7 +101,7 @@ public static class CapabilityEngine
         if (operational.Reason is not null) limitedBy = CapabilityLayer.Operational;
         return new ComponentCapability
         {
-            ComponentId = component.Id, CapabilityId = cap.Id, Name = cap.Name, Kind = cap.Kind, Unit = cap.Unit,
+            ComponentId = component.Id, CapabilityId = cap.Id, Name = cap.Name, Kind = cap.Kind, Unit = cap.Unit, ConfigurationKey = cap.ConfigurationKey,
             Hardware = hardware, Firmware = firmware, Configured = configured, Operational = operational, LimitedBy = limitedBy,
         };
     }

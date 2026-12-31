@@ -79,7 +79,12 @@ public sealed class MachineQueries(DefinitionService definitions, TwinStore stor
     public CapabilityReport GetCapabilities(string machineId)
     {
         var m = definitions.Get(machineId).Definition;
-        return CapabilityEngine.Evaluate(m, m.Components.ToDictionary(c => c.Id, c =>
+        return CapabilityEngine.Evaluate(m, Conditions(m));
+    }
+
+    /// <summary>What the capability rules need to know about every component, as reported now.</summary>
+    public IReadOnlyDictionary<string, ComponentCondition> Conditions(MachineDefinition m) =>
+        m.Components.ToDictionary(c => c.Id, c =>
         {
             var twin = store.Find(DeviceId.For(m.Id, c.Id));
             return new ComponentCondition
@@ -87,8 +92,9 @@ public sealed class MachineQueries(DefinitionService definitions, TwinStore stor
                 FirmwareVersion = twin?.FirmwareVersion, Configuration = twin?.Configuration?.Values ?? new Dictionary<string, JsonValue>(),
                 Status = twin?.Status, IsCurrent = !ComponentFreshness(m.Id, twin).Stale,
             };
-        }));
-    }
+        });
+
+    public string HardwareRevision(string machineId, ComponentDefinition c) => store.Find(DeviceId.For(machineId, c.Id))?.Identity?.HardwareRevision ?? c.HardwareRevision;
 
     public string? RunningVersion(string machineId, string componentId) => store.Find(DeviceId.For(machineId, componentId))?.FirmwareVersion;
 

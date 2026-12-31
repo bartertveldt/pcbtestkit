@@ -99,6 +99,10 @@ public static class Endpoints
             }).WithSummary("Recent telemetry per signal").WithDescription("Up to 15 minutes, kept in memory. This is not a historian.");
         g.MapGet("/{machineId}/capabilities", (string machineId, MachineQueries q) => TypedResults.Ok(q.GetCapabilities(machineId)))
             .WithSummary("What the machine can do, per layer: hardware, firmware, configured, operational");
+        g.MapGet("/{machineId}/criticality", (string machineId, WhatIfService w) => TypedResults.Ok(w.Rank(machineId)))
+            .WithSummary("What stops when each component fails").WithDescription("Starts from a machine without problems, with its current firmware and configuration.");
+        g.MapPost("/{machineId}/what-if", (string machineId, WhatIfRequest request, WhatIfService w) => TypedResults.Ok(w.Calculate(machineId, request)))
+            .WithSummary("What the machine could do under assumptions").WithDescription("Only calculates: nothing is sent to the machine or stored. Components fail or work, run other firmware or have other settings.");
         g.MapGet("/{machineId}/firmware", (string machineId, MachineQueries q) => TypedResults.Ok(q.GetMachine(machineId).Components
             .Select(c => new FirmwareOverview(c.Id, c.Name, c.Identity?.HardwareRevision ?? c.RegisteredHardwareRevision, c.Firmware, [.. c.ActiveOperations.Where(o => o.Kind == OperationKind.FirmwareUpdate)]))))
             .WithSummary("Running and available firmware of every component");

@@ -22,6 +22,7 @@ import { UsersPage } from './pages/UsersPage';
 import { initTheme, SessionContext } from './ui/hooks';
 import { ErrorNotice } from './ui/parts';
 
+const ExplorePage = lazy(() => import('./pages/ExplorePage'));
 const FilePage = lazy(() => import('./pages/FilePage'));
 const TopologyPage = lazy(() => import('./pages/TopologyPage'));
 
@@ -47,6 +48,7 @@ function App() {
             <Route index element={<FleetPage />} />
             <Route path="machines/:machineId" element={<MachineLayout />}>
               <Route index element={<OverviewPage />} />
+              <Route path="explore" element={<ExplorePage />} />
               <Route path="topology" element={<TopologyPage />} />
               <Route path="components/:componentId?" element={<ComponentsPage />} />
               <Route path="monitoring" element={<MonitoringPage />} />

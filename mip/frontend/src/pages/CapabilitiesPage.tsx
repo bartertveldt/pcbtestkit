@@ -24,7 +24,7 @@ export function CapabilitiesPage() {
   const head = <tr><th>Capability</th>{layers.map(([, l]) => <th key={l}>{l}</th>)}<th>Reason</th></tr>;
   return (
     <div className="space-y-4">
-      <p className="max-w-3xl text-muted">Calculated with the fixed rules of the machine definition. Each column starts from the one before it: what the hardware allows, then what the installed firmware, the configuration and the current state leave of it.</p>
+      <p className="max-w-3xl text-muted">Calculated with the fixed rules of the machine definition. Each column starts from the one before it: what the hardware allows, then what the installed firmware, the configuration and the current state leave of it. <Link to={`/machines/${summary.id}/explore?lens=what-if`} className="text-accent hover:underline">Try what a change would do</Link></p>
       <Loaded query={report}>{(r) => <>
         <Panel title="Machine" flush>{r.machine.length === 0 ? <Empty>No machine capabilities defined.</Empty> : (
           <table className={tableClass}><thead>{head}</thead><tbody>{r.machine.map((c) => (

@@ -34,9 +34,9 @@ function RequestDialog({ title, path, method = 'POST', body, submit, onClose, va
   );
 }
 
-export function ConfigurationDialog({ component, onClose }: { component: Component; onClose: () => void }) {
+export function ConfigurationDialog({ component, onClose, proposed = {} }: { component: Component; onClose: () => void; proposed?: Record<string, Value> }) {
   const current = (key: string) => { const p = component.configuration.find((c) => c.definition.key === key)!; return p.desired ?? p.reported ?? p.definition.default; };
-  const [values, setValues] = useState<Record<string, Value>>({});
+  const [values, setValues] = useState(proposed);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const changed = Object.fromEntries(Object.entries(values).filter(([k, v]) => v !== current(k)));
   const set = (key: string, value: Value) => { setValues({ ...values, [key]: value }); setErrors({ ...errors, [key]: '' }); };

@@ -12,7 +12,7 @@ export function MachineLayout() {
   const { machineId = '' } = useParams();
   const machine = useMachine(machineId);
   const { can } = useSession();
-  const tabs = [['', 'Overview'], ['topology', 'Topology'], ['components', 'Components'], ['monitoring', 'Monitoring'], ['capabilities', 'Capabilities'], ['firmware', 'Firmware'],
+  const tabs = [['', 'Overview'], ['explore', 'Explore'], ['topology', 'Topology'], ['components', 'Components'], ['monitoring', 'Monitoring'], ['capabilities', 'Capabilities'], ['firmware', 'Firmware'],
     ...(can('files.read') ? [['files', 'CAD & files']] : []), ...(can('definition.read') ? [['definition', 'Definition']] : [])] as [string, string][];
   return (
     <Loaded key={machineId} query={machine}>{(m) => (
